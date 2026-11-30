@@ -21,8 +21,8 @@
 
 struct kemoviewer_type{
 	int window_ID;
-    int id_image_format;
-    int id_movie_format;
+    int id_def_image_format;
+    int id_def_movie_format;
     int istep_evo;
 	
 	struct kemoview_mesh      *kemo_mesh;

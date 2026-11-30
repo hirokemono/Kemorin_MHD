@@ -21,8 +21,8 @@ struct kemoviewer_type * kemoview_allocate_single_viwewer_struct(void){
 	/*! Initialize mesh data*/
 	struct kemoviewer_type *kemoviewer_data 
 		= (struct kemoviewer_type *)malloc(sizeof(struct kemoviewer_type));
-    kemoviewer_data->id_image_format = SAVE_PNG;
-    kemoviewer_data->id_movie_format = SAVE_PNG;
+    kemoviewer_data->id_def_image_format = SAVE_PNG;
+    kemoviewer_data->id_def_movie_format = SAVE_PNG;
 
 	kemoview_allocate_pointers(kemoviewer_data);
     
