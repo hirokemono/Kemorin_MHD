@@ -27,6 +27,8 @@
     IBOutlet KemoViewerObject *_kmv;
 }
 
+- (NSInteger) SetImageFileFormatID:(NSString *)FileExtension;
+
 -(void) SendImageToClipboardAsTIFF;
 
 -(void) SalectSaveKemoviewImageFile:(NSInteger) id_format

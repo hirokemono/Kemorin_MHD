@@ -36,7 +36,6 @@
     IBOutlet NSUserDefaultsController* _movie_defaults_controller;
 
     NSInteger MovieFormatFlag;
-    NSInteger CurrentMovieFormat;
     IBOutlet id movieFormat_item;
 
     NSInteger FramePerSecond;
@@ -78,6 +77,7 @@
 @property NSInteger stepDisplayFlag;
 
 -(id) init;
+-(void) awakeFromNib;
 
 -(void) InitEvolutionStepByPSF:(int) id_model
                       kemoview:(struct kemoviewer_type *) kemo_sgl;
