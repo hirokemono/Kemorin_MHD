@@ -21,7 +21,8 @@
 
 struct kemoviewer_type{
 	int window_ID;
-    int image_format_id;
+    int id_image_format;
+    int id_movie_format;
     int istep_evo;
 	
 	struct kemoview_mesh      *kemo_mesh;
@@ -46,7 +47,9 @@ struct mul_kemoviewer_type{
 /*  prototype */
 
 void set_default_image_format_id(struct kemoviewer_type *kemo_sgl, int input);
+void set_default_movie_format_id(struct kemoviewer_type *kemo_sgl, int input);
 int send_default_image_format_id(struct kemoviewer_type *kemo_sgl);
+int send_default_movie_format_id(struct kemoviewer_type *kemo_sgl);
 
 #endif
 

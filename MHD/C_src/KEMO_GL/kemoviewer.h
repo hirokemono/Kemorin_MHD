@@ -248,6 +248,7 @@
 #define NUM_TUBE_CORNERS_FLAG  47
 #define COASTLINE_TUBE         48
 #define IMAGE_FORMAT_FLAG      51
+#define MOVIE_FORMAT_FLAG      52
 
 #define X_AXIS 1
 #define Y_AXIS 2

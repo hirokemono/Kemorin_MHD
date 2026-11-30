@@ -21,8 +21,9 @@ struct kemoviewer_type * kemoview_allocate_single_viwewer_struct(void){
 	/*! Initialize mesh data*/
 	struct kemoviewer_type *kemoviewer_data 
 		= (struct kemoviewer_type *)malloc(sizeof(struct kemoviewer_type));
-    kemoviewer_data->image_format_id = SAVE_PNG;
-    
+    kemoviewer_data->id_image_format = SAVE_PNG;
+    kemoviewer_data->id_movie_format = SAVE_PNG;
+
 	kemoview_allocate_pointers(kemoviewer_data);
     
 	init_kemoview_array(kemoviewer_data->kemo_mul_psf->psf_a);
@@ -415,6 +416,8 @@ void kemoview_set_view_integer(int selected, int ivalue,
         set_gl_tube_corners(kemoviewer->view_s, ivalue);
     }else if(selected == IMAGE_FORMAT_FLAG){
         set_default_image_format_id(kemoviewer, ivalue);
+    }else if(selected == MOVIE_FORMAT_FLAG){
+        set_default_movie_format_id(kemoviewer, ivalue);
 	}
 	return;
 };
@@ -436,6 +439,8 @@ int kemoview_get_view_integer(struct kemoviewer_type *kemoviewer,
         ivalue = send_gl_tube_corners(kemoviewer->view_s);
     }else if(selected == IMAGE_FORMAT_FLAG){
         ivalue = send_default_image_format_id(kemoviewer);
+    }else if(selected == MOVIE_FORMAT_FLAG){
+        ivalue = send_default_movie_format_id(kemoviewer);
     }
     return ivalue;
 };
