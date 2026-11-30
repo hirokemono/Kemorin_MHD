@@ -262,7 +262,7 @@ NSData *SnapshotData;
     [SnapshotBitmapRep release];
 };
 
--(void) SaveKemoviewQuiltPDFFile:(NSString*)ImageFilehead
+-(void) SaveKemoviewQuiltPDFFile:(NSString*) ImageFilehead
                           degree:(NSInteger) int_degree
                             axis:(NSInteger) rotationaxis
                         kemoview:(struct kemoviewer_type *) kemo_sgl

@@ -16,7 +16,8 @@
 #endif
 
 /* prototypes */
-int set_image_format_id_by_ext(char *image_fmt);
+int set_image_format_id_by_ext(const char *file_ext);
+int set_movie_format_id_by_ext(const char *file_ext);
 
 #ifdef PNG_OUTPUT
   void write_gl_window_to_file(int iflag_img, const char *fhead, int nwin_x, int nwin_y,

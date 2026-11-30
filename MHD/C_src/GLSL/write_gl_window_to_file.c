@@ -6,31 +6,32 @@
 #define I_BUFFERSIZE 10000000
 
 
-int set_image_format_id_by_ext(char *image_fmt){
-	int id_img;
-	
-	if      ( (image_fmt[0]=='0' && image_fmt[1]=='\0')
-			||(image_fmt[0]=='N' && image_fmt[1]=='O' && image_fmt[2]=='\0')
-			||(image_fmt[0]=='n' && image_fmt[1]=='o' && image_fmt[2]=='\0')){
-		id_img = NO_SAVE_FILE;
-	} else if ( (image_fmt[0]=='1' && image_fmt[1]=='\0')
-			||(image_fmt[0]=='P' && image_fmt[1]=='N' && image_fmt[2]=='G')
-			||(image_fmt[0]=='p' && image_fmt[1]=='n' && image_fmt[2]=='g')){
-		id_img = SAVE_PNG;
-	} else if(  (image_fmt[0]=='2' && image_fmt[1]=='\0')
-			||(image_fmt[0]=='B' && image_fmt[1]=='M' && image_fmt[2]=='P')
-			||(image_fmt[0]=='b' && image_fmt[1]=='m' && image_fmt[2]=='p')){
-		id_img = SAVE_BMP;
-	} else if(  (image_fmt[0]=='2' && image_fmt[1]=='0' && image_fmt[2]=='\0')
-			||(image_fmt[0]=='P' && image_fmt[1]=='D' && image_fmt[2]=='F')
-			||(image_fmt[0]=='p' && image_fmt[1]=='d' && image_fmt[2]=='f')){
-		id_img = SAVE_PDF;
-	} else {
-		id_img = SAVE_UNDEFINED;
-	};
-	
-	return id_img;
-}
+int set_image_format_id_by_ext(const char *file_ext){
+    int id_format;
+    if      (cmp_no_case_c(file_ext, "png")){
+        id_format = SAVE_PNG;
+    }else if(cmp_no_case_c(file_ext, "bmp")){
+        id_format = SAVE_BMP;
+    }else if(cmp_no_case_c(file_ext, "pdf")){
+        id_format = SAVE_PDF;
+    }else{
+        id_format = NO_SAVE_FILE;
+    };
+    return id_format;
+};
+
+int set_movie_format_id_by_ext(const char *file_ext){
+    int id_format;
+    if   (   cmp_no_case_c(file_ext, "moov")
+          || cmp_no_case_c(file_ext, "mov")
+          || cmp_no_case_c(file_ext, "mp4")){
+        id_format = SAVE_QT_MOVIE;
+    }else{
+        id_format = set_image_format_id_by_ext(file_ext);
+    };
+    return id_format;
+};
+
 
 /*  Routines using libpng */
 #ifdef PNG_OUTPUT

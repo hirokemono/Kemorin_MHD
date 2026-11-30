@@ -93,8 +93,10 @@ struct kemoviewer_gl_type{
                                      struct kemoviewer_type *kemo_sgl,
                                      struct kemoviewer_gl_type *kemo_gl);
 
-/* Set Image file format by ID */
+/* Set image file format from extension */
     int kemoview_set_image_file_format_id(struct kv_string *image_ext);
+/* Set movie file format from extension */
+    int kemoview_set_movie_file_format_id(struct kv_string *image_ext);
 /* Write Kemoviwer window image to file without step number */
     void kemoview_write_window_to_file(int iflag_img, struct kv_string *image_prefix,
                                        int npix_x, int npix_y, unsigned char *image);

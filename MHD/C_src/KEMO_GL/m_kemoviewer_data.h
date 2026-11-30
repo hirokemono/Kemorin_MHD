@@ -18,6 +18,7 @@
 #include "m_psf_data_4_viewer_c.h"
 #include "m_gl_transfer_matrix.h"
 #include "m_kemoview_object_buffers.h"
+#include "skip_comment_c.h"
 
 struct kemoviewer_type{
 	int window_ID;

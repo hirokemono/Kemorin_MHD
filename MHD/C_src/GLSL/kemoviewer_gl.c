@@ -195,6 +195,9 @@ void * kemoview_link_active_colormap_param(int id_model,
 int kemoview_set_image_file_format_id(struct kv_string *image_ext){
     return set_image_format_id_by_ext(image_ext->string);
 }
+int kemoview_set_movie_file_format_id(struct kv_string *image_ext){
+    return set_movie_format_id_by_ext(image_ext->string);
+}
 
 void kemoview_write_window_to_file(int iflag_img, struct kv_string *image_prefix,
                                    int npix_x, int npix_y, unsigned char *image){

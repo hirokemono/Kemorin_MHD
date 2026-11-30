@@ -8,11 +8,6 @@
 
 #include "m_kemoviewer_data.h"
 
-int set_image_format_id_by_ext(const char *file_ext){
-};
-
-int set_movie_format_id_by_ext(const char *file_ext){
-};
 
 void set_default_image_format_id(struct kemoviewer_type *kemo_sgl, int input){
     kemo_sgl->id_def_image_format = input;

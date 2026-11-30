@@ -422,8 +422,9 @@ void kemoview_set_view_integer(int selected, int ivalue,
 	return;
 };
 
+
 int kemoview_get_view_integer(struct kemoviewer_type *kemoviewer,
-                               int selected){
+                              int selected){
     int ivalue = 0;
     if(selected == ISET_PIXEL_X){
         ivalue = send_gl_windowsize_x(kemoviewer->view_s);
