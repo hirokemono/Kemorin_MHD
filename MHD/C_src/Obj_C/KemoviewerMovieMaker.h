@@ -40,8 +40,6 @@
 
     NSInteger FramePerSecond;
 
-    NSString *EvolutionImageFilehead;
-    NSString *EvolutionImageFilename;
     NSInteger EvolutionStartStep;
     NSInteger EvolutionEndStep;
     NSInteger EvolutionIncrement;
@@ -51,9 +49,6 @@
     NSInteger NumTeetRotation;
     CGFloat   SnapshotFPS;
     CGFloat   AverageFPS;
-
-    NSString *RotateImageFilehead;
-    NSString *RotateImageFilenameNoStep;
     
     NSInteger RotationAxisID;
     NSInteger RotationIncrement;

@@ -76,7 +76,7 @@
     
     NSError *overWriteflag = [[NSError alloc] init];
     // Create a QTMovie with a writable data reference
-    NSLog(@"EvolutionImageFileName: %@", movieFileName);
+    NSLog(@"movieFileName: %@", movieFileName);
     NSURL *url = [NSURL fileURLWithPath:movieFileName];
     
     //   Coheck if movie file is exist

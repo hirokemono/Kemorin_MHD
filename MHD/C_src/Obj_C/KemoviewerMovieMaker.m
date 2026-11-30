@@ -76,6 +76,7 @@
 }
 
 -(void) SaveQTMovieRotation:(NSInteger) MovieFormat
+                 filePrefix:(NSString *) FilePrefix
                    kemoview:(struct kemoviewer_type *) kemo_sgl;
 {
     NSInteger ied_deg = 360/self.RotationIncrement;
@@ -84,7 +85,8 @@
     [_metalViewController refreshKemoViewTripleBuffersForRotation:kemo_sgl];
 
     if (MovieFormat == SAVE_QT_MOVIE){
-        [_KemoviewQTMaker OpenQTMovieFile:RotateImageFilenameNoStep];
+        NSString *FileName = [FilePrefix stringByAppendingPathExtension:@"mov"];
+        [_KemoviewQTMaker OpenQTMovieFile:FileName];
     }
     
     if(MovieFormat != NO_SAVE_FILE) self.stepDisplayFlag = 1;
@@ -104,7 +106,7 @@
                                              kemoview:kemo_sgl];
         } else if (MovieFormat != 0) {
             NSString *numstring = [NSString stringWithFormat:@".%ld",icount];
-            NSString *ImageFilehead =  [RotateImageFilehead stringByAppendingString:numstring];
+            NSString *ImageFilehead =  [FilePrefix stringByAppendingString:numstring];
             [_kemoImageMaker SalectSaveKemoviewImageFile:MovieFormat
                                               filePrefix:ImageFilehead];
         }else if(icount % 20 != 0){
@@ -127,6 +129,7 @@
 }
 
 -(void) SaveQuiltMovieRotation:(NSInteger) MovieFormat
+                    filePrefix:(NSString *) FilePrefix
                       kemoview:(struct kemoviewer_type *) kemo_sgl;
 {
     NSInteger ied_deg = 360/self.RotationIncrement;
@@ -135,7 +138,8 @@
     [_metalViewController refreshKemoViewTripleBuffersForRotation:kemo_sgl];
 
     if (MovieFormat == SAVE_QT_MOVIE){
-        if([_KemoviewQTMaker OpenQuiltQTMovieFile:RotateImageFilenameNoStep
+        NSString *FileName = [FilePrefix stringByAppendingPathExtension:@"mov"];
+        if([_KemoviewQTMaker OpenQuiltQTMovieFile:FileName
                                          kemoview:kemo_sgl] != 0) return;
     }
     
@@ -158,7 +162,7 @@
                                              kemoview:kemo_sgl];
         } else if (MovieFormat != 0) {
             NSString *numstring = [NSString stringWithFormat:@".%ld",icount];
-            NSString *ImageFilehead =  [RotateImageFilehead stringByAppendingString:numstring];
+            NSString *ImageFilehead =  [FilePrefix stringByAppendingString:numstring];
             [_kemoImageMaker SalectSaveKemoQuiltImageFile:MovieFormat
                                                filePrefix:ImageFilehead
                                                    degree:int_degree
@@ -242,13 +246,17 @@
                  kemoview:kemo_sgl];
 }
 
--(void) SaveQTmovieEvolution:(NSInteger) MovieFormat
+-(void) SaveQTmovieEvolution:(NSInteger)  MovieFormat
+                  filePrefix:(NSString *) FilePrefix
                     kemoview:(struct kemoviewer_type *) kemo_sgl;
 {
     int istep_current = kemo_sgl->istep_evo;
     NSInteger iframe;
     
-    if(MovieFormat == SAVE_QT_MOVIE) [_KemoviewQTMaker OpenQTMovieFile:EvolutionImageFilename];
+    if(MovieFormat == SAVE_QT_MOVIE){
+        NSString *Filename = [FilePrefix stringByAppendingPathExtension:@"mov"];
+        [_KemoviewQTMaker OpenQTMovieFile:Filename];
+    };
     
     kemoview_set_view_integer(ISET_DRAW_MODE, FULL_DRAW, kemo_sgl);
     kemoview_set_view_integer(ISET_ROTATE_INCREMENT, IZERO, kemo_sgl);
@@ -269,9 +277,9 @@
                 CMTime frameTime = CMTimeMake((int64_t)iframe, (int) self.FramePerSecond);
                 [_KemoviewQTMaker AddKemoviewImageToMovie:frameTime
                                                  kemoview:kemo_sgl];
-            } else if (MovieFormat != 0) {
+            } else if (MovieFormat != NO_SAVE_FILE) {
                 NSString *numstring = [NSString stringWithFormat:@".%ld",self.CurrentStep];
-                NSString *ImageFilehead =  [EvolutionImageFilehead stringByAppendingString:numstring];
+                NSString *ImageFilehead =  [FilePrefix stringByAppendingString:numstring];
                 [_kemoImageMaker SalectSaveKemoviewImageFile:MovieFormat
                                                   filePrefix:ImageFilehead];
             }else if(self.CurrentStep % 20 != 0){
@@ -291,13 +299,15 @@
 }
 
 -(void) SaveQuiltMovieEvolution:(NSInteger) MovieFormat
+                     filePrefix:(NSString *) FilePrefix
                        kemoview:(struct kemoviewer_type *) kemo_sgl;
 {
     NSInteger iframe;
     int istep_current = kemo_sgl->istep_evo;
     
-    if (MovieFormat == SAVE_QT_MOVIE){
-        if([_KemoviewQTMaker OpenQuiltQTMovieFile:EvolutionImageFilename
+    if(MovieFormat == SAVE_QT_MOVIE){
+        NSString *Filename = [FilePrefix stringByAppendingPathExtension:@"mov"];
+        if([_KemoviewQTMaker OpenQuiltQTMovieFile:Filename
                                          kemoview:kemo_sgl] != 0) return;
     }
     
@@ -322,9 +332,9 @@
                                                    degree:IZERO
                                                      axis:IONE
                                                  kemoview:kemo_sgl];
-             }else if(MovieFormat != 0) {
+             }else if(MovieFormat != NO_SAVE_FILE){
                 NSString *numstring = [NSString stringWithFormat:@".%ld",self.CurrentStep];
-                NSString *ImageFilehead =  [EvolutionImageFilehead stringByAppendingString:numstring];
+                NSString *ImageFilehead =  [FilePrefix stringByAppendingString:numstring];
                 [_kemoImageMaker SalectSaveKemoQuiltImageFile:MovieFormat
                                                    filePrefix:ImageFilehead
                                                        degree:IZERO
@@ -379,13 +389,16 @@
 - (IBAction)ShowEvolutionMovie:(id)sender;
 {
     NSInteger CurrentMovieFormat = NO_SAVE_FILE;
+	NSString *EmptyPrefix = [[NSString alloc] initWithUTF8String:" "];
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
     
     if(kemoview_get_quilt_nums(kemo_sgl, ISET_QUILT_MODE) == 1){
         [self SaveQuiltMovieEvolution:CurrentMovieFormat
+                           filePrefix:EmptyPrefix
                              kemoview:kemo_sgl];
     }else{
         [self SaveQTmovieEvolution:CurrentMovieFormat
+                        filePrefix:EmptyPrefix
                           kemoview:kemo_sgl];
     }
 }
@@ -396,24 +409,23 @@
 {
     NSUserDefaults* defaults = [_movie_defaults_controller defaults];
 
-    NSString *RotateImageFileext = [RotateImageFilename pathExtension];
-    RotateImageFilehead = [RotateImageFilename stringByDeletingPathExtension];
+    NSString *RotateImageFileext =  [RotateImageFilename pathExtension];
+    NSString *RotateImageFilehead = [RotateImageFilename stringByDeletingPathExtension];
     
     NSInteger CurrentMovieFormat = [_kemoImageMaker SetImageFileFormatID:RotateImageFileext];
     
     if(CurrentMovieFormat == SAVE_UNDEFINED){
-        CurrentMovieFormat = [[defaults stringForKey:@"MovieFormatID"] intValue];
-    }
-    if(CurrentMovieFormat == SAVE_QT_MOVIE){
-        RotateImageFilenameNoStep = [RotateImageFilehead stringByAppendingPathExtension:@"mov"];
+        CurrentMovieFormat = kemoview_get_view_integer(kemo_sgl, MOVIE_FORMAT_FLAG);
     }
     
     kemoview_set_view_integer(ISET_DRAW_MODE, MOVIE_DRAW, kemo_sgl);
     if(kemoview_get_quilt_nums(kemo_sgl, ISET_QUILT_MODE) == 1){
         [self SaveQuiltMovieRotation:CurrentMovieFormat
+                          filePrefix:RotateImageFilehead
                             kemoview:kemo_sgl];
     }else{
         [self SaveQTMovieRotation:CurrentMovieFormat
+                       filePrefix:RotateImageFilehead
                          kemoview:kemo_sgl];
     }
 }
@@ -423,22 +435,21 @@
 
 {
     NSUserDefaults* defaults = [_movie_defaults_controller defaults];
-    NSString * EvolutionImageFileext =   [EvolutionMovieFilename pathExtension];
-    EvolutionImageFilehead = [EvolutionMovieFilename stringByDeletingPathExtension];
+    NSString * EvolutionImageFileext =  [EvolutionMovieFilename pathExtension];
+    NSString * EvolutionImageFilehead = [EvolutionMovieFilename stringByDeletingPathExtension];
     NSInteger CurrentMovieFormat = [_kemoImageMaker SetImageFileFormatID:EvolutionImageFileext];
     
     if(CurrentMovieFormat == SAVE_UNDEFINED){
-        CurrentMovieFormat = [[defaults stringForKey:@"MovieFormatID"] intValue];
-    }
-    if(CurrentMovieFormat == SAVE_QT_MOVIE){
-        EvolutionImageFilename = [EvolutionImageFilehead stringByAppendingPathExtension:@"mov"];
-    }
+        CurrentMovieFormat = kemoview_get_view_integer(kemo_sgl, MOVIE_FORMAT_FLAG);
+    };
 
     if(kemoview_get_quilt_nums(kemo_sgl, ISET_QUILT_MODE) == 1){
         [self SaveQuiltMovieEvolution:CurrentMovieFormat
+                           filePrefix:EvolutionImageFilehead
                              kemoview:kemo_sgl];
     }else{
         [self SaveQTmovieEvolution:CurrentMovieFormat
+                        filePrefix:EvolutionImageFilehead
                           kemoview:kemo_sgl];
     }
     return;
