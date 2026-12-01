@@ -132,6 +132,11 @@ void kemoview_add_quilt_img(int istep_quilt, struct kemoviewer_type *kemo_sgl,
     return;
 };
 
+
+int kemoview_compare_strings(const char *string1, const char *string2){
+    return cmp_no_case_c(string1, string2);
+};
+
 int kemoview_set_data_format_flag(struct kv_string *filename,
                                   struct kv_string *stripped_prefix,
                                   struct kv_string *stripped_ext){

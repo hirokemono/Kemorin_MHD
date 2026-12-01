@@ -23,6 +23,7 @@
 #include "write_gl_window_to_file.h"
 #include "set_kemoviewer_ucd_data.h"
 #include "draw_colorbar_gl.h"
+#include "skip_comment_c.h"
 
 #ifdef PNG_OUTPUT
     #include "set_psf_texture_by_png.h"
@@ -69,6 +70,7 @@ struct kemoviewer_gl_type{
 
 
 /* subroutines for IO */
+    int kemoview_compare_strings(const char *string1, const char *string2);
     int kemoview_set_data_format_flag(struct kv_string *filename,
                                       struct kv_string *stripped_prefix,
                                       struct kv_string *stripped_ext);
