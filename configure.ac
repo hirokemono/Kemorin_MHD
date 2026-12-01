@@ -123,6 +123,16 @@ AC_ARG_WITH(gtk+3,
  fi],
 [USE_gtk3='no'])
 
+AC_ARG_WITH(gtk4,
+[  --with-gtk4           Use gtk Ver.4 GUI framework
+   --without-gtk4 to disable gtk Ver.4 framework],
+[if test "$withval" != no ; then
+  USE_gtk4='yes'
+ else
+  USE_gtk4='no'
+ fi],
+[USE_gtk4='no'])
+
 AC_ARG_WITH(glfw,
 [  --with-glfw             Use GLFW GUI framework
    --without-glfw to disable GLFW framework],
@@ -152,6 +162,7 @@ AC_MSG_RESULT(with-rocm...   "${USE_rocm}")
 AC_MSG_RESULT(with-fftw3...  "${USE_fftw3}")
 AC_MSG_RESULT(with-libpng... "${USE_libpng}")
 AC_MSG_RESULT(with-gtk+3..   "${USE_gtk3}")
+AC_MSG_RESULT(with-gtk4..    "${USE_gtk4}")
 AC_MSG_RESULT(with-glfw...   "${USE_glfw}")
 AC_MSG_RESULT(with-ffmpeg... "${USE_ffmpeg}")
 
@@ -533,13 +544,16 @@ CXX=""
 PKGFLAGS_GTK3=""
 GTK3_CFLAGS=""
 GTK3_LIBS=""
+PKGFLAGS_GTK4=""
+GTK4_CFLAGS=""
+GTK4_LIBS=""
 if test -n "${GLFW_LIBS}"
 then
 #
 # Check GTK+3
     if test ${USE_gtk3} = "yes"
     then
-        PKG_CHECK_MODULES([GTK3], gtk+-3.0, have_gtk3=yes, AC_MSG_ERROR(Cannot find GTK+ 3.0))
+        PKG_CHECK_MODULES([GTK3], gtk+-3.0, have_gtk3=yes, AC_MSG_ERROR(Cannot find GTK+ 3.x))
         echo "have_gtk3=$have_gtk3"
     fi
     
@@ -549,11 +563,30 @@ then
     else
         PKGFLAGS_GTK3=""
     fi
+
+#
+# Check GTK4
+    if test ${USE_gtk4} = "yes"
+    then
+        PKG_CHECK_MODULES([GTK4], gtk-4.0, have_gtk4=yes, AC_MSG_ERROR(Cannot find GTK 4.x))
+        echo "have_gtk4=$have_gtk4"
+    fi
+    
+    if test ${have_gtk4} = "yes"
+    then
+        PKGFLAGS_GTK4="gtk-4.0"
+    else
+        PKGFLAGS_GTK4=""
+    fi
 fi
 
 AC_SUBST(PKGFLAGS_GTK3)
 AC_SUBST(GTK3_CFLAGS)
 AC_SUBST(GTK3_LIBS)
+
+AC_SUBST(PKGFLAGS_GTK4)
+AC_SUBST(GTK4_CFLAGS)
+AC_SUBST(GTK4_LIBS)
 
 # Check pgplot for Fortran compiler
 LIBS="${ZLIB_LIBS} ${PNG_LIBS} ${X_LIBS}"
@@ -641,6 +674,11 @@ if test -n "${GTK3_LIBS}"; then
         AC_MSG_RESULT(    Use GTK+ V.3...       yes)
 else
         AC_MSG_RESULT(    Use GTK+ V.3...        no)
+fi
+if test -n "${GTK4_LIBS}"; then
+        AC_MSG_RESULT(    Use GTK V.4...        yes)
+else
+        AC_MSG_RESULT(    Use GTK V.4...         no)
 fi
 if test -n "${GLFW_LIBS}"; then
         AC_MSG_RESULT(    Use GLFW...           yes)
