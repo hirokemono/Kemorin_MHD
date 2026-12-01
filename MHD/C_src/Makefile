@@ -35,7 +35,8 @@ endif
 ifdef OPENGL_LIBS
   SUBDIRS+=   \
     KEMO_GL   \
-    GLSL
+    GLSL      \
+    GLFW_wrapper
     
   GTK3_DIRS+= \
     GTK       \

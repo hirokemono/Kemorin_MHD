@@ -1,5 +1,11 @@
-
-/* view_modifier_glfw.h */
+/***********************************************************************
+ *  view_modifier_glfw.h
+ *
+ *  Updated by Hiroaki Matsui on Oct, 20, 2026
+ *  Copyright 2026 Dept. of Earth and Planetary Sciences,
+ *  Inst. of Science Tokyo. All rights reserved.
+ *
+ ************************************************************************/
 
 #ifndef VIEW_MODIFIER_GLFW_
 #define VIEW_MODIFIER_GLFW_
@@ -34,6 +40,8 @@ void glfw_callbacks_init(struct kemoviewer_type *kemo_sgl,
 void set_GLFWindowSize(int width, int height,
                        struct kemoviewer_type *kemo_sgl);
 
+void draw_triple_gl(struct kemoviewer_gl_type *kemo_gl);
+void draw_double_gl(struct kemoviewer_gl_type *kemo_gl);
 void draw_full_gl(struct kemoviewer_gl_type *kemo_gl);
 void draw_fast_gl(struct kemoviewer_gl_type *kemo_gl);
 
@@ -53,5 +61,4 @@ void sel_write_evolution_views(struct kemoviewer_gl_type *kemo_gl,
 
 struct gl_texure_image * sel_draw_GLFW_buffer_to_rgb(struct kemoviewer_gl_type *kemo_gl);
 struct gl_texure_image * sel_draw_GLFW_anaglyph_to_rgb(struct kemoviewer_gl_type *kemo_gl);
-
 #endif

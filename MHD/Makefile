@@ -170,6 +170,7 @@ endif
 ifdef OPENGL_LIBS
   C_INCLUDE += -I$(MHDDIR)/C_src/KEMO_GL
   C_INCLUDE += -I$(MHDDIR)/C_src/GLSL
+  C_INCLUDE += -I$(MHDDIR)/C_src/GLFW_wrapper
   C_INCLUDE += -I$(MHDDIR)/C_src/GTK
   C_INCLUDE += -I$(MHDDIR)/C_src/KEMO_GLUT
 
