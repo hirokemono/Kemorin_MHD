@@ -9,6 +9,13 @@
 #include "kemoviewer_gl.h"
 
 /*  OpenGL routines */
+void kemoview_set_debug_flag(int iflag, struct kemoviewer_gl_type *kemo_gl){
+    kemo_gl->iflag_debug_kemoview = iflag;
+    return;
+};
+int kemoview_debug_flag(struct kemoviewer_gl_type *kemo_gl){return kemo_gl->iflag_debug_kemoview;};
+
+
 struct kemoviewer_gl_type * kemoview_allocate_gl_pointers(struct kemoviewer_type *kemoviewer){
     struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) malloc(sizeof(struct kemoviewer_gl_type));
     if(kemo_gl == NULL){

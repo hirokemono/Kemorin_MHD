@@ -35,6 +35,8 @@ extern "C" {
 #endif
 
 struct kemoviewer_gl_type{
+    int iflag_debug_kemoview;
+    
     struct kemoview_shaders   *kemo_shaders;
     struct kemoview_VAOs      *kemo_VAOs;
     struct VAO_ids            *menu_VAO;
@@ -43,6 +45,10 @@ struct kemoviewer_gl_type{
 };
 
 /*  OopenGL routines */
+    void kemoview_set_debug_flag(int iflag, struct kemoviewer_gl_type *kemo_gl);
+    int kemoview_debug_flag(struct kemoviewer_gl_type *kemo_gl);
+    
+
     struct kemoviewer_gl_type * kemoview_allocate_gl_pointers(struct kemoviewer_type *kemoviewer);
     void kemoview_deallocate_gl_pointers(struct kemoviewer_gl_type *kemo_gl);
 
