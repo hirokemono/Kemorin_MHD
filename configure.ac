@@ -568,7 +568,7 @@ then
 # Check GTK4
     if test ${USE_gtk4} = "yes"
     then
-        PKG_CHECK_MODULES([GTK4], gtk-4.0, have_gtk4=yes, AC_MSG_ERROR(Cannot find GTK 4.x))
+        PKG_CHECK_MODULES([GTK4], gtk4, have_gtk4=yes, AC_MSG_ERROR(Cannot find GTK 4.x))
         echo "have_gtk4=$have_gtk4"
     fi
     

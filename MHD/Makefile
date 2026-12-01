@@ -233,6 +233,8 @@ depends:
 		C_INCLUDE="$(C_INCLUDE)" \
 		ROCM_LIBS="$(ROCM_LIBS)" \
 		GTK3_CFLAGS="$(GTK3_CFLAGS)" \
+		GTK4_CFLAGS="$(GTK4_CFLAGS)" \
+		GLFW_CFLAGS="$(GLFW_CFLAGS)" \
 		GLFW_CFLAGS="$(GLFW_CFLAGS)" \
 		FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
 		OPENGL_LIBS="$(OPENGL_LIBS)"  \
@@ -255,6 +257,7 @@ makemake:
 		OPTFLAGS_GL='$(OPTFLAGS_GL)' \
 		C_INCLUDE='$(C_INCLUDE)' \
 		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS="$(GTK4_CFLAGS)" \
 		GLFW_CFLAGS="$(GLFW_CFLAGS)" \
 		FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
 		OPENGL_LIBS='$(OPENGL_LIBS)'  \
@@ -465,11 +468,6 @@ makeheaders:
 	@echo 'OPENGL_LIBS = $(OPENGL_LIBRARIES)' >> $(MAKENAME)
 	@echo 'OPTFLAGS_GL = $(OPTFLAGS_GL)' >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
-	@echo '# GTK settings' >> $(MAKENAME)
-	@echo '#' >> $(MAKENAME)
-	@echo 'GTK3_CFLAGS =  $(GTK3_CFLAGS) $(X_CFLAGS)' >> $(MAKENAME)
-	@echo 'GTK3_LIBS =    $(GTK3_LIBS) $(X_LIBS)'     >> $(MAKENAME)
-	@echo '#' >> $(MAKENAME)
 	@echo '# GLFW settings' >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
 	@echo 'GLFW_CFLAGS =  $(GLFW_CFLAGS)'         >> $(MAKENAME)
@@ -479,6 +477,16 @@ makeheaders:
 	@echo '#' >> $(MAKENAME)
 	@echo 'FFMPEG_CFLAGS =  $(FFMPEG_CFLAGS)'         >> $(MAKENAME)
 	@echo 'FFMPEG_LIBS =    $(FFMPEG_LIBS)'           >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@echo '# GTK+ V.3  settings' >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@echo 'GTK3_CFLAGS =  $(GTK3_CFLAGS) $(X_CFLAGS)' >> $(MAKENAME)
+	@echo 'GTK3_LIBS =    $(GTK3_LIBS) $(X_LIBS)'     >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@echo '# GTK V.4  settings' >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@echo 'GTK4_CFLAGS =  $(GTK3_CFLAGS) $(X_CFLAGS)' >> $(MAKENAME)
+	@echo 'GTK4_LIBS =    $(GTK3_LIBS) $(X_LIBS)'     >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
 	@echo '# -----------------------------------------------------------' >> $(MAKENAME)
 	@echo '# Directory lists' >> $(MAKENAME)

@@ -162,7 +162,7 @@ PGPLOT_LIBS=
 #
 #   GTK+ settings (Requirement: OpenGL, libpng)
 #
-PKGFLAGS_GTK=
+PKGFLAGS_GTK3=
 GTK3_CFLAGS=
 GTK3_LIBS=
 #

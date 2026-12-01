@@ -124,12 +124,6 @@ OPENGL_LIBS= @GL_LIBS@
 #
 PGPLOT_LIBS= @PGPLOT_LIBS@
 #
-#   GTK+ settings (Requirement: OpenGL, libpng)
-#
-PKGFLAGS_GTK= @PKGFLAGS_GTK@
-GTK3_CFLAGS=  @GTK3_CFLAGS@
-GTK3_LIBS=    @GTK3_LIBS@
-#
 #   GLFW settings (Requirement: OpenGL, libpng)
 #
 PKGFLAGS_GLFW= @PKGFLAGS_GLFW@
@@ -141,6 +135,18 @@ GLFW_LIBS=     @GLFW_LIBS@
 PKGFLAGS_FFMPEG= "@PKGFLAGS_FFMPEG@"
 FFMPEG_CFLAGS=    @FFMPEG_CFLAGS@
 FFMPEG_LIBS=      @FFMPEG_LIBS@
+#
+#   GTK+ Ver.3 settings (Requirement: OpenGL, libpng)
+#
+PKGFLAGS_GTK3= @PKGFLAGS_GTK3@
+GTK3_CFLAGS=   @GTK3_CFLAGS@
+GTK3_LIBS=     @GTK3_LIBS@
+#
+#   GTK Ver.4  settings (Requirement: OpenGL, libpng)
+#
+PKGFLAGS_GTK4= @PKGFLAGS_GTK4@
+GTK4_CFLAGS=   @GTK4_CFLAGS@
+GTK4_LIBS=     @GTK4_LIBS@
 #
 #  --- Please do not chenge the following ---
 #
@@ -210,6 +216,8 @@ OPENGL_LIBS="$(OPENGL_LIBS)"       \
 PGPLOT_LIBS="$(PGPLOT_LIBS)"       \
 GTK3_CFLAGS="$(GTK3_CFLAGS)"       \
 GTK3_LIBS="$(GTK3_LIBS)"           \
+GTK4_CFLAGS="$(GTK4_CFLAGS)"       \
+GTK4_LIBS="$(GTK4_LIBS)"           \
 GLFW_CFLAGS="$(GLFW_CFLAGS)"       \
 GLFW_LIBS="$(GLFW_LIBS)"           \
 FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)"   \

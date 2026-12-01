@@ -14552,12 +14552,12 @@ if test -n "$PKG_CONFIG"; then
         pkg_cv_GTK4_CFLAGS="$GTK4_CFLAGS"
     else
         if test -n "$PKG_CONFIG" && \
-    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"gtk-4.0\""; } >&5
-  ($PKG_CONFIG --exists --print-errors "gtk-4.0") 2>&5
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"gtk4\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "gtk4") 2>&5
   ac_status=$?
   printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
   test $ac_status = 0; }; then
-  pkg_cv_GTK4_CFLAGS=`$PKG_CONFIG --cflags "gtk-4.0" 2>/dev/null`
+  pkg_cv_GTK4_CFLAGS=`$PKG_CONFIG --cflags "gtk4" 2>/dev/null`
 else
   pkg_failed=yes
 fi
@@ -14570,12 +14570,12 @@ if test -n "$PKG_CONFIG"; then
         pkg_cv_GTK4_LIBS="$GTK4_LIBS"
     else
         if test -n "$PKG_CONFIG" && \
-    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"gtk-4.0\""; } >&5
-  ($PKG_CONFIG --exists --print-errors "gtk-4.0") 2>&5
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"gtk4\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "gtk4") 2>&5
   ac_status=$?
   printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
   test $ac_status = 0; }; then
-  pkg_cv_GTK4_LIBS=`$PKG_CONFIG --libs "gtk-4.0" 2>/dev/null`
+  pkg_cv_GTK4_LIBS=`$PKG_CONFIG --libs "gtk4" 2>/dev/null`
 else
   pkg_failed=yes
 fi
@@ -14594,9 +14594,9 @@ else
         _pkg_short_errors_supported=no
 fi
         if test $_pkg_short_errors_supported = yes; then
-	        GTK4_PKG_ERRORS=`$PKG_CONFIG --short-errors --errors-to-stdout --print-errors "gtk-4.0"`
+	        GTK4_PKG_ERRORS=`$PKG_CONFIG --short-errors --errors-to-stdout --print-errors "gtk4"`
         else
-	        GTK4_PKG_ERRORS=`$PKG_CONFIG --errors-to-stdout --print-errors "gtk-4.0"`
+	        GTK4_PKG_ERRORS=`$PKG_CONFIG --errors-to-stdout --print-errors "gtk4"`
         fi
 	# Put the nasty error message in config.log where it belongs
 	echo "$GTK4_PKG_ERRORS" >&5
