@@ -165,9 +165,9 @@ AC_PROG_FC
 
 if test -z ${FC}
 then
-	FC=${F77}
+    FC=${F77}
 else
-	F77=${FC}
+    F77=${FC}
 fi
 
 SSE_FLAG=
@@ -253,9 +253,9 @@ AC_SUBST(XL_FORTRAN)
 
 if test -z ${AR}
 then
-	ar_bin="ar"
+    ar_bin="ar"
 else
-	ar_bin="${AR}"
+    ar_bin="${AR}"
 fi
 AC_SUBST(ar_bin)
 
@@ -332,8 +332,8 @@ AC_SUBST(SHAREDLIB_FLAG)
 if test -n "${MPIRUN}"; then
     AC_MSG_RESULT(Defined MPIRUN..."${MPIRUN}")
 else
-	AC_MSG_RESULT(MPIRUN is not defined)
-	MPIRUN="mpirun"
+    AC_MSG_RESULT(MPIRUN is not defined)
+    MPIRUN="mpirun"
     AC_SUBST(MPIRUN)
 fi
 
@@ -367,8 +367,8 @@ AC_PROG_EGREP
 AC_CHECK_HEADERS([stdlib.h string.h])
 
 # Checks for typedefs, structures, and compiler characteristics.
-	AC_HEADER_STDBOOL
-	AC_C_CONST
+    AC_HEADER_STDBOOL
+    AC_C_CONST
 
 # Checks for library functions.
 AC_FUNC_MALLOC
@@ -377,8 +377,8 @@ AC_CHECK_FUNCS([floor memset sqrt strrchr strtol])
 # FFTW3 check
 if test ${USE_fftw3} = "yes"
 then
-	PKG_CHECK_MODULES([FFTW3], fftw3, have_fftw3=yes, AC_MSG_ERROR(Cannot find FFTW 3.x))
-	echo "have_fftw3=$have_fftw3"
+    PKG_CHECK_MODULES([FFTW3], fftw3, have_fftw3=yes, AC_MSG_ERROR(Cannot find FFTW 3.x))
+    echo "have_fftw3=$have_fftw3"
 fi
 if test ${have_fftw3} = "yes"
 then
@@ -388,95 +388,95 @@ then
     AC_SUBST(FFTW3_LIBS)
 
     if test -n "${OPENMP_CFLAGS}"; then
-		CFLAGS_TMP="${CFLAGS}"
-		LDLAGS_TMP="${LDFLAGS}"
-		CFLAGS="${OPENMP_CFLAGS} ${CFLAGS}"
-		LDFLAGS="${FFTW3_LIBS}"
-		AC_MSG_RESULT(CFLAGS_TMP... "${CFLAGS_TMP}")
-		AC_MSG_RESULT(CFLAGS... "${CFLAGS}")
-		AC_MSG_RESULT(LDFLAGS... "${LDFLAGS}")
-		
-		AC_SUBST(CFLAGS)
-		AC_SUBST(LDFLAGS)
-		AC_CHECK_LIB(fftw3_omp, fftw_init_threads, have_fftw3_omp=yes, AC_MSG_RESULT(FFTW 3.x does not support OopenMP))
-		LDFLAGS="${LDLAGS_TMP}"
-		CFLAGS_TMP="${CFLAGS_TMP}"
-		AC_SUBST(CFLAGS)
-		AC_SUBST(LDFLAGS)
+        CFLAGS_TMP="${CFLAGS}"
+        LDLAGS_TMP="${LDFLAGS}"
+        CFLAGS="${OPENMP_CFLAGS} ${CFLAGS}"
+        LDFLAGS="${FFTW3_LIBS}"
+        AC_MSG_RESULT(CFLAGS_TMP... "${CFLAGS_TMP}")
+        AC_MSG_RESULT(CFLAGS... "${CFLAGS}")
+        AC_MSG_RESULT(LDFLAGS... "${LDFLAGS}")
+        
+        AC_SUBST(CFLAGS)
+        AC_SUBST(LDFLAGS)
+        AC_CHECK_LIB(fftw3_omp, fftw_init_threads, have_fftw3_omp=yes, AC_MSG_RESULT(FFTW 3.x does not support OopenMP))
+        LDFLAGS="${LDLAGS_TMP}"
+        CFLAGS_TMP="${CFLAGS_TMP}"
+        AC_SUBST(CFLAGS)
+        AC_SUBST(LDFLAGS)
     fi
 fi
 if test ${have_fftw3_omp} = "yes"
 then
-	FFTW3_OMP_LIBS="-lfftw3_omp"
-	AC_SUBST(FFTW3_OMP_LIBS)
+    FFTW3_OMP_LIBS="-lfftw3_omp"
+    AC_SUBST(FFTW3_OMP_LIBS)
 fi
 
 # Check zlib
 if test ${with_zlib} != "no"
 then
-#	PKG_CHECK_MODULES([ZLIB], zlib, have_zlib=yes, AC_MSG_ERROR(Cannot find zlib))
-	echo "have_zlib=$have_zlib"
-	if test ${have_zlib} = "yes"
-	then
-		PKGFLAGS_ZLIB="z"
-	else
-		AX_CHECK_ZLIB
-		if test -n "${LIBS}"
-		then
-			ZLIB_CFLAGS="${CPPFLAGS}"
-			ZLIB_LIBS="${LDFLAGS} ${LIBS}"
-		fi
-	fi
-	AC_SUBST(PKGFLAGS_ZLIB)
-	AC_SUBST(ZLIB_CFLAGS)
-	AC_SUBST(ZLIB_LIBS)
+#    PKG_CHECK_MODULES([ZLIB], zlib, have_zlib=yes, AC_MSG_ERROR(Cannot find zlib))
+    echo "have_zlib=$have_zlib"
+    if test ${have_zlib} = "yes"
+    then
+        PKGFLAGS_ZLIB="z"
+    else
+        AX_CHECK_ZLIB
+        if test -n "${LIBS}"
+        then
+            ZLIB_CFLAGS="${CPPFLAGS}"
+            ZLIB_LIBS="${LDFLAGS} ${LIBS}"
+        fi
+    fi
+    AC_SUBST(PKGFLAGS_ZLIB)
+    AC_SUBST(ZLIB_CFLAGS)
+    AC_SUBST(ZLIB_LIBS)
 fi
 
 # Check libpng
 if test ${USE_libpng} = "yes"
 then
-	PKG_CHECK_MODULES([PNG], libpng, have_libpng=yes, AC_MSG_ERROR(Cannot find libpng))
-	echo "have_libpng=$have_libpng"
+    PKG_CHECK_MODULES([PNG], libpng, have_libpng=yes, AC_MSG_ERROR(Cannot find libpng))
+    echo "have_libpng=$have_libpng"
 fi
 if test ${have_libpng} = "yes"
 then
-	PKGFLAGS_PNG="png"
+    PKGFLAGS_PNG="png"
 else
-	PKGFLAGS_PNG=""
-	PNG_CFLAGS=""
-	PNG_LIBS=""
+    PKGFLAGS_PNG=""
+    PNG_CFLAGS=""
+    PNG_LIBS=""
 fi
 AC_SUBST(PKGFLAGS_PNG)
 AC_SUBST(PNG_CFLAGS)
 AC_SUBST(PNG_LIBS)
 
 # Checks for Xwindow
-	AC_PATH_X
-	AC_PATH_XTRA
-	X_LIBS="${X_LIBS} -lX11"
-	AC_SUBST(X_LIBS)
-	AC_SUBST(X_CFLAGS)
+    AC_PATH_X
+    AC_PATH_XTRA
+    X_LIBS="${X_LIBS} -lX11"
+    AC_SUBST(X_LIBS)
+    AC_SUBST(X_CFLAGS)
 
 # Checks for Cocoa framework
 if test -n "${COCOA_FLAG}"
 then
-	USE_gl = "yes"
-	GL_LIBS="-framework OpenGL  -framework CoreVideo  -framework IOKit -framework Cocoa"
-	GL_INC="${X_CFLAGS}"
+    USE_gl = "yes"
+    GL_LIBS="-framework OpenGL  -framework CoreVideo  -framework IOKit -framework Cocoa"
+    GL_INC="${X_CFLAGS}"
 else
 # Checks for OpenGL
-	if test ${USE_gl} = "yes"
-	then
-		PKG_CHECK_MODULES([GL], gl, have_gl=yes, AC_MSG_ERROR(Cannot find OpenGL))
-		echo "have_gl=$have_gl"
-	fi
-	
-	if test ${have_gl} = "yes"
-	then
-		PKGFLAGS_GL="OpenGL"
-	else
-		PKGFLAGS_GL=""
-	fi
+    if test ${USE_gl} = "yes"
+    then
+        PKG_CHECK_MODULES([GL], gl, have_gl=yes, AC_MSG_ERROR(Cannot find OpenGL))
+        echo "have_gl=$have_gl"
+    fi
+    
+    if test ${have_gl} = "yes"
+    then
+        PKGFLAGS_GL="OpenGL"
+    else
+        PKGFLAGS_GL=""
+    fi
 fi
 AC_SUBST(COCOA_FLAG)
 
@@ -487,24 +487,24 @@ AC_SUBST(GL_INC)
 if test -n "${GL_LIBS}"
 then
 # Check GTK+3
-	if test ${USE_gtk3} = "yes"
-	then
-		PKG_CHECK_MODULES([GTK3], gtk+-3.0, have_gtk3=yes, AC_MSG_ERROR(Cannot find GTK+ 3.0))
-		echo "have_gtk3=$have_gtk3"
-	fi
-	
-	if test ${have_gtk3} = "yes"
-	then
-		PKGFLAGS_GTK3="gtk+-3.0"
-	else
-		PKGFLAGS_GTK3=""
-	fi
+    if test ${USE_gtk3} = "yes"
+    then
+        PKG_CHECK_MODULES([GTK3], gtk+-3.0, have_gtk3=yes, AC_MSG_ERROR(Cannot find GTK+ 3.0))
+        echo "have_gtk3=$have_gtk3"
+    fi
+    
+    if test ${have_gtk3} = "yes"
+    then
+        PKGFLAGS_GTK3="gtk+-3.0"
+    else
+        PKGFLAGS_GTK3=""
+    fi
 else
-	CXX=""
-	
-	PKGFLAGS_GTK3=""
-	GTK3_CFLAGS=""
-	GTK3_LIBS=""
+    CXX=""
+    
+    PKGFLAGS_GTK3=""
+    GTK3_CFLAGS=""
+    GTK3_LIBS=""
 fi
 
 AC_SUBST(CXX)
@@ -517,21 +517,21 @@ AC_SUBST(GTK3_LIBS)
 if test -n "${GTK3_LIBS}"
 then
 # Check GLFW3
-	if test ${USE_glfw} = "yes"
-	then
-		PKG_CHECK_MODULES([GLFW], glfw3, have_glfw=yes, AC_MSG_ERROR(Cannot find GLFW))
-	fi
-	
-	if test ${have_glfw} = "yes"
-	then
-		PKGFLAGS_GLFW="glfw-3"
-	else
-		PKGFLAGS_GLFW=""
-	fi
+    if test ${USE_glfw} = "yes"
+    then
+        PKG_CHECK_MODULES([GLFW], glfw3, have_glfw=yes, AC_MSG_ERROR(Cannot find GLFW))
+    fi
+    
+    if test ${have_glfw} = "yes"
+    then
+        PKGFLAGS_GLFW="glfw-3"
+    else
+        PKGFLAGS_GLFW=""
+    fi
 else
-	PKGFLAGS_GLFW=""
-	GLFW_CFLAGS=""
-	GLFW_LIBS=""
+    PKGFLAGS_GLFW=""
+    GLFW_CFLAGS=""
+    GLFW_LIBS=""
 fi
 
 AC_SUBST(PKGFLAGS_GTK3)
@@ -546,21 +546,21 @@ AC_SUBST(GLFW_LIBS)
 if test -n "${GL_LIBS}"
 then
 # Check FFMPEG
-	if test ${USE_ffmpeg} = "yes"
-	then
-		PKG_CHECK_MODULES([FFMPEG], libavcodec libavformat libswscale, have_ffmpeg=yes, AC_MSG_ERROR(Cannot find avcodec, avformet, or swscale))
-	fi
-	
-	if test ${have_ffmpeg} = "yes"
-	then
-		PKGFLAGS_FFMPEG="libavcodec libavformat libswscale"
-	else
-		PKGFLAGS_FFMPEG=""
-	fi
+    if test ${USE_ffmpeg} = "yes"
+    then
+        PKG_CHECK_MODULES([FFMPEG], libavcodec libavformat libswscale, have_ffmpeg=yes, AC_MSG_ERROR(Cannot find avcodec, avformet, or swscale))
+    fi
+    
+    if test ${have_ffmpeg} = "yes"
+    then
+        PKGFLAGS_FFMPEG="libavcodec libavformat libswscale"
+    else
+        PKGFLAGS_FFMPEG=""
+    fi
 else
-	PKGFLAGS_FFMPEG=""
-	FFMPEG_CFLAGS=""
-	FFMPEG_LIBS=""
+    PKGFLAGS_FFMPEG=""
+    FFMPEG_CFLAGS=""
+    FFMPEG_LIBS=""
 fi
 
 AC_SUBST(PKGFLAGS_FFMPEG)
@@ -575,8 +575,8 @@ AX_CHECK_PGPLOT
 AC_SUBST(HAVE_LIBPGPLOT)
 AC_MSG_RESULT(LIBS... "${LIBS}")
 if test -n "${LIBS}"
-	then
-	PGPLOT_LIBS="${LDFLAGS} ${LIBS}"
+    then
+    PGPLOT_LIBS="${LDFLAGS} ${LIBS}"
 fi
 AC_SUBST(PGPLOT_LIBS)
 
@@ -620,11 +620,11 @@ fi
 AC_MSG_RESULT()
 if test -n "${FFTW3_LIBS}"; then
         AC_MSG_RESULT(    Use FFTW3 ...         yes)
-	if test -n "${FFTW3_OMP_LIBS}"; then
+    if test -n "${FFTW3_OMP_LIBS}"; then
         AC_MSG_RESULT(    Use FFTW3 with OpenMP ... yes)
-	else
+    else
         AC_MSG_RESULT(    Use FFTW3 with OpenMP ...  no)
-	fi
+    fi
 else
         AC_MSG_RESULT(    Use FFTW3 ...          no)
 fi

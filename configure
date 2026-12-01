@@ -7314,9 +7314,9 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 if test -z ${FC}
 then
-	FC=${F77}
+    FC=${F77}
 else
-	F77=${FC}
+    F77=${FC}
 fi
 
 SSE_FLAG=
@@ -7875,9 +7875,9 @@ esac
 
 if test -z ${AR}
 then
-	ar_bin="ar"
+    ar_bin="ar"
 else
-	ar_bin="${AR}"
+    ar_bin="${AR}"
 fi
 
 
@@ -9220,9 +9220,9 @@ if test -n "${MPIRUN}"; then
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: Defined MPIRUN...\"${MPIRUN}\"" >&5
 printf "%s\n" "Defined MPIRUN...\"${MPIRUN}\"" >&6; }
 else
-	{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: MPIRUN is not defined" >&5
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: MPIRUN is not defined" >&5
 printf "%s\n" "MPIRUN is not defined" >&6; }
-	MPIRUN="mpirun"
+    MPIRUN="mpirun"
 
 fi
 
@@ -12288,7 +12288,7 @@ fi
 
 
 # Checks for typedefs, structures, and compiler characteristics.
-	ac_fn_c_check_type "$LINENO" "_Bool" "ac_cv_type__Bool" "$ac_includes_default"
+    ac_fn_c_check_type "$LINENO" "_Bool" "ac_cv_type__Bool" "$ac_includes_default"
 if test "x$ac_cv_type__Bool" = xyes
 then :
 
@@ -12399,7 +12399,7 @@ printf "%s\n" "#define HAVE_STDBOOL_H 1" >>confdefs.h
 
 fi
 
-	{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for an ANSI C-conforming const" >&5
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for an ANSI C-conforming const" >&5
 printf %s "checking for an ANSI C-conforming const... " >&6; }
 if test ${ac_cv_c_const+y}
 then :
@@ -12675,7 +12675,7 @@ else
 printf "%s\n" "yes" >&6; }
 	have_fftw3=yes
 fi
-	echo "have_fftw3=$have_fftw3"
+    echo "have_fftw3=$have_fftw3"
 fi
 if test ${have_fftw3} = "yes"
 then
@@ -12685,20 +12685,20 @@ then
 
 
     if test -n "${OPENMP_CFLAGS}"; then
-		CFLAGS_TMP="${CFLAGS}"
-		LDLAGS_TMP="${LDFLAGS}"
-		CFLAGS="${OPENMP_CFLAGS} ${CFLAGS}"
-		LDFLAGS="${FFTW3_LIBS}"
-		{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: CFLAGS_TMP... \"${CFLAGS_TMP}\"" >&5
+        CFLAGS_TMP="${CFLAGS}"
+        LDLAGS_TMP="${LDFLAGS}"
+        CFLAGS="${OPENMP_CFLAGS} ${CFLAGS}"
+        LDFLAGS="${FFTW3_LIBS}"
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: CFLAGS_TMP... \"${CFLAGS_TMP}\"" >&5
 printf "%s\n" "CFLAGS_TMP... \"${CFLAGS_TMP}\"" >&6; }
-		{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: CFLAGS... \"${CFLAGS}\"" >&5
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: CFLAGS... \"${CFLAGS}\"" >&5
 printf "%s\n" "CFLAGS... \"${CFLAGS}\"" >&6; }
-		{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: LDFLAGS... \"${LDFLAGS}\"" >&5
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: LDFLAGS... \"${LDFLAGS}\"" >&5
 printf "%s\n" "LDFLAGS... \"${LDFLAGS}\"" >&6; }
 
 
 
-		{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for fftw_init_threads in -lfftw3_omp" >&5
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for fftw_init_threads in -lfftw3_omp" >&5
 printf %s "checking for fftw_init_threads in -lfftw3_omp... " >&6; }
 if test ${ac_cv_lib_fftw3_omp_fftw_init_threads+y}
 then :
@@ -12758,28 +12758,28 @@ printf "%s\n" "FFTW 3.x does not support OopenMP" >&6; } ;;
 esac
 fi
 
-		LDFLAGS="${LDLAGS_TMP}"
-		CFLAGS_TMP="${CFLAGS_TMP}"
+        LDFLAGS="${LDLAGS_TMP}"
+        CFLAGS_TMP="${CFLAGS_TMP}"
 
 
     fi
 fi
 if test ${have_fftw3_omp} = "yes"
 then
-	FFTW3_OMP_LIBS="-lfftw3_omp"
+    FFTW3_OMP_LIBS="-lfftw3_omp"
 
 fi
 
 # Check zlib
 if test ${with_zlib} != "no"
 then
-#	PKG_CHECK_MODULES([ZLIB], zlib, have_zlib=yes, AC_MSG_ERROR(Cannot find zlib))
-	echo "have_zlib=$have_zlib"
-	if test ${have_zlib} = "yes"
-	then
-		PKGFLAGS_ZLIB="z"
-	else
-		#
+#    PKG_CHECK_MODULES([ZLIB], zlib, have_zlib=yes, AC_MSG_ERROR(Cannot find zlib))
+    echo "have_zlib=$have_zlib"
+    if test ${have_zlib} = "yes"
+    then
+        PKGFLAGS_ZLIB="z"
+    else
+        #
 # Handle user hints
 #
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking if zlib is wanted" >&5
@@ -12999,12 +12999,12 @@ printf "%s\n" "failed" >&6; }
 fi
 
 
-		if test -n "${LIBS}"
-		then
-			ZLIB_CFLAGS="${CPPFLAGS}"
-			ZLIB_LIBS="${LDFLAGS} ${LIBS}"
-		fi
-	fi
+        if test -n "${LIBS}"
+        then
+            ZLIB_CFLAGS="${CPPFLAGS}"
+            ZLIB_LIBS="${LDFLAGS} ${LIBS}"
+        fi
+    fi
 
 
 
@@ -13082,22 +13082,22 @@ else
 printf "%s\n" "yes" >&6; }
 	have_libpng=yes
 fi
-	echo "have_libpng=$have_libpng"
+    echo "have_libpng=$have_libpng"
 fi
 if test ${have_libpng} = "yes"
 then
-	PKGFLAGS_PNG="png"
+    PKGFLAGS_PNG="png"
 else
-	PKGFLAGS_PNG=""
-	PNG_CFLAGS=""
-	PNG_LIBS=""
+    PKGFLAGS_PNG=""
+    PNG_CFLAGS=""
+    PNG_LIBS=""
 fi
 
 
 
 
 # Checks for Xwindow
-	ac_ext=c
+    ac_ext=c
 ac_cpp='$CPP $CPPFLAGS'
 ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
 ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
@@ -13484,7 +13484,7 @@ else
 printf "%s\n" "libraries $x_libraries, headers $x_includes" >&6; }
 fi
 
-	if test "$no_x" = yes; then
+    if test "$no_x" = yes; then
   # Not all programs may use this symbol, but it does not hurt to define it.
 
 printf "%s\n" "#define X_DISPLAY_MISSING 1" >>confdefs.h
@@ -14139,20 +14139,20 @@ fi
 
 fi
 
-	X_LIBS="${X_LIBS} -lX11"
+    X_LIBS="${X_LIBS} -lX11"
 
 
 
 # Checks for Cocoa framework
 if test -n "${COCOA_FLAG}"
 then
-	USE_gl = "yes"
-	GL_LIBS="-framework OpenGL  -framework CoreVideo  -framework IOKit -framework Cocoa"
-	GL_INC="${X_CFLAGS}"
+    USE_gl = "yes"
+    GL_LIBS="-framework OpenGL  -framework CoreVideo  -framework IOKit -framework Cocoa"
+    GL_INC="${X_CFLAGS}"
 else
 # Checks for OpenGL
-	if test ${USE_gl} = "yes"
-	then
+    if test ${USE_gl} = "yes"
+    then
 
 pkg_failed=no
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for GL" >&5
@@ -14222,15 +14222,15 @@ else
 printf "%s\n" "yes" >&6; }
 	have_gl=yes
 fi
-		echo "have_gl=$have_gl"
-	fi
+        echo "have_gl=$have_gl"
+    fi
 
-	if test ${have_gl} = "yes"
-	then
-		PKGFLAGS_GL="OpenGL"
-	else
-		PKGFLAGS_GL=""
-	fi
+    if test ${have_gl} = "yes"
+    then
+        PKGFLAGS_GL="OpenGL"
+    else
+        PKGFLAGS_GL=""
+    fi
 fi
 
 
@@ -14241,8 +14241,8 @@ fi
 if test -n "${GL_LIBS}"
 then
 # Check GTK+3
-	if test ${USE_gtk3} = "yes"
-	then
+    if test ${USE_gtk3} = "yes"
+    then
 
 pkg_failed=no
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for GTK3" >&5
@@ -14312,21 +14312,21 @@ else
 printf "%s\n" "yes" >&6; }
 	have_gtk3=yes
 fi
-		echo "have_gtk3=$have_gtk3"
-	fi
+        echo "have_gtk3=$have_gtk3"
+    fi
 
-	if test ${have_gtk3} = "yes"
-	then
-		PKGFLAGS_GTK3="gtk+-3.0"
-	else
-		PKGFLAGS_GTK3=""
-	fi
+    if test ${have_gtk3} = "yes"
+    then
+        PKGFLAGS_GTK3="gtk+-3.0"
+    else
+        PKGFLAGS_GTK3=""
+    fi
 else
-	CXX=""
+    CXX=""
 
-	PKGFLAGS_GTK3=""
-	GTK3_CFLAGS=""
-	GTK3_LIBS=""
+    PKGFLAGS_GTK3=""
+    GTK3_CFLAGS=""
+    GTK3_LIBS=""
 fi
 
 
@@ -14339,8 +14339,8 @@ fi
 if test -n "${GTK3_LIBS}"
 then
 # Check GLFW3
-	if test ${USE_glfw} = "yes"
-	then
+    if test ${USE_glfw} = "yes"
+    then
 
 pkg_failed=no
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for GLFW" >&5
@@ -14410,18 +14410,18 @@ else
 printf "%s\n" "yes" >&6; }
 	have_glfw=yes
 fi
-	fi
+    fi
 
-	if test ${have_glfw} = "yes"
-	then
-		PKGFLAGS_GLFW="glfw-3"
-	else
-		PKGFLAGS_GLFW=""
-	fi
+    if test ${have_glfw} = "yes"
+    then
+        PKGFLAGS_GLFW="glfw-3"
+    else
+        PKGFLAGS_GLFW=""
+    fi
 else
-	PKGFLAGS_GLFW=""
-	GLFW_CFLAGS=""
-	GLFW_LIBS=""
+    PKGFLAGS_GLFW=""
+    GLFW_CFLAGS=""
+    GLFW_LIBS=""
 fi
 
 
@@ -14436,8 +14436,8 @@ fi
 if test -n "${GL_LIBS}"
 then
 # Check FFMPEG
-	if test ${USE_ffmpeg} = "yes"
-	then
+    if test ${USE_ffmpeg} = "yes"
+    then
 
 pkg_failed=no
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for FFMPEG" >&5
@@ -14507,18 +14507,18 @@ else
 printf "%s\n" "yes" >&6; }
 	have_ffmpeg=yes
 fi
-	fi
+    fi
 
-	if test ${have_ffmpeg} = "yes"
-	then
-		PKGFLAGS_FFMPEG="libavcodec libavformat libswscale"
-	else
-		PKGFLAGS_FFMPEG=""
-	fi
+    if test ${have_ffmpeg} = "yes"
+    then
+        PKGFLAGS_FFMPEG="libavcodec libavformat libswscale"
+    else
+        PKGFLAGS_FFMPEG=""
+    fi
 else
-	PKGFLAGS_FFMPEG=""
-	FFMPEG_CFLAGS=""
-	FFMPEG_LIBS=""
+    PKGFLAGS_FFMPEG=""
+    FFMPEG_CFLAGS=""
+    FFMPEG_LIBS=""
 fi
 
 
@@ -14693,8 +14693,8 @@ fi
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: LIBS... \"${LIBS}\"" >&5
 printf "%s\n" "LIBS... \"${LIBS}\"" >&6; }
 if test -n "${LIBS}"
-	then
-	PGPLOT_LIBS="${LDFLAGS} ${LIBS}"
+    then
+    PGPLOT_LIBS="${LDFLAGS} ${LIBS}"
 fi
 
 
@@ -14760,13 +14760,13 @@ printf "%s\n" "" >&6; }
 if test -n "${FFTW3_LIBS}"; then
         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: Use FFTW3 ...         yes" >&5
 printf "%s\n" "Use FFTW3 ...         yes" >&6; }
-	if test -n "${FFTW3_OMP_LIBS}"; then
+    if test -n "${FFTW3_OMP_LIBS}"; then
         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: Use FFTW3 with OpenMP ... yes" >&5
 printf "%s\n" "Use FFTW3 with OpenMP ... yes" >&6; }
-	else
+    else
         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: Use FFTW3 with OpenMP ...  no" >&5
 printf "%s\n" "Use FFTW3 with OpenMP ...  no" >&6; }
-	fi
+    fi
 else
         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: Use FFTW3 ...          no" >&5
 printf "%s\n" "Use FFTW3 ...          no" >&6; }
