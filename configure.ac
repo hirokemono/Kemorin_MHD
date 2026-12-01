@@ -484,8 +484,58 @@ AC_SUBST(PKGFLAGS_GL)
 AC_SUBST(GL_LIBS)
 AC_SUBST(GL_INC)
 
+PKGFLAGS_GLFW=""
+GLFW_CFLAGS=""
+GLFW_LIBS=""
+PKGFLAGS_FFMPEG=""
+FFMPEG_CFLAGS=""
+FFMPEG_LIBS=""
+#
+AC_SUBST(CXX)
+AC_SUBST(CXXFLAGS)
 if test -n "${GL_LIBS}"
 then
+#
+# Check GLFW3
+    if test ${USE_glfw} = "yes"
+    then
+        PKG_CHECK_MODULES([GLFW], glfw3, have_glfw=yes, AC_MSG_ERROR(Cannot find GLFW))
+    fi
+    
+    if test ${have_glfw} = "yes"
+    then
+        PKGFLAGS_GLFW="glfw-3"
+    else
+        PKGFLAGS_GLFW=""
+    fi
+#
+# Check FFMPEG
+    if test ${USE_ffmpeg} = "yes"
+    then
+        PKG_CHECK_MODULES([FFMPEG], libavcodec libavformat libswscale, have_ffmpeg=yes, AC_MSG_ERROR(Cannot find avcodec, avformet, or swscale))
+    fi
+    
+    if test ${have_ffmpeg} = "yes"
+    then
+        PKGFLAGS_FFMPEG="libavcodec libavformat libswscale"
+    else
+        PKGFLAGS_FFMPEG=""
+    fi
+fi
+AC_SUBST(PKGFLAGS_GLFW)
+AC_SUBST(GLFW_CFLAGS)
+AC_SUBST(GLFW_LIBS)
+AC_SUBST(PKGFLAGS_FFMPEG)
+AC_SUBST(FFMPEG_CFLAGS)
+AC_SUBST(FFMPEG_LIBS)
+
+CXX=""
+PKGFLAGS_GTK3=""
+GTK3_CFLAGS=""
+GTK3_LIBS=""
+if test -n "${GLFW_LIBS}"
+then
+#
 # Check GTK+3
     if test ${USE_gtk3} = "yes"
     then
@@ -499,74 +549,11 @@ then
     else
         PKGFLAGS_GTK3=""
     fi
-else
-    CXX=""
-    
-    PKGFLAGS_GTK3=""
-    GTK3_CFLAGS=""
-    GTK3_LIBS=""
-fi
-
-AC_SUBST(CXX)
-AC_SUBST(CXXFLAGS)
-
-AC_SUBST(PKGFLAGS_GTK3)
-AC_SUBST(GTK3_CFLAGS)
-AC_SUBST(GTK3_LIBS)
-
-if test -n "${GTK3_LIBS}"
-then
-# Check GLFW3
-    if test ${USE_glfw} = "yes"
-    then
-        PKG_CHECK_MODULES([GLFW], glfw3, have_glfw=yes, AC_MSG_ERROR(Cannot find GLFW))
-    fi
-    
-    if test ${have_glfw} = "yes"
-    then
-        PKGFLAGS_GLFW="glfw-3"
-    else
-        PKGFLAGS_GLFW=""
-    fi
-else
-    PKGFLAGS_GLFW=""
-    GLFW_CFLAGS=""
-    GLFW_LIBS=""
 fi
 
 AC_SUBST(PKGFLAGS_GTK3)
 AC_SUBST(GTK3_CFLAGS)
 AC_SUBST(GTK3_LIBS)
-
-AC_SUBST(PKGFLAGS_GLFW)
-AC_SUBST(GLFW_CFLAGS)
-AC_SUBST(GLFW_LIBS)
-
-
-if test -n "${GL_LIBS}"
-then
-# Check FFMPEG
-    if test ${USE_ffmpeg} = "yes"
-    then
-        PKG_CHECK_MODULES([FFMPEG], libavcodec libavformat libswscale, have_ffmpeg=yes, AC_MSG_ERROR(Cannot find avcodec, avformet, or swscale))
-    fi
-    
-    if test ${have_ffmpeg} = "yes"
-    then
-        PKGFLAGS_FFMPEG="libavcodec libavformat libswscale"
-    else
-        PKGFLAGS_FFMPEG=""
-    fi
-else
-    PKGFLAGS_FFMPEG=""
-    FFMPEG_CFLAGS=""
-    FFMPEG_LIBS=""
-fi
-
-AC_SUBST(PKGFLAGS_FFMPEG)
-AC_SUBST(FFMPEG_CFLAGS)
-AC_SUBST(FFMPEG_LIBS)
-
 
 # Check pgplot for Fortran compiler
 LIBS="${ZLIB_LIBS} ${PNG_LIBS} ${X_LIBS}"

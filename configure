@@ -647,17 +647,17 @@ am__EXEEXT_TRUE
 LTLIBOBJS
 PGPLOT_LIBS
 HAVE_LIBPGPLOT
-PKGFLAGS_FFMPEG
-FFMPEG_LIBS
-FFMPEG_CFLAGS
-PKGFLAGS_GLFW
-GLFW_LIBS
-GLFW_CFLAGS
 PKGFLAGS_GTK3
-CXXFLAGS
-CXX
 GTK3_LIBS
 GTK3_CFLAGS
+PKGFLAGS_FFMPEG
+PKGFLAGS_GLFW
+FFMPEG_LIBS
+FFMPEG_CFLAGS
+GLFW_LIBS
+GLFW_CFLAGS
+CXXFLAGS
+CXX
 GL_INC
 PKGFLAGS_GL
 GL_LIBS
@@ -883,12 +883,12 @@ XMKMF
 CPP
 GL_CFLAGS
 GL_LIBS
-GTK3_CFLAGS
-GTK3_LIBS
 GLFW_CFLAGS
 GLFW_LIBS
 FFMPEG_CFLAGS
-FFMPEG_LIBS'
+FFMPEG_LIBS
+GTK3_CFLAGS
+GTK3_LIBS'
 
 
 # Initialize some variables set by options.
@@ -1586,13 +1586,13 @@ Some influential environment variables:
   CPP         C preprocessor
   GL_CFLAGS   C compiler flags for GL, overriding pkg-config
   GL_LIBS     linker flags for GL, overriding pkg-config
-  GTK3_CFLAGS C compiler flags for GTK3, overriding pkg-config
-  GTK3_LIBS   linker flags for GTK3, overriding pkg-config
   GLFW_CFLAGS C compiler flags for GLFW, overriding pkg-config
   GLFW_LIBS   linker flags for GLFW, overriding pkg-config
   FFMPEG_CFLAGS
               C compiler flags for FFMPEG, overriding pkg-config
   FFMPEG_LIBS linker flags for FFMPEG, overriding pkg-config
+  GTK3_CFLAGS C compiler flags for GTK3, overriding pkg-config
+  GTK3_LIBS   linker flags for GTK3, overriding pkg-config
 
 Use these variables to override the choices made by 'configure' or to help
 it to find libraries and programs with nonstandard names/locations.
@@ -14238,8 +14238,194 @@ fi
 
 
 
+PKGFLAGS_GLFW=""
+GLFW_CFLAGS=""
+GLFW_LIBS=""
+PKGFLAGS_FFMPEG=""
+FFMPEG_CFLAGS=""
+FFMPEG_LIBS=""
+#
+
+
 if test -n "${GL_LIBS}"
 then
+#
+# Check GLFW3
+    if test ${USE_glfw} = "yes"
+    then
+
+pkg_failed=no
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for GLFW" >&5
+printf %s "checking for GLFW... " >&6; }
+
+if test -n "$PKG_CONFIG"; then
+    if test -n "$GLFW_CFLAGS"; then
+        pkg_cv_GLFW_CFLAGS="$GLFW_CFLAGS"
+    else
+        if test -n "$PKG_CONFIG" && \
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"glfw3\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "glfw3") 2>&5
+  ac_status=$?
+  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_GLFW_CFLAGS=`$PKG_CONFIG --cflags "glfw3" 2>/dev/null`
+else
+  pkg_failed=yes
+fi
+    fi
+else
+	pkg_failed=untried
+fi
+if test -n "$PKG_CONFIG"; then
+    if test -n "$GLFW_LIBS"; then
+        pkg_cv_GLFW_LIBS="$GLFW_LIBS"
+    else
+        if test -n "$PKG_CONFIG" && \
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"glfw3\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "glfw3") 2>&5
+  ac_status=$?
+  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_GLFW_LIBS=`$PKG_CONFIG --libs "glfw3" 2>/dev/null`
+else
+  pkg_failed=yes
+fi
+    fi
+else
+	pkg_failed=untried
+fi
+
+
+
+if test $pkg_failed = yes; then
+
+if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
+        _pkg_short_errors_supported=yes
+else
+        _pkg_short_errors_supported=no
+fi
+        if test $_pkg_short_errors_supported = yes; then
+	        GLFW_PKG_ERRORS=`$PKG_CONFIG --short-errors --errors-to-stdout --print-errors "glfw3"`
+        else
+	        GLFW_PKG_ERRORS=`$PKG_CONFIG --errors-to-stdout --print-errors "glfw3"`
+        fi
+	# Put the nasty error message in config.log where it belongs
+	echo "$GLFW_PKG_ERRORS" >&5
+
+	as_fn_error $? "Cannot find GLFW" "$LINENO" 5
+elif test $pkg_failed = untried; then
+	as_fn_error $? "Cannot find GLFW" "$LINENO" 5
+else
+	GLFW_CFLAGS=$pkg_cv_GLFW_CFLAGS
+	GLFW_LIBS=$pkg_cv_GLFW_LIBS
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+	have_glfw=yes
+fi
+    fi
+
+    if test ${have_glfw} = "yes"
+    then
+        PKGFLAGS_GLFW="glfw-3"
+    else
+        PKGFLAGS_GLFW=""
+    fi
+#
+# Check FFMPEG
+    if test ${USE_ffmpeg} = "yes"
+    then
+
+pkg_failed=no
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for FFMPEG" >&5
+printf %s "checking for FFMPEG... " >&6; }
+
+if test -n "$PKG_CONFIG"; then
+    if test -n "$FFMPEG_CFLAGS"; then
+        pkg_cv_FFMPEG_CFLAGS="$FFMPEG_CFLAGS"
+    else
+        if test -n "$PKG_CONFIG" && \
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libavcodec libavformat libswscale\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "libavcodec libavformat libswscale") 2>&5
+  ac_status=$?
+  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_FFMPEG_CFLAGS=`$PKG_CONFIG --cflags "libavcodec libavformat libswscale" 2>/dev/null`
+else
+  pkg_failed=yes
+fi
+    fi
+else
+	pkg_failed=untried
+fi
+if test -n "$PKG_CONFIG"; then
+    if test -n "$FFMPEG_LIBS"; then
+        pkg_cv_FFMPEG_LIBS="$FFMPEG_LIBS"
+    else
+        if test -n "$PKG_CONFIG" && \
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libavcodec libavformat libswscale\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "libavcodec libavformat libswscale") 2>&5
+  ac_status=$?
+  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_FFMPEG_LIBS=`$PKG_CONFIG --libs "libavcodec libavformat libswscale" 2>/dev/null`
+else
+  pkg_failed=yes
+fi
+    fi
+else
+	pkg_failed=untried
+fi
+
+
+
+if test $pkg_failed = yes; then
+
+if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
+        _pkg_short_errors_supported=yes
+else
+        _pkg_short_errors_supported=no
+fi
+        if test $_pkg_short_errors_supported = yes; then
+	        FFMPEG_PKG_ERRORS=`$PKG_CONFIG --short-errors --errors-to-stdout --print-errors "libavcodec libavformat libswscale"`
+        else
+	        FFMPEG_PKG_ERRORS=`$PKG_CONFIG --errors-to-stdout --print-errors "libavcodec libavformat libswscale"`
+        fi
+	# Put the nasty error message in config.log where it belongs
+	echo "$FFMPEG_PKG_ERRORS" >&5
+
+	as_fn_error avformet "Cannot find avcodec" "$LINENO" 5
+elif test $pkg_failed = untried; then
+	as_fn_error avformet "Cannot find avcodec" "$LINENO" 5
+else
+	FFMPEG_CFLAGS=$pkg_cv_FFMPEG_CFLAGS
+	FFMPEG_LIBS=$pkg_cv_FFMPEG_LIBS
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+	have_ffmpeg=yes
+fi
+    fi
+
+    if test ${have_ffmpeg} = "yes"
+    then
+        PKGFLAGS_FFMPEG="libavcodec libavformat libswscale"
+    else
+        PKGFLAGS_FFMPEG=""
+    fi
+fi
+
+
+
+
+
+
+
+CXX=""
+PKGFLAGS_GTK3=""
+GTK3_CFLAGS=""
+GTK3_LIBS=""
+if test -n "${GLFW_LIBS}"
+then
+#
 # Check GTK+3
     if test ${USE_gtk3} = "yes"
     then
@@ -14321,206 +14507,7 @@ fi
     else
         PKGFLAGS_GTK3=""
     fi
-else
-    CXX=""
-
-    PKGFLAGS_GTK3=""
-    GTK3_CFLAGS=""
-    GTK3_LIBS=""
 fi
-
-
-
-
-
-
-
-
-if test -n "${GTK3_LIBS}"
-then
-# Check GLFW3
-    if test ${USE_glfw} = "yes"
-    then
-
-pkg_failed=no
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for GLFW" >&5
-printf %s "checking for GLFW... " >&6; }
-
-if test -n "$PKG_CONFIG"; then
-    if test -n "$GLFW_CFLAGS"; then
-        pkg_cv_GLFW_CFLAGS="$GLFW_CFLAGS"
-    else
-        if test -n "$PKG_CONFIG" && \
-    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"glfw3\""; } >&5
-  ($PKG_CONFIG --exists --print-errors "glfw3") 2>&5
-  ac_status=$?
-  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
-  test $ac_status = 0; }; then
-  pkg_cv_GLFW_CFLAGS=`$PKG_CONFIG --cflags "glfw3" 2>/dev/null`
-else
-  pkg_failed=yes
-fi
-    fi
-else
-	pkg_failed=untried
-fi
-if test -n "$PKG_CONFIG"; then
-    if test -n "$GLFW_LIBS"; then
-        pkg_cv_GLFW_LIBS="$GLFW_LIBS"
-    else
-        if test -n "$PKG_CONFIG" && \
-    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"glfw3\""; } >&5
-  ($PKG_CONFIG --exists --print-errors "glfw3") 2>&5
-  ac_status=$?
-  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
-  test $ac_status = 0; }; then
-  pkg_cv_GLFW_LIBS=`$PKG_CONFIG --libs "glfw3" 2>/dev/null`
-else
-  pkg_failed=yes
-fi
-    fi
-else
-	pkg_failed=untried
-fi
-
-
-
-if test $pkg_failed = yes; then
-
-if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
-        _pkg_short_errors_supported=yes
-else
-        _pkg_short_errors_supported=no
-fi
-        if test $_pkg_short_errors_supported = yes; then
-	        GLFW_PKG_ERRORS=`$PKG_CONFIG --short-errors --errors-to-stdout --print-errors "glfw3"`
-        else
-	        GLFW_PKG_ERRORS=`$PKG_CONFIG --errors-to-stdout --print-errors "glfw3"`
-        fi
-	# Put the nasty error message in config.log where it belongs
-	echo "$GLFW_PKG_ERRORS" >&5
-
-	as_fn_error $? "Cannot find GLFW" "$LINENO" 5
-elif test $pkg_failed = untried; then
-	as_fn_error $? "Cannot find GLFW" "$LINENO" 5
-else
-	GLFW_CFLAGS=$pkg_cv_GLFW_CFLAGS
-	GLFW_LIBS=$pkg_cv_GLFW_LIBS
-        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
-printf "%s\n" "yes" >&6; }
-	have_glfw=yes
-fi
-    fi
-
-    if test ${have_glfw} = "yes"
-    then
-        PKGFLAGS_GLFW="glfw-3"
-    else
-        PKGFLAGS_GLFW=""
-    fi
-else
-    PKGFLAGS_GLFW=""
-    GLFW_CFLAGS=""
-    GLFW_LIBS=""
-fi
-
-
-
-
-
-
-
-
-
-
-if test -n "${GL_LIBS}"
-then
-# Check FFMPEG
-    if test ${USE_ffmpeg} = "yes"
-    then
-
-pkg_failed=no
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for FFMPEG" >&5
-printf %s "checking for FFMPEG... " >&6; }
-
-if test -n "$PKG_CONFIG"; then
-    if test -n "$FFMPEG_CFLAGS"; then
-        pkg_cv_FFMPEG_CFLAGS="$FFMPEG_CFLAGS"
-    else
-        if test -n "$PKG_CONFIG" && \
-    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libavcodec libavformat libswscale\""; } >&5
-  ($PKG_CONFIG --exists --print-errors "libavcodec libavformat libswscale") 2>&5
-  ac_status=$?
-  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
-  test $ac_status = 0; }; then
-  pkg_cv_FFMPEG_CFLAGS=`$PKG_CONFIG --cflags "libavcodec libavformat libswscale" 2>/dev/null`
-else
-  pkg_failed=yes
-fi
-    fi
-else
-	pkg_failed=untried
-fi
-if test -n "$PKG_CONFIG"; then
-    if test -n "$FFMPEG_LIBS"; then
-        pkg_cv_FFMPEG_LIBS="$FFMPEG_LIBS"
-    else
-        if test -n "$PKG_CONFIG" && \
-    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"libavcodec libavformat libswscale\""; } >&5
-  ($PKG_CONFIG --exists --print-errors "libavcodec libavformat libswscale") 2>&5
-  ac_status=$?
-  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
-  test $ac_status = 0; }; then
-  pkg_cv_FFMPEG_LIBS=`$PKG_CONFIG --libs "libavcodec libavformat libswscale" 2>/dev/null`
-else
-  pkg_failed=yes
-fi
-    fi
-else
-	pkg_failed=untried
-fi
-
-
-
-if test $pkg_failed = yes; then
-
-if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
-        _pkg_short_errors_supported=yes
-else
-        _pkg_short_errors_supported=no
-fi
-        if test $_pkg_short_errors_supported = yes; then
-	        FFMPEG_PKG_ERRORS=`$PKG_CONFIG --short-errors --errors-to-stdout --print-errors "libavcodec libavformat libswscale"`
-        else
-	        FFMPEG_PKG_ERRORS=`$PKG_CONFIG --errors-to-stdout --print-errors "libavcodec libavformat libswscale"`
-        fi
-	# Put the nasty error message in config.log where it belongs
-	echo "$FFMPEG_PKG_ERRORS" >&5
-
-	as_fn_error avformet "Cannot find avcodec" "$LINENO" 5
-elif test $pkg_failed = untried; then
-	as_fn_error avformet "Cannot find avcodec" "$LINENO" 5
-else
-	FFMPEG_CFLAGS=$pkg_cv_FFMPEG_CFLAGS
-	FFMPEG_LIBS=$pkg_cv_FFMPEG_LIBS
-        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
-printf "%s\n" "yes" >&6; }
-	have_ffmpeg=yes
-fi
-    fi
-
-    if test ${have_ffmpeg} = "yes"
-    then
-        PKGFLAGS_FFMPEG="libavcodec libavformat libswscale"
-    else
-        PKGFLAGS_FFMPEG=""
-    fi
-else
-    PKGFLAGS_FFMPEG=""
-    FFMPEG_CFLAGS=""
-    FFMPEG_LIBS=""
-fi
-
 
 
 
