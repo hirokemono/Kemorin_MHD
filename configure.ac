@@ -113,15 +113,15 @@ AC_ARG_WITH(libpng,
  fi],
 [USE_libpng='no'])
 
-AC_ARG_WITH(gtk,
-[  --with-gtk              Use gtk+ GUI framework
-   --without-gtk to disable gtk+ framework],
+AC_ARG_WITH(gtk+3,
+[  --with-gtk+3           Use gtk+ Ver.3 GUI framework
+   --without-gtk+3 to disable gtk+ Ver.3 framework],
 [if test "$withval" != no ; then
-  USE_gtk='yes'
+  USE_gtk3='yes'
  else
-  USE_gtk='no'
+  USE_gtk3='no'
  fi],
-[USE_gtk='no'])
+[USE_gtk3='no'])
 
 AC_ARG_WITH(glfw,
 [  --with-glfw             Use GLFW GUI framework
@@ -151,7 +151,7 @@ AC_MSG_RESULT(enable-OpenGL..  "${USE_gl}")
 AC_MSG_RESULT(with-rocm...   "${USE_rocm}")
 AC_MSG_RESULT(with-fftw3...  "${USE_fftw3}")
 AC_MSG_RESULT(with-libpng... "${USE_libpng}")
-AC_MSG_RESULT(with-gtk...    "${USE_gtk}")
+AC_MSG_RESULT(with-gtk+3..   "${USE_gtk3}")
 AC_MSG_RESULT(with-glfw...   "${USE_glfw}")
 AC_MSG_RESULT(with-ffmpeg... "${USE_ffmpeg}")
 
@@ -487,22 +487,22 @@ AC_SUBST(GL_INC)
 if test -n "${GL_LIBS}"
 then
 # Check GTK+3
-	if test ${USE_gtk} = "yes"
+	if test ${USE_gtk3} = "yes"
 	then
-		PKG_CHECK_MODULES([GTK3], gtk+-3.0, have_gtk=yes, AC_MSG_ERROR(Cannot find GTK+ 3.0))
-		echo "have_gtk=$have_gtk"
+		PKG_CHECK_MODULES([GTK3], gtk+-3.0, have_gtk3=yes, AC_MSG_ERROR(Cannot find GTK+ 3.0))
+		echo "have_gtk3=$have_gtk3"
 	fi
 	
-	if test ${have_gtk} = "yes"
+	if test ${have_gtk3} = "yes"
 	then
-		PKGFLAGS_GTK="gtk+-3.0"
+		PKGFLAGS_GTK3="gtk+-3.0"
 	else
-		PKGFLAGS_GTK=""
+		PKGFLAGS_GTK3=""
 	fi
 else
 	CXX=""
 	
-	PKGFLAGS_GTK=""
+	PKGFLAGS_GTK3=""
 	GTK3_CFLAGS=""
 	GTK3_LIBS=""
 fi
@@ -510,7 +510,7 @@ fi
 AC_SUBST(CXX)
 AC_SUBST(CXXFLAGS)
 
-AC_SUBST(PKGFLAGS_GTK)
+AC_SUBST(PKGFLAGS_GTK3)
 AC_SUBST(GTK3_CFLAGS)
 AC_SUBST(GTK3_LIBS)
 
@@ -534,7 +534,7 @@ else
 	GLFW_LIBS=""
 fi
 
-AC_SUBST(PKGFLAGS_GTK)
+AC_SUBST(PKGFLAGS_GTK3)
 AC_SUBST(GTK3_CFLAGS)
 AC_SUBST(GTK3_LIBS)
 
@@ -640,9 +640,9 @@ else
         AC_MSG_RESULT(    Use zlib ...           no)
 fi
 if test -n "${PNG_LIBS}"; then
-        AC_MSG_RESULT(    Use libpng output...     yes)
+        AC_MSG_RESULT(    Use libpng output...  yes)
 else
-        AC_MSG_RESULT(    Use libpng output...      no)
+        AC_MSG_RESULT(    Use libpng output...   no)
 fi
 AC_MSG_RESULT()
 if test -n "${X_LIBS}"; then
@@ -651,9 +651,9 @@ else
         AC_MSG_RESULT(    Use X Window...        no)
 fi
 if test -n "${GTK3_LIBS}"; then
-        AC_MSG_RESULT(    Use GTK3+...          yes)
+        AC_MSG_RESULT(    Use GTK+ V.3...       yes)
 else
-        AC_MSG_RESULT(    Use GTK3+...           no)
+        AC_MSG_RESULT(    Use GTK+ V.3...        no)
 fi
 if test -n "${GLFW_LIBS}"; then
         AC_MSG_RESULT(    Use GLFW...           yes)
