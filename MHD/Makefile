@@ -110,9 +110,9 @@ SHAREDLIB_FLAGS =
 F_INCLUDE = -I. -I$$(MAKEDIR)
 C_INCLUDE = -I. -I$$(MAKEDIR)
 
+DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
+
 CPP_FLAGS =
-C_INCLUDE += -I$(MHDDIR)/C_src/CORE_C
-C_INCLUDE += -I$(MHDDIR)/C_src/CONTROLS
 
 ifdef SHAREDLIB_FLAG
   SUBDIRS+=         pythons
@@ -123,13 +123,11 @@ endif
 ifdef ZLIB_LIBS
   CPP_FLAGS += -DZLIB_IO
   C_INCLUDE+= $$(ZLIB_CFLAGS)
-  C_INCLUDE+= -I$(MHDDIR)/C_src/ZLIB_wrapper
   F90LIBS+= $$(ZLIB_LIBS)
 endif
 ifdef PNG_LIBS
   CPP_FLAGS += -DPNG_OUTPUT
   C_INCLUDE+= $$(PNG_CFLAGS)
-  C_INCLUDE+= -I$(MHDDIR)/C_src/PNG_wrapper
   F90LIBS+= $$(PNG_LIBS)
 endif
 
@@ -170,15 +168,9 @@ else
 endif
 
 ifdef OPENGL_LIBS
-  C_INCLUDE += -I$(MHDDIR)/C_src/KEMO_GL
-  C_INCLUDE += -I$(MHDDIR)/C_src/GLSL
-  C_INCLUDE += -I$(MHDDIR)/C_src/GTK
-  C_INCLUDE += -I$(MHDDIR)/C_src/KEMO_GLUT
-
   ifdef GLFW_LIBS
     CPP_FLAGS+= -DGLFW3
     C_INCLUDE+= $$(GLFW_CFLAGS)
-    C_INCLUDE += -I$(MHDDIR)/C_src/GLFW_wrapper
   endif
 
   ifdef FFMPEG_LIBS
@@ -197,7 +189,20 @@ ifdef MPILIBS
   F90LIBS+= -L$(MPILIBDIR) $(MPILIBS)
 endif
 
-DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
+#  Add include directory for all C source files
+C_INCLUDE+=                    \
+-I$(MHDDIR)/C_src              \
+\
+-I$(MHDDIR)/C_src/FFTW_wrapper \
+-I$(MHDDIR)/C_src/ZLIB_wrapper \
+-I$(MHDDIR)/C_src/PNG_wrapper  \
+-I$(MHDDIR)/C_src/GLFW_wrapper \
+-I$(MHDDIR)/C_src/CORE_C       \
+-I$(MHDDIR)/C_src/GLSL         \
+-I$(MHDDIR)/C_src/CONTROLS     \
+-I$(MHDDIR)/C_src/KEMO_GL      \
+-I$(MHDDIR)/C_src/KEMO_GLUT    \
+-I$(MHDDIR)/C_src/GTK
 
 #
 #  -------------------------------------------------------------------------

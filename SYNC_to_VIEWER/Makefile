@@ -34,30 +34,22 @@ programs
 C_INCLUDE = -I.
 
 CPP_FLAGS =
-C_INCLUDE += -I$(MHDDIR)/C_src/CORE_C
-C_INCLUDE += -I$(MHDDIR)/C_src/CONTROLS
+DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
 
 ifdef ZLIB_LIBS
   CPP_FLAGS += -DZLIB_IO
   C_INCLUDE+= $$(ZLIB_CFLAGS)
-  C_INCLUDE+= -I$(MHDDIR)/C_src/ZLIB_wrapper
 endif
 ifdef PNG_LIBS
   CPP_FLAGS += -DPNG_OUTPUT
   C_INCLUDE+= $$(PNG_CFLAGS) 
-  C_INCLUDE+= -I$(MHDDIR)/C_src/PNG_wrapper
 endif
 
 ifdef OPENGL_LIBS
-  C_INCLUDE += -I$(MHDDIR)/C_src/KEMO_GL
-  C_INCLUDE += -I$(MHDDIR)/C_src/GLSL
-  C_INCLUDE += -I$(MHDDIR)/C_src/GTK
-  C_INCLUDE += -I$(MHDDIR)/C_src/KEMO_GLUT
 
   ifdef GLFW_LIBS
     CPP_FLAGS+= -DGLFW3
     C_INCLUDE+= $$(GLFW_CFLAGS)
-    C_INCLUDE += -I$(MHDDIR)/C_src/GLFW_wrapper
   endif
 
   ifdef FFMPEG_LIBS
@@ -69,7 +61,20 @@ ifdef OPENGL_LIBS
   OPTFLAGS_GL=  $$(OPTFLAGS) $(CPP_FLAGS) $$(OPENGL_INC) $$(PNG_CFLAGS)  
 endif
 
-DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
+#  Add include directory for all C source files
+C_INCLUDE+=                    \
+-I$(MHDDIR)/C_src              \
+\
+-I$(MHDDIR)/C_src/FFTW_wrapper \
+-I$(MHDDIR)/C_src/ZLIB_wrapper \
+-I$(MHDDIR)/C_src/PNG_wrapper  \
+-I$(MHDDIR)/C_src/GLFW_wrapper \
+-I$(MHDDIR)/C_src/CORE_C       \
+-I$(MHDDIR)/C_src/GLSL         \
+-I$(MHDDIR)/C_src/CONTROLS     \
+-I$(MHDDIR)/C_src/KEMO_GL      \
+-I$(MHDDIR)/C_src/KEMO_GLUT    \
+-I$(MHDDIR)/C_src/GTK
 
 #
 #  -------------------------------------------------------------------------
