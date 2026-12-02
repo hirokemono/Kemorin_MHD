@@ -37,13 +37,15 @@ CPP_FLAGS =
 C_INCLUDE += -I$(MHDDIR)/C_src/CORE_C
 C_INCLUDE += -I$(MHDDIR)/C_src/CONTROLS
 
+ifdef ZLIB_LIBS
+  CPP_FLAGS += -DZLIB_IO
+  C_INCLUDE+= $$(ZLIB_CFLAGS)
+  C_INCLUDE+= -I$(MHDDIR)/C_src/ZLIB_wrapper
+endif
 ifdef PNG_LIBS
   CPP_FLAGS += -DPNG_OUTPUT
   C_INCLUDE+= $$(PNG_CFLAGS) 
-endif
-ifdef ZLIB_LIBS
-  CPP_FLAGS += -DZLIB_IO
-  C_INCLUDE+= $$(ZLIB_CFLAGS) 
+  C_INCLUDE+= -I$(MHDDIR)/C_src/PNG_wrapper
 endif
 
 ifdef OPENGL_LIBS
@@ -55,6 +57,7 @@ ifdef OPENGL_LIBS
   ifdef GLFW_LIBS
     CPP_FLAGS+= -DGLFW3
     C_INCLUDE+= $$(GLFW_CFLAGS)
+    C_INCLUDE += -I$(MHDDIR)/C_src/GLFW_wrapper
   endif
 
   ifdef FFMPEG_LIBS

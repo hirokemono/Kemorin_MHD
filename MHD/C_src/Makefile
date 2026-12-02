@@ -33,9 +33,9 @@ ifdef PNG_LIBS
 endif
 
 ifdef OPENGL_LIBS
-  SUBDIRS+=   \
-    KEMO_GL   \
-    GLSL      \
+  SUBDIRS+=      \
+    KEMO_GL      \
+    GLSL         \
     GLFW_wrapper
     
   GTK3_DIRS+= \
@@ -129,7 +129,7 @@ mod_list:
 		PNG_LIBS='$(PNG_LIBS)'           \
 		GLFW_CFLAGS='$(GLFW_LIBS)'       \
 		FFMPEG_CFLAGS='$(FFMPEG_CFLAGS)' \
-		OBJS_LIST='OBJS_C'           \
+		OBJS_LIST='OBJS_C'               \
 		MAKENAME='$(MAKENAME)'           \
 		mod_list \
 		) \

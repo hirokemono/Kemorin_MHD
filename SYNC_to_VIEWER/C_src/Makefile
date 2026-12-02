@@ -13,10 +13,19 @@ SUBDIRS =     \
 CORE_C        \
 CONTROLS
 
-SUBDIRS+=   \
-  KEMO_GL   \
-  GLSL      \
-  GTK       \
+ifdef ZLIB_LIBS
+  SUBDIRS+= ZLIB_wrapper
+endif
+
+ifdef PNG_LIBS
+  SUBDIRS+= PNG_wrapper
+endif
+
+SUBDIRS+=      \
+  KEMO_GL      \
+  GLSL         \
+  GLFW_wrapper \
+  GTK          \
   KEMO_GLUT
 
 #
@@ -64,15 +73,17 @@ lib_archve:
 
 
 mod_list:
+	@echo  'OBJS_C = $(OBJS_C)' >> $(MAKENAME)
 	@for dir in $(SUBDIRS); do \
 		( cd $${dir};  \
 		$(GMAKE) \
 		GMAKE='$(GMAKE)' \
-		ZLIB_LIBS='$(ZLIB_LIBS)'     \
-		PNG_LIBS='$(PNG_LIBS)'       \
-		FFTW3_C='$(FFTW3_C)'   \
-		GLFW_CFLAGS='$(GLFW_LIBS)'   \
+		ZLIB_LIBS='$(ZLIB_LIBS)'         \
+		PNG_LIBS='$(PNG_LIBS)'           \
+		FFTW3_C='$(FFTW3_C)'             \
+		GLFW_CFLAGS='$(GLFW_LIBS)'       \
 		FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
+		OBJS_LIST='OBJS_C'               \
 		MAKENAME='$(MAKENAME)' \
 		mod_list \
 		) \

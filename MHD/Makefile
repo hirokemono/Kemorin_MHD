@@ -122,12 +122,14 @@ endif
 
 ifdef ZLIB_LIBS
   CPP_FLAGS += -DZLIB_IO
-  C_INCLUDE+= -I$(MHDDIR)/C_src/ZLIB_wrapper $$(ZLIB_CFLAGS)
+  C_INCLUDE+= $$(ZLIB_CFLAGS)
+  C_INCLUDE+= -I$(MHDDIR)/C_src/ZLIB_wrapper
   F90LIBS+= $$(ZLIB_LIBS)
 endif
 ifdef PNG_LIBS
   CPP_FLAGS += -DPNG_OUTPUT
-  C_INCLUDE+= -I$(MHDDIR)/C_src/PNG_wrapper $$(PNG_CFLAGS)
+  C_INCLUDE+= $$(PNG_CFLAGS)
+  C_INCLUDE+= -I$(MHDDIR)/C_src/PNG_wrapper
   F90LIBS+= $$(PNG_LIBS)
 endif
 
@@ -170,12 +172,13 @@ endif
 ifdef OPENGL_LIBS
   C_INCLUDE += -I$(MHDDIR)/C_src/KEMO_GL
   C_INCLUDE += -I$(MHDDIR)/C_src/GLSL
-  C_INCLUDE += -I$(MHDDIR)/C_src/GLFW_wrapper
   C_INCLUDE += -I$(MHDDIR)/C_src/GTK
   C_INCLUDE += -I$(MHDDIR)/C_src/KEMO_GLUT
 
   ifdef GLFW_LIBS
     CPP_FLAGS+= -DGLFW3
+    C_INCLUDE+= $$(GLFW_CFLAGS)
+    C_INCLUDE += -I$(MHDDIR)/C_src/GLFW_wrapper
   endif
 
   ifdef FFMPEG_LIBS
