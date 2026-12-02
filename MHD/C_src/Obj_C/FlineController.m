@@ -80,9 +80,9 @@
         [self setSelectedFlineComponentRanges:kemo_sgl];
     }
     
-    kemoview_get_VIZ_color_w_exp(kemo_sgl,
-                                 FIELDLINE_RENDERING, ISET_WIDTH,
-                                 &current_thick, &current_digit);
+    kemoview_get_Fline_line_width_w_exp(kemo_sgl,
+                                        &current_thick,
+                                        &current_digit);
     self.FlineThickFactor = (CGFloat) current_thick;
     self.FlineThickDigit = (CGFloat) current_digit;
     
@@ -244,10 +244,9 @@
 - (IBAction)SetFieldlineThicknessAction:(id)sender;
 {
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
-    kemoview_set_VIZ_color_value_w_exp(FIELDLINE_RENDERING, ISET_WIDTH,
-                                       (double) self.FlineThickFactor,
-                                       (int) self.FlineThickDigit,
-                                       kemo_sgl);
+    kemoview_set_Fline_line_width_w_exp((double) self.FlineThickFactor,
+                                        (int) self.FlineThickDigit,
+                                        kemo_sgl);
     [_metalView UpdateImage:kemo_sgl];
 }
 

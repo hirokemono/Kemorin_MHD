@@ -233,7 +233,6 @@
 #define ISET_COLOR_MAX      11
 #define ISET_OPACITY_MIN    20
 #define ISET_OPACITY_MAX    21
-#define ISET_WIDTH          31
 #define ISET_PSF_REFVECT    32
 #define ISET_PSF_V_THICK    41
 #define ISET_VECTOR_INC     42
@@ -517,10 +516,20 @@ extern "C" {
     void kemoview_set_VIZ_opacity_data(int i_point, double value, double opacity,
                                        int id_model, struct kemoviewer_type *kemoviewer);
 
-    void kemoview_set_VIZ_color_value_w_exp(int id_model, int selected,
-                                            double value, int i_digit,
-                                            struct kemoviewer_type *kemoviewer);
+    void kemoview_set_PSF_line_width_w_exp(double value, int i_digit,
+                                           struct kemoviewer_type *kemoviewer);
+    void kemoview_set_Fline_line_width_w_exp(double value, int i_digit,
+                                             struct kemoviewer_type *kemoviewer);
+    void kemoview_set_Tracer_line_width_w_exp(double value, int i_digit,
+                                              struct kemoviewer_type *kemoviewer);
 
+    void kemoview_get_PSF_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                           double *value, int *i_digit);
+    void kemoview_get_Fline_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                             double *value, int *i_digit);
+    void kemoview_get_Tracer_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                              double *value, int *i_digit);
+    
 
 	void kemoview_set_each_VIZ_vector_w_exp(int selected, double value, int i_digit,
                                             int id_model, struct kemoviewer_type *kemoviewer);

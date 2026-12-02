@@ -165,9 +165,9 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
         = kemoview_get_colorbar_draw_flag(kemo_sgl, SURFACE_RENDERING);
     
     [self setSelectedPSFComponentRanges:kemo_sgl];
-    kemoview_get_VIZ_color_w_exp(kemo_sgl,
-                                 SURFACE_RENDERING, ISET_WIDTH,
-                                 &current_value, &i_digit);
+    kemoview_get_PSF_line_width_w_exp(kemo_sgl,
+                                      &current_value,
+                                      &i_digit);
 	self.IsolineWidth =      (CGFloat) current_value;
 	self.IsolineDigit =      (CGFloat) i_digit;
 	self.PSFOpacity = kemoview_get_VIZ_opacity_range(kemo_sgl,
@@ -952,10 +952,9 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
 - (IBAction) SetIsolineWidth:(id)pSender
 {
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
-    kemoview_set_VIZ_color_value_w_exp(SURFACE_RENDERING, ISET_WIDTH,
-                                       (double) self.IsolineWidth,
-                                       (int) self.IsolineDigit,
-                                       kemo_sgl);
+    kemoview_set_PSF_line_width_w_exp((double) self.IsolineWidth,
+                                      (int) self.IsolineDigit,
+                                      kemo_sgl);
 	[_metalView UpdateImage:kemo_sgl];
 }
 

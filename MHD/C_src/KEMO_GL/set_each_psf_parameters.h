@@ -77,6 +77,8 @@ void set_each_isoline_color(struct psf_menu_val *psf_menu, int iflag);
 void set_each_n_isoline(struct psf_menu_val *psf_menu, int nlline);
 void set_VIZ_line_width(double value, struct psf_menu_val *psf_menu);
 void set_each_vector_patch_color(struct psf_menu_val *psf_menu, int iflag);
+void set_VIZ_line_width_by_exp(double value, int i_digit, struct psf_menu_val *psf_menu);
+
 void set_each_increment_vect(int increment, struct psf_menu_val *psf_menu);
 void set_each_scale_vect(double value, struct psf_menu_val *psf_menu);
 void set_each_vector_thick(double value, struct psf_menu_val *psf_menu);

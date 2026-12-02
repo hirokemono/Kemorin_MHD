@@ -1036,20 +1036,33 @@ double kemoview_get_VIZ_opacity_range(struct kemoviewer_type *kemoviewer,
     return value;
 };
 
-void kemoview_set_VIZ_color_value_w_exp(int id_model, int selected,
-                                        double value, int i_digit,
-                                        struct kemoviewer_type *kemoviewer){
-    double data = const_from_digit_order(value, i_digit);
-    if(id_model == FIELDLINE_RENDERING){
-        set_VIZ_line_width(data, kemoviewer->kemo_fline->fline_m);
-    }else if(id_model == TRACER_RENDERING){
-        set_VIZ_line_width(data, kemoviewer->kemo_tracer->tracer_m);
-    }else{
-        int i_current = kemoviewer->kemo_mul_psf->psf_a->id_current;
-        set_VIZ_line_width(data, kemoviewer->kemo_mul_psf->psf_m[i_current]);
-    };
+void kemoview_set_PSF_line_width_w_exp(double value, int i_digit,
+                                       struct kemoviewer_type *kemoviewer){
+    int i_current = kemoviewer->kemo_mul_psf->psf_a->id_current;
+    set_VIZ_line_width_by_exp(value, i_digit, kemoviewer->kemo_mul_psf->psf_m[i_current]);
+};
+void kemoview_set_Fline_line_width_w_exp(double value, int i_digit,
+                                         struct kemoviewer_type *kemoviewer){
+    set_VIZ_line_width_by_exp(value, i_digit, kemoviewer->kemo_fline->fline_m);
+};
+void kemoview_set_Tracer_line_width_w_exp(double value, int i_digit,
+                                          struct kemoviewer_type *kemoviewer){
+    set_VIZ_line_width_by_exp(value, i_digit, kemoviewer->kemo_tracer->tracer_m);
 };
 
+void kemoview_get_PSF_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                       double *value, int *i_digit){
+    struct psf_menu_val * viz_menu = select_viz_menu_structure(SURFACE_RENDERING, kemoviewer);
+    find_order_digit(get_VIZ_line_width(viz_menu), value, i_digit);
+};
+void kemoview_get_Fline_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                         double *value, int *i_digit){
+    find_order_digit(get_VIZ_line_width(kemoviewer->kemo_fline->fline_m), value, i_digit);
+};
+void kemoview_get_Tracer_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                          double *value, int *i_digit){
+    find_order_digit(get_VIZ_line_width(kemoviewer->kemo_tracer->tracer_m), value, i_digit);
+};
 
 void kemoview_set_each_VIZ_vector_w_exp(int selected, double value, int i_digit,
                                         int id_model, struct kemoviewer_type *kemoviewer){

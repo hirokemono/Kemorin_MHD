@@ -11,8 +11,6 @@
 
 static void fline_thickness_CB(GtkWidget *entry, gpointer user_data)
 {
-    struct fieldline_gtk_menu *fline_gmenu
-            = (struct fieldline_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "fline_view");
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
 	double current_thick;
@@ -21,35 +19,64 @@ static void fline_thickness_CB(GtkWidget *entry, gpointer user_data)
 	double thick_in = gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
 	if(thick_in < 0) return;
 	
-    kemoview_get_VIZ_color_w_exp(kemo_gl->kemoview_data,
-                                 fline_gmenu->iflag_flinemode, ISET_WIDTH,
-                                 &current_thick, &current_digit);
-    kemoview_set_VIZ_color_value_w_exp(fline_gmenu->iflag_flinemode, ISET_WIDTH,
-                                       thick_in, current_digit,
-                                       kemo_gl->kemoview_data);
+    kemoview_get_Fline_line_width_w_exp(kemo_gl->kemoview_data,
+                                        &current_thick, &current_digit);
+    kemoview_set_Fline_line_width_w_exp(thick_in, current_digit,
+                                        kemo_gl->kemoview_data);
     
     
     draw_full_gl(kemo_gl);
 }
 static void fline_digit_CB(GtkWidget *entry, gpointer user_data)
 {
-    struct fieldline_gtk_menu *fline_gmenu
-            = (struct fieldline_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "fline_view");
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
 	double current_thick;
 	int current_digit;
     
 	int in_digit = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-    kemoview_get_VIZ_color_w_exp(kemo_gl->kemoview_data,
-                                 fline_gmenu->iflag_flinemode, ISET_WIDTH,
-                                 &current_thick, &current_digit);
-    kemoview_set_VIZ_color_value_w_exp(fline_gmenu->iflag_flinemode, ISET_WIDTH,
-                                       current_thick, in_digit,
-                                       kemo_gl->kemoview_data);
+    kemoview_get_Fline_line_width_w_exp(kemo_gl->kemoview_data,
+                                        &current_thick, &current_digit);
+    kemoview_set_Fline_line_width_w_exp(current_thick, in_digit,
+                                        kemo_gl->kemoview_data);
 	
     draw_full_gl(kemo_gl);
 }
+
+static void tracer_thickness_CB(GtkWidget *entry, gpointer user_data)
+{
+    struct kemoviewer_gl_type *kemo_gl
+            = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
+	double current_thick;
+	int current_digit;
+    
+	double thick_in = gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
+	if(thick_in < 0) return;
+	
+    kemoview_get_Tracer_line_width_w_exp(kemo_gl->kemoview_data,
+                                         &current_thick, &current_digit);
+    kemoview_set_Tracer_line_width_w_exp(thick_in, current_digit,
+                                         kemo_gl->kemoview_data);
+    
+    
+    draw_full_gl(kemo_gl);
+}
+static void tracer_digit_CB(GtkWidget *entry, gpointer user_data)
+{
+    struct kemoviewer_gl_type *kemo_gl
+            = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
+	double current_thick;
+	int current_digit;
+    
+	int in_digit = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
+    kemoview_get_Tracer_line_width_w_exp(kemo_gl->kemoview_data,
+                                         &current_thick, &current_digit);
+    kemoview_set_Tracer_line_width_w_exp(current_thick, in_digit,
+                                         kemo_gl->kemoview_data);
+	
+    draw_full_gl(kemo_gl);
+}
+
 
 static void MinValueChange_CB(GtkWidget *entry, gpointer user_data)
 {
@@ -309,9 +336,14 @@ void set_gtk_fieldline_menu(struct kemoviewer_gl_type *kemo_gl,
 		gtk_combo_box_set_active(GTK_COMBO_BOX(fline_gmenu->combobox_color), 0);
 	};
 	
-    kemoview_get_VIZ_color_w_exp(kemo_gl->kemoview_data,
-                                 fline_gmenu->iflag_flinemode, ISET_WIDTH,
-                                 &current_thick, &current_digit);
+    if(fline_gmenu->iflag_flinemode == TRACER_RENDERING){
+        kemoview_get_Tracer_line_width_w_exp(kemo_gl->kemoview_data,
+                                             &current_thick, &current_digit);
+    }else{
+        kemoview_get_Fline_line_width_w_exp(kemo_gl->kemoview_data,
+                                            &current_thick, &current_digit);
+    };
+    
 	int_thick = (int) current_thick;
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(fline_gmenu->spin_thick), (double) int_thick);
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(fline_gmenu->spin_digit), (double) current_digit);
@@ -566,9 +598,9 @@ void init_tracer_menu_hbox(struct kemoviewer_gl_type *kemo_gl,
     fline_gmenu->spin_thick = gtk_spin_button_new(GTK_ADJUSTMENT(adj_thick), 0, 0);
     fline_gmenu->spin_digit = gtk_spin_button_new(GTK_ADJUSTMENT(adj_digit), 0, 0);
     g_signal_connect(fline_gmenu->spin_thick, "value-changed",
-                     G_CALLBACK(fline_thickness_CB), (gpointer) dummy_entry);
+                     G_CALLBACK(tracer_thickness_CB), (gpointer) dummy_entry);
     g_signal_connect(fline_gmenu->spin_digit, "value-changed",
-                     G_CALLBACK(fline_digit_CB), (gpointer) dummy_entry);
+                     G_CALLBACK(tracer_digit_CB), (gpointer) dummy_entry);
  
     GtkAdjustment *adj_min_value = gtk_adjustment_new(0.0, -9.999, 9.999, 0.1, 0.1, 0.0);
     GtkAdjustment *adj_min_digit = gtk_adjustment_new(0, -20, 20, 1, 1, 0);

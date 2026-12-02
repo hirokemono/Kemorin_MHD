@@ -354,8 +354,6 @@ void get_VIZ_color_w_exp(int selected, struct psf_menu_val *viz_menu,
 		data = get_VIZ_color_table_min(viz_menu);
 	}else if(selected == ISET_COLOR_MAX){
 		data = get_each_PSF_color_table_max(viz_menu);
-    }else if(selected == ISET_WIDTH){
-        data = get_VIZ_line_width(viz_menu);
     };
     find_order_digit(data, value, i_digit);
     return;

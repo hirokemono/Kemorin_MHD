@@ -222,9 +222,9 @@
         [self setSelectedTracerComponentRanges:kemo_sgl];
     }
     
-    kemoview_get_VIZ_color_w_exp(kemo_sgl,
-                                 TRACER_RENDERING, ISET_WIDTH,
-                                 &current_value, &current_digit);
+    kemoview_get_Tracer_line_width_w_exp(kemo_sgl,
+                                         &current_value,
+                                         &current_digit);
     self.TracerRadiusFactor = (CGFloat) current_value;
     self.TracerRadiusDigit = (CGFloat) current_digit;
 
@@ -283,10 +283,9 @@
 - (IBAction)SetTracerRadiusAction:(id)sender
 {
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
-    kemoview_set_VIZ_color_value_w_exp(TRACER_RENDERING, ISET_WIDTH,
-                                       (double) self.TracerRadiusFactor,
-                                       (int) self.TracerRadiusDigit,
-                                       kemo_sgl);
+    kemoview_set_Tracer_line_width_w_exp((double) self.TracerRadiusFactor,
+                                         (int) self.TracerRadiusDigit,
+                                         kemo_sgl);
     [_metalView UpdateImage:kemo_sgl];
 }
 

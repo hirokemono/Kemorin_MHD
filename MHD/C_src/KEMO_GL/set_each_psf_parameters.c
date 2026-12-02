@@ -94,6 +94,11 @@ void set_each_n_isoline(struct psf_menu_val *psf_menu, int nlline)        {psf_m
 void set_VIZ_line_width(double value, struct psf_menu_val *psf_menu){psf_menu->viz_line_width = value;};
 void set_each_vector_patch_color(struct psf_menu_val *psf_menu, int iflag){psf_menu->vector_patch_color = iflag;};
 
+void set_VIZ_line_width_by_exp(double value, int i_digit, struct psf_menu_val *psf_menu){
+    psf_menu->viz_line_width = const_from_digit_order(value, i_digit);
+};
+
+
 void set_each_increment_vect(int increment, struct psf_menu_val *psf_menu){
     if(increment > 0) psf_menu->increment_vect = increment;
 	return;

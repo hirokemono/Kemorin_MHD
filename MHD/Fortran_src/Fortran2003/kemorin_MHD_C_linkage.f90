@@ -230,8 +230,21 @@
 !    
 !    void kemoview_set_fline_file_step(int istep, struct kemoviewer_type *kemoviewer);
 !    
-!    void kemoview_set_VIZ_color_value_w_exp(int selected, double value, int i_digit,
-!                                        struct kemoviewer_type *kemoviewer);
+!    void kemoview_set_PSF_line_width_w_exp(double value, int i_digit,
+!                                           struct kemoviewer_type *kemoviewer);
+!    void kemoview_set_Fline_line_width_w_exp(double value, int i_digit,
+!                                             struct kemoviewer_type *kemoviewer);
+!    void kemoview_set_Tracer_line_width_w_exp(double value, int i_digit,
+!                                              struct kemoviewer_type *kemoviewer);
+!
+!    void kemoview_get_PSF_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+!                                           double *value, int *i_digit);
+!    void kemoview_get_Fline_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+!                                             double *value, int *i_digit);
+!    void kemoview_get_Tracer_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+!                                              double *value, int *i_digit);
+!
+!
 !    void kemoview_set_linear_colormap(double minvalue, int i_min_digit,
 !                                      double maxvalue, int i_max_digit,
 !                                      int id_model,
