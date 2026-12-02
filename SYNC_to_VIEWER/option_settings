@@ -6,7 +6,7 @@ Settings for Makefiles
 #
 ./configure --prefix=/Users/matsui/local FC=gfortran-mp-9 CC=gcc-mp-9 \
 CFLAGS='-O3 -Wall -g' FCFLAGS='-O3 -Wall -g' \
---enable-cocoa --with-libpng --enable-gl --with-gtk --with-glfw --with-zlib \
+--enable-cocoa --with-libpng --enable-gl --with-glfw --with-gtk+3 -with-gtk4 -with-zlib \
 PKG_CONFIG_PATH=/Users/matsui/local/lib/pkgconfig:/usr/lib/pkgconfig
 #
 # -------------------------------------------------------------------------------
@@ -14,6 +14,6 @@ PKG_CONFIG_PATH=/Users/matsui/local/lib/pkgconfig:/usr/lib/pkgconfig
 # -------------------------------------------------------------------------------
 #
 ./configure FC=mpif90 CC=mpicc CFLAGS=-O3  FCFLAGS=-O3 \
---with-zlib --with-libpng --enable-gl --with-gtk --with-glfw \
+--with-zlib --with-libpng --enable-gl --with-glfw --with-gtk+3 --with-gtk4 \
 PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig/
 #

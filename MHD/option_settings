@@ -197,7 +197,8 @@ MPIFC=/Users/matsui/local/intel/bin/mpif90 \
 MPICC=/Users/matsui/local/intel/bin/mpicc \
 CFLAGS='-Ofast -Wall -g' FCFLAGS='-Ofast -g' \
 --with-blas --enable-fftw3 --enable-cocoa --with-libpng \
---enable-gl --with-gtk --with-glfw --with-zlib=/Users/matsui/local/intel \
+--enable-gl --with-glfw --with-gtk+3 \
+--with-zlib=/Users/matsui/local/intel \
 --with-hdf5=/Users/matsui/local/intel/bin/h5pcc \
 --with-pgplot=/Users/matsui/local/pgplot_intel \
 PKG_CONFIG_PATH=/Users/matsui/local/intel/lib/pkgconfig:/usr/local/lib/pkgconfig \
@@ -332,7 +333,8 @@ MPIFC=mpif90 \
 MPICC=mpicc \
 CFLAGS='-O3 -Wall -g' FCFLAGS='-O3 -Wall -g' \
 --with-blas --enable-fftw3 --enable-cocoa --with-libpng \
---enable-gl --with-gtk --with-glfw --with-zlib=/usr/local/opt/zlib \
+--enable-gl --with-glfw --with-gtk+3 \
+--with-zlib=/usr/local/opt/zlib \
 --with-hdf5=/usr/local/bin/h5pcc \
 --with-pgplot=/Users/matsui/local/pgplot \
 PKG_CONFIG_PATH=/usr/local/lib/pkgconfig \
@@ -361,8 +363,8 @@ CC=mpiicc FC=mpiifort MPICC=mpiicc MPIFC=mpiifort \
 AR=xiar  PKG_CONFIG=/usr/bin/pkg-config \
 CFLAGS='-Ofast -Wall -g' FCFLAGS='-Ofast -g' \
 --enable-fftw3 --with-libpng --with-hdf5=/home/matsui/local/intel/bin --with-zlib \
---with-pgplot=/home/matsui/local/pgplot_intel --with-blas --enable-gl \
---with-gtk --with-glfw \
+--with-pgplot=/home/matsui/local/pgplot_intel --with-blas \
+--enable-gl --with-glfw --with-gtk+3 \
 PKG_CONFIG_PATH=/home/matsui/local/intel/lib/pkgconfig:/$PKG_CONFIG_PATH
 
 
@@ -395,8 +397,8 @@ MPIFC=/usr/mpi/gcc/openmpi-4.0.3rc4/bin/mpif90 \
 AR=ar  PKG_CONFIG=/usr/bin/pkg-config \
 CFLAGS='-O3 -Wall -g' FCFLAGS='-O3 -Wall -g' \
 --enable-fftw3 --with-libpng --with-hdf5=/usr --with-zlib \
---without-pgplot --with-blas --enable-gl \
---with-gtk --with-glfw \
+--without-pgplot --with-blas \
+--enable-gl --with-glfw --with-gtk+3 \
 PKG_CONFIG_PATH=/home/matsui/local/gcc/lib/pkgconfig:/$PKG_CONFIG_PATH
 
 
@@ -406,8 +408,8 @@ PKG_CONFIG_PATH=/home/matsui/local/gcc/lib/pkgconfig:/$PKG_CONFIG_PATH
 #
 ./configure --prefix=/Users/matsui/local FC=mpif90 CC=mpicc \
 CFLAGS='-O3 -Wall -g' FCFLAGS='-O3 -Wall -g' \
---with-blas --enable-fftw3 --enable-cocoa --with-libpng \
---enable-gl --with-gtk --with-glfw --with-zlib \
+--with-blas --enable-fftw3 --enable-cocoa --with-zlib --with-libpng \
+--enable-gl --with-glfw --with-gtk+3 \
 --with-hdf5=/opt/local/bin/h5pcc --without-pgplot \
 PKG_CONFIG_PATH=/Users/matsui/local/lib/pkgconfig:/opt/local/lib/pkgconfig
 #
@@ -486,7 +488,8 @@ PKG_CONFIG_PATH=/Users/matsui/local/lib/pkgconfig:/usr/lib/pkgconfig
 #
 ./configure FC=mpif90 CC=mpicc CFLAGS=-O3  FCFLAGS=-O3 \
 --with-blas=/usr/lib/x86_64-linux-gnu/  --with-zlib --with-pgplot \
---enable-fftw3 --with-libpng --enable-gl --with-gtk --with-glfw \
+--enable-fftw3 --with-libpng \
+--enable-gl --with-glfw --with-gtk+3 \
 PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig/
 #
 # -------------------------------------------------------------------------------
@@ -511,15 +514,17 @@ PKG_CONFIG_PATH=/usr/lib64/pkgconfig:/home/hmatsui/local/lib/pkgconfig
 CFLAGS='-O3 -Wall -g' FCFLAGS='-O3 -Wall -g -ffpe-trap=invalid,underflow,denormal -ffpe-summary=invalid,underflow,denormal' \
 F77=gfortran-mp-8 FC=gfortran-mp-8 CC=gcc-mp-8 CXX=g++-mp-8 \
 RANLIB='ranlib -c' --enable-cocoa --with-blas=yes --enable-fftw3 \
---enable-gl --with-glfw --with-gtk --with-libpng \
---with-zlib=/opt/local --with-hdf5=/opt/local/bin/h5pcc \
+--enable-gl --with-glfw --with-gtk+3 \
+--with-zlib=/opt/local --with-libpng \
+--with-hdf5=/opt/local/bin/h5pcc \
 --with-pgplot=/Users/matsui/local \
 PKG_CONFIG_PATH=/usr/lib/pkgconfig:/opt/local/lib/pkgconfig
 
 ./configure --prefix=/Users/matsui/local FC=mpif90 CC=mpicc \
 CFLAGS='-O3 -Wall -g' FCFLAGS='-O3 -Wall -g' \
---with-blas --enable-fftw3 --enable-cocoa --with-libpng \
---enable-gl --enable-glui --with-gtk --with-zlib \
+--with-blas --enable-fftw3 --enable-cocoa  \
+--with-zlib --with-libpng \
+--enable-gl --with-glfw --with-gtk+3 \
 --with-hdf5=/opt/local/bin/h5pcc \
 PKG_CONFIG_PATH=/Users/matsui/local/lib/pkgconfig:/usr/lib/pkgconfig
 #
@@ -781,7 +786,7 @@ PKG_CONFIG_PATH="$PKG_CONFIG_PATH":/home/matsui/local/lib/pkgconfig
 ./configure --prefix='/Users/matsui/local' CFLAGS='-O4 -Wall -g'  \
 FCFLAGS='-O4 -Wall -g -march=westmere  -ffpe-trap=invalid,underflow,denormal -ffpe-summary=invalid,underflow,denormal' \
 F77=gfortran-mp-5 FC=gfortran-mp-5 CC=gcc-mp-5 CXX=g++-mp-5 RANLIB='ranlib -c' \
---enable-cocoa --with-blas=yes --enable-fftw3 --enable-gl --enable-glui --with-gtk \
+--enable-cocoa --with-blas=yes --enable-fftw3 --enable-gl --enable-glui --with-gtk+3 \
 --with-libpng  --with-zlib=/opt/local --with-hdf5=/opt/local/bin/h5pcc \
 --with-pgplot=/Users/matsui/local/pgplot \
 PKG_CONFIG_PATH='/usr/lib/pkgconfig:/opt/local/lib/pkgconfig'
@@ -793,7 +798,7 @@ PKG_CONFIG_PATH='/usr/lib/pkgconfig:/opt/local/lib/pkgconfig'
 #
 ./configure --prefix='/Users/matsui/local' CFLAGS='-O4 -Wall -g'  FCFLAGS='-O4 -Wall -g' \
   F77=gfortran-mp-4.8 FC=gfortran-mp-4.8 CC=gcc-mp-4.8 CXX=g++-mp-4.8 RANLIB='ranlib -c' \
-  --enable-cocoa --with-blas=yes --enable-fftw3 --enable-gl --enable-glui --with-gtk \
+  --enable-cocoa --with-blas=yes --enable-fftw3 --enable-gl --enable-glui --with-gtk+3 \
   --with-libpng  --with-zlib=/opt/local --with-hdf5=/Users/matsui/local/bin/h5pcc \
   --with-pgplot=/Users/matsui/local/pgplot \
 PKG_CONFIG_PATH='/usr/lib/pkgconfig:/usr/X11/lib/pkgconfig:/opt/local/lib/pkgconfig'
@@ -803,7 +808,7 @@ PKG_CONFIG_PATH='/usr/lib/pkgconfig:/usr/X11/lib/pkgconfig:/opt/local/lib/pkgcon
 # -------------------------------------------------------------------------------
 #
 ./configure --prefix='/Users/matsui/local' CFLAGS='-O -Wall -g'  FCFLAGS='-O -Wall -g' \
-  --enable-cocoa --with-blas=yes --enable-fftw3 --enable-gl --enable-glui --with-gtk \
+  --enable-cocoa --with-blas=yes --enable-fftw3 --enable-gl --enable-glui --with-gtk+3 \
   --with-libpng  --with-zlib=/Users/matsui/local --with-hdf5=/Users/matsui/local/bin/h5pcc \
   --with-pgplot=/Users/matsui/local/pgplot \
 PKG_CONFIG_PATH='/Users/matsui/local/lib/pkgconfig:/usr/lib/pkgconfig:/usr/X11/lib/pkgconfig:/usr/local/lib/pkgconfig'
@@ -956,7 +961,7 @@ GTK3_LIBS=
 #  MPICC=mpicc MPIFC=mpif90 PKG_CONFIG=/usr/bin/pkg-config \
 #  PKG_CONFIG_PATH='/usr/lib/pkgconfig:/usr/local/lib/pkgconfig' \
 #  CFLAGS='-O3  -Wall -g'  FCFLAGS='-O3 -warn all -g' \
-#  --disable-cocoa --enable-fftw3 --enable-gl --enable-glui --with-gtk \
+#  --disable-cocoa --enable-fftw3 --enable-gl --enable-glui --with-gtk+3 \
 #  --with-libpng  --with-zlib=/home/matsui/local \
 #  --with-pgplot=/home/matsui/local/pgplot \
 #  PNG_CFLAGS='-I/home/matsui/local/include' PNG_LIBS='-L/home/matsui/local/lib -lpng'
@@ -966,7 +971,7 @@ GTK3_LIBS=
 #  CFLAGS='-ipo -O3 -no-prec-div -xHost -Wall -g' \
 #  FCFLAGS='-ipo -O3 -no-prec-div -xHost -warn all -g' \
 #  PKG_CONFIG_PATH='/usr/lib/pkgconfig:/usr/local/lib/pkgconfig' \
-#  --disable-cocoa --enable-gl --enable-glui --with-gtk \
+#  --disable-cocoa --enable-gl --enable-glui --with-gtk+3 \
 #  --with-libpng  --with-zlib=/home/matsui/local \
 #  --with-pgplot=/home/matsui/local/pgplot \
 #  PNG_CFLAGS='-I/home/matsui/local/include' PNG_LIBS='-L/home/matsui/local/lib -lpng'
@@ -980,7 +985,7 @@ GTK3_LIBS=
   CFLAGS='-O3 -no-prec-div -Wall -g' \
   FCFLAGS='-O3 -no-prec-div -warn all -g' \
   PKG_CONFIG_PATH='/usr/lib64/pkgconfig:/usr/local/lib64/pkgconfig:/home/hmatsui/local/lib/pkgconfig' \
-  --enable-gl --enable-glui --with-gtk \
+  --enable-gl --enable-glui --with-gtk+3 \
   --with-libpng  --with-zlib=/usr/lib64/ --with-blas=yes --enable-fftw3  --without-pgplot
 #
 # -------------------------------------------------------------------------------
@@ -1139,7 +1144,7 @@ CXXFLAGS =
 # setenv PKG_CONFIG_PATH /Users/matsui/local/lib/pkgconfig:/usr/lib/pkgconfig:/usr/X11/lib/pkgconfig:/usr/local/lib/pkgconfig
 #
 ./configure --prefix='/home/hrmatsui/local' CFLAGS='-O -Wall -g'  FCFLAGS='-O -Wall -g' \
-  --enable-fftw3 --enable-gl --enable-glui --with-gtk \
+  --enable-fftw3 --enable-gl --enable-glui --with-gtk+3 \
   --with-libpng  --with-zlib=/Users/matsui/local \
   --with-pgplot=/Users/matsui/local/pgplot
 #
@@ -1148,7 +1153,7 @@ CXXFLAGS =
 # Cray XC30 with cray compiler
 # -------------------------------------------------------------------------------
 #
-./configure --prefix='/home/matsui/local' --enable-fftw3 --with-libpng --enable-gl  --with-gtk \
+./configure --prefix='/home/matsui/local' --enable-fftw3 --with-libpng --enable-gl  --with-gtk+3 \
 --with-hdf5=no --with-zlib --without-pgplot CC=cc FC=ftn MPICC=cc MPIF90=ftn \
 CFLAGS='-O3' FCFLAGS='-O3 -homp -hvector3 -hfp3' \
 PKG_CONFIG_PATH="$PKG_CONFIG_PATH":/opt/fftw/3.3.0.4/sandybridge/lib/pkgconfig
