@@ -235,7 +235,6 @@
 #define ISET_OPACITY_MAX    21
 #define ISET_PSF_REFVECT    32
 #define ISET_PSF_V_THICK    41
-#define ISET_VECTOR_INC     42
 
 #define FIELD_SEL_FLAG       0
 #define COMPONENT_SEL_FLAG   1
@@ -531,10 +530,15 @@ extern "C" {
                                               double *value, int *i_digit);
     
 
+    void kemoview_set_PSF_vec_increment_w_exp(double value, int i_digit,
+                                              struct kemoviewer_type *kemoviewer);
 	void kemoview_set_Tracer_increment_w_exp(double value, int i_digit,
                                              struct kemoviewer_type *kemoviewer);
 	void kemoview_set_Tracer_ref_vector_w_exp(double value, int i_digit,
                                               struct kemoviewer_type *kemoviewer);
+
+    void kemoview_get_PSF_vec_increment_w_exp(struct kemoviewer_type *kemoviewer,
+                                              double *value, int *i_digit);
     void kemoview_get_Tracer_increment_w_exp(struct kemoviewer_type *kemoviewer,
                                              double *value, int *i_digit);
     void kemoview_get_Tracer_ref_vector_w_exp(struct kemoviewer_type *kemoviewer,
