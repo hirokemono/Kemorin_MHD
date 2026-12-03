@@ -233,14 +233,13 @@
                                                                    TRACER_RENDERING);
     kemoview_get_Tracer_ref_vector_w_exp(kemo_sgl,
                                          &current_value,
-                                          &current_digit);
+                                         &current_digit);
     self.TracerScaleVector =      (CGFloat) current_value;
     self.TracerScaleDigit =       (CGFloat) current_digit;
 
-    kemoview_get_VIZ_vector_w_exp(kemo_sgl,
-                                  TRACER_RENDERING,
-                                  ISET_VECTOR_INC,
-                                  &current_value, &current_digit);
+    kemoview_get_Tracer_increment_w_exp(kemo_sgl,
+                                        &current_value,
+                                        &current_digit);
     self.TracerVectorIncrement = (CGFloat) current_value;
     self.TracerVectorIncDigit =  (CGFloat) current_digit;
     
@@ -305,10 +304,9 @@
 
 - (IBAction)SetTracerVectorIncrement:(id)pSender {
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
-    kemoview_set_each_VIZ_vector_w_exp(ISET_VECTOR_INC,
-                                      (double) self.TracerVectorIncrement,
-                                      (int) self.TracerVectorIncDigit,
-                                      TRACER_RENDERING, kemo_sgl);
+    kemoview_set_Tracer_increment_w_exp((double) self.TracerVectorIncrement,
+                                        (int) self.TracerVectorIncDigit,
+                                        kemo_sgl);
     [_metalView UpdateImage:kemo_sgl];
 }
 

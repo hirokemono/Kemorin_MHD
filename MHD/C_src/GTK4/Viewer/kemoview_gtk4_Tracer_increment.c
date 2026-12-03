@@ -27,14 +27,10 @@ static void set_vect_increment_CB(GtkWidget *entry, gpointer user_data){
 	double gtk_floatvalue = (double) gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
 	int i_digit;
     double current_value;
-    kemoview_get_VIZ_vector_w_exp(kemo_gl->kemoview_data,
-                                  TRACER_RENDERING,
-                                  ISET_VECTOR_INC,
-                                  &current_value, &i_digit);
-    kemoview_set_each_VIZ_vector_w_exp(ISET_VECTOR_INC,
-                                      gtk_floatvalue, i_digit,
-                                      TRACER_RENDERING,
-                                       kemo_gl->kemoview_data);
+    kemoview_get_Tracer_increment_w_exp(kemo_gl->kemoview_data,
+                                        &current_value, &i_digit);
+    kemoview_set_Tracer_increment_w_exp(gtk_floatvalue, i_digit,
+                                        kemo_gl->kemoview_data);
     draw_full_gl(kemo_gl);
 	return;
 }
@@ -44,14 +40,10 @@ static void set_increment_digit_CB(GtkWidget *entry, gpointer user_data){
 	int gtk_intvalue = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
 	int i_digit;
 	double current_value;
-    kemoview_get_VIZ_vector_w_exp(kemo_gl->kemoview_data,
-                                  TRACER_RENDERING,
-                                  ISET_VECTOR_INC,
-                                  &current_value, &i_digit);
-    kemoview_set_each_VIZ_vector_w_exp(ISET_VECTOR_INC,
-                                      current_value, gtk_intvalue,
-                                      TRACER_RENDERING,
-                                      kemo_gl->kemoview_data);
+    kemoview_get_Tracer_increment_w_exp(kemo_gl->kemoview_data,
+                                        &current_value, &i_digit);
+    kemoview_set_Tracer_increment_w_exp(current_value, gtk_intvalue,
+                                        kemo_gl->kemoview_data);
     draw_full_gl(kemo_gl);
 	return;
 }
@@ -85,9 +77,8 @@ void set_tracer_vec_increment_menu(struct kemoviewer_gl_type *kemo_gl,
     int int_thick;
     int current_digit;
     
-    kemoview_get_VIZ_color_w_exp(kemo_gl->kemoview_data,
-                                 TRACER_RENDERING, ISET_VECTOR_INC,
-                                 &current_thick, &current_digit);
+    kemoview_get_Tracer_increment_w_exp(kemo_gl->kemoview_data,
+                                        &current_thick, &current_digit);
 	int_thick = (int) current_thick;
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(tracer_increment_vws->spin_vect_inc),
                               (double) int_thick);

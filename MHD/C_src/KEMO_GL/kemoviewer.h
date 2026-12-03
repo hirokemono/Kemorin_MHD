@@ -531,8 +531,12 @@ extern "C" {
                                               double *value, int *i_digit);
     
 
+	void kemoview_set_Tracer_increment_w_exp(double value, int i_digit,
+                                             struct kemoviewer_type *kemoviewer);
 	void kemoview_set_Tracer_ref_vector_w_exp(double value, int i_digit,
                                               struct kemoviewer_type *kemoviewer);
+    void kemoview_get_Tracer_increment_w_exp(struct kemoviewer_type *kemoviewer,
+                                             double *value, int *i_digit);
     void kemoview_get_Tracer_ref_vector_w_exp(struct kemoviewer_type *kemoviewer,
                                               double *value, int *i_digit);
 
