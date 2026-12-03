@@ -194,7 +194,7 @@ static int find_debug_option(GApplicationCommandLine *cmdline){
         printf("  [%d]: %d: %s\n", i, strlen(argv[i]), argv[i]);
     }
     */
-    if(argc > 0){
+    if(argc > 1){
         iflag_debug = kemoview_compare_strings(argv[1], "-d")
                     + kemoview_compare_strings(argv[1], "-debug");
     }
