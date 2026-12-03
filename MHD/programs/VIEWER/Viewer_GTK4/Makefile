@@ -2,7 +2,7 @@
 #
 #
 
-KEMOVIEWER_DIR =    $$(KEMOVIEWER_DIR)/Viewer_GTK4
+VIEWER_GTK4_DIR =    $$(VIEWER_GTK4_DIR)/Viewer_GTK4
 
 TARGET_KEMOVIEW_GLFW_GTK4 = kemoviewer_GLFW
 
@@ -41,7 +41,7 @@ GLUT_INCLUDES= \
 #
 
 dir_list:
-	@echo 'KEMOVIEWER_DIR = $(KEMOVIEWER_DIR)' >> $(MAKENAME)
+	@echo 'VIEWER_GTK4_DIR = $(VIEWER_GTK4_DIR)' >> $(MAKENAME)
 	@echo 'KEMO_GTKDIR =  $$(C_SRCDIR)/GTK'  >> $(MAKENAME)
 
 target_list:

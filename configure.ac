@@ -670,16 +670,6 @@ if test -n "${X_LIBS}"; then
 else
         AC_MSG_RESULT(    Use X Window...        no)
 fi
-if test -n "${GTK3_LIBS}"; then
-        AC_MSG_RESULT(    Use GTK+ V.3...       yes)
-else
-        AC_MSG_RESULT(    Use GTK+ V.3...        no)
-fi
-if test -n "${GTK4_LIBS}"; then
-        AC_MSG_RESULT(    Use GTK V.4...        yes)
-else
-        AC_MSG_RESULT(    Use GTK V.4...         no)
-fi
 if test -n "${GLFW_LIBS}"; then
         AC_MSG_RESULT(    Use GLFW...           yes)
 else
@@ -689,6 +679,17 @@ if test -n "${FFMPEG_LIBS}"; then
         AC_MSG_RESULT(    Use FFMPEG...         yes)
 else
         AC_MSG_RESULT(    Use FFMPEG...          no)
+fi
+AC_MSG_RESULT()
+if test -n "${GTK3_LIBS}"; then
+        AC_MSG_RESULT(    Use GTK+ V.3...       yes)
+else
+        AC_MSG_RESULT(    Use GTK+ V.3...        no)
+fi
+if test -n "${GTK4_LIBS}"; then
+        AC_MSG_RESULT(    Use GTK V.4...        yes)
+else
+        AC_MSG_RESULT(    Use GTK V.4...         no)
 fi
 AC_MSG_RESULT()
 if test -n "${PGPLOT_LIBS}"; then

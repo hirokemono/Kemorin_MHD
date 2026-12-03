@@ -33,6 +33,7 @@ programs
 
 C_INCLUDE = -I.
 
+PROGRAMS=
 CPP_FLAGS =
 DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
 
@@ -46,7 +47,6 @@ ifdef PNG_LIBS
 endif
 
 ifdef OPENGL_LIBS
-
   ifdef GLFW_LIBS
     CPP_FLAGS+= -DGLFW3
     C_INCLUDE+= $$(GLFW_CFLAGS)
@@ -57,8 +57,15 @@ ifdef OPENGL_LIBS
     C_INCLUDE+= $$(FFMPEG_CFLAGS)
   endif
 
+  ifdef GTK3_LIBS
+    PROGRAMS+= viewer_gtk3
+  endif
+  ifdef GTK4_LIBS
+    PROGRAMS+= viewer_gtk4
+  endif
+
   OPENGL_LIBRARIES = $(OPENGL_LIBS) $$(PNG_LIBS) $$(ZLIB_LIBS)
-  OPTFLAGS_GL=  $$(OPTFLAGS) $(CPP_FLAGS) $$(OPENGL_INC) $$(PNG_CFLAGS)  
+  OPTFLAGS_GL=  $$(OPTFLAGS) $(CPP_FLAGS) $$(OPENGL_INC) $$(PNG_CFLAGS)
 endif
 
 #  Add include directory for all C source files
@@ -73,8 +80,12 @@ C_INCLUDE+=                    \
 -I$(MHDDIR)/C_src/GLSL         \
 -I$(MHDDIR)/C_src/CONTROLS     \
 -I$(MHDDIR)/C_src/KEMO_GL      \
+-I$(MHDDIR)/C_src/GTK3         \
 -I$(MHDDIR)/C_src/GTK3/Tools   \
--I$(MHDDIR)/C_src/GTK3/Viewer
+-I$(MHDDIR)/C_src/GTK3/Viewer  \
+-I$(MHDDIR)/C_src/GTK4         \
+-I$(MHDDIR)/C_src/GTK4/Tools   \
+-I$(MHDDIR)/C_src/GTK4/Viewer
 
 #
 #  -------------------------------------------------------------------------
@@ -97,7 +108,7 @@ depends:
 		mkdir $(BUILDDIR); \
 	fi
 	@rm -f $(MAKEDIR)/Makefile.depends
-
+	echo   Gmake: $(GMAKE)
 	@for dir in $(SUBDIRS) ; do \
 		( \
 		cd $${dir};  \
@@ -111,7 +122,8 @@ depends:
 		DEPFLAGS='$(DEPFLAGS)' \
 		OPTFLAGS_GL='$(OPTFLAGS_GL)' \
 		C_INCLUDE='$(C_INCLUDE)' \
-		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK3_CFLAGS="$(GTK3_CFLAGS)" \
+		GTK4_CFLAGS="$(GTK4_CFLAGS)" \
 		GLFW_CFLAGS="$(GLFW_CFLAGS)" \
 		FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
 		MAKE_MOD_DEP='$(MAKE_MOD_DEP)' \
@@ -155,9 +167,11 @@ makemake:
 		cd $${dir};  \
 		$(GMAKE) \
 		GMAKE='$(GMAKE)' \
-		MAKEDIR='$(MAKEDIR)'          \
-		MAKENAME='$(MAKENAME)'        \
-		F90_LOCAL='$(F90_LOCAL)'   \
+		MAKEDIR='$(MAKEDIR)'         \
+		MAKENAME='$(MAKENAME)'       \
+		F90_LOCAL='$(F90_LOCAL)'     \
+		GTK3_CFLAGS="$(GTK3_CFLAGS)" \
+		GTK4_CFLAGS="$(GTK4_CFLAGS)" \
 		dir_list; \
 		 ) \
 	done
@@ -167,18 +181,7 @@ makemake:
 	@echo '# target lists ' >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
-	@echo 'PROGRAMS=' >> $(MAKENAME)
-	@echo '' >> $(MAKENAME)
-	@echo 'ifdef OPENGL_LIBS' >> $(MAKENAME)
-	@echo '  ifdef GLFW_LIBS' >> $(MAKENAME)
-	@echo '    ifdef GTK3_CFLAGS' >> $(MAKENAME)
-	@echo '      PROGRAMS+= viewer_gtk3' >> $(MAKENAME)
-	@echo '    endif' >> $(MAKENAME)
-	@echo '    ifdef GTK4_CFLAGS' >> $(MAKENAME)
-	@echo '      PROGRAMS+= viewer_gtk4' >> $(MAKENAME)
-	@echo '    endif' >> $(MAKENAME)
-	@echo '  endif' >> $(MAKENAME)
-	@echo 'endif' >> $(MAKENAME)
+	@echo 'PROGRAMS= $(PROGRAMS)' >> $(MAKENAME)
 	@echo '' >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
 	@echo 'create excecute file list...'
@@ -190,6 +193,8 @@ makemake:
 		GMAKE='$(GMAKE)' \
 		BUILDDIR='$(BUILDDIR)' \
 		MAKENAME='$(MAKENAME)' \
+		GTK3_CFLAGS="$(GTK3_CFLAGS)" \
+		GTK4_CFLAGS="$(GTK4_CFLAGS)" \
 		target_list; \
 		 ) \
 	done
@@ -207,6 +212,8 @@ makemake:
 		GMAKE='$(GMAKE)' \
 		MAKEDIR='$(MAKEDIR)' \
 		MAKENAME='$(MAKENAME)' \
+		GTK3_CFLAGS="$(GTK3_CFLAGS)" \
+		GTK4_CFLAGS="$(GTK4_CFLAGS)" \
 		lib_name; \
 		 ) \
 	done
@@ -225,6 +232,8 @@ makemake:
 		GLFW_CFLAGS="$(GLFW_CFLAGS)" \
 		FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
 		OPENGL_LIBS='$(OPENGL_LIBS)'  \
+		GTK3_CFLAGS="$(GTK3_CFLAGS)" \
+		GTK4_CFLAGS="$(GTK4_CFLAGS)" \
 		MAKEDIR='$(MAKEDIR)' \
 		MAKENAME='$(MAKENAME)' \
 		mod_list; \
@@ -239,6 +248,8 @@ makemake:
 		$(GMAKE) \
 		GMAKE='$(GMAKE)' \
 		MAKENAME='$(MAKENAME)' \
+		GTK3_CFLAGS="$(GTK3_CFLAGS)" \
+		GTK4_CFLAGS="$(GTK4_CFLAGS)" \
 		target_task \
 		) \
 	done
@@ -314,11 +325,6 @@ makeheaders:
 	@echo 'OPENGL_LIBS = $(OPENGL_LIBRARIES)' >> $(MAKENAME)
 	@echo 'OPTFLAGS_GL = $(OPTFLAGS_GL)' >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
-	@echo '# GTK settings' >> $(MAKENAME)
-	@echo '#' >> $(MAKENAME)
-	@echo 'GTK3_CFLAGS =  $(GTK3_CFLAGS) $(X_CFLAGS)' >> $(MAKENAME)
-	@echo 'GTK3_LIBS =    $(GTK3_LIBS) $(X_LIBS)'     >> $(MAKENAME)
-	@echo '#' >> $(MAKENAME)
 	@echo '# GLFW settings' >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
 	@echo 'GLFW_CFLAGS =  $(GLFW_CFLAGS)'         >> $(MAKENAME)
@@ -328,6 +334,16 @@ makeheaders:
 	@echo '#' >> $(MAKENAME)
 	@echo 'FFMPEG_CFLAGS =  $(FFMPEG_CFLAGS)'         >> $(MAKENAME)
 	@echo 'FFMPEG_LIBS =    $(FFMPEG_LIBS)'           >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@echo '# GTK+3 settings' >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@echo 'GTK3_CFLAGS =  $(GTK3_CFLAGS) $(X_CFLAGS)' >> $(MAKENAME)
+	@echo 'GTK3_LIBS =    $(GTK3_LIBS) $(X_LIBS)'     >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@echo '# GTK4 settings' >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@echo 'GTK4_CFLAGS =  $(GTK4_CFLAGS) $(X_CFLAGS)' >> $(MAKENAME)
+	@echo 'GTK4_LIBS =    $(GTK4_LIBS) $(X_LIBS)'     >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
 	@echo '# -----------------------------------------------------------' >> $(MAKENAME)
 	@echo '# -----------------------------------------------------------' >> $(MAKENAME)

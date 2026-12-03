@@ -28,6 +28,9 @@ ifdef GTK3_CFLAGS
   SUBDIRS+= GTK3
 endif
 
+ifdef GTK4_CFLAGS
+  SUBDIRS+= GTK4
+endif
 
 #
 #  -------------------------------------------------------------------------

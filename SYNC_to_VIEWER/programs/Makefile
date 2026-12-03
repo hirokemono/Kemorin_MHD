@@ -2,10 +2,16 @@
 #
 #
 
-PROG_DIR = $$(MHDDIR)/programs
+KEMOVIEWER_DIR = $$(MHDDIR)/programs
 
-SUBDIRS = \
-VIEWER
+SUBDIRS=
+ifdef GTK3_CFLAGS
+  SUBDIRS += Viewer_GTK3
+endif
+ifdef GTK4_CFLAGS
+  SUBDIRS += Viewer_GTK4
+endif
+
 
 #
 #  -------------------------------------------------------------------------
