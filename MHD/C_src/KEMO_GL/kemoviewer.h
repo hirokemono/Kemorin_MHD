@@ -233,7 +233,6 @@
 #define ISET_COLOR_MAX      11
 #define ISET_OPACITY_MIN    20
 #define ISET_OPACITY_MAX    21
-#define ISET_PSF_V_THICK    41
 
 #define FIELD_SEL_FLAG       0
 #define COMPONENT_SEL_FLAG   1
@@ -529,6 +528,8 @@ extern "C" {
                                               double *value, int *i_digit);
     
 
+    void kemoview_set_PSF_vector_thick_w_exp(double value, int i_digit,
+                                             struct kemoviewer_type *kemoviewer);
     void kemoview_set_PSF_vec_increment_w_exp(double value, int i_digit,
                                               struct kemoviewer_type *kemoviewer);
     void kemoview_set_PSF_ref_vector_w_exp(double value, int i_digit,
@@ -538,6 +539,8 @@ extern "C" {
 	void kemoview_set_Tracer_ref_vector_w_exp(double value, int i_digit,
                                               struct kemoviewer_type *kemoviewer);
 
+    void kemoview_get_PSF_vector_thick_w_exp(struct kemoviewer_type *kemoviewer,
+                                             double *value, int *i_digit);
     void kemoview_get_PSF_vec_increment_w_exp(struct kemoviewer_type *kemoviewer,
                                               double *value, int *i_digit);
     void kemoview_get_PSF_ref_vector_w_exp(struct kemoviewer_type *kemoviewer,
@@ -547,10 +550,6 @@ extern "C" {
     void kemoview_get_Tracer_ref_vector_w_exp(struct kemoviewer_type *kemoviewer,
                                               double *value, int *i_digit);
 
-	void kemoview_set_each_VIZ_vector_w_exp(int selected, double value, int i_digit,
-                                            int id_model, struct kemoviewer_type *kemoviewer);
-    void kemoview_get_VIZ_vector_w_exp(struct kemoviewer_type *kemoviewer, int id_model,
-                                       int selected, double *value, int *i_digit);
 
     void kemoview_get_VIZ_color_w_exp(struct kemoviewer_type *kemoviewer, int id_model,
                                       int selected, double *value, int *i_digit);

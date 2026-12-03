@@ -62,11 +62,6 @@ void set_viz_colormap_param(int selected, int input,
 int get_viz_colormap_param(int selected,
                            struct psf_menu_val *viz_menu);
 
-void set_VIZ_vector_w_exp(int selected, double value, int i_digit, 
-                          struct psf_menu_val *viz_menu);
-void get_VIZ_vector_w_exp(int selected, struct psf_menu_val *viz_menu,
-                          double *value, int *i_digit);
-
 void get_VIZ_color_w_exp(int selected, struct psf_menu_val *viz_menu,
                          double *value, int *i_digit);
 
