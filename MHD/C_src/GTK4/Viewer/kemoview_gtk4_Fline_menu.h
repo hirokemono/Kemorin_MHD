@@ -22,7 +22,6 @@
 #include "calypso_GTK4.h"
 #include "exp_spin_buttons_gtk4.h"
 #include "kemoview_gtk4_colorbar_switch.h"
-#include "kemoview_gtk4_Tracer_increment.h"
 #include "kemoview_gtk4_Tracer_ref_vector.h"
 #include "kemoview_gtk4_color_menu.h"
 #include "kemoview_gtk4_range_menu.h"

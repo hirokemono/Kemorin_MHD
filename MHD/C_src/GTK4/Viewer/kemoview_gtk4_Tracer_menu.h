@@ -23,7 +23,6 @@
 #include "exp_spin_buttons_gtk4.h"
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_colorbar_switch.h"
-#include "kemoview_gtk4_Tracer_increment.h"
 #include "kemoview_gtk4_Tracer_ref_vector.h"
 #include "kemoview_gtk4_color_menu.h"
 #include "kemoview_gtk4_range_menu.h"
@@ -36,8 +35,8 @@ struct tracer_gtk_menu{
     
     struct colorbar_sw_view          *tracer_cbar_sw_vws;
     struct one_exp_spin_menu         *tracer_size_vws;
+    struct one_exp_spin_menu         *tracer_increment_vws;
     struct tracer_ref_vector_menu    *tracer_refvect_vws;
-    struct tracer_vec_increment_menu *tracer_increment_vws;
     
     struct surface_range_view        *tracer_range_vws;
     struct psf_surface_color_view    *tracer_sf_color_vws;
