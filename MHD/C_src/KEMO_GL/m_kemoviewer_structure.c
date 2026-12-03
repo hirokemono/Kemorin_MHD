@@ -1067,7 +1067,7 @@ void kemoview_get_Tracer_line_width_w_exp(struct kemoviewer_type *kemoviewer,
 
 void kemoview_set_PSF_vector_thick_w_exp(double value, int i_digit,
                                          struct kemoviewer_type *kemoviewer){
-    set_each_vector_thick((int) const_from_digit_order(value, i_digit),
+    set_each_vector_thick(const_from_digit_order(value, i_digit),
                           select_viz_menu_structure(SURFACE_RENDERING, kemoviewer));
 };
 void kemoview_set_PSF_vec_increment_w_exp(double value, int i_digit,
