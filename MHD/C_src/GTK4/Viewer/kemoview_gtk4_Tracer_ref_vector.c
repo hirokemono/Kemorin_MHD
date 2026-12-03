@@ -76,9 +76,8 @@ void set_tracer_ref_vector_menu(struct kemoviewer_gl_type *kemo_gl,
     int int_thick;
     int  current_digit;
     
-    kemoview_get_VIZ_color_w_exp(kemo_gl->kemoview_data,
-                                 TRACER_RENDERING, ISET_PSF_REFVECT,
-                                 &current_thick, &current_digit);
+    kemoview_get_Tracer_ref_vector_w_exp(kemo_gl->kemoview_data,
+                                         &current_thick, &current_digit);
 	int_thick = (int) current_thick;
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(tracer_refvect_vws->spin_ref_vect), (double) int_thick);
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(tracer_refvect_vws->spin_ref_digit), (double) current_digit);

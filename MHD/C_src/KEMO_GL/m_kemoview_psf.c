@@ -323,9 +323,7 @@ int get_each_PSF_color_param(int selected, struct kemoview_mul_psf *kemo_mul_psf
 void set_VIZ_vector_w_exp(int selected, double value, int i_digit, 
                           struct psf_menu_val *viz_menu){
 	double data = const_from_digit_order(value, i_digit);
-	if(selected == ISET_PSF_REFVECT){
-		set_each_scale_vect(data, viz_menu);
-	}else if(selected == ISET_PSF_V_THICK){
+	if(selected == ISET_PSF_V_THICK){
 		set_each_vector_thick(data, viz_menu);
 	};
 	return;
@@ -334,9 +332,7 @@ void set_VIZ_vector_w_exp(int selected, double value, int i_digit,
 void get_VIZ_vector_w_exp(int selected, struct psf_menu_val *viz_menu,
                           double *value, int *i_digit){
     double data = 0.0;
-    if(selected == ISET_PSF_REFVECT){
-        data = send_scale_vector(viz_menu);
-    }else if(selected == ISET_PSF_V_THICK){
+    if(selected == ISET_PSF_V_THICK){
         data = send_vector_thick(viz_menu);
     };
     find_order_digit(data, value, i_digit);
