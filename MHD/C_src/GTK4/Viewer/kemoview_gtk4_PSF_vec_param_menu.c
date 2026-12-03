@@ -20,178 +20,73 @@ static struct psf_vector_param_views * allc_psf_vector_gtk_menu(void){
     return psf_vec_vws;
 }
 
-void deallc_psf_vector_param_views(struct psf_vector_param_views *psf_vec_vws){
-    g_object_unref(psf_vec_vws->spin_ref_vect);
-    g_object_unref(psf_vec_vws->spin_ref_digit);
-    g_object_unref(psf_vec_vws->spin_vect_inc);
-    g_object_unref(psf_vec_vws->spin_inc_digit);
-    g_object_unref(psf_vec_vws->spin_vect_width);
-    g_object_unref(psf_vec_vws->spin_width_digit);
+struct psf_vector_param_views * init_psf_vector_param_menus(struct kemoviewer_gl_type *kemo_gl){
+    struct psf_vector_param_views *psf_vec_vws = allc_psf_vector_gtk_menu();
     
-    g_object_unref(psf_vec_vws->hbox_ref_vect);
-    g_object_unref(psf_vec_vws->hbox_vect_inc);
-    g_object_unref(psf_vec_vws->hbox_vect_width);
-    free(psf_vec_vws);
-    return;
-}
-
-static void set_ref_vector_CB(GtkWidget *entry, gpointer user_data)
-{
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) user_data;
-	double gtk_floatvalue = (double) gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
-	int i_digit;
-	double current_value;
-    kemoview_get_PSF_ref_vector_w_exp(kemo_gl->kemoview_data,
-                                      &current_value, &i_digit);
-    kemoview_set_PSF_ref_vector_w_exp(gtk_floatvalue, i_digit,
-                                      kemo_gl->kemoview_data);
-    draw_full_gl(kemo_gl);
-	return;
-}
-
-static void set_ref_digit_CB(GtkWidget *entry, gpointer user_data)
-{
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) user_data;
-	double gtk_intvalue = (double) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-	int i_digit;
-	double current_value;
-    kemoview_get_PSF_ref_vector_w_exp(kemo_gl->kemoview_data,
-                                      &current_value, &i_digit);
-    kemoview_set_PSF_ref_vector_w_exp(current_value, gtk_intvalue,
-                                      kemo_gl->kemoview_data);
-    draw_full_gl(kemo_gl);
-	return;
-}
-
-static void set_vect_increment_CB(GtkWidget *entry, gpointer user_data)
-{
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) user_data;
-	double gtk_floatvalue = (double) gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
-	int i_digit;
-	double current_value;
-    kemoview_get_PSF_vec_increment_w_exp(kemo_gl->kemoview_data,
-                                         &current_value, &i_digit);
-    kemoview_set_PSF_vec_increment_w_exp(gtk_floatvalue, i_digit,
-                                         kemo_gl->kemoview_data);
-    draw_full_gl(kemo_gl);
-	return;
-}
-
-static void set_increment_digit_CB(GtkWidget *entry, gpointer user_data)
-{
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) user_data;
-	int gtk_intvalue = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-	int i_digit;
-	double current_value;
-    kemoview_get_PSF_vec_increment_w_exp(kemo_gl->kemoview_data,
-                                         &current_value, &i_digit);
-    kemoview_set_PSF_vec_increment_w_exp(current_value, gtk_intvalue,
-                                         kemo_gl->kemoview_data);
-    draw_full_gl(kemo_gl);
-	return;
-}
-
-static void set_vector_width_CB(GtkWidget *entry, gpointer user_data)
-{
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) user_data;
-	double gtk_floatvalue = (double) gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
-	int i_digit;
-	double current_value;
-    kemoview_get_PSF_vector_thick_w_exp(kemo_gl->kemoview_data,
-                                        &current_value, &i_digit);
-    kemoview_set_PSF_vector_thick_w_exp(gtk_floatvalue, i_digit,
-                                        kemo_gl->kemoview_data);
-    draw_full_gl(kemo_gl);
-	return;
-}
-static void set_width_digit_CB(GtkWidget *entry, gpointer user_data)
-{
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) user_data;
-	int gtk_intvalue = (double) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-	int i_digit;
-	double current_value;
-    kemoview_get_PSF_vector_thick_w_exp(kemo_gl->kemoview_data,
-                                        &current_value, &i_digit);
-    kemoview_set_PSF_vector_thick_w_exp(current_value, gtk_intvalue,
-                                        kemo_gl->kemoview_data);
-    draw_full_gl(kemo_gl);
-	return;
+    int iflag_allow_negative = 0;
+    psf_vec_vws->psf_ref_vector_vws
+            = init_exp_spin_views(kemo_gl, iflag_allow_negative, 
+                                  (void *) &kemoview_set_PSF_ref_vector_w_exp,
+                                  (void *) &kemoview_get_PSF_ref_vector_w_exp);
+    psf_vec_vws->psf_vec_thick_vws 
+            = init_exp_spin_views(kemo_gl, iflag_allow_negative, 
+                                  (void *) &kemoview_set_PSF_vector_thick_w_exp,
+                                  (void *) &kemoview_get_PSF_vector_thick_w_exp);
+    psf_vec_vws->vec_increment_vws
+            =  init_exp_spin_views(kemo_gl, iflag_allow_negative, 
+                                  (void *) &kemoview_set_PSF_vec_increment_w_exp,
+                                  (void *) &kemoview_get_PSF_vec_increment_w_exp);
+    
+    psf_vec_vws->grid_ref_vect = gtk_grid_new();
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    gtk_label_new("Reference: "),                    0, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    psf_vec_vws->psf_ref_vector_vws->spin_exp_value, 1, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    psf_vec_vws->psf_ref_vector_vws->string_power10, 2, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    psf_vec_vws->psf_ref_vector_vws->spin_exp_digit, 3, 0, 1, 1);
+    
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    gtk_label_new("Arrow width: "),                  0, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    psf_vec_vws->psf_vec_thick_vws->spin_exp_value,  1, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    psf_vec_vws->psf_vec_thick_vws->string_power10,  2, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    psf_vec_vws->psf_vec_thick_vws->spin_exp_digit,  3, 1, 1, 1);
+    
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    gtk_label_new("Increment: "),                    0, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    psf_vec_vws->vec_increment_vws->spin_exp_value,  1, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    psf_vec_vws->vec_increment_vws->string_power10,  2, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(psf_vec_vws->grid_ref_vect), 
+                    psf_vec_vws->vec_increment_vws->spin_exp_digit,  3, 2, 1, 1);
+    return psf_vec_vws;
 }
 
 void set_psf_vector_param_menus(struct kemoviewer_gl_type *kemo_gl,
                                 struct psf_vector_param_views *psf_vec_vws){
-    int i_digit;
-    double current_value;
-    
-    kemoview_get_PSF_ref_vector_w_exp(kemo_gl->kemoview_data,
-                                      &current_value, &i_digit);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(psf_vec_vws->spin_ref_vect), current_value);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(psf_vec_vws->spin_ref_digit), i_digit);
-    
-    kemoview_get_PSF_vec_increment_w_exp(kemo_gl->kemoview_data,
-                                         &current_value, &i_digit);
-	gtk_spin_button_set_value(GTK_SPIN_BUTTON(psf_vec_vws->spin_vect_inc), current_value);
-	gtk_spin_button_set_value(GTK_SPIN_BUTTON(psf_vec_vws->spin_inc_digit), i_digit);
-	
-    kemoview_get_PSF_vector_thick_w_exp(kemo_gl->kemoview_data,
-                                        &current_value, &i_digit);
-	gtk_spin_button_set_value(GTK_SPIN_BUTTON(psf_vec_vws->spin_vect_width), current_value);
-	gtk_spin_button_set_value(GTK_SPIN_BUTTON(psf_vec_vws->spin_width_digit), i_digit);
+    set_exp_spin_views(kemo_gl, 
+                       (void *) &kemoview_get_PSF_ref_vector_w_exp,
+                       psf_vec_vws->psf_ref_vector_vws);
+    set_exp_spin_views(kemo_gl, 
+                       (void *) &kemoview_get_PSF_vector_thick_w_exp,
+                       psf_vec_vws->psf_vec_thick_vws);
+    set_exp_spin_views(kemo_gl, 
+                       (void *) &kemoview_get_PSF_vec_increment_w_exp,
+                       psf_vec_vws->vec_increment_vws);
 	return;
 };
 
-struct psf_vector_param_views * init_psf_vector_param_menus(struct kemoviewer_gl_type *kemo_gl){
-    struct psf_vector_param_views *psf_vec_vws = allc_psf_vector_gtk_menu();
+void deallc_psf_vector_param_views(struct psf_vector_param_views *psf_vec_vws){
+    dealloc_exp_spin_views(psf_vec_vws->psf_ref_vector_vws);
+    dealloc_exp_spin_views(psf_vec_vws->psf_vec_thick_vws);
+    dealloc_exp_spin_views(psf_vec_vws->vec_increment_vws);
     
-    GtkAdjustment *adj_ref_vect = gtk_adjustment_new(1, 1, 9, 1, 1, 0);
-    psf_vec_vws->spin_ref_vect = gtk_spin_button_new(GTK_ADJUSTMENT(adj_ref_vect), 0, 0);
-    g_signal_connect(psf_vec_vws->spin_ref_vect, "value-changed", 
-                     G_CALLBACK(set_ref_vector_CB), (gpointer) kemo_gl);
-    
-    GtkAdjustment *adj_ref_digit = gtk_adjustment_new(0, -10, 10, 1, 1, 0);
-    psf_vec_vws->spin_ref_digit = gtk_spin_button_new(GTK_ADJUSTMENT(adj_ref_digit), 0, 0);
-    g_signal_connect(psf_vec_vws->spin_ref_digit, "value-changed",
-                     G_CALLBACK(set_ref_digit_CB), (gpointer) kemo_gl);
-    
-    
-    GtkAdjustment *adj_vect_inc = gtk_adjustment_new(1, 1, 9, 1, 1, 0);
-    psf_vec_vws->spin_vect_inc = gtk_spin_button_new(GTK_ADJUSTMENT(adj_vect_inc), 0, 0);
-    g_signal_connect(psf_vec_vws->spin_vect_inc, "value-changed",
-                     G_CALLBACK(set_vect_increment_CB), (gpointer) kemo_gl);
-    
-    GtkAdjustment *adj_inc_digit = gtk_adjustment_new(0, 0, 10, 1, 1, 0);
-    psf_vec_vws->spin_inc_digit = gtk_spin_button_new(GTK_ADJUSTMENT(adj_inc_digit), 0, 0);
-    g_signal_connect(psf_vec_vws->spin_inc_digit, "value-changed",
-                     G_CALLBACK(set_increment_digit_CB), (gpointer) kemo_gl);
-    
-    
-    GtkAdjustment *adj_vect_width = gtk_adjustment_new(1, 0, 9, 1, 1, 0);
-    psf_vec_vws->spin_vect_width = gtk_spin_button_new(GTK_ADJUSTMENT(adj_vect_width), 0, 0);
-    g_signal_connect(psf_vec_vws->spin_vect_width, "value-changed",
-                     G_CALLBACK(set_vector_width_CB), (gpointer) kemo_gl);
-    
-    GtkAdjustment *adj_width_digit = gtk_adjustment_new(-3, -10, 10, 1, 1, 0);
-    psf_vec_vws->spin_width_digit = gtk_spin_button_new(GTK_ADJUSTMENT(adj_width_digit), 0, 0);
-    g_signal_connect(psf_vec_vws->spin_width_digit, "value-changed",
-                     G_CALLBACK(set_width_digit_CB), (gpointer) kemo_gl);
-    
-    psf_vec_vws->hbox_ref_vect = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_ref_vect), gtk_label_new("Reference: "));
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_ref_vect), psf_vec_vws->spin_ref_vect);
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_ref_vect), gtk_label_new("X 10^"));
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_ref_vect), psf_vec_vws->spin_ref_digit);
-    
-    psf_vec_vws->hbox_vect_width = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_vect_width), gtk_label_new("Arrow width: "));
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_vect_width), psf_vec_vws->spin_vect_width);
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_vect_width), gtk_label_new("X 10^"));
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_vect_width), psf_vec_vws->spin_width_digit);
-    
-    psf_vec_vws->hbox_vect_inc = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_vect_inc), gtk_label_new("Increment: "));
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_vect_inc), psf_vec_vws->spin_vect_inc);
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_vect_inc), gtk_label_new("X 10^"));
-    gtk_box_append(GTK_BOX(psf_vec_vws->hbox_vect_inc), psf_vec_vws->spin_inc_digit);
-    
-    return psf_vec_vws;
+    g_object_unref(psf_vec_vws->grid_ref_vect);
+    free(psf_vec_vws);
+    return;
 }

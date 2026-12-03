@@ -20,19 +20,14 @@
 #include "view_modifier_glfw.h"
 
 #include "calypso_GTK4.h"
-#include "kemoview_gtk4_routines.h"
+#include "exp_spin_buttons_gtk4.h"
 
 struct psf_vector_param_views{
-    GtkWidget *spin_ref_vect;
-    GtkWidget *spin_ref_digit;
-    GtkWidget *spin_vect_width;
-    GtkWidget *spin_width_digit;
-    GtkWidget *spin_vect_inc;
-    GtkWidget *spin_inc_digit;
+    struct exp_spin_views *psf_vec_thick_vws;
+    struct exp_spin_views *psf_ref_vector_vws;
+    struct exp_spin_views *vec_increment_vws;
     
-    GtkWidget *hbox_ref_vect;
-    GtkWidget *hbox_vect_width;
-    GtkWidget *hbox_vect_inc;
+    GtkWidget *grid_ref_vect;
 };
 
 
