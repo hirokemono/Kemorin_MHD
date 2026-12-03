@@ -36,7 +36,7 @@ mod_list:
 
 depends:
 	@echo 'Construct compile list in C_src/PNG_wrapper'
-	@echo '#' > $(MAKENAME).tmp
+	@echo '#' >> $(MAKENAME).depends
 	@for sources in $(SRC_PNG_WRAPPER) ; do \
 		( \
 		cd $(MAKEDIR); \

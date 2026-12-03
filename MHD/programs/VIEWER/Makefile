@@ -2,84 +2,119 @@
 #
 #
 
-KEMOVIEWER_DIR =    $$(PROG_DIR)/VIEWER
+KEMOVIEWER_DIR = $$(PROG_DIR)/VIEWER
 
-TARGET_KEMOVIEW_GLFW = kemoviewer_GLFW
+SUBDIRS =
 
-CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
-SRC_C = $(shell ls *.c)
-
-MOD_KEMOVIEW_GLFW = \
-kemoviewer_glfw_gtk.o \
-kemo_mesh_viewer_glfw_gtk.o
-
-LIBS_VIEWER_GTK3 =  \
-'$$(LIB_KEMO_GTK3)' \
-'$$(LIB_KEMO_C)'
-
-LIB_FILES_VIEWER_GTK3 = \
-'$$(LIB_KEMO_GTK3_FILE)' \
-'$$(LIB_KEMO_C_FILE)'
-
-GLUT_LIBS= \
-  $$(GTK3_LIBS) \
-  $$(GLFW_LIBS) \
-  $$(OPENGL_LIBS)
-
-GLUT_INCLUDES= \
-  $$(C_INCLUDE)   \
-  $$(GTK3_CFLAGS) \
-  $$(GLFW_CFLAGS)
-
-#ifdef FFMPEG_CFLAGS
-  GLUT_INCLUDES+=  $$(FFMPEG_CFLAGS)
-  GLUT_LIBS+=      $$(FFMPEG_LIBS)
-#endif
+ifdef GTK3_CFLAGS
+  SUBDIRS += Viewer_GTK3
+endif
+ifdef GTK4_CFLAGS
+  SUBDIRS += Viewer_GTK4
+endif
 
 #
 #  -------------------------------------------------------------------------
 #
 
 dir_list:
-	@echo 'KEMOVIEWER_DIR = $(KEMOVIEWER_DIR)' >> $(MAKENAME)
-	@echo 'KEMO_GTKDIR =  $$(C_SRCDIR)/GTK'  >> $(MAKENAME)
+	@echo 'KEMOVIEWER_DIR = $(KEMOVIEWER_DIR)'     >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@for dir in $(SUBDIRS); do \
+		( \
+		echo 'generate diectory list for ' $$dir ; \
+		cd $${dir};  \
+		$(GMAKE) \
+		GMAKE='$(GMAKE)' \
+		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
+		MAKENAME='$(MAKENAME)' \
+		dir_list \
+		) \
+	done
+	@echo '#' >> $(MAKENAME)
 
 target_list:
-	@echo 'TARGET_KEMOVIEW_GLFW = $$(BUILDDIR)/$(TARGET_KEMOVIEW_GLFW)' >> $(MAKENAME)
-	@echo >> $(MAKENAME)
+	@for dir in $(SUBDIRS); do \
+		( cd $${dir};  \
+		$(GMAKE) \
+		GMAKE='$(GMAKE)' \
+		BUILDDIR='$(BUILDDIR)' \
+		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
+		MAKENAME='$(MAKENAME)' \
+		target_list \
+		) \
+	done
 
 target_task:
-	@echo viewer_glfw: '$$(TARGET_KEMOVIEW_GLFW)'  >> $(MAKENAME)
-	@echo '' >> $(MAKENAME)
-	@echo '$$(TARGET_KEMOVIEW_GLFW)': \
-	'$$(MOD_KEMOVIEW_GLFW)'   \
-	'$$(LIB_FILES_VIEWER_GTK3)'  \
-	>> $(MAKENAME)
-	@echo '	$$(CC) $$(OPTFLAGS_GL) $(GLUT_INCLUDES) -o $$(TARGET_KEMOVIEW_GLFW)' \
-	'$$(MOD_KEMOVIEW_GLFW) -L. $$(LIBS_VIEWER_GTK3) $(GLUT_LIBS)' >> $(MAKENAME)
-	@echo '' >> $(MAKENAME)
+	@for dir in $(SUBDIRS); do \
+		( cd $${dir};  \
+		$(GMAKE) \
+		GMAKE='$(GMAKE)' \
+		MAKENAME='$(MAKENAME)' \
+		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
+		target_task \
+		) \
+	done
+
 
 lib_name:
-	@echo  LIBS_VIEWER_GTK3 =  \\      >> $(MAKENAME)
-	@echo  $(LIBS_VIEWER_GTK3)         >> $(MAKENAME)
-	@echo  LIB_FILES_VIEWER_GTK3 =  \\ >> $(MAKENAME)
-	@echo  $(LIB_FILES_VIEWER_GTK3)    >> $(MAKENAME)
-	@echo  '#' >> $(MAKENAME)
+	@for dir in $(SUBDIRS); do \
+		( cd $${dir};  \
+		echo 'generate library list for ' $$dir ; \
+		$(GMAKE) \
+		GMAKE='$(GMAKE)' \
+		MAKENAME='$(MAKENAME)' \
+		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		lib_name \
+		) \
+	done
+
+lib_tasks:
 
 mod_list:
-	@echo  MOD_KEMOVIEW_GLFW =  \\ >> $(MAKENAME)
-	@echo  $(MOD_KEMOVIEW_GLFW) >> $(MAKENAME)
-	@echo  '#' >> $(MAKENAME)
+	@for dir in $(SUBDIRS); do \
+		( cd $${dir};  \
+		$(GMAKE) \
+		GMAKE='$(GMAKE)' \
+		MAKENAME='$(MAKENAME)' \
+		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
+		mod_list \
+		) \
+	done
 
 depends:
-	@echo '#' > $(MAKENAME).tmp
-	@for sources in $(SRC_C) ; do \
+	@for dir in $(SUBDIRS); do \
 		( \
-		cd $(MAKEDIR); \
-		$(CC) $(DEPFLAGS) $(OPTFLAGS) $(C_INCLUDE) -I. $(CURRENTDIR)/$$sources >> $(MAKENAME).depends; \
-		echo '	$$(CC) -c $$(OPTFLAGS_GL) $(GLUT_INCLUDES) $$<' >> $(MAKENAME).depends \
+		echo 'Construct compile list for ' $$dir ; \
+		cd $${dir};  \
+		$(GMAKE) \
+		GMAKE='$(GMAKE)' \
+		CC='$(CC)'   \
+		MAKE_MOD_DEP='$(MAKE_MOD_DEP)' \
+		MHDDIR='$(MHDDIR)' \
+		MAKEDIR='$(MAKEDIR)' \
+		MAKENAME='$(MAKENAME)' \
+		DEPFLAGS='$(DEPFLAGS)' \
+		OPTFLAGS='$(OPTFLAGS)' \
+		C_INCLUDE='$(C_INCLUDE)' \
+		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		FFMPEG_CFLAGS='$(FFMPEG_CFLAGS)' \
+		depends; \
 		) \
 	done
 
 clean:
-	rm -f *.o *~ *.mod *.diag *.L
+	@for dir in $(SUBDIRS); do \
+		( cd $${dir};  \
+		$(GMAKE) \
+		GMAKE='$(GMAKE)' \
+		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		clean \
+		) \
+	done
+	
+	rm -f *.o *.mod *~ *.par *.diag *.a

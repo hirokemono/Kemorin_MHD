@@ -28,11 +28,11 @@ ifdef OPENGL_LIBS
     GLFW_wrapper
 endif
 
-ifdef GTK3_LIBS
+ifdef GTK3_CFLAGS
     SUBDIRS+= GTK3
 endif
 
-ifdef GTK4_LIBS
+ifdef GTK4_CFLAGS
     SUBDIRS+= GTK4
 endif
 

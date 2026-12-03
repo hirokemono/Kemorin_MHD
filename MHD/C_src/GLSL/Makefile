@@ -62,7 +62,7 @@ mod_list:
 
 depends: wrap_shader
 	@echo 'Construct compile list in C_src/GLSL'
-	@echo '#' > $(MAKENAME).tmp
+	@echo '#' >> $(MAKENAME).depends
 	@for sources in $(SRC_GLSL_C) ; do \
 		( \
 		cd $(MAKEDIR); \

@@ -152,16 +152,14 @@ mod_list:
 depends:
 	@$(MAKE_MOD_DEP) $(MAKENAME).depends '$$(GRAPHIC_TEST_DIR)' $(SOURCES)
 	
-	@echo '#' > $(MAKENAME).tmp
+	@echo '#' >> $(MAKENAME).depends
 	@for sources in $(SRC_C) ; do \
 		( \
 		cd $(MAKEDIR); \
-		$(CC) $(DEPFLAGS) $(OPTFLAGS) $(C_INCLUDE) -I. $(CURRENTDIR)/$$sources >> $(MAKENAME).tmp; \
-		echo '	''$$(CC)' -c '$$(OPTFLAGS) $$(C_INCLUDE) $$<' >> $(MAKENAME).tmp \
+		$(CC) $(DEPFLAGS) $(OPTFLAGS) $(C_INCLUDE) -I. $(CURRENTDIR)/$$sources >> $(MAKENAME).depends; \
+		echo '	''$$(CC)' -c '$$(OPTFLAGS) $$(C_INCLUDE) $$<' >> $(MAKENAME).depends \
 		) \
 	done
-	@sed -e 's@'$(MHDDIR)'@'$$\(MHDDIR\)'@g' $(MAKENAME).tmp >> $(MAKENAME).depends
-	@rm $(MAKENAME).tmp
 
 
 clean:

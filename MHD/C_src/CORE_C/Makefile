@@ -37,7 +37,7 @@ mod_list:
 
 depends:
 	@echo 'Construct compile list in C_src/CORE_C'
-	@echo '#' > $(MAKENAME).tmp
+	@echo '#' >> $(MAKENAME).depends
 	@for sources in $(SRC_KEMO_C) ; do \
 		( \
 		cd $(MAKEDIR); \

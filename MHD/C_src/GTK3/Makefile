@@ -2,7 +2,7 @@
 #
 #
 
-C_GTK3_SRCDIR = $$(C_SRCDIR)/GTK3
+GTK3_SRCDIR = $$(C_SRCDIR)/GTK3
 
 LIB_KEMO_GTK3 =     -lkemo_gtk3
 LIB_KEMO_GTK3_FILE = libkemo_gtk3.a
@@ -18,7 +18,7 @@ Viewer
 #
 
 dir_list:
-	@echo 'C_GTK3_SRCDIR =     $(C_GTK3_SRCDIR)'      >> $(MAKENAME)
+	@echo 'GTK3_SRCDIR =     $(GTK3_SRCDIR)'      >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
 	@for dir in $(SUBDIRS) ; do \
 		( \

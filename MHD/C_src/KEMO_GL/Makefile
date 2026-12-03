@@ -36,7 +36,7 @@ mod_list:
 
 depends:
 	@echo 'Construct compile list in C_src/KEMO_GL'
-	@echo '#' > $(MAKENAME).tmp
+	@echo '#' >> $(MAKENAME).depends
 	@for sources in $(SRC_C_GL) ; do \
 		( \
 		cd $(MAKEDIR); \

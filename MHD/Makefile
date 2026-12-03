@@ -114,6 +114,12 @@ DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
 
 CPP_FLAGS =
 
+PROGRAMS =   \
+  parallels  \
+  utilities  \
+\
+  tests_with_f
+
 ifdef SHAREDLIB_FLAG
   SUBDIRS+=         pythons
   SHAREDLIB_FLAGS+= -fPIC
@@ -171,6 +177,13 @@ ifdef OPENGL_LIBS
   ifdef GLFW_LIBS
     CPP_FLAGS+= -DGLFW3
     C_INCLUDE+= $$(GLFW_CFLAGS)
+
+    ifdef GTK3_LIBS
+	  PROGRAMS+= viewer_gtk3
+    endif
+    ifdef GTK4_LIBS
+	  PROGRAMS+= viewer_gtk4
+    endif
   endif
 
   ifdef FFMPEG_LIBS
@@ -189,6 +202,10 @@ ifdef MPILIBS
   F90LIBS+= -L$(MPILIBDIR) $(MPILIBS)
 endif
 
+ifdef PGPLOT_LIBS
+  PROGRAMS+= utils_pg
+endif
+
 #  Add include directory for all C source files
 C_INCLUDE+=                    \
 -I$(MHDDIR)/C_src              \
@@ -204,11 +221,11 @@ C_INCLUDE+=                    \
 \
 -I$(MHDDIR)/C_src/GTK3           \
 -I$(MHDDIR)/C_src/GTK3/Tools     \
--I$(MHDDIR)/C_src/GTK3/KEMO_GLUT \
+-I$(MHDDIR)/C_src/GTK3/Viewer    \
 \
 -I$(MHDDIR)/C_src/GTK4           \
--I$(MHDDIR)/C_src/GTK3/Tools     \
--I$(MHDDIR)/C_src/GTK3/Viewer
+-I$(MHDDIR)/C_src/GTK4/Tools     \
+-I$(MHDDIR)/C_src/GTK4/Viewer
 
 #
 #  -------------------------------------------------------------------------
@@ -306,11 +323,14 @@ makemake:
 		cd $${dir};  \
 		$(GMAKE) \
 		GMAKE='$(GMAKE)' \
-		MAKEDIR='$(MAKEDIR)'          \
-		MAKENAME='$(MAKENAME)'        \
-		64BIT_INT='$(64BIT_INT)'      \
-		F90_LOCAL='$(F90_LOCAL)'      \
-		OPENGL_LIBS='$(OPENGL_LIBS)'  \
+		MAKEDIR='$(MAKEDIR)'         \
+		MAKENAME='$(MAKENAME)'       \
+		64BIT_INT='$(64BIT_INT)'     \
+		F90_LOCAL='$(F90_LOCAL)'     \
+		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		dir_list; \
 		 ) \
 	done
@@ -333,6 +353,8 @@ makemake:
 		FFTW3_LIBS='$(FFTW3_LIBS)'   \
 		FFTW3_OMP_LIBS='$(FFTW3_OMP_LIBS)'   \
 		GLFW_CFLAGS="$(GLFW_CFLAGS)" \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
 		OPENGL_LIBS='$(OPENGL_LIBS)'  \
 		MAKEDIR='$(MAKEDIR)' \
@@ -349,7 +371,7 @@ makemake:
 	@echo '' >> $(MAKENAME)
 	@echo 'create excecution construct list...'
 	@echo '#' >> $(MAKENAME)
-	@echo 'all: $$(PROGRAMS) tests_with_f' >> $(MAKENAME)
+	@echo 'all: $$(PROGRAMS)' >> $(MAKENAME)
 	@echo 'pythons: $$(LIB_FILE_PYTHONS)' >> $(MAKENAME)
 	@echo 'tests: tests_with_f' >> $(MAKENAME)
 	@echo 'tests_c: tests_with_c' >> $(MAKENAME)
@@ -362,6 +384,8 @@ makemake:
 		OPENGL_LIBS='$(OPENGL_LIBS)'  \
 		FFTW3_LIBS='$(FFTW3_LIBS)' \
 		FFTW3_OMP_LIBS='$(FFTW3_OMP_LIBS)' \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		COCOA_FLAG='$(COCOA_FLAG)' \
 		target_task \
 		) \
@@ -527,22 +551,7 @@ maketarget_list:
 	@echo '# target lists ' >> $(MAKENAME)
 	@echo '# -----------------------------------------------------------' >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
-	@echo 'PROGRAMS= parallels utilities' >> $(MAKENAME)
-	@echo '' >> $(MAKENAME)
-	@echo 'ifdef OPENGL_LIBS' >> $(MAKENAME)
-	@echo '  ifdef GTK3_LIBS' >> $(MAKENAME)
-	@echo '    ifdef GLFW_LIBS' >> $(MAKENAME)
-	@echo '      PROGRAMS+= viewer_glfw' >> $(MAKENAME)
-	@echo '    else' >> $(MAKENAME)
-	@echo '      PROGRAMS+= viewer_gtk' >> $(MAKENAME)
-	@echo '    endif' >> $(MAKENAME)
-	@echo '  endif' >> $(MAKENAME)
-	@echo 'endif' >> $(MAKENAME)
-	@echo '' >> $(MAKENAME)
-	@echo 'ifdef PGPLOT_LIBS' >> $(MAKENAME)
-	@echo '  PROGRAMS+= utils_pg' >> $(MAKENAME)
-	@echo 'endif' >> $(MAKENAME)
-	@echo '#' >> $(MAKENAME)
+	@echo 'PROGRAMS= $(PROGRAMS)' >> $(MAKENAME)
 	@echo '#' >> $(MAKENAME)
 	@echo 'create excecute file list...'
 	@for dir in programs ; do \
@@ -554,6 +563,9 @@ maketarget_list:
 		BUILDDIR='$(BUILDDIR)' \
 		MAKENAME='$(MAKENAME)' \
 		OPENGL_LIBS='$(OPENGL_LIBS)'  \
+		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		target_list; \
 		 ) \
 	done
@@ -574,6 +586,8 @@ makelib_list:
 		64BIT_INT='$(64BIT_INT)'   \
 		COCOA_FLAG='$(COCOA_FLAG)' \
 		OPENGL_LIBS='$(OPENGL_LIBS)'  \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		lib_name; \
 		 ) \
 	done

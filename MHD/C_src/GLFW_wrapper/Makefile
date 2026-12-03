@@ -49,7 +49,7 @@ mod_list:
 
 depends:
 	@echo 'Construct compile list in C_src/GLFW_wrapper'
-	@echo '#' > $(MAKENAME).tmp
+	@echo '#' >> $(MAKENAME).depends
 	@for sources in $(SRC_KEMOVIEW_GLFW) ; do \
 		( \
 		cd $(MAKEDIR); \

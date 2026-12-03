@@ -40,6 +40,8 @@ dir_list:
 		GMAKE='$(GMAKE)' \
 		OPENGL_LIBS='$(OPENGL_LIBS)' \
 		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		MAKENAME='$(MAKENAME)' \
 		dir_list \
 		) \
@@ -54,6 +56,8 @@ target_list:
 		BUILDDIR='$(BUILDDIR)' \
 		OPENGL_LIBS='$(OPENGL_LIBS)' \
 		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		MAKENAME='$(MAKENAME)' \
 		target_list \
 		) \
@@ -81,6 +85,8 @@ target_task:
 		FFTW3_LIBS='$(FFTW3_LIBS)' \
 		FFTW3_OMP_LIBS='$(FFTW3_OMP_LIBS)' \
 		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
 		target_task \
 		) \
@@ -101,16 +107,6 @@ lib_name:
 	done
 
 lib_tasks:
-	@for dir in $(DLIBDIRS); do \
-		( cd $${dir};  \
-		$(GMAKE) \
-		GMAKE='$(GMAKE)' \
-		BUILDDIR='$(BUILDDIR)' \
-		MAKENAME='$(MAKENAME)' \
-		target_list \
-		) \
-	done
-	@echo '#' >> $(MAKENAME)
 	@for dir in Rayleigh_link; do \
 		( cd $${dir};  \
 		echo 'generate library for ' $$dir ; \
@@ -130,6 +126,8 @@ mod_list:
 		GMAKE='$(GMAKE)' \
 		MAKENAME='$(MAKENAME)' \
 		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
 		mod_list \
 		) \
@@ -151,6 +149,8 @@ depends:
 		OPTFLAGS='$(OPTFLAGS)' \
 		C_INCLUDE='$(C_INCLUDE)' \
 		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		FFMPEG_CFLAGS='$(FFMPEG_CFLAGS)' \
 		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
 		depends; \
@@ -163,6 +163,8 @@ clean:
 		$(GMAKE) \
 		GMAKE='$(GMAKE)' \
 		OPENGL_LIBS='$(OPENGL_LIBS)' \
+		GTK3_CFLAGS='$(GTK3_CFLAGS)' \
+		GTK4_CFLAGS='$(GTK4_CFLAGS)' \
 		ROCM_CFLAGS='$(ROCM_CFLAGS)' \
 		clean \
 		) \

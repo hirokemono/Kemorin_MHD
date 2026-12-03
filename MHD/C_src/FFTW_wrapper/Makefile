@@ -35,7 +35,7 @@ mod_list:
 
 depends:
 	@echo 'Construct compile list in C_src/FFTW_wrapper'
-	@echo '#' > $(MAKENAME).tmp
+	@echo '#' >> $(MAKENAME).depends
 	@for sources in $(SOURCES) ; do \
 		( \
 		cd $(MAKEDIR); \

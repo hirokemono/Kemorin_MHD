@@ -36,7 +36,7 @@ mod_list:
 
 depends:
 	@echo 'Construct compile list in C_src/CONTROLS'
-	@echo '#' > $(MAKENAME).tmp
+	@echo '#' >> $(MAKENAME).depends
 	@for sources in $(SRC_CTL_C) ; do \
 		( \
 		cd $(MAKEDIR); \
