@@ -231,10 +231,9 @@
     
     self.DrawTracerVectorFlag = kemoview_get_VIZ_vector_draw_flags(kemo_sgl,
                                                                    TRACER_RENDERING);
-    kemoview_get_VIZ_vector_w_exp(kemo_sgl,
-                                  TRACER_RENDERING,
-                                  ISET_PSF_REFVECT,
-                                  &current_value, &current_digit);
+    kemoview_get_Tracer_ref_vector_w_exp(kemo_sgl,
+                                         &current_value,
+                                          &current_digit);
     self.TracerScaleVector =      (CGFloat) current_value;
     self.TracerScaleDigit =       (CGFloat) current_digit;
 
@@ -298,10 +297,9 @@
 
 - (IBAction)SetTracerReferenceVector:(id)pSender {
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
-    kemoview_set_each_VIZ_vector_w_exp(ISET_PSF_REFVECT,
-                                      (double) self.TracerScaleVector,
-                                      (int) self.TracerScaleDigit,
-                                      TRACER_RENDERING, kemo_sgl);
+    kemoview_set_Tracer_ref_vector_w_exp((double) self.TracerScaleVector,
+                                         (int) self.TracerScaleDigit,
+                                         kemo_sgl);
     [_metalView UpdateImage:kemo_sgl];
 }
 

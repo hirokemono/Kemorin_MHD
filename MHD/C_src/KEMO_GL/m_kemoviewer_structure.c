@@ -1064,6 +1064,16 @@ void kemoview_get_Tracer_line_width_w_exp(struct kemoviewer_type *kemoviewer,
     find_order_digit(get_VIZ_line_width(kemoviewer->kemo_tracer->tracer_m), value, i_digit);
 };
 
+void kemoview_set_Tracer_ref_vector_w_exp(double value, int i_digit,
+                                          struct kemoviewer_type *kemoviewer){
+    set_each_scale_vect(const_from_digit_order(value, i_digit), kemoviewer->kemo_tracer->tracer_m);
+};
+void kemoview_get_Tracer_ref_vector_w_exp(struct kemoviewer_type *kemoviewer,
+                                          double *value, int *i_digit){
+    find_order_digit(send_scale_vector(kemoviewer->kemo_tracer->tracer_m),
+                     value, i_digit);
+};
+
 void kemoview_set_each_VIZ_vector_w_exp(int selected, double value, int i_digit,
                                         int id_model, struct kemoviewer_type *kemoviewer){
     struct psf_menu_val * viz_menu = select_viz_menu_structure(id_model, kemoviewer);

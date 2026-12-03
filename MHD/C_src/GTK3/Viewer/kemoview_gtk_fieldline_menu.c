@@ -224,13 +224,10 @@ static void set_ref_vector_CB(GtkWidget *entry, gpointer user_data)
 	double gtk_floatvalue = (double) gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
 	int i_digit;
 	double current_value;
-    kemoview_get_VIZ_vector_w_exp(kemo_gl->kemoview_data,
-                                  TRACER_RENDERING, ISET_PSF_REFVECT,
-                                  &current_value, &i_digit);
-    kemoview_set_each_VIZ_vector_w_exp(ISET_PSF_REFVECT,
-                                       gtk_floatvalue, i_digit,
-                                       TRACER_RENDERING,
-                                       kemo_gl->kemoview_data);
+    kemoview_get_Tracer_ref_vector_w_exp(kemo_gl->kemoview_data,
+                                         &current_value, &i_digit);
+    kemoview_set_Tracer_ref_vector_w_exp(gtk_floatvalue, i_digit,
+                                         kemo_gl->kemoview_data);
     draw_full_gl(kemo_gl);
 	return;
 }
@@ -241,14 +238,10 @@ static void set_ref_digit_CB(GtkWidget *entry, gpointer user_data)
 	double gtk_intvalue = (double) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
 	int i_digit;
 	double current_value;
-    kemoview_get_VIZ_vector_w_exp(kemo_gl->kemoview_data,
-                                  TRACER_RENDERING,
-                                  ISET_PSF_REFVECT,
-                                  &current_value, &i_digit);
-    kemoview_set_each_VIZ_vector_w_exp(ISET_PSF_REFVECT,
-                                      current_value, gtk_intvalue,
-                                      TRACER_RENDERING,
-                                      kemo_gl->kemoview_data);
+    kemoview_get_Tracer_ref_vector_w_exp(kemo_gl->kemoview_data,
+                                         &current_value, &i_digit);
+    kemoview_set_Tracer_ref_vector_w_exp(current_value, gtk_intvalue,
+                                         kemo_gl->kemoview_data);
     draw_full_gl(kemo_gl);
 	return;
 }
