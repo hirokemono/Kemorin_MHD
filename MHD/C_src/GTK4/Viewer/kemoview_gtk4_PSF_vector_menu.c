@@ -87,9 +87,7 @@ struct psf_vector_gtk_menu * init_gtk_psf_vector_menu(struct kemoviewer_gl_type 
     gtk_box_append(GTK_BOX(vbox_vec), hbox_draw);
     gtk_box_append(GTK_BOX(vbox_vec), psf_vector_menu->vector_mode_vws->hbox_vec_mode);
     gtk_box_append(GTK_BOX(vbox_vec), psf_vector_menu->vector_color_vws->hbox_vec_color);
-    gtk_box_append(GTK_BOX(vbox_vec), psf_vector_menu->psf_vec_vws->hbox_ref_vect);
-    gtk_box_append(GTK_BOX(vbox_vec), psf_vector_menu->psf_vec_vws->hbox_vect_width);
-    gtk_box_append(GTK_BOX(vbox_vec), psf_vector_menu->psf_vec_vws->hbox_vect_inc);
+    gtk_box_append(GTK_BOX(vbox_vec), psf_vector_menu->psf_vec_vws->grid_ref_vect);
     
     set_gtk_psf_vector_menu(kemo_gl, iflag_current_model, psf_vector_menu);
     psf_vector_menu->expander_vect = wrap_into_scroll_expansion_gtk4("Vector", 425, 300,
