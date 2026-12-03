@@ -10,8 +10,11 @@ LIB_KEMO_C_FILE = libcalypso_viz.a
 OBJS_C=
 
 SUBDIRS =     \
-CORE_C        \
-CONTROLS
+ CORE_C       \
+ CONTROLS     \
+ KEMO_GL      \
+ GLSL         \
+ GLFW_wrapper
 
 ifdef ZLIB_LIBS
   SUBDIRS+= ZLIB_wrapper
@@ -21,12 +24,10 @@ ifdef PNG_LIBS
   SUBDIRS+= PNG_wrapper
 endif
 
-SUBDIRS+=      \
-  KEMO_GL      \
-  GLSL         \
-  GLFW_wrapper \
-  GTK          \
-  KEMO_GLUT
+ifdef GTK3_CFLAGS
+  SUBDIRS+= GTK3
+endif
+
 
 #
 #  -------------------------------------------------------------------------
@@ -50,9 +51,22 @@ dir_list:
 	@echo '#' >> $(MAKENAME)
 
 lib_name:
-	@echo  'LIB_KEMO_C =      $(LIB_KEMO_C)'       >> $(MAKENAME)
-	@echo  'LIB_KEMO_C_FILE = $(LIB_KEMO_C_FILE)'  >> $(MAKENAME)
-	@echo   >> $(MAKENAME)
+	@echo 'LIB_KEMO_C =      $(LIB_KEMO_C)'       >> $(MAKENAME)
+	@echo 'LIB_KEMO_C_FILE = $(LIB_KEMO_C_FILE)'  >> $(MAKENAME)
+	@echo '#' >> $(MAKENAME)
+	@for dir in  $(SUBDIRS) ; do \
+		( \
+		echo 'generate library list for ' $$dir ; \
+		cd $${dir};  \
+		$(GMAKE) \
+		GMAKE='$(GMAKE)' \
+		MAKEDIR='$(MAKEDIR)' \
+		MAKENAME='$(MAKENAME)' \
+		OPENGL_LIBS='$(OPENGL_LIBS)'  \
+		lib_name; \
+		 ) \
+	done
+	@echo '#' >> $(MAKENAME)
 
 lib_tasks: libtarget lib_archve
 	@echo '	''$$(RANLIB) $$@' >> $(MAKENAME)

@@ -37,7 +37,6 @@ dir_list:
 lib_name:
 	@echo  'LIB_KEMO_GTK3 =      $(LIB_KEMO_GTK3)'       >> $(MAKENAME)
 	@echo  'LIB_KEMO_GTK3_FILE = $(LIB_KEMO_GTK3_FILE)'  >> $(MAKENAME)
-	@echo   >> $(MAKENAME)
 
 lib_tasks: lib_archve
 	@echo '#' >> $(MAKENAME)

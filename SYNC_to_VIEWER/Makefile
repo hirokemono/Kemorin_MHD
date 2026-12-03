@@ -73,8 +73,8 @@ C_INCLUDE+=                    \
 -I$(MHDDIR)/C_src/GLSL         \
 -I$(MHDDIR)/C_src/CONTROLS     \
 -I$(MHDDIR)/C_src/KEMO_GL      \
--I$(MHDDIR)/C_src/KEMO_GLUT    \
--I$(MHDDIR)/C_src/GTK
+-I$(MHDDIR)/C_src/GTK3/Tools   \
+-I$(MHDDIR)/C_src/GTK3/Viewer
 
 #
 #  -------------------------------------------------------------------------

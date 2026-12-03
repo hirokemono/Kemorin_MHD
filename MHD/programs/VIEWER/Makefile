@@ -6,20 +6,20 @@ KEMOVIEWER_DIR =    $$(PROG_DIR)/VIEWER
 
 TARGET_KEMOVIEW_GLFW = kemoviewer_GLFW
 
-LIBS_KEMOVIEW = \
-'$$(LIB_KEMO_GTK3)' \
-'$$(LIB_KEMO_C)'
-
-LIB_FILES_KEMOVIEW = \
-'$$(LIB_KEMO_GTK3_FILE)' \
-'$$(LIB_KEMO_C_FILE)'
-
 CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SRC_C = $(shell ls *.c)
 
 MOD_KEMOVIEW_GLFW = \
 kemoviewer_glfw_gtk.o \
 kemo_mesh_viewer_glfw_gtk.o
+
+LIBS_VIEWER_GTK3 =  \
+'$$(LIB_KEMO_GTK3)' \
+'$$(LIB_KEMO_C)'
+
+LIB_FILES_VIEWER_GTK3 = \
+'$$(LIB_KEMO_GTK3_FILE)' \
+'$$(LIB_KEMO_C_FILE)'
 
 GLUT_LIBS= \
   $$(GTK3_LIBS) \
@@ -53,35 +53,33 @@ target_task:
 	@echo '' >> $(MAKENAME)
 	@echo '$$(TARGET_KEMOVIEW_GLFW)': \
 	'$$(MOD_KEMOVIEW_GLFW)'   \
-	'$$(LIB_FILES_KEMOVIEW)'  \
+	'$$(LIB_FILES_VIEWER_GTK3)'  \
 	>> $(MAKENAME)
 	@echo '	$$(CC) $$(OPTFLAGS_GL) $(GLUT_INCLUDES) -o $$(TARGET_KEMOVIEW_GLFW)' \
-	'$$(MOD_KEMOVIEW_GLFW) -L. $$(LIBS_KEMOVIEW) $(GLUT_LIBS)' >> $(MAKENAME)
+	'$$(MOD_KEMOVIEW_GLFW) -L. $$(LIBS_VIEWER_GTK3) $(GLUT_LIBS)' >> $(MAKENAME)
 	@echo '' >> $(MAKENAME)
 
 lib_name:
-	@echo  LIBS_KEMOVIEW =  \\ >> $(MAKENAME)
-	@echo  $(LIBS_KEMOVIEW) >> $(MAKENAME)
-	@echo  LIB_FILES_KEMOVIEW =  \\ >> $(MAKENAME)
-	@echo  $(LIB_FILES_KEMOVIEW) >> $(MAKENAME)
-	@echo   >> $(MAKENAME)
+	@echo  LIBS_VIEWER_GTK3 =  \\      >> $(MAKENAME)
+	@echo  $(LIBS_VIEWER_GTK3)         >> $(MAKENAME)
+	@echo  LIB_FILES_VIEWER_GTK3 =  \\ >> $(MAKENAME)
+	@echo  $(LIB_FILES_VIEWER_GTK3)    >> $(MAKENAME)
+	@echo  '#' >> $(MAKENAME)
 
 mod_list:
 	@echo  MOD_KEMOVIEW_GLFW =  \\ >> $(MAKENAME)
 	@echo  $(MOD_KEMOVIEW_GLFW) >> $(MAKENAME)
-	@echo   >> $(MAKENAME)
+	@echo  '#' >> $(MAKENAME)
 
 depends:
 	@echo '#' > $(MAKENAME).tmp
 	@for sources in $(SRC_C) ; do \
 		( \
 		cd $(MAKEDIR); \
-		$(CC) $(DEPFLAGS) $(OPTFLAGS) $(C_INCLUDE) -I. $(CURRENTDIR)/$$sources >> $(MAKENAME).tmp; \
-		echo '	$$(CC) -c $$(OPTFLAGS_GL) $(GLUT_INCLUDES) $$<' >> $(MAKENAME).tmp \
+		$(CC) $(DEPFLAGS) $(OPTFLAGS) $(C_INCLUDE) -I. $(CURRENTDIR)/$$sources >> $(MAKENAME).depends; \
+		echo '	$$(CC) -c $$(OPTFLAGS_GL) $(GLUT_INCLUDES) $$<' >> $(MAKENAME).depends \
 		) \
 	done
-	@sed -e 's@'$(MHDDIR)'@'$$\(MHDDIR\)'@g' $(MAKENAME).tmp >> $(MAKENAME).depends
-	@rm $(MAKENAME).tmp
 
 clean:
 	rm -f *.o *~ *.mod *.diag *.L
