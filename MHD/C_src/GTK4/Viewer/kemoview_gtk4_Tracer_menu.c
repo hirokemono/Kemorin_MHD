@@ -79,8 +79,10 @@ struct tracer_gtk_menu * init_tracer_menu_hbox(struct kemoviewer_gl_type *kemo_g
             = init_one_exp_spin_menu(kemo_gl, "Increment: ", iflag_allow_negative, 
                                      (void *) &kemoview_set_Tracer_increment_w_exp,
                                      (void *) &kemoview_get_Tracer_increment_w_exp);
-    
-    tracer_gmenu->tracer_refvect_vws =   init_tracer_ref_vector_hbox(kemo_gl);
+    tracer_gmenu->tracer_refvect_vws
+            = init_one_exp_spin_menu(kemo_gl, "Reference: ", iflag_allow_negative, 
+                                     (void *) &kemoview_set_Tracer_ref_vector_w_exp,
+                                     (void *) &kemoview_get_Tracer_ref_vector_w_exp);
     
     tracer_gmenu->tracer_range_vws = init_gtk_range_view(kemo_gl,
                                                          &tracer_gmenu->id_tracer_mode, 
@@ -98,7 +100,7 @@ struct tracer_gtk_menu * init_tracer_menu_hbox(struct kemoviewer_gl_type *kemo_g
     gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_cbar_sw_vws->cbar_sw_hbox);
     gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_size_vws->box_exp_menu);
     gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->vector_hbox);
-    gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_refvect_vws->hbox_ref_vect);
+    gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_refvect_vws->box_exp_menu);
     gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_increment_vws->box_exp_menu);
     
     gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_sf_color_vws->hbox_sf_color);
@@ -118,8 +120,10 @@ void set_tracer_menu_parameters(struct kemoviewer_gl_type *kemo_gl,
     set_one_exp_spin_menu(kemo_gl,
                           (void *) &kemoview_get_Tracer_increment_w_exp,
                           tracer_gmenu->tracer_increment_vws);
+    set_one_exp_spin_menu(kemo_gl, 
+                          (void *) &kemoview_get_Tracer_ref_vector_w_exp,
+                          tracer_gmenu->tracer_refvect_vws);
     set_tracer_vector_mode_switch(kemo_gl, tracer_gmenu);
-    set_tracer_ref_vector_menu(kemo_gl, tracer_gmenu->tracer_refvect_vws);
     
     set_gtk4_fline_surf_color_sel(kemo_gl, tracer_gmenu->id_tracer_mode,
                                   tracer_gmenu->tracer_sf_color_vws);
@@ -139,7 +143,7 @@ void dealloc_tracer_menu_parameters(struct tracer_gtk_menu *tracer_gmenu){
     
     dealloc_one_exp_spin_menu(tracer_gmenu->tracer_size_vws);
     dealloc_one_exp_spin_menu(tracer_gmenu->tracer_increment_vws);
-    dealloc_tracer_ref_vector_menu(tracer_gmenu->tracer_refvect_vws);
+    dealloc_one_exp_spin_menu(tracer_gmenu->tracer_refvect_vws);
     
     g_object_unref(tracer_gmenu->tracer_menu_frame);
     g_object_unref(tracer_gmenu->vector_hbox);
