@@ -5,7 +5,7 @@ SORT_TEST_DIR = $$(TESTS_DIR)/Sorting_test
 
 TARGET_SORT_TEST =   test_sortings
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SRC_C = $(shell ls *.c)
 
 MOD_SORT_TEST = \

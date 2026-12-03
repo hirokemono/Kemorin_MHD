@@ -7,7 +7,7 @@ TARGET_C_ZLIB_TEST =   test_zlib_c_IO
 TARGET_F_ZLIB_TEST =   test_zlib_f_IO
 TARGET_GETARG_TEST =   test_getarg
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SOURCES = $(shell ls *.f90)
 SRC_C = $(shell ls *.c)
 

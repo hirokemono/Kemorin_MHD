@@ -30,6 +30,9 @@ ifdef FFTW3_OMP_LIBS
   SUBDIRS+= OpenMP_FFTW3_rtp
 endif
 
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+SOURCES = $(shell ls *.f90 *.F90)
+
 
 TARGET_SELECT_PRT_FFT_TEST = $$(TEST_BUILD_DIR)/test_prt_select_FFT
 TARGET_SELECT_RTP_FFT_TEST = $$(TEST_BUILD_DIR)/test_rtp_select_FFT
@@ -56,9 +59,6 @@ ifdef FORTRAN_C_CONNECT
   LIBS_FFT_TEST+=        '$$(LIB_KEMO_C)'
   LIB_FILES_FFT_TEST+=   '$$(LIB_KEMO_C_FILE)'
 endif
-
-CURRENTDIR = $(shell pwd)
-SOURCES = $(shell ls *.f90 *.F90)
 
 MOD_SELECT_PRT_FFT_TEST = \
 test_prt_select_FFT.o \

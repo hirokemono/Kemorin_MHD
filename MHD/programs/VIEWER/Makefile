@@ -14,7 +14,7 @@ LIB_FILES_KEMOVIEW = \
 '$$(LIB_KEMO_GTK3_FILE)' \
 '$$(LIB_KEMO_C_FILE)'
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SRC_C = $(shell ls *.c)
 
 MOD_KEMOVIEW_GLFW = \

@@ -3,8 +3,8 @@
 #
 
 PNG_WRAP_DIR = $$(C_SRCDIR)/PNG_wrapper
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 
-CURRENTDIR = $(shell pwd)
 SRC_PNG_WRAPPER = $(shell ls *.c)
 INC_PNG_WRAPPER = $(addsuffix .h,$(basename $(SRC_PNG_WRAPPER)) )
 OBJ_PNG_WRAPPER = $(addsuffix .o,$(basename $(SRC_PNG_WRAPPER)) )
@@ -24,6 +24,7 @@ libtarget:
 
 lib_archve: libtarget
 	@echo '	''$$(AR)' '$$(ARFLUGS)' rcsv '$$@' '$$(OBJ_PNG_WRAPPER)' >> $(MAKENAME)
+	@echo '	''$$(RANLIB) $$@' >> $(MAKENAME)
 
 
 mod_list:
@@ -39,12 +40,10 @@ depends:
 	@for sources in $(SRC_PNG_WRAPPER) ; do \
 		( \
 		cd $(MAKEDIR); \
-		$(CC) $(DEPFLAGS) $(OPTFLAGS_GL) $(C_INCLUDE) $(CURRENTDIR)/$$sources >> $(MAKENAME).tmp; \
-		echo '	''$$(CC)' -c '$$(OPTFLAGS) $$(C_INCLUDE) $$<' >> $(MAKENAME).tmp \
+		$(CC) $(DEPFLAGS) $(OPTFLAGS_GL) $(C_INCLUDE) $(CURRENTDIR)/$$sources >> $(MAKENAME).depends; \
+		echo '	''$$(CC)' -c '$$(OPTFLAGS) $$(C_INCLUDE) $$<' >> $(MAKENAME).depends \
 		) \
 	done
-	@sed -e 's@'$(MHDDIR)/C_src'@'$$\(C_SRCDIR\)'@g' $(MAKENAME).tmp >> $(MAKENAME).depends
-	@rm $(MAKENAME).tmp
 
 clean:
 	rm -f *.o $(TARGET) *.mod *~

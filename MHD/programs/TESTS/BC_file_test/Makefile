@@ -6,6 +6,9 @@ BC_FILE_TEST_DIR = $$(TESTS_DIR)/BC_file_test
 
 TARGET_BC_FILE_TEST = fem_boundary_temp
 
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+SOURCES = $(shell ls *.f90)
+
 LIBS_BC_FILE_TEST = \
 '$$(LIB_PARA)'   \
 '$$(LIB_SOLVER)' \
@@ -21,9 +24,6 @@ ifdef FORTRAN_C_CONNECT
   LIB_FILES_BCFILE_TEST+=   '$$(LIB_KEMO_C_FILE)'
 endif
 
-
-CURRENTDIR = $(shell pwd)
-SOURCES = $(shell ls *.f90)
 
 MOD_BC_FILE_TEST = \
 t_ctl_data_test_bc_temp.o \

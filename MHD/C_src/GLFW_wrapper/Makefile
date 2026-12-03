@@ -3,7 +3,8 @@
 #
 
 KEMO_C_GLFWDIR = $$(C_SRCDIR)/GLFW_wrapper
-CURRENTDIR = $(shell pwd)
+
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 
 GLFW_INCLUDES=    \
   $$(C_INCLUDE)   \
@@ -29,7 +30,7 @@ OBJS_LIST= OBJS_C
 #
 
 dir_list:
-	@echo 'KEMO_C_GLFWDIR = $$(KEMO_C_GLFWDIR)'   >> $(MAKENAME)
+	@echo 'KEMO_C_GLFWDIR = $(KEMO_C_GLFWDIR)'   >> $(MAKENAME)
 
 lib_name:
 
@@ -37,6 +38,7 @@ libtarget:
 
 lib_archve: libtarget
 	@echo '	''$$(AR)' '$$(ARFLUGS)' rcsv '$$@' '$$(OBJ_KEMOVIEW_GLFW)' >> $(MAKENAME)
+	@echo '	''$$(RANLIB) $$@' >> $(MAKENAME)
 
 mod_list:
 	@echo  '$(OBJS_LIST)+= $$(OBJ_KEMOVIEW_GLFW)' >> $(MAKENAME)
@@ -46,17 +48,15 @@ mod_list:
 
 
 depends:
-	@echo 'Construct compile list in $(KEMO_C_GLFWDIR)'
+	@echo 'Construct compile list in C_src/GLFW_wrapper'
 	@echo '#' > $(MAKENAME).tmp
 	@for sources in $(SRC_KEMOVIEW_GLFW) ; do \
 		( \
 		cd $(MAKEDIR); \
-		$(CC) $(DEPFLAGS) $(OPTFLAGS_GL) $(C_INCLUDE) $(CURRENTDIR)/$$sources >> $(MAKENAME).tmp; \
-		echo '	$$(CC) -c  $$(OPTFLAGS_GL) $(GLFW_INCLUDES)  $$<' >> $(MAKENAME).tmp \
+		$(CC) $(DEPFLAGS) $(OPTFLAGS_GL) $(C_INCLUDE) $(CURRENTDIR)/$$sources >> $(MAKENAME).depends; \
+		echo '	$$(CC) -c  $$(OPTFLAGS_GL) $(GLFW_INCLUDES)  $$<' >> $(MAKENAME).depends \
 		) \
 	done
-	@sed -e 's@'$(MHDDIR)/C_src'@'$$\(C_SRCDIR\)'@g' $(MAKENAME).tmp >> $(MAKENAME).depends
-	@rm $(MAKENAME).tmp
 
 clean:
 	rm -f *.o $(TARGET) *.mod *~

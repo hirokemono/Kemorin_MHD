@@ -4,7 +4,8 @@
 
 FFTW_C_DIR =     $$(C_SRCDIR)/FFTW_wrapper
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+
 SOURCES = $(shell ls *.c)
 INCLUDES = $(addsuffix .h,$(basename $(SOURCES)) )
 
@@ -24,6 +25,7 @@ libtarget:
 
 lib_archve: libtarget
 	@echo '	''$$(AR)' '$$(ARFLUGS)' rcsv '$$@' '$$(OBJ_FFTW_C)' >> $(MAKENAME)
+	@echo '	''$$(RANLIB) $$@' >> $(MAKENAME)
 
 
 mod_list:
@@ -37,12 +39,10 @@ depends:
 	@for sources in $(SOURCES) ; do \
 		( \
 		cd $(MAKEDIR); \
-		$(CC) $(DEPFLAGS) $(OPTFLAGS) $(C_INCLUDE) $(CURRENTDIR)/$$sources >> $(MAKENAME).tmp; \
-		echo '	''$$(CC)' -c '$$(OPTFLAGS) $$(C_INCLUDE) $$<' >> $(MAKENAME).tmp \
+		$(CC) $(DEPFLAGS) $(OPTFLAGS) $(C_INCLUDE) $(CURRENTDIR)/$$sources >> $(MAKENAME).depends; \
+		echo '	''$$(CC)' -c '$$(OPTFLAGS) $$(C_INCLUDE) $$<' >> $(MAKENAME).depends \
 		) \
 	done
-	@sed -e 's@'$(MHDDIR)/C_src'@'$$\(C_SRCDIR\)'@g' $(MAKENAME).tmp >> $(MAKENAME).depends
-	@rm $(MAKENAME).tmp
 
 clean:
 	rm -f *.o $(TARGET) *.mod *~

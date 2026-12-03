@@ -7,6 +7,8 @@ COMM_TEST_DIR =      $$(TESTS_DIR)/comm_test
 TARGET_COMM_TEST =   comm_test
 TARGET_F_COMM_TEST = filter_comm_test
 
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+SOURCES = $(shell ls *.f90)
 
 LIBS_COMM_TEST =   \
 '$$(LIB_PARA)'   \
@@ -23,8 +25,6 @@ ifdef FORTRAN_C_CONNECT
   LIB_FILES_COMM_TEST+=   '$$(LIB_KEMO_C_FILE)'
 endif
 
-CURRENTDIR = $(shell pwd)
-SOURCES = $(shell ls *.f90)
 
 MOD_COMM_TEST = \
 t_ctl_data_comm_test.o \

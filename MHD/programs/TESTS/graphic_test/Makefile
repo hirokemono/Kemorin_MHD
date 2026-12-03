@@ -12,7 +12,7 @@ TARGET_CPNG_READ_TEST = test_read_png
 TARGET_PNG_2_BMP_F =    test_png_2_bmp_f
 TARGET_PNG_2_QUILT =    test_png_2_quilt
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SOURCES = $(shell ls *.f90 *.F90)
 SRC_C = $(shell ls *.c)
 

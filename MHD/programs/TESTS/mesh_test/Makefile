@@ -6,6 +6,10 @@ MESH_TEST_DIR = $$(TESTS_DIR)/mesh_test
 
 TARGET_MESH_TEST = mesh_test
 
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+SOURCES = $(shell ls *.f90)
+MOD_MESH_TEST = $(addsuffix .o,$(basename $(SOURCES)) )
+
 LIBS_MESH_TEST = \
 '$$(LIB_PARA)'   \
 '$$(LIB_SOLVER)' \
@@ -20,10 +24,6 @@ ifdef FORTRAN_C_CONNECT
   LIBS_MESH_TEST+=        '$$(LIB_KEMO_C)'
   LIB_FILES_MESH_TEST+=   '$$(LIB_KEMO_C_FILE)'
 endif
-
-CURRENTDIR = $(shell pwd)
-SOURCES = $(shell ls *.f90)
-MOD_MESH_TEST = $(addsuffix .o,$(basename $(SOURCES)) )
 
 #
 #  ------------------------------------------------------------------

@@ -5,7 +5,7 @@ VIEWER_TEST_DIR = $$(TESTS_DIR)/viewer_test
 
 TARGET_CPSF_READ_TEST = test_read_psf_c
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SRC_C = $(shell ls *.c)
 
 

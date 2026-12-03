@@ -8,7 +8,7 @@ FFMPEG_TEST_DIR =       $$(TESTS_DIR)/FFMPEG_test
 
 TARGET_FFMPEG_TEST =   png2mp4
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 C_SRCDIR= $(CURRENTDIR)/../../../../MHD/C_src
 
 

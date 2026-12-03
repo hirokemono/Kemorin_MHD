@@ -8,6 +8,9 @@ FDM_TEST_DIR =       $$(TESTS_DIR)/FDM_test
 
 TARGET_FDM_TEST =      test_fdm
 
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+SOURCES = $(shell ls *.f90)
+
 TARGET_FDM_TEST = \
 '$$(TARGET_FDM_TEST)'
 
@@ -27,9 +30,6 @@ ifdef FORTRAN_C_CONNECT
   LIBS_FDM_TEST+=        '$$(LIB_KEMO_C)'
   LIB_FILES_FDM_TEST+=   '$$(LIB_KEMO_C_FILE)'
 endif
-
-CURRENTDIR = $(shell pwd)
-SOURCES = $(shell ls *.f90)
 
 MOD_FDM_TEST = \
 FDM_matrices_check.o

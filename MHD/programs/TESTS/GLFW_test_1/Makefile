@@ -49,7 +49,8 @@ TARGET_KEMOVIEW_GTK = kemoviewer_glfw_test
 MAKE_C_SHADER = shader_into_c
 SHADER_PREFIX = test_shaders
 SRC_MAKE_SHADER = $(MHDDIR)/MHD/C_src/GLSL/$(MAKE_C_SHADER).f90
-CURRENTDIR = $(shell pwd)
+
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SRC_SHADERS = $(shell ls *.vert *.frag)
 
 MOD_KEMOVIEW_GTK = \

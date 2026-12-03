@@ -4,8 +4,9 @@
 
 F90_LOCAL = gfortran-mp-8
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SHADERDIR = $$(C_SRCDIR)/GLSL
+
 SRC_GLSL_C = $(shell ls *.c)
 INC_GLSL_C = $(addsuffix .h,$(basename $(SRC_GLSL_C)) )
 OBJ_SHADERS = $(addsuffix .o,$(basename $(SRC_GLSL_C)) )
@@ -14,7 +15,6 @@ OBJ_SHADERS = $(addsuffix .o,$(basename $(SRC_GLSL_C)) )
 SHADER_PREFIX = shaders
 
 MAKE_C_SHADER = shader_into_c
-CURRENTDIR = $(shell pwd)
 
 SRC_MAKE_SHADER = $(MAKE_C_SHADER).f90
 SRC_SHADERS = $(shell ls *.vert *.frag)
@@ -52,6 +52,7 @@ libtarget:
 
 lib_archve: libtarget
 	@echo '	$$(AR) $$(ARFLUGS) rcsv $$@ $$(OBJ_SHADERS)' >> $(MAKENAME)
+	@echo '	''$$(RANLIB) $$@' >> $(MAKENAME)
 
 mod_list:
 	@echo  '$(OBJS_LIST)+= $$(OBJ_SHADERS)' >> $(MAKENAME)
@@ -65,12 +66,10 @@ depends: wrap_shader
 	@for sources in $(SRC_GLSL_C) ; do \
 		( \
 		cd $(MAKEDIR); \
-		$(CC) $(DEPFLAGS) $(OPTFLAGS_GL) $(C_INCLUDE) $(CURRENTDIR)/$$sources >> $(MAKENAME).tmp; \
-		echo '	''$$(CC)' -c '$$(OPTFLAGS_GL) $$(C_INCLUDE) $$<' >> $(MAKENAME).tmp \
+		$(CC) $(DEPFLAGS) $(OPTFLAGS_GL) $(C_INCLUDE) $(CURRENTDIR)/$$sources >> $(MAKENAME).depends; \
+		echo '	''$$(CC)' -c '$$(OPTFLAGS_GL) $$(C_INCLUDE) $$<' >> $(MAKENAME).depends \
 		) \
 	done
-	@sed -e 's@'$(MHDDIR)/C_src'@'$$\(C_SRCDIR\)'@g' $(MAKENAME).tmp >> $(MAKENAME).depends
-	@rm $(MAKENAME).tmp
 
 clean:
 	rm -f *.o *.mod *~ *.par *.diag *.a

@@ -10,7 +10,7 @@ TARGET_MAG16_SMDT =   test_mag16_schmidt_legendre
 TARGET_ACDC_SMDT =    test_rayleigh_schmidt_legendre
 TARGET_SPH_TRIINT =   gaunt_all
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SOURCES = $(shell ls *.f90)
 
 MOD_SMDT_POLY_TEST = \

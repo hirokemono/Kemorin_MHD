@@ -9,7 +9,7 @@ TARGET_ROCFFT_RTP_TEST =         $$(TEST_BUILD_DIR)/test_rocFFT_rtp
 TARGET_ROCFFT_CPU_FFT_PRT_TEST = $$(TEST_BUILD_DIR)/test_rocFFT_cpu_FFTs_prt
 TARGET_ROCFFT_CPU_FFT_RTP_TEST = $$(TEST_BUILD_DIR)/test_rocFFT_cpu_FFTs_rtp
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SOURCES = $(shell ls *.f90 *.F90)
 
 MOD_ROCFFT_PRT_TEST =         test_rocFFT_prt.o

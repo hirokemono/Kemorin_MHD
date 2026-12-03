@@ -8,7 +8,7 @@ TARGET_DIGIT_TEST =     digit_test
 TARGET_GAUSS_TEST =     gauss_points
 TARGET_CMP_GAUSS_TEST = compare_gauss_points
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SOURCES = $(shell ls *.f90)
 
 MOD_DIGIT_TEST = \
