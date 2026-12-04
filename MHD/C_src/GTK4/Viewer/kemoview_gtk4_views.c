@@ -37,6 +37,8 @@ void dealloc_kemoviewer_gtk_views(struct kemoviewer_gtk_views *mbot){
     dealloc_tracer_gtk_window(mbot->tracer_win_vws);
     dealloc_mesh_window_view(mbot->mesh_win_vws);
     
+    dealloc_viewmode_button_menu(mbot->viewmode_vws);
+    
     dealloc_evolution_gtk_menu(mbot->evo_gmenu);
     dealloc_rotation_gtk_menu(mbot->rot_gmenu);
     dealloc_viewmat_widgets(mbot->view_menu);

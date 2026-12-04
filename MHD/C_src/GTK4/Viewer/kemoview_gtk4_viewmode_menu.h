@@ -26,8 +26,17 @@
 
 #include "view_modifier_glfw.h"
 
+struct viewmode_button_menu{
+    GtkWidget *viewmode_button;
+    GtkWidget *box_viewmode;
+};
+
 /* prototypes */
 
-GtkWidget * make_gtk4_viewmode_menu_box(struct kemoviewer_gl_type *kemo_gl,
-                                        struct view_widgets *view_menu);
+struct viewmode_button_menu * init_viewmode_button_menu(struct kemoviewer_gl_type *kemo_gl,
+                                                        struct view_widgets *view_menu);
+void set_current_viewmode_menu(struct kemoviewer_gl_type *kemo_gl,
+                               struct viewmode_button_menu *viewmode_vws);
+void dealloc_viewmode_button_menu(struct viewmode_button_menu *viewmode_vws);
+
 #endif /*  KEMOVIEW_GTK4_VIEWMODE_MENU_  */

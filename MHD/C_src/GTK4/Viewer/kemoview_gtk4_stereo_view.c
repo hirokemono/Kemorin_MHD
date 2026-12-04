@@ -147,7 +147,6 @@ void set_GLFW_viewtype(int index_mode,
     
     if(kemoview_get_view_type_flag(kemo_gl->kemoview_data) == VIEW_STEREO){
         gtk_widget_set_sensitive(stereo_menu->frame_stereo, TRUE);
-        printf("Stereo turns on %p \n", stereo_menu->frame_stereo);
     }else{
         gtk_widget_set_sensitive(stereo_menu->frame_stereo, FALSE);
     };

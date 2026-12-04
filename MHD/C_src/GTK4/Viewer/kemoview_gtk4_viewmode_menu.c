@@ -25,9 +25,20 @@ const char * const view_modes[] = {hd_3Dview,
                                    hd_YZview,
                                    NULL};
 
-static void init_viewmode_dropdown(struct kemoviewer_gl_type *kemo_gl,
-                                   GtkWidget *viewmode_button){
-    int iflag_mode = kemoview_get_view_type_flag(kemo_gl->kemoview_data);
+
+static struct viewmode_button_menu * alloc_viewmode_button_menu(void){
+    struct viewmode_button_menu *viewmode_vws;
+    viewmode_vws = (struct viewmode_button_menu *) malloc(sizeof(struct viewmode_button_menu));
+    if (viewmode_vws == NULL) {
+        printf("malloc error for viewmode_button_menu \n");
+        exit(0);
+    }
+    return viewmode_vws;
+};
+
+
+
+static void init_viewmode_dropdown(int iflag_mode, GtkWidget *viewmode_button){
     if(iflag_mode == VIEW_YZ){
         gtk_drop_down_set_selected(GTK_DROP_DOWN(viewmode_button), 5);
     }else if(iflag_mode == VIEW_XZ){
@@ -55,35 +66,9 @@ static int find_selected_viewmode_id(const char *text){
     return index_mode;
 }
 
-/*
-static void setup_header_CB(GtkSignalListItemFactory *factory,
-                            GObject *list_item,
-                            gpointer data){
-    GtkListHeader *self = GTK_LIST_HEADER (list_item);
-    GtkWidget *child = gtk_label_new ("");
-    gtk_label_set_xalign(GTK_LABEL (child), 0);
-    gtk_label_set_use_markup(GTK_LABEL (child), TRUE);
-    gtk_widget_set_margin_top (child, 10);
-    gtk_widget_set_margin_bottom(child, 10);
-    
-    gtk_list_header_set_child(self, child);
-}
-
-static void bind_header_CB(GtkSignalListItemFactory *factory,
-                           GObject *list_item,
-                           gpointer data)
-{
-    GtkListHeader *self = GTK_LIST_HEADER (list_item);
-    GtkWidget *child = gtk_list_header_get_child (self);
-    GObject *item = gtk_list_header_get_item (self);
-    printf("bind_header_CB\n");
-}
-*/
-
 static void selected_viewmode_CB(GtkDropDown *dropdown,
                                          GParamSpec *pspec,
-                                         gpointer user_data)
-{
+                                         gpointer user_data){
     struct stereo_view_widgets *stereo_menu
             = (struct stereo_view_widgets *) g_object_get_data(G_OBJECT(user_data), "stereo_views");
     struct kemoviewer_gl_type *kemo_gl
@@ -94,29 +79,44 @@ static void selected_viewmode_CB(GtkDropDown *dropdown,
     if(selected_item == NULL) return;
     const char *text = gtk_string_object_get_string (selected_item);
     int index_mode = find_selected_viewmode_id(text);
+    printf("stereo_menu %p\n", stereo_menu);
+    printf("index_mode %d\n", index_mode);
     set_GLFW_viewtype(index_mode, kemo_gl, stereo_menu);
 }
 
-GtkWidget * make_gtk4_viewmode_menu_box(struct kemoviewer_gl_type *kemo_gl,
-                                        struct view_widgets *view_menu){
-    GtkWidget *hbox_viewtype;
+struct viewmode_button_menu *  init_viewmode_button_menu(struct kemoviewer_gl_type *kemo_gl,
+                                                         struct view_widgets *view_menu){
+    struct viewmode_button_menu *viewmode_vws = alloc_viewmode_button_menu();
     
+    printf("stereo_menu %p\n", view_menu->stereo_menu);
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl",  (gpointer) kemo_gl);
     g_object_set_data(G_OBJECT(entry_buf), "stereo_views",  (gpointer) view_menu->stereo_menu);
     
     /* A dropdown using an expression to obtain strings */
     GtkStringList *viewmode_model = gtk_string_list_new(view_modes);
-    GtkWidget *viewmode_button = init_list_button_by_list_model(viewmode_model);
+    viewmode_vws->viewmode_button = init_list_button_by_list_model(viewmode_model);
     
-    g_signal_connect(viewmode_button, "notify::selected-item", 
+    g_signal_connect(viewmode_vws->viewmode_button, "notify::selected-item",
                      G_CALLBACK (selected_viewmode_CB), G_OBJECT(entry_buf));
-    init_viewmode_dropdown(kemo_gl, viewmode_button);
     
-    hbox_viewtype = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_box_append(GTK_BOX(hbox_viewtype), gtk_label_new("View type: "));
-    gtk_box_append(GTK_BOX(hbox_viewtype), viewmode_button);
+    viewmode_vws->box_viewmode = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+    gtk_box_append(GTK_BOX(viewmode_vws->box_viewmode), gtk_label_new("View type: "));
+    gtk_box_append(GTK_BOX(viewmode_vws->box_viewmode), viewmode_vws->viewmode_button);
     
-    return hbox_viewtype;
+    return viewmode_vws;
 }
 
+void set_current_viewmode_menu(struct kemoviewer_gl_type *kemo_gl,
+                               struct viewmode_button_menu *viewmode_vws){
+    int iflag_mode = kemoview_get_view_type_flag(kemo_gl->kemoview_data);
+    init_viewmode_dropdown(iflag_mode, viewmode_vws->viewmode_button);
+    return;
+}
+
+void dealloc_viewmode_button_menu(struct viewmode_button_menu *viewmode_vws){
+    g_object_unref(viewmode_vws->box_viewmode);
+    g_object_unref(viewmode_vws->viewmode_button);
+    free(viewmode_vws);
+    return;
+}

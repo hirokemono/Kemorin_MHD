@@ -27,6 +27,7 @@
 #include "kemoview_gtk4_Tracer_window.h"
 #include "kemoview_gtk4_Mesh_window.h"
 #include "kemoview_gtk4_viewmatrix_menu.h"
+#include "kemoview_gtk4_viewmode_menu.h"
 #include "kemoview_gtk4_pref_window.h"
 #include "kemoview_gtk4_rotation_expander.h"
 #include "kemoview_gtk4_quilt_menu.h"
@@ -40,6 +41,8 @@ struct kemoviewer_gtk_views{
     struct evolution_gtk_menu *evo_gmenu;
     struct rotation_gtk_menu *rot_gmenu;
     struct preference_window *pref_gmenu;
+    
+    struct viewmode_button_menu *viewmode_vws;
     
     GtkWidget *expander_view;
     struct view_widgets *view_menu;
