@@ -72,6 +72,8 @@ struct view_widgets{
     struct rot_view_widgets *rot_view_menu;
     struct viewmat_file_IO_widgets *viewmat_IO;
     GtkWidget *hbox_viewmatrix_save;
+    
+    GtkWidget *frame_view;
 };
 
 /*  prototypes */
@@ -85,7 +87,6 @@ void set_viewmatrix_value(struct kemoviewer_type *kemo_sgl,
                           struct view_widgets *view_menu,
                           GtkWidget *window);
 
-GtkWidget * init_viewmatrix_menu_expander(struct kemoviewer_gl_type *kemo_gl,
-                                          struct view_widgets *view_menu,
-                                          GtkWidget *window);
+struct view_widgets * init_viewmatrix_menu_expander(struct kemoviewer_gl_type *kemo_gl,
+                                                    GtkWidget *window);
 #endif

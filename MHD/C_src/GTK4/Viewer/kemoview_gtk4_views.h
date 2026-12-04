@@ -48,9 +48,7 @@ struct kemoviewer_gtk_views{
     
     GtkWidget *expander_view;
     struct view_widgets *view_menu;
-    
-    GtkWidget *expander_quilt;
-    struct quilt_gtk_menu *quilt_gmenu;
+    struct quilt_gtk_menu *quilt_gmenu;    
 };
 
 /*  prototypes */

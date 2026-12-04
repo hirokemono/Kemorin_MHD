@@ -8,7 +8,7 @@
  *****************************************************************************************/
 #include "kemoview_gtk4_viewmatrix_menu.h"
 
-struct view_widgets * init_viewmat_widgets(void){
+static struct view_widgets * alloc_viewmat_widgets(void){
     struct view_widgets *view_menu = (struct view_widgets *) malloc(sizeof(struct view_widgets));
     if (view_menu == NULL) {
         printf("malloc error for view_widgets\n");
@@ -284,10 +284,9 @@ void set_viewmatrix_value(struct kemoviewer_type *kemo_sgl,
     return;
 };
 
-GtkWidget * init_viewmatrix_menu_expander(struct kemoviewer_gl_type *kemo_gl,
-                                          struct view_widgets *view_menu,
-                                          GtkWidget *window){
-    GtkWidget *expander_view;
+struct view_widgets * init_viewmatrix_menu_expander(struct kemoviewer_gl_type *kemo_gl,
+                                                    GtkWidget *window){
+    struct view_widgets *view_menu = alloc_viewmat_widgets();
     
     view_menu->Frame_win =      init_windowsize_frame(kemo_gl, view_menu, window);
     view_menu->Frame_eye =      init_eye_position_frame(kemo_gl, view_menu);
@@ -308,8 +307,8 @@ GtkWidget * init_viewmatrix_menu_expander(struct kemoviewer_gl_type *kemo_gl,
     gtk_box_append(GTK_BOX(box_view), view_menu->stereo_menu->frame_stereo);
     gtk_box_append(GTK_BOX(box_view), view_menu->viewmat_IO->box_view_save);
     
-    expander_view = wrap_into_scroll_expansion_gtk4("View parameters", 240, 480,
-                                                    window, box_view);
-    return expander_view;
+    view_menu->frame_view = wrap_into_scroll_expansion_gtk4("View parameters", 240, 480,
+                                                            window, box_view);
+    return view_menu;
 }
 

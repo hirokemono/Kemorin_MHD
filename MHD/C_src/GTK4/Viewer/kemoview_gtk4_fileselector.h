@@ -30,10 +30,11 @@ void open_window_for_opened_file(int iflag_datatype,
                                  GtkWidget *main_window);
 
 
-void kemoview_gtk4_read_file_select(GtkButton *button, GtkWindow *window,
-                                    GtkEntryBuffer *entry_buf,
+void kemoview_gtk4_read_file_select(struct kemoviewer_gl_type *kemo_gl,
+                                    struct kemoviewer_gtk_views *mbot,
+                                    GtkWidget *main_window,
                                     GtkEntryBuffer *full_path_buf);
-void kemoview_gtk4_save_image_select(struct kemoviewer_gl_type *kemo_gl, 
+void kemoview_gtk4_save_image_select(struct kemoviewer_gl_type *kemo_gl,
                                      GtkWidget *window);
 
 #endif /* KEMOVIEW_GTK4_FILESELECTOR_ */

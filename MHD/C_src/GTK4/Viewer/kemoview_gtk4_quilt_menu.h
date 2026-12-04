@@ -34,6 +34,9 @@ struct quilt_gtk_menu{
     double eyeRatio;
     
     GtkWidget *combobox_rotation_dir;
+    
+    GtkAdjustment *adj_num_column;
+    GtkAdjustment *adj_num_raw;
     GtkWidget *spin_num_column;
     GtkWidget *spin_num_raw;
     
@@ -46,14 +49,19 @@ struct quilt_gtk_menu{
     GtkWidget *hbox_quilt_switch;
     GtkWidget *vbox_quilt_switch;
     GtkWidget *quilt_box;
+    
+    GtkWidget *frame_quilt;
 };
 
 
 /*  prototypes */
 
-struct quilt_gtk_menu * init_quilt_menu_box(void);
-GtkWidget * init_quilt_menu_expander(struct kemoviewer_gl_type *kemo_gl,
-                                     struct quilt_gtk_menu *quilt_gmenu,
-                                     struct view_widgets *view_menu,
-                                     GtkWidget *window);
+struct quilt_gtk_menu * init_quilt_menu_expander(struct kemoviewer_gl_type *kemo_gl,
+                                                 struct view_widgets *view_menu,
+                                                 GtkWidget *window);
+void set_quilt_gtk_menu(struct kemoviewer_gl_type *kemo_gl,
+                        struct view_widgets *view_menu,
+                        struct quilt_gtk_menu *quilt_gmenu);
+void dealloc_quilt_gtk_menu(struct quilt_gtk_menu *quilt_gmenu);
+
 #endif

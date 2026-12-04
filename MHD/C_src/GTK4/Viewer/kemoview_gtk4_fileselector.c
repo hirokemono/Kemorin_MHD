@@ -141,8 +141,9 @@ static void kemoview_file_open_CB(GObject *source,
     return;
 }
 
-void kemoview_gtk4_read_file_select(GtkButton *button, GtkWindow *window,
-                                    GtkEntryBuffer *entry_buf,
+void kemoview_gtk4_read_file_select(struct kemoviewer_gl_type *kemo_gl,
+                                    struct kemoviewer_gtk_views *mbot,
+                                    GtkWidget *main_window,
                                     GtkEntryBuffer *full_path_buf){
 	/* generate file selection widget*/
 	GtkFileDialog *dialog = gtk_file_dialog_new();
@@ -150,8 +151,12 @@ void kemoview_gtk4_read_file_select(GtkButton *button, GtkWindow *window,
     GCancellable *cancellable = g_cancellable_new();
     g_cancellable_cancel(cancellable);
     
+    GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
+    g_object_set_data(G_OBJECT(entry_buf), "buttons", (gpointer)     mbot);
+    g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
+    g_object_set_data(G_OBJECT(entry_buf), "window", (gpointer)      main_window);
     g_object_set_data(G_OBJECT(entry_buf), "full_path", G_OBJECT(full_path_buf));
-    gtk_file_dialog_open(dialog, window, cancellable, 
+    gtk_file_dialog_open(dialog, main_window, cancellable, 
                          kemoview_file_open_CB, G_OBJECT(entry_buf));
     g_object_unref(filter);
     g_object_unref(cancellable);
