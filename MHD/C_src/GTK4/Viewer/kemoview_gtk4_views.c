@@ -24,8 +24,7 @@ struct kemoviewer_gtk_views * alloc_kemoviewer_gtk_views(struct kemoviewer_type 
     mbot->tracer_win_vws = alloc_tracer_gtk_window_view();
     mbot->mesh_win_vws =   alloc_mesh_window_view();
     
-//    mbot->evo_gmenu = alloc_evoluaiton_menu(kemoviewer_data);
-    mbot->view_menu = init_viewmat_widgets();
+    mbot->view_menu =   init_viewmat_widgets();
     mbot->quilt_gmenu = init_quilt_menu_box();
     return mbot;
 };

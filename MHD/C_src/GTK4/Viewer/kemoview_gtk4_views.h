@@ -30,19 +30,21 @@
 #include "kemoview_gtk4_viewmode_menu.h"
 #include "kemoview_gtk4_pref_window.h"
 #include "kemoview_gtk4_rotation_expander.h"
+#include "kemoview_gtk4_axis_menu.h"
 #include "kemoview_gtk4_quilt_menu.h"
 
 struct kemoviewer_gtk_views{
     int id_current[1];
+    
     struct psf_gtk_window_view    *psf_win_vws;
     struct fline_gtk_window_view  *fline_win_vws;
     struct tracer_gtk_window_view *tracer_win_vws;
     struct mesh_gtk_window_view   *mesh_win_vws;
-    struct evolution_gtk_menu *evo_gmenu;
-    struct rotation_gtk_menu *rot_gmenu;
-    struct preference_window *pref_gmenu;
-    
-    struct viewmode_button_menu *viewmode_vws;
+    struct evolution_gtk_menu     *evo_gmenu;
+    struct rotation_gtk_menu      *rot_gmenu;
+    struct preference_window      *pref_gmenu;
+    struct viewmode_button_menu   *viewmode_vws;
+    struct axis_menu_view         *axis_vws;
     
     GtkWidget *expander_view;
     struct view_widgets *view_menu;

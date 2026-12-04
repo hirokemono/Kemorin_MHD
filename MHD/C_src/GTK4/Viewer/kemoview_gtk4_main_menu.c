@@ -120,10 +120,7 @@ GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
                                     struct kemoviewer_gl_type *kemo_gl){
     GtkWidget *vbox_menu;
     
-    GtkWidget *hbox_open = make_gtk4_open_file_box(kemo_gl, main_window, mbot);
-    GtkWidget *savebox = make_gtk4_save_file_box(quitButton, main_window, kemo_gl);
-    
-    GtkWidget *hbox_axis = make_axis_menu_box(kemo_gl, main_window);
+    mbot->axis_vws =       init_axis_menu_box(kemo_gl, main_window);
     mbot->rot_gmenu =      init_rotation_menu_expander(kemo_gl, main_window);
     mbot->evo_gmenu =      init_evolution_menu_expander(kemo_gl, main_window);
     mbot->expander_view =  init_viewmatrix_menu_expander(kemo_gl, mbot->view_menu,
@@ -132,8 +129,14 @@ GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
                                                     mbot->view_menu, main_window);
     mbot->viewmode_vws =   init_viewmode_button_menu(kemo_gl, mbot->view_menu);
     
+    GtkWidget *hbox_open = make_gtk4_open_file_box(kemo_gl, main_window, mbot);
+    GtkWidget *savebox = make_gtk4_save_file_box(quitButton, main_window, kemo_gl);
+    
+    set_rotation_menu(mbot->rot_gmenu);
+    set_axis_menu_view(kemo_gl, mbot->axis_vws);
     set_viewmatrix_value(kemo_gl->kemoview_data, mbot->view_menu, main_window);
     set_current_viewmode_menu(kemo_gl, mbot->viewmode_vws);
+    set_evolution_gtk_menu(kemo_gl, mbot->evo_gmenu);
     
     vbox_menu = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_widget_set_margin_top(vbox_menu,    5);
@@ -144,7 +147,7 @@ GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
     gtk_box_append(GTK_BOX(vbox_menu), hbox_open);
     gtk_box_append(GTK_BOX(vbox_menu), savebox);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->viewmode_vws->box_viewmode);
-    gtk_box_append(GTK_BOX(vbox_menu), hbox_axis);
+    gtk_box_append(GTK_BOX(vbox_menu), mbot->axis_vws->frame_axis);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->rot_gmenu->frame_rotation);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->evo_gmenu->scroll_evo_menu);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->expander_quilt);

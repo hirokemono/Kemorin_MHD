@@ -19,14 +19,31 @@
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_fileselector.h"
-// #include "tree_views_4_fixed_lists_GTK.h"
-// #include "tree_view_chara_int_GTK.h"
 
 #include "view_modifier_glfw.h"
 
+struct axis_menu_view{
+    GtkWidget *switch_axis;
+    GtkWidget *switch_coastline;
+    GtkWidget *switch_sph_grid;
+    GtkWidget *switch_tangent_cyl;
+    
+    GtkAdjustment *adj_coast_radius;
+    GtkWidget *spin_coast_radius;
+    
+    GtkAdjustment *adj_ICB_radius;
+    GtkWidget *spin_ICB_radius;
+    
+    GtkWidget *grid_axis;
+    GtkWidget *frame_axis;
+};
+
 /*  prototypes */
 
-GtkWidget * make_axis_menu_box(struct kemoviewer_gl_type *kemo_gl,
-                               GtkWidget *window);
+struct axis_menu_view * init_axis_menu_box(struct kemoviewer_gl_type *kemo_gl,
+                                           GtkWidget *window);
+void set_axis_menu_view(struct kemoviewer_gl_type *kemo_gl,
+                        struct axis_menu_view *axis_vws);
+void delalloc_axis_menu_view(struct axis_menu_view *axis_vws);
 
 #endif  /* KEMOVIEW_GTK4_AXIS_MENU_ */ 

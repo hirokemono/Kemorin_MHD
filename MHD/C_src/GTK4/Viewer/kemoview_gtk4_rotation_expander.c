@@ -122,7 +122,7 @@ struct rotation_gtk_menu * init_rotation_menu_expander(struct kemoviewer_gl_type
     gtk_grid_attach(GTK_GRID(rot_gmenu->grid_rotation_menu), 
                     rot_gmenu->rotSave_Button,                     2, 3, 2, 1);
     
-    rot_gmenu->frame_rotation = wrap_into_scroll_expansion_gtk4("Rotation", 360, 240, window,
+    rot_gmenu->frame_rotation = wrap_into_scroll_expansion_gtk4("Rotation", 360, 160, window,
                                                                 rot_gmenu->grid_rotation_menu);
     return rot_gmenu;
 }
