@@ -181,16 +181,24 @@
         end if
 !
 !
-        fl_prop%i_grav = iflag_self_r_g
+        fl_prop%i_grav =           iflag_self_r_g
+        fl_prop%i_order_radial_g = 1
         if (g_ctl%gravity%iflag .gt. 0) then
           tmpchara = g_ctl%gravity%charavalue
 !
-          if     (cmp_no_case(tmpchara, 'constant')) then
+          if     (cmp_no_case(tmpchara, hd_const_g)) then
              fl_prop%i_grav = iflag_const_g
-          else if(cmp_no_case(tmpchara, 'constant_radial')) then
+             fl_prop%i_order_radial_g =  0
+          else if(cmp_no_case(tmpchara, hd_const_radial)) then
              fl_prop%i_grav = iflag_radial_g
-          else if(cmp_no_case(tmpchara, 'radial')) then
+             fl_prop%i_order_radial_g =  0
+          else if(     cmp_no_case(tmpchara, hd_radial_g)               &
+     &            .or. cmp_no_case(tmpchara, hd_self_g)) then
              fl_prop%i_grav = iflag_self_r_g
+             fl_prop%i_order_radial_g =  1
+          else if(     cmp_no_case(tmpchara, hd_space_g)) then
+             fl_prop%i_grav = iflag_space_g
+             fl_prop%i_order_radial_g = -2
            end if
         end if
 !

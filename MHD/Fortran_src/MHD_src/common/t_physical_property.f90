@@ -36,16 +36,33 @@
 !
       implicit  none
 !
+!>     Character flag for no gravity
+      character(len = kchara), parameter :: hd_no_gravity = 'undefined'
+!>     Character flag for constant gravity
+      character(len = kchara), parameter                                &
+     &                        :: hd_const_g =      'constant'
+!>     Character flag for constant radial gravity  (amplitude is fixed)
+      character(len = kchara), parameter                                &
+     &                        :: hd_const_radial = 'constant_radial'
+!>     Character flag for self gravity              ( g = g_{0} r)
+      character(len = kchara), parameter                                &
+     &                        :: hd_radial_g =     'radial'
+!>     Character flag for self gravity (alternative)
+      character(len = kchara), parameter                                &
+     &                        :: hd_self_g =       'self_gravity'
+!>     Character flag for radial gravity in space  ( g = g_{0} /r^2)
+      character(len = kchara), parameter                                &
+     &                        :: hd_space_g =      'radial_space'
 !
-!>     flag for no gravity
+!>     integer flag for no gravity
       integer(kind = kint), parameter :: iflag_no_gravity =  -1
-!>     flag for constant gravity
+!>     integer flag for constant gravity
       integer(kind = kint), parameter :: iflag_const_g =      0
-!>     flag for radial gravity (amplitude is fixed)
+!>     integer flag for radial gravity (amplitude is fixed)
       integer(kind = kint), parameter :: iflag_radial_g =     1
-!>     flag for self radial gravity     (1 / r)
+!>     integer flag for self radial gravity     ( g = g_{0} r)
       integer(kind = kint), parameter :: iflag_self_r_g =     2
-!>     flag for radial gravity in space (1 / r^2)
+!>     integer flag for radial gravity in space ( g = g_{0} /r^2)
       integer(kind = kint), parameter :: iflag_space_g =      3
 !
 !
@@ -123,10 +140,12 @@
         integer(kind = kint) :: ir_dnu_norm =   izero
 !
 !>       flag for gravity type
-        integer (kind=kint) :: i_grav
-!>       gravity direction for constant gravity
+        integer(kind = kint) :: i_grav
+!>        Radial order of amplitude of radial gravity
+        integer(kind = kint) :: i_order_radial_g = 1
+!>        gravity direction for constant gravity
         real (kind=kreal) :: grav(3) = (/zero, zero, -one/)
-!>       rotation vector for Coriolis force
+!>        rotation vector for Coriolis force
         real (kind=kreal) :: sys_rot(3) = (/zero, zero, one/)
 !
 !>        Buoyancy model for FEM
