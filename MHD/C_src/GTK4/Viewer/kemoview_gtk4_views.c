@@ -26,7 +26,6 @@ struct kemoviewer_gtk_views * alloc_kemoviewer_gtk_views(struct kemoviewer_type 
     
 //    mbot->evo_gmenu = alloc_evoluaiton_menu(kemoviewer_data);
     mbot->view_menu = init_viewmat_widgets();
-    mbot->rot_gmenu =   init_rotation_menu_box();
     mbot->quilt_gmenu = init_quilt_menu_box();
     return mbot;
 };
@@ -40,7 +39,7 @@ void dealloc_kemoviewer_gtk_views(struct kemoviewer_gtk_views *mbot){
     dealloc_viewmode_button_menu(mbot->viewmode_vws);
     
     dealloc_evolution_gtk_menu(mbot->evo_gmenu);
-    dealloc_rotation_gtk_menu(mbot->rot_gmenu);
+    dealloc_rotation_menu(mbot->rot_gmenu);
     dealloc_viewmat_widgets(mbot->view_menu);
     dealloc_preference_window(mbot->pref_gmenu);
     

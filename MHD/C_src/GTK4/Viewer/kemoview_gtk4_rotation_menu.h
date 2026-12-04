@@ -13,39 +13,35 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "calypso_GTK4.h"
 #include "kemoviewer.h"
-#include "kemoviewer_gl.h"
-#include "m_kemoviewer_data.h"
-// #include "kemoview_gtk4_fileselector.h"
+#include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
 
-#include "view_modifier_glfw.h"
-
-struct rotation_gtk_menu{
+struct rotation_params_menu{
     int id_fmt_rot;
     
     int i_FPS;
     int inc_deg;
     int iaxis_rot;
     
-    GtkWidget *rot_axis_button;
-    GtkWidget *spin_rot_increment;
-    GtkWidget *spin_rot_FPS;
+    GtkStringList *rot_axis_model;
+    GtkWidget     *rot_axis_button;
+
+    GtkAdjustment *adj_rot_increment;
+    GtkWidget     *spin_rot_increment;
+
+    GtkAdjustment *adj_rot_FPS;
+    GtkWidget     *spin_rot_FPS;
     
     GtkWidget *rotView_Button;
     GtkWidget *rotSave_Button;
-    
-    GtkWidget *box_rot_grid;
 };
 
 
 /*  prototypes */
 
-struct rotation_gtk_menu * init_rotation_menu_box(void);
-
-void init_rotation_increment_hbox(struct rotation_gtk_menu *rot_gmenu);
-void set_rotation_gtk_menu(struct rotation_gtk_menu *rot_gmenu);
-void dealloc_rotation_gtk_menu(struct rotation_gtk_menu *rot_gmenu);
+struct rotation_params_menu * init_rotation_parameter_menu(void);
+void set_rotation_parameters_menu(struct rotation_params_menu *rot_gmenu);
+void dealloc_rotation_parameter_menu(struct rotation_params_menu *rot_gmenu);
 
 #endif  /* KEMOVIEW_GTK4_ROTATION_MENU_ */

@@ -124,14 +124,13 @@ GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
     GtkWidget *savebox = make_gtk4_save_file_box(quitButton, main_window, kemo_gl);
     
     GtkWidget *hbox_axis = make_axis_menu_box(kemo_gl, main_window);
-    GtkWidget *expander_rot = init_rotation_menu_expander(kemo_gl, mbot->rot_gmenu,
-                                                          main_window);
-    mbot->evo_gmenu =     init_evolution_menu_expander(kemo_gl, main_window);
-    mbot->expander_view = init_viewmatrix_menu_expander(kemo_gl, mbot->view_menu,
-                                                        main_window);
+    mbot->rot_gmenu =      init_rotation_menu_expander(kemo_gl, main_window);
+    mbot->evo_gmenu =      init_evolution_menu_expander(kemo_gl, main_window);
+    mbot->expander_view =  init_viewmatrix_menu_expander(kemo_gl, mbot->view_menu,
+                                                         main_window);
     mbot->expander_quilt = init_quilt_menu_expander(kemo_gl, mbot->quilt_gmenu,
                                                     mbot->view_menu, main_window);
-    mbot->viewmode_vws = init_viewmode_button_menu(kemo_gl, mbot->view_menu);
+    mbot->viewmode_vws =   init_viewmode_button_menu(kemo_gl, mbot->view_menu);
     
     set_viewmatrix_value(kemo_gl->kemoview_data, mbot->view_menu, main_window);
     set_current_viewmode_menu(kemo_gl, mbot->viewmode_vws);
@@ -146,7 +145,7 @@ GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
     gtk_box_append(GTK_BOX(vbox_menu), savebox);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->viewmode_vws->box_viewmode);
     gtk_box_append(GTK_BOX(vbox_menu), hbox_axis);
-    gtk_box_append(GTK_BOX(vbox_menu), expander_rot);
+    gtk_box_append(GTK_BOX(vbox_menu), mbot->rot_gmenu->frame_rotation);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->evo_gmenu->scroll_evo_menu);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->expander_quilt);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->expander_view);

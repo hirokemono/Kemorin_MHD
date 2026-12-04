@@ -18,18 +18,22 @@ const char * const axis_list[] = {hd_Xaxis,
                                   hd_Zaxis,
                                   NULL};
 
-struct rotation_gtk_menu * init_rotation_menu_box(void){
-    struct rotation_gtk_menu *rot_gmenu
-            = (struct rotation_gtk_menu *)  malloc(sizeof(struct rotation_gtk_menu));
-    
-    rot_gmenu->id_fmt_rot = 0;
-    rot_gmenu->inc_deg = 2;
-    rot_gmenu->iaxis_rot = Z_AXIS;
-    
-    rot_gmenu->i_FPS = 30;
- return rot_gmenu;
-};
 
+static struct rotation_params_menu * alloc_rotation_parameters_menu(void){
+    struct rotation_params_menu *rot_params_vws;
+    rot_params_vws = (struct rotation_params_menu *) malloc(sizeof(struct rotation_params_menu));
+    if (rot_params_vws == NULL) {
+        printf("malloc error for rotation_params_menu \n");
+        exit(0);
+    }
+    
+    rot_params_vws->id_fmt_rot = 0;
+    rot_params_vws->inc_deg = 2;
+    rot_params_vws->iaxis_rot = Z_AXIS;
+    
+    rot_params_vws->i_FPS = 30;
+    return rot_params_vws;
+};
 
 /*    Buttons to set rotation direction  */
 static void init_rotation_axis_dropdown(int iaxis_rot,
@@ -57,72 +61,71 @@ static int find_selected_rotation_axis(const char *text){
 static void selected_rot_axis_CB(GtkDropDown *dropdown,
                                  GParamSpec *pspec,
                                  gpointer user_data){
-    struct rotation_gtk_menu *rot_gmenu
-            = (struct rotation_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "rotation_menu");
+    struct rotation_params_menu *rot_params_vws = (struct rotation_params_menu *) user_data;
 /* The dropdown model returns a GtkStringObject when created from strings */
     GtkStringObject *selected_item = GTK_STRING_OBJECT(gtk_drop_down_get_selected_item(dropdown));
     
     if(selected_item == NULL) return;
     const char *text = gtk_string_object_get_string(selected_item);
-    rot_gmenu->iaxis_rot = find_selected_rotation_axis(text);
+    rot_params_vws->iaxis_rot = find_selected_rotation_axis(text);
     return;
 }
 
 /*    box to set rotation increment   */
 static void rotation_increment_CB(GtkWidget *entry, gpointer user_data){
-	struct rotation_gtk_menu *rot_gmenu 
-			= (struct rotation_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "rotation_menu");
-	 rot_gmenu->inc_deg = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-/*	printf("radius %d\n", radius);*/
+    struct rotation_params_menu *rot_params_vws = (struct rotation_params_menu *) user_data;
+    rot_params_vws->inc_deg = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
+/*	printf("radius %d\n", rot_params_vws->inc_deg);*/
 }
 
 static void rot_movie_FPS_CB(GtkWidget *entry, gpointer user_data){
-    int *i_FPS = (int *) g_object_get_data(G_OBJECT(user_data), "movie_FPS");
-    *i_FPS = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-/*    printf("FPS %d\n", *i_FPS);*/
+    struct rotation_params_menu *rot_params_vws = (struct rotation_params_menu *) user_data;
+    rot_params_vws->i_FPS = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
+/*    printf("FPS %d\n", rot_params_vws->i_FPS);*/
 }
 
-void init_rotation_increment_hbox(struct rotation_gtk_menu *rot_gmenu){
-    GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
-    g_object_set_data(G_OBJECT(entry_buf), "rotation_menu", (gpointer) rot_gmenu);
+struct rotation_params_menu * init_rotation_parameter_menu(void){
+    struct rotation_params_menu *rot_params_vws = alloc_rotation_parameters_menu();
     
-    GtkStringList *rot_axis_model = gtk_string_list_new(axis_list);
-    rot_gmenu->rot_axis_button = init_list_button_by_list_model(rot_axis_model);
-    g_signal_connect(G_OBJECT(rot_gmenu->rot_axis_button), "notify::selected-item", 
-                     G_CALLBACK (selected_rot_axis_CB), G_OBJECT(entry_buf));
+    rot_params_vws->rot_axis_model =  gtk_string_list_new(axis_list);
+    rot_params_vws->rot_axis_button = init_list_button_by_list_model(rot_params_vws->rot_axis_model);
+    g_signal_connect(G_OBJECT(rot_params_vws->rot_axis_button), "notify::selected-item", 
+                     G_CALLBACK (selected_rot_axis_CB), G_OBJECT(rot_params_vws));
     
-    GtkAdjustment *adj_rot_increment = gtk_adjustment_new(rot_gmenu->inc_deg, 0.0, 180.0, 1, 1, 0.0);
-    rot_gmenu->spin_rot_increment = gtk_spin_button_new(GTK_ADJUSTMENT(adj_rot_increment), 0, 1);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(rot_gmenu->spin_rot_increment), 0);
-    g_signal_connect(G_OBJECT(rot_gmenu->spin_rot_increment), "value-changed",
-                     G_CALLBACK(rotation_increment_CB),G_OBJECT(entry_buf));
+    rot_params_vws->adj_rot_increment
+            = gtk_adjustment_new(rot_params_vws->inc_deg, 0.0, 180.0, 1, 1, 0.0);
+    rot_params_vws->spin_rot_increment = gtk_spin_button_new(rot_params_vws->adj_rot_increment, 0, 1);
+    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(rot_params_vws->spin_rot_increment), 0);
+    g_signal_connect(G_OBJECT(rot_params_vws->spin_rot_increment), "value-changed",
+                     G_CALLBACK(rotation_increment_CB),G_OBJECT(rot_params_vws));
     
-    GtkAdjustment *adj_rot_FPS = gtk_adjustment_new(rot_gmenu->i_FPS, 1, 180, 1, 1, 0.0);
-    rot_gmenu->spin_rot_FPS = gtk_spin_button_new(GTK_ADJUSTMENT(adj_rot_FPS), 0, 1);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(rot_gmenu->spin_rot_FPS), 0);
-    g_signal_connect(G_OBJECT(rot_gmenu->spin_rot_FPS), "value-changed",
-                     G_CALLBACK(rot_movie_FPS_CB), G_OBJECT(entry_buf));
+    rot_params_vws->adj_rot_FPS
+            =  gtk_adjustment_new(rot_params_vws->i_FPS, 1, 180, 1, 1, 0.0);
+    rot_params_vws->spin_rot_FPS = gtk_spin_button_new(rot_params_vws->adj_rot_FPS, 0, 1);
+    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(rot_params_vws->spin_rot_FPS), 0);
+    g_signal_connect(G_OBJECT(rot_params_vws->spin_rot_FPS), "value-changed",
+                     G_CALLBACK(rot_movie_FPS_CB), G_OBJECT(rot_params_vws));
+    return rot_params_vws;
+}
+
+void set_rotation_parameters_menu(struct rotation_params_menu *rot_params_vws){
+    init_rotation_axis_dropdown(rot_params_vws->iaxis_rot, rot_params_vws->rot_axis_button);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(rot_params_vws->spin_rot_increment), 
+                              rot_params_vws->inc_deg);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(rot_params_vws->spin_rot_FPS), 
+                              rot_params_vws->i_FPS);
     return;
 }
 
-void set_rotation_gtk_menu(struct rotation_gtk_menu *rot_gmenu){
-    init_rotation_axis_dropdown(rot_gmenu->iaxis_rot, rot_gmenu->rot_axis_button);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(rot_gmenu->spin_rot_increment), 
-                              rot_gmenu->inc_deg);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(rot_gmenu->spin_rot_FPS), 
-                              rot_gmenu->i_FPS);
-    return;
-}
+void dealloc_rotation_parameter_menu(struct rotation_params_menu *rot_params_vws){
+    g_object_unref(rot_params_vws->rot_axis_model);
+    g_object_unref(rot_params_vws->adj_rot_increment);
+    g_object_unref(rot_params_vws->adj_rot_FPS);
 
-void dealloc_rotation_gtk_menu(struct rotation_gtk_menu *rot_gmenu){
-    g_object_unref(rot_gmenu->rotView_Button);
-    g_object_unref(rot_gmenu->rotSave_Button);
+    g_object_unref(rot_params_vws->rot_axis_button);
+    g_object_unref(rot_params_vws->spin_rot_increment);
+    g_object_unref(rot_params_vws->spin_rot_FPS);
     
-    g_object_unref(rot_gmenu->rot_axis_button);
-    g_object_unref(rot_gmenu->spin_rot_increment);
-    g_object_unref(rot_gmenu->spin_rot_FPS);
-    
-    g_object_unref(rot_gmenu->box_rot_grid);
-    free(rot_gmenu);
+    free(rot_params_vws);
     return;
 };
