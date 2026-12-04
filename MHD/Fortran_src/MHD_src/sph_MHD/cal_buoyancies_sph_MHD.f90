@@ -29,12 +29,11 @@
 !!        real(kind = kreal), intent(in) :: radius_1d_rj_r(nidx_rj(1))
 !!        real(kind = kreal), intent(in) :: coef
 !!        real(kind = kreal), intent(inout) :: d_rj(nnod_rj,ntot_phys_rj)
-!!      subroutine cal_self_buoyancy_sph_MHD(kr_in, kr_out, g_sph_rj,   &
-!!     &          coef, is_fld, is_buo, nidx_rj, radius_1d_rj_r,        &
+!!      subroutine cal_radial_buoyancy_sph_MHD                          &
+!!     &         (i_order_radial_g, kr_in, kr_out, g_sph_rj, coef,      &
+!!     &          is_fld, is_buo, nidx_rj, radius_1d_rj_r,              &
 !!     &          nnod_rj, ntot_phys_rj, d_rj)
-!!      subroutine cal_radial_buoyancy_sph_MHD(kr_in, kr_out, g_sph_rj, &
-!!     &          coef, is_fld, is_buo, nidx_rj, radius_1d_rj_r,        &
-!!     &          nnod_rj, ntot_phys_rj, d_rj)
+!!        integer(kind = kint), intent(in) :: i_order_radial_g
 !!        integer(kind = kint), intent(in) :: kr_in, kr_out
 !!        integer(kind= kint), intent(in) :: is_fld, is_buo
 !!        integer(kind = kint), intent(in) :: nidx_rj(2)
@@ -164,10 +163,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      subroutine cal_radial_buoyancy_sph_MHD(kr_in, kr_out, g_sph_rj,   &
-     &          coef, is_fld, is_buo, nidx_rj, radius_1d_rj_r,          &
+      subroutine cal_radial_buoyancy_sph_MHD                            &
+     &         (i_order_radial_g, kr_in, kr_out, g_sph_rj, coef,        &
+     &          is_fld, is_buo, nidx_rj, radius_1d_rj_r,                &
      &          nnod_rj, ntot_phys_rj, d_rj)
 !
+      integer(kind = kint), intent(in) :: i_order_radial_g
       integer(kind = kint), intent(in) :: kr_in, kr_out
       integer(kind= kint), intent(in) :: is_fld, is_buo
       integer(kind = kint), intent(in) :: nidx_rj(2)
@@ -187,8 +188,8 @@
       do inod = ist, ied
         j = mod((inod-1),nidx_rj(2)) + 1
         k = 1 + (inod- j) / nidx_rj(2)
-        d_rj(inod,is_buo) = coef * g_sph_rj(j,13)                       &
-     &                     * d_rj(inod,is_fld) * radius_1d_rj_r(k)**2
+        d_rj(inod,is_buo) = coef * g_sph_rj(j,13) * d_rj(inod,is_fld)   &
+     &                     * radius_1d_rj_r(k)**(i_order_radial_g + 2)
         d_rj(inod,is_buo+1) = 0.0d0
         d_rj(inod,is_buo+2) = 0.0d0
       end do
