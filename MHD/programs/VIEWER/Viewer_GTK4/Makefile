@@ -4,7 +4,7 @@
 
 VIEWER_GTK4_DIR =    $$(VIEWER_GTK4_DIR)/Viewer_GTK4
 
-TARGET_KEMOVIEW_GLFW_GTK4 = kemoviewer_GLFW
+TARGET_KEMOVIEW_GLFW_GTK4 = CalypsoView_GLFW
 
 CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 SRC_C = $(shell ls *.c)
