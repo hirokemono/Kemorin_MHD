@@ -136,15 +136,23 @@
       if (ipol_scalar * ipol_buo .le. 0) return
 !
       if(i_grav .eq. iflag_radial_g) then
-        if (iflag_debug.ge.1)  write(*,*)                               &
+        if (iflag_debug .gt. 0)  write(*,*)                             &
      &    'cal_radial_buoyancy_sph_MHD by pert. temperature'
         call cal_radial_buoyancy_sph_MHD                                &
      &     (sph_bc_U%kr_in, sph_bc_U%kr_out, leg%g_sph_rj,              &
      &      coef_buo, ipol_scalar, ipol_buo,                            &
      &      sph_rj%nidx_rj, sph_rj%radius_1d_rj_r,                      &
      &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
-       else
-        if (iflag_debug.ge.1)  write(*,*)                               &
+      else if(i_grav .eq. iflag_space_g) then
+        if (iflag_debug .gt. 0)  write(*,*)                             &
+     &    'cal_radial_buoyancy_sph_MHD by pert. temperature'
+        call cal_radial_buoyancy_sph_MHD                                &
+     &     (sph_bc_U%kr_in, sph_bc_U%kr_out, leg%g_sph_rj,              &
+     &      coef_buo, ipol_scalar, ipol_buo,                            &
+     &      sph_rj%nidx_rj, sph_rj%radius_1d_rj_r,                      &
+     &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
+      else
+        if (iflag_debug .gt. 0)  write(*,*)                             &
      &    'cal_self_buoyancy_sph_MHD by pert. temperature'
         call cal_self_buoyancy_sph_MHD                                  &
      &     (sph_bc_U%kr_in, sph_bc_U%kr_out, leg%g_sph_rj,              &

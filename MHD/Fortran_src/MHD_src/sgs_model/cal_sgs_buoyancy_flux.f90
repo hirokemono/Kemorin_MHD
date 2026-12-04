@@ -45,11 +45,12 @@
         call cal_SGS_gravity_flux_const                                 &
      &     (node%numnod, node%istack_nod_smp, grav,                     &
      &      coef, nod_fld%ntot_phys, i_sgs, i_flux, nod_fld%d_fld)
-      else if (i_grav .eq. iflag_radial_g) then
+      else if(i_grav .eq. iflag_radial_g) then
         call cal_SGS_gravity_flux_radial                                &
      &     (node%numnod, node%istack_nod_smp, node%xx, node%a_r,        &
      &      coef, nod_fld%ntot_phys, i_sgs, i_flux, nod_fld%d_fld)
-      else if (i_grav .eq. iflag_self_r_g) then
+      else if(i_grav .eq. iflag_space_g) then
+      else if(i_grav .eq. iflag_self_r_g) then
         call cal_SGS_gravity_flux_self                                  &
      &     (node%numnod, node%istack_nod_smp, node%xx,                  &
      &      coef, nod_fld%ntot_phys, i_sgs, i_flux, nod_fld%d_fld)

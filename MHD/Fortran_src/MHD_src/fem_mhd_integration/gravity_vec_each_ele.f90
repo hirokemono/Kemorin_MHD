@@ -77,17 +77,18 @@
       real (kind=kreal), intent(inout) :: vect_e(ele%numele,3)
 !
 !
-      if (i_grav .eq. iflag_const_g) then
+      if     (i_grav .eq. iflag_const_g) then
         call const_gvec_each_element(node%numnod, ele%numele,           &
      &      ele%nnod_4_ele, ele%ie, np_smp, ele%istack_ele_smp,         &
      &      k2, i_field, nod_fld%ntot_phys, nod_fld%d_fld,              &
      &      grav, ak_buo, vect_e)
-      else if (i_grav .eq. iflag_radial_g) then
+      else if(i_grav .eq. iflag_radial_g) then
         call radial_gvec_each_element(node%numnod, ele%numele,          &
      &      ele%nnod_4_ele, ele%ie, np_smp, ele%istack_ele_smp,         &
      &      node%xx, node%a_r, k2, i_field, nod_fld%ntot_phys,          &
      &      nod_fld%d_fld, ak_buo, vect_e)
-      else if (i_grav .eq. iflag_self_r_g) then
+      else if(i_grav .eq. iflag_space_g) then
+      else if(i_grav .eq. iflag_self_r_g) then
         call self_gvec_each_element(node%numnod, ele%numele,            &
      &      ele%nnod_4_ele, ele%ie, np_smp, ele%istack_ele_smp,         &
      &      node%xx, k2, i_field, nod_fld%ntot_phys,                    &
@@ -117,18 +118,19 @@
       real(kind = kreal), intent(inout) :: vect_e(ele%numele,3)
 !
 !
-      if (i_grav .eq. iflag_const_g) then
+      if     (i_grav .eq. iflag_const_g) then
         call const_double_gvec_each_element(node%numnod, ele%numele,    &
      &      ele%nnod_4_ele, ele%ie, np_smp, ele%istack_ele_smp,         &
      &      k2, i_src1, i_src2, nod_fld%ntot_phys, nod_fld%d_fld,       &
      &      grav, ak_buo1, ak_buo2, vect_e)
-      else if (i_grav .eq. iflag_radial_g) then
+      else if(i_grav .eq. iflag_radial_g) then
         call radial_double_gvec_each_element(node%numnod, ele%numele,   &
      &      ele%nnod_4_ele, ele%ie, np_smp, ele%istack_ele_smp,         &
      &      node%xx, node%a_r, k2, i_src1, i_src2,                      &
      &      nod_fld%ntot_phys, nod_fld%d_fld, ak_buo1, ak_buo2,         &
      &      vect_e)
-      else if (i_grav .eq. iflag_self_r_g) then
+      else if(i_grav .eq. iflag_space_g) then
+      else if(i_grav .eq. iflag_self_r_g) then
         call self_double_gvec_each_element(node%numnod, ele%numele,     &
      &      ele%nnod_4_ele, ele%ie, np_smp, ele%istack_ele_smp,         &
      &      node%xx, k2, i_src1, i_src2, nod_fld%ntot_phys,             &
@@ -157,17 +159,18 @@
       real (kind=kreal), intent(inout) :: buo_e(ele%numele)
 !
 !
-      if (i_grav .eq. iflag_const_g) then
+      if     (i_grav .eq. iflag_const_g) then
         call const_g_each_element(node%numnod, ele%numele,              &
      &      ele%nnod_4_ele,  ele%ie, np_smp, ele%istack_ele_smp,        &
      &      nd, k2, i_field, nod_fld%ntot_phys, nod_fld%d_fld,          &
      &      grav, ak_buo, buo_e)
-      else if (i_grav .eq. iflag_radial_g) then
+      else if(i_grav .eq. iflag_radial_g) then
         call radial_g_each_element(node%numnod, ele%numele,             &
      &      ele%nnod_4_ele, ele%ie, np_smp, ele%istack_ele_smp,         &
      &      node%xx, node%a_r, nd, k2, i_field, nod_fld%ntot_phys,      &
      &      nod_fld%d_fld, ak_buo, buo_e)
-      else if (i_grav .eq. iflag_self_r_g) then
+      else if(i_grav .eq. iflag_space_g) then
+      else if(i_grav .eq. iflag_self_r_g) then
         call self_g_each_element(node%numnod, ele%numele,               &
      &      ele%nnod_4_ele, ele%ie, np_smp, ele%istack_ele_smp,         &
      &      node%xx, nd, k2, i_field, nod_fld%ntot_phys,                &
@@ -195,19 +198,20 @@
       real(kind = kreal), intent(inout) :: buo_e(ele%numele)
 !
 !
-      if (i_grav .eq. iflag_const_g) then
+      if     (i_grav .eq. iflag_const_g) then
         call const_double_g_each_element                                &
      &     (node%numnod, ele%numele, ele%nnod_4_ele, ele%ie,            &
      &      np_smp, ele%istack_ele_smp, nd, k2,                         &
      &      i_src1, i_src2, nod_fld%ntot_phys, nod_fld%d_fld, grav,     &
      &      ak_buo1, ak_buo2, buo_e)
-      else if (i_grav .eq. iflag_radial_g) then
+      else if(i_grav .eq. iflag_radial_g) then
         call radial_double_g_each_element                               &
      &     (node%numnod, ele%numele, ele%nnod_4_ele, ele%ie,            &
      &      np_smp, ele%istack_ele_smp, node%xx, node%a_r, nd, k2,      &
      &      i_src1, i_src2, nod_fld%ntot_phys, nod_fld%d_fld,           &
      &      ak_buo1, ak_buo2, buo_e)
-      else if (i_grav .eq. iflag_self_r_g) then
+      else if(i_grav .eq. iflag_space_g) then
+      else if(i_grav .eq. iflag_self_r_g) then
         call self_double_g_each_element                                 &
      &     (node%numnod, ele%numele, ele%nnod_4_ele, ele%ie,            &
      &      np_smp, ele%istack_ele_smp, node%xx, nd, k2,                &

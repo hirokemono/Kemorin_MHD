@@ -65,19 +65,20 @@
       type(phys_data), intent(inout) :: nod_fld
 !
 !
-       if      (i_grav .eq. iflag_const_g) then
-         call const_g_2_each_node                                       &
-     &      (node%numnod, node%istack_nod_smp, coef, grav,              &
-     &       nod_fld%ntot_phys, i_field, i_res, nod_fld%d_fld)
-       else if (i_grav .eq. iflag_radial_g) then
-         call radial_g_2_each_node                                      &
-     &      (node%numnod, node%istack_nod_smp, node%xx, node%a_r,       &
-     &       coef, nod_fld%ntot_phys, i_field, i_res, nod_fld%d_fld)
-       else if (i_grav .eq. iflag_self_r_g) then
-         call self_g_2_each_node                                        &
-     &      (node%numnod, node%istack_nod_smp, node%xx, coef,           &
-     &       nod_fld%ntot_phys, i_field, i_res, nod_fld%d_fld)
-       end if
+      if      (i_grav .eq. iflag_const_g) then
+        call const_g_2_each_node                                        &
+     &     (node%numnod, node%istack_nod_smp, coef, grav,               &
+     &      nod_fld%ntot_phys, i_field, i_res, nod_fld%d_fld)
+      else if (i_grav .eq. iflag_radial_g) then
+        call radial_g_2_each_node                                       &
+     &     (node%numnod, node%istack_nod_smp, node%xx, node%a_r,        &
+     &      coef, nod_fld%ntot_phys, i_field, i_res, nod_fld%d_fld)
+      else if(i_grav .eq. iflag_space_g) then
+      else if(i_grav .eq. iflag_self_r_g) then
+        call self_g_2_each_node                                         &
+     &     (node%numnod, node%istack_nod_smp, node%xx, coef,            &
+     &      nod_fld%ntot_phys, i_field, i_res, nod_fld%d_fld)
+      end if
 !
       end subroutine set_gravity_2_each_node
 !

@@ -38,8 +38,6 @@
 !
       implicit  none
 !
-      private :: sel_rot_buoyancy_sph_rj
-!
 !-----------------------------------------------------------------------
 !
       contains
@@ -49,6 +47,8 @@
       subroutine sel_rot_buoyancy_sph_MHD(sph_rj,                       &
      &          ipol_base, ipol_rot_frc, fl_prop, sph_bc_U, rj_fld)
 !
+      use cal_buoyancies_sph_MHD
+!
       type(fluid_property), intent(in) :: fl_prop
       type(sph_rj_grid), intent(in) ::  sph_rj
       type(base_field_address), intent(in) :: ipol_base
@@ -57,48 +57,23 @@
       type(phys_data), intent(inout) :: rj_fld
 !
 !
-      call sel_rot_buoyancy_sph_rj(fl_prop%i_grav, sph_rj,              &
-     &    ipol_base%i_temp, ipol_rot_frc%i_thrm_buo,                    &
-     &    fl_prop%coef_buo, sph_bc_U, rj_fld)
-! 
-      call sel_rot_buoyancy_sph_rj(fl_prop%i_grav, sph_rj,              &
-     &    ipol_base%i_light, ipol_rot_frc%i_comp_buo,                   &
-     &    fl_prop%coef_comp_buo, sph_bc_U, rj_fld)
-!
-      end subroutine sel_rot_buoyancy_sph_MHD
-!
-!-----------------------------------------------------------------------
-!
-      subroutine sel_rot_buoyancy_sph_rj(i_grav, sph_rj,                &
-     &          ipol_scalar, ipol_buo, coef_buo, sph_bc_U, rj_fld)
-!
-      use cal_buoyancies_sph_MHD
-!
-      integer(kind = kint), intent(in) :: i_grav
-      integer(kind = kint), intent(in) :: ipol_scalar, ipol_buo
-      type(sph_rj_grid), intent(in) ::  sph_rj
-      type(sph_boundary_type), intent(in) :: sph_bc_U
-      real(kind = kreal), intent(in) :: coef_buo
-!
-      type(phys_data), intent(inout) :: rj_fld
-!
-!
-      if(ipol_scalar*ipol_buo .le. 0) return
-!
-      if(i_grav .eq. iflag_radial_g) then
-        call rot_r_const_buoyancy_sph_MHD                               &
-     &     (sph_bc_U%kr_in, sph_bc_U%kr_out, coef_buo,                  &
-     &      ipol_scalar, ipol_buo, sph_rj%nidx_rj,  &
-     &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
-      else
-        call rot_self_buoyancy_sph_MHD                                  &
-     &     (sph_bc_U%kr_in, sph_bc_U%kr_out,                            &
-     &      coef_buo, ipol_scalar, ipol_buo,                            &
+      if((ipol_base%i_temp * ipol_rot_frc%i_thrm_buo) .gt. 0) then
+        call rot_radial_buoyancy_sph_MHD(fl_prop%i_order_radial_g,      &
+     &      sph_bc_U%kr_in, sph_bc_U%kr_out, fl_prop%coef_buo,          &
+     &      ipol_base%i_temp, ipol_rot_frc%i_thrm_buo,                  &
      &      sph_rj%nidx_rj, sph_rj%radius_1d_rj_r,                      &
      &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
       end if
 ! 
-      end subroutine sel_rot_buoyancy_sph_rj
+      if((ipol_base%i_light * ipol_rot_frc%i_comp_buo) .gt. 0) then
+        call rot_radial_buoyancy_sph_MHD(fl_prop%i_order_radial_g,      &
+     &      sph_bc_U%kr_in, sph_bc_U%kr_out, fl_prop%coef_comp_buo,     &
+     &      ipol_base%i_light, ipol_rot_frc%i_comp_buo,                 &
+     &      sph_rj%nidx_rj, sph_rj%radius_1d_rj_r,                      &
+     &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
+      end if
+!
+      end subroutine sel_rot_buoyancy_sph_MHD
 !
 !-----------------------------------------------------------------------
 !

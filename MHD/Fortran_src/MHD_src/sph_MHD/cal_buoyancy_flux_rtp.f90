@@ -131,6 +131,7 @@
       if(i_grav .eq. iflag_radial_g) then
         call cal_scalar_product_w_coef(sph_rtp%nnod_rtp, coef,          &
      &                                 scalar, vr, prod)
+      else if(i_grav .eq. iflag_space_g) then
       else
         if(sph_rtp%istep_rtp(1) .eq. 1) then
           call sph_self_buoyancy_flux_rin                               &
@@ -169,6 +170,7 @@
       if(i_grav .eq. iflag_radial_g) then
         call pole_sph_const_buoyancy_flux(nnod_pole, nidx_rtp_r, coef,  &
      &                                    t_pole, v_pole, d_pole)
+      else if(i_grav .eq. iflag_space_g) then
       else
         call pole_sph_self_buoyancy_flux(nnod_pole, nidx_rtp_r, radius, &
      &                                   coef, t_pole, v_pole, d_pole)

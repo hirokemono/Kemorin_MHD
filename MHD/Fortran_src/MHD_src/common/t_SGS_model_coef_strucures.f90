@@ -115,7 +115,7 @@
       integer(kind = kint), intent(inout) :: num_SGS_terms
       integer(kind = kint), intent(inout) :: ntot_SGS_comps
 !
-      integer(kind = kint) :: i_cmp, i_fld, num_comp
+      integer(kind = kint) :: i_cmp, i_fld
 !
 !
       i_cmp = 0
