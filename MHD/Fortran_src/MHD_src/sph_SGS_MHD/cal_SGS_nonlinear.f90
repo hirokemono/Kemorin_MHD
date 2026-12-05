@@ -118,7 +118,6 @@
       use cal_sph_dynamic_SGS
       use sum_rot_of_filter_forces
       use cal_self_buoyancies_sph
-      use rot_self_buoyancies_sph
       use self_buoyancy_w_filter_sph
       use add_sph_ref_scalar_advect
 !

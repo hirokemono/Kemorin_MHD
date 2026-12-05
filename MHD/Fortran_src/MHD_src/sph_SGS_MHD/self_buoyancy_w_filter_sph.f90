@@ -91,7 +91,6 @@
       subroutine sel_rot_filter_buoyancy_sph                            &
      &         (sph, ipol_LES, MHD_prop, sph_bc_U, rj_fld)
 !
-      use rot_self_buoyancies_sph
       use cal_self_buoyancies_sph
 !
       type(MHD_evolution_param), intent(in) :: MHD_prop
