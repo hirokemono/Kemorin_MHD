@@ -297,8 +297,7 @@
       if (iphys%ene_flux%i_t_buo_gen .gt. izero) then
         if(iflag_debug .ge. iflag_routine_msg) write(*,*) 'lead  ',     &
      &                trim(thermal_buoyancy_flux%name)
-        call sel_buoyancy_flux(mesh%node,                               &
-     &      fl_prop%i_grav, fl_prop%coef_buo, fl_prop%grav,             &
+        call sel_buoyancy_flux(mesh%node, fl_prop, fl_prop%coef_buo,    &
      &      iphys%base%i_velo, iphys%base%i_temp,                       &
      &      iphys%ene_flux%i_t_buo_gen, nod_fld)
       end if
@@ -306,8 +305,8 @@
       if (iphys%ene_flux%i_c_buo_gen .gt. izero) then
         if(iflag_debug .ge. iflag_routine_msg)  write(*,*) 'lead  ',    &
      &                trim(composite_buoyancy_flux%name)
-        call sel_buoyancy_flux(mesh%node,                               &
-     &      fl_prop%i_grav, fl_prop%coef_comp_buo, fl_prop%grav,        &
+        call sel_buoyancy_flux                                          &
+     &     (mesh%node, fl_prop, fl_prop%coef_comp_buo,                  &
      &      iphys%base%i_velo, iphys%base%i_light,                      &
      &      iphys%ene_flux%i_c_buo_gen, nod_fld)
       end if
@@ -315,8 +314,7 @@
       if (iphys_LES%eflux_by_filter%i_t_buo_gen .gt. izero) then
         if(iflag_debug .ge. iflag_routine_msg)                          &
      &      write(*,*) 'lead  ', trim(filtered_buoyancy_flux%name)
-        call sel_buoyancy_flux(mesh%node,                               &
-     &      fl_prop%i_grav, fl_prop%coef_buo, fl_prop%grav,             &
+        call sel_buoyancy_flux(mesh%node, fl_prop, fl_prop%coef_buo,    &
      &      iphys%base%i_velo, iphys_LES%filter_fld%i_temp,             &
      &      iphys_LES%eflux_by_filter%i_t_buo_gen, nod_fld)
       end if
@@ -325,8 +323,8 @@
       if (iphys_LES%eflux_by_filter%i_c_buo_gen .gt. izero) then
         if(iflag_debug .ge. iflag_routine_msg)                          &
      &      write(*,*) 'lead  ', trim(filtered_comp_buoyancy_flux%name)
-        call sel_buoyancy_flux(mesh%node,                               &
-     &      fl_prop%i_grav, fl_prop%coef_comp_buo, fl_prop%grav,        &
+        call sel_buoyancy_flux                                          &
+     &     (mesh%node, fl_prop, fl_prop%coef_comp_buo,                  &
      &      iphys%base%i_velo, iphys_LES%filter_fld%i_light,            &
      &      iphys_LES%eflux_by_filter%i_c_buo_gen, nod_fld)
       end if

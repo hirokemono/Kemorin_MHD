@@ -14,14 +14,14 @@
 !!
 !!--------------------------------------------------------------------
 !!  Integer flags for the gravity (buoyancy) configuration
-!!       iflag_no_gravity
-!!       iflag_const_g  = 0:
+!!       iflag_no_gravity (-32768)
+!!       iflag_const_g  = 32768:
 !!                Constant gravity (FEM only)
-!!       iflag_radial_g = 1:
+!!       iflag_radial_g =  0:
 !!                Radial gravity (Amplitude is constant)
-!!       iflag_self_r_g = 2:
+!!       iflag_self_r_g =  1:
 !!                Self gravity   (Amplitude is propotional to 1/r)
-!!       iflag_ocean_g  = 3:
+!!       iflag_ocean_g  = -2:
 !!                Space gravity  (Amplitude is propotional to 1/r^2)
 !!
 !!--------------------------------------------------------------------
@@ -55,15 +55,15 @@
      &                        :: hd_space_g =      'radial_space'
 !
 !>     integer flag for no gravity
-      integer(kind = kint), parameter :: iflag_no_gravity =  -1
+      integer(kind = kint), parameter :: iflag_no_gravity = -32768
 !>     integer flag for constant gravity
-      integer(kind = kint), parameter :: iflag_const_g =      0
+      integer(kind = kint), parameter :: iflag_const_g =     32768
 !>     integer flag for radial gravity (amplitude is fixed)
-      integer(kind = kint), parameter :: iflag_radial_g =     1
+      integer(kind = kint), parameter :: iflag_radial_g =     0
 !>     integer flag for self radial gravity     ( g = g_{0} r)
-      integer(kind = kint), parameter :: iflag_self_r_g =     2
+      integer(kind = kint), parameter :: iflag_self_r_g =     1
 !>     integer flag for radial gravity in space ( g = g_{0} /r^2)
-      integer(kind = kint), parameter :: iflag_space_g =      3
+      integer(kind = kint), parameter :: iflag_space_g =     -2
 !
 !
 !>      Turn ON and evaluate over elements flag
@@ -139,8 +139,6 @@
 !>       radial field index for density variation
         integer(kind = kint) :: ir_dnu_norm =   izero
 !
-!>       flag for gravity type
-        integer(kind = kint) :: i_grav
 !>        Radial order of amplitude of radial gravity
         integer(kind = kint) :: i_order_radial_g = 1
 !>        gravity direction for constant gravity

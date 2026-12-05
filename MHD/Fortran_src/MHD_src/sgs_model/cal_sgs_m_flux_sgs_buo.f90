@@ -190,14 +190,12 @@
 !   lead SGS buoyancy flux
 !
       if(fl_prop%flag_thermal_buoyancy) then
-        call cal_SGS_gravity_flux                                       &
-     &     (node, fl_prop%i_grav, fl_prop%coef_buo, fl_prop%grav,       &
+        call cal_SGS_gravity_flux(node, fl_prop, fl_prop%coef_buo,      &
      &      iphys_LES%SGS_term%i_SGS_h_flux,                            &
      &      iphys_LES%SGS_ene_flux%i_SGS_buo_wk, nod_fld)
       end if
       if(fl_prop%flag_comp_buoyancy) then
-        call cal_SGS_gravity_flux                                       &
-     &     (node, fl_prop%i_grav, fl_prop%coef_comp_buo, fl_prop%grav,  &
+        call cal_SGS_gravity_flux(node, fl_prop, fl_prop%coef_comp_buo, &
      &      iphys_LES%SGS_term%i_SGS_c_flux,                            &
      &      iphys_LES%SGS_ene_flux%i_SGS_comp_buo_wk, nod_fld)
        end if

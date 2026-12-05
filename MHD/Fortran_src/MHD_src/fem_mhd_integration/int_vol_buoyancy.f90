@@ -87,48 +87,44 @@
 ! ---------  thermal and compositional buoyancy
       if(       fl_prop%flag_thermal_buoyancy                           &
      &       .and. fl_prop%flag_comp_buoyancy) then
-        call set_double_gvec_each_ele(node, ele, nod_fld, k2,           &
-     &      iphys_base%i_temp, iphys_base%i_light, fl_prop%i_grav,      &
-     &      fl_prop%grav, ak_MHD%ak_buo, ak_MHD%ak_comp_buo, vect_e)
+        call set_double_gvec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &      iphys_base%i_temp, iphys_base%i_light,                      &
+     &      ak_MHD%ak_buo, ak_MHD%ak_comp_buo, vect_e)
 ! ---------  filtered thermal and filtered compositional buoyancy
       else if(fl_prop%flag_filter_gravity                               &
      &         .and. fl_prop%flag_filter_comp_buo) then
-        call set_double_gvec_each_ele(node, ele, nod_fld, k2,           &
-     &      iphys_fil%i_temp, iphys_fil%i_light, fl_prop%i_grav,        &
-     &      fl_prop%grav, ak_MHD%ak_buo, ak_MHD%ak_comp_buo, vect_e)
+        call set_double_gvec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &      iphys_fil%i_temp, iphys_fil%i_light,                        &
+     &      ak_MHD%ak_buo, ak_MHD%ak_comp_buo, vect_e)
 ! ---------  thermal and filtered compositional buoyancy
       else if(fl_prop%flag_thermal_buoyancy                             &
      &         .and. fl_prop%flag_filter_comp_buo) then
-        call set_double_gvec_each_ele(node, ele, nod_fld, k2,           &
-     &      iphys_base%i_temp, iphys_fil%i_light, fl_prop%i_grav,       &
-     &      fl_prop%grav, ak_MHD%ak_buo, ak_MHD%ak_comp_buo, vect_e)
+        call set_double_gvec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &      iphys_base%i_temp, iphys_fil%i_light,                       &
+     &      ak_MHD%ak_buo, ak_MHD%ak_comp_buo, vect_e)
 ! ---------  filtered thermal and compositional buoyancy
       else if(fl_prop%flag_filter_gravity                               &
      &        .and. fl_prop%flag_comp_buoyancy) then
-        call set_double_gvec_each_ele(node, ele, nod_fld, k2,           &
-     &      iphys_fil%i_temp, iphys_base%i_light, fl_prop%i_grav,       &
-     &      fl_prop%grav, ak_MHD%ak_buo, ak_MHD%ak_comp_buo, vect_e)
+        call set_double_gvec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &      iphys_fil%i_temp, iphys_base%i_light,                       &
+     &      ak_MHD%ak_buo, ak_MHD%ak_comp_buo, vect_e)
 !
 ! ---------  thermal buoyancy
       else if(fl_prop%flag_thermal_buoyancy) then
-        call set_gravity_vec_each_ele(node, ele, nod_fld, k2,           &
-     &      iphys_base%i_temp, fl_prop%i_grav, fl_prop%grav,            &
-     &      ak_MHD%ak_buo, vect_e)
+        call set_gravity_vec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &      iphys_base%i_temp, ak_MHD%ak_buo, vect_e)
 ! ---------  compositional buoyancy
       else if(fl_prop%flag_comp_buoyancy) then
-        call set_gravity_vec_each_ele(node, ele, nod_fld, k2,           &
-     &      iphys_base%i_light, fl_prop%i_grav, fl_prop%grav,           &
-     &      ak_MHD%ak_comp_buo, vect_e)
+        call set_gravity_vec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &      iphys_base%i_light, ak_MHD%ak_comp_buo, vect_e)
 ! ---------  filtered thermal buoyancy
       else if(fl_prop%flag_filter_gravity) then
-        call set_gravity_vec_each_ele(node, ele, nod_fld, k2,           &
-     &      iphys_fil%i_temp, fl_prop%i_grav, fl_prop%grav,             &
-     &      ak_MHD%ak_buo, vect_e)
+        call set_gravity_vec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &      iphys_fil%i_temp, ak_MHD%ak_buo, vect_e)
 ! ---------  filtered compositional buoyancy
       else if(fl_prop%flag_filter_comp_buo) then
-        call set_gravity_vec_each_ele(node, ele, nod_fld, k2,           &
-     &      iphys_fil%i_light, fl_prop%i_grav, fl_prop%grav,            &
-     &      ak_MHD%ak_comp_buo, vect_e)
+        call set_gravity_vec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &      iphys_fil%i_light, ak_MHD%ak_comp_buo, vect_e)
       end if
 !
       end subroutine sel_gravity_vec_each_ele
@@ -168,8 +164,8 @@
 !
 ! -------- loop for shape function for the phsical values
       do k2 = 1, ele%nnod_4_ele
-        call set_gravity_vec_each_ele(node, ele, nod_fld, k2, i_source, &
-     &      fl_prop%i_grav, fl_prop%grav, ak_buo, fem_wk%vector_1)
+        call set_gravity_vec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &                               i_source, ak_buo, fem_wk%vector_1)
         call fem_skv_vector_field                                       &
      &     (ele%numele, ele%nnod_4_ele, ele%nnod_4_ele,                 &
      &      iele_fsmp_stack, g_FEM%max_int_point, g_FEM%maxtot_int_3d,  &
@@ -221,8 +217,8 @@
 !
 ! -------- loop for shape function for the phsical values
       do k2 = 1, ele%nnod_4_ele
-        call set_gravity_vec_each_ele(node, ele, nod_fld, k2, i_source, &
-     &      fl_prop%i_grav, fl_prop%grav, ak_buo, fem_wk%vector_1)
+        call set_gravity_vec_each_ele(node, ele, nod_fld, fl_prop, k2,  &
+     &                               i_source, ak_buo, fem_wk%vector_1)
         call fem_skv_vector_field_upwind                                &
      &     (iele_fsmp_stack, num_int, k2, dt, d_ele(1,ie_upw),          &
      &      ele, g_FEM, jac_3d, fem_wk%vector_1, fem_wk%sk6)

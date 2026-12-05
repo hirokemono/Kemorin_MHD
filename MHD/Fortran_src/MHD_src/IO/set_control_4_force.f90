@@ -167,7 +167,6 @@
 !
 !  direction of gravity
 !
-      fl_prop%i_grav = iflag_no_gravity
       if(     fl_prop%flag_thermal_buoyancy                             &
      &   .or. fl_prop%flag_comp_buoyancy                                &
      &   .or. fl_prop%flag_filter_gravity                               &
@@ -181,28 +180,23 @@
         end if
 !
 !
-        fl_prop%i_grav =           iflag_self_r_g
-        fl_prop%i_order_radial_g = 1
+        fl_prop%i_order_radial_g = iflag_self_r_g
         if (g_ctl%gravity%iflag .gt. 0) then
           tmpchara = g_ctl%gravity%charavalue
 !
           if     (cmp_no_case(tmpchara, hd_const_g)) then
-             fl_prop%i_grav = iflag_const_g
-             fl_prop%i_order_radial_g =  0
+             fl_prop%i_order_radial_g = iflag_const_g
           else if(cmp_no_case(tmpchara, hd_const_radial)) then
-             fl_prop%i_grav = iflag_radial_g
-             fl_prop%i_order_radial_g =  0
+             fl_prop%i_order_radial_g =  iflag_radial_g
           else if(     cmp_no_case(tmpchara, hd_radial_g)               &
      &            .or. cmp_no_case(tmpchara, hd_self_g)) then
-             fl_prop%i_grav = iflag_self_r_g
-             fl_prop%i_order_radial_g =  1
+             fl_prop%i_order_radial_g =  iflag_self_r_g
           else if(     cmp_no_case(tmpchara, hd_space_g)) then
-             fl_prop%i_grav = iflag_space_g
-             fl_prop%i_order_radial_g = -2
+             fl_prop%i_order_radial_g = iflag_space_g
            end if
         end if
 !
-        if (fl_prop%i_grav .eq. iflag_const_g) then
+        if (fl_prop%i_order_radial_g .eq. iflag_const_g) then
           if (g_ctl%gravity_vector%icou .eq. 0) then
             e_message = 'Set gravity vector'
             call calypso_MPI_abort(ierr_force, e_message)
@@ -221,8 +215,8 @@
       end if
 !
       if (iflag_debug .ge. iflag_routine_msg) then
-        write(*,*) 'i_grav ',fl_prop%i_grav
-        if(fl_prop%i_grav .eq. iflag_const_g) then
+        write(*,*) 'i_order_radial_g ',fl_prop%i_order_radial_g
+        if(fl_prop%i_order_radial_g .eq. iflag_const_g) then
           write(*,'(a, 1p3E25.15e3)') 'gravity ', fl_prop%grav(1:3)
         end if
       end if

@@ -464,16 +464,14 @@
       if (iphys_sef%i_SGS_buo_wk .gt. 0) then
         if(iflag_debug.gt.0) write(*,*)                                 &
      &        'lead ', trim(SGS_buoyancy_flux%name)
-        call cal_SGS_gravity_flux                                       &
-     &     (node, fl_prop%i_grav, fl_prop%coef_buo, fl_prop%grav,       &
+        call cal_SGS_gravity_flux(node, fl_prop, fl_prop%coef_buo,      &
      &      iphys_SGS%i_SGS_h_flux, iphys_sef%i_SGS_buo_wk, nod_fld)
       end if
 !
       if (iphys_sef%i_SGS_comp_buo_wk .gt. 0) then
         if(iflag_debug.gt.0) write(*,*)                                 &
      &        'lead ', trim(SGS_comp_buoyancy_flux%name)
-        call cal_SGS_gravity_flux                                       &
-     &     (node, fl_prop%i_grav, fl_prop%coef_comp_buo, fl_prop%grav,  &
+        call cal_SGS_gravity_flux(node, fl_prop, fl_prop%coef_comp_buo, &
      &      iphys_SGS%i_SGS_h_flux, iphys_sef%i_SGS_comp_buo_wk,        &
      &      nod_fld)
       end if
