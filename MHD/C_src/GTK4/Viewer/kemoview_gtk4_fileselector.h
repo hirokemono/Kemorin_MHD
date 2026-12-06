@@ -22,6 +22,13 @@
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_views.h"
 
+#include "kemoview_gtk4_evolution_menu.h"
+#include "kemoview_gtk4_PSF_window.h"
+#include "kemoview_gtk4_Fline_window.h"
+#include "kemoview_gtk4_Tracer_window.h"
+#include "kemoview_gtk4_Mesh_window.h"
+
+
 /*  prototypes */
 /* Routines for inout from console */
 void open_window_for_opened_file(int iflag_datatype,

@@ -65,10 +65,10 @@ struct main_buttons{
 struct main_buttons * init_main_buttons(struct kemoviewer_type *kemoviewer_data);
 void dealloc_main_buttons(struct main_buttons *mbot);
 
-void open_kemoviewer_file_glfw(struct kemoviewer_gl_type *kemo_gl,
-                               struct kv_string *filename, 
-                               struct main_buttons *mbot,
-                               GtkWidget *main_window);
+void open_kemoview_gtk3_file_glfw(struct kemoviewer_gl_type *kemo_gl,
+                                  struct kv_string *filename,
+                                  struct main_buttons *mbot,
+                                  GtkWidget *main_window);
 
 GtkWidget * make_gtk3_main_menu_box(struct main_buttons *mbot,
                                     GtkWidget *quitButton, GtkWidget *main_window,

@@ -42,7 +42,6 @@ void open_window_for_opened_file(int iflag_datatype,
 
 int open_kemoviewer_file_glfw(struct kemoviewer_gl_type *kemo_gl,
                               struct kv_string *filename,
-                              struct kemoviewer_gtk_views *mbot,
                               GtkWidget *main_window){
     struct kv_string *file_prefix = kemoview_alloc_kvstring();
     struct kv_string *stripped_ext = kemoview_alloc_kvstring();
@@ -132,7 +131,7 @@ static void kemoview_file_open_CB(GObject *source,
     gtk_entry_buffer_set_text(entry_buf, g_file_get_basename(file), 
                               strlen(g_file_get_basename(file))+1);
     struct kv_string *filename = kemoview_init_kvstring_by_string(g_file_get_path(file));
-    int iflag_datatype = open_kemoviewer_file_glfw(kemo_gl, filename, mbot, main_window);
+    int iflag_datatype = open_kemoviewer_file_glfw(kemo_gl, filename, main_window);
     open_window_for_opened_file(iflag_datatype, kemo_gl, mbot, main_window);
     draw_full_gl(kemo_gl);
     

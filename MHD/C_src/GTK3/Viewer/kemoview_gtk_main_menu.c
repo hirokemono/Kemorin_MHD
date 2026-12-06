@@ -46,10 +46,10 @@ void dealloc_main_buttons(struct main_buttons *mbot){
 	return;
 };
 
-void open_kemoviewer_file_glfw(struct kemoviewer_gl_type *kemo_gl,
-                               struct kv_string *filename,
-                               struct main_buttons *mbot,
-                               GtkWidget *main_window){
+void open_kemoview_gtk3_file_glfw(struct kemoviewer_gl_type *kemo_gl,
+                                  struct kv_string *filename,
+                                  struct main_buttons *mbot,
+                                  GtkWidget *main_window){
     struct kv_string *file_prefix = kemoview_alloc_kvstring();
     struct kv_string *stripped_ext = kemoview_alloc_kvstring();
 	int iflag_datatype = kemoview_set_data_format_flag(filename, file_prefix, stripped_ext);
@@ -97,7 +97,7 @@ static void open_file_CB(GtkButton *button, gpointer user_data){
     struct main_buttons *mbot = (struct main_buttons *) g_object_get_data(G_OBJECT(user_data), "buttons");
     filename = kemoview_init_kvstring_by_string(gtk_entry_get_text(entry));
     
-    open_kemoviewer_file_glfw(kemo_gl, filename, mbot, main_window);
+    open_kemoview_gtk3_file_glfw(kemo_gl, filename, mbot, main_window);
     kemoview_free_kvstring(filename);
     return;
 };

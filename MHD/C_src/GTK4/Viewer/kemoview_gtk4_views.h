@@ -33,8 +33,18 @@
 #include "kemoview_gtk4_axis_menu.h"
 #include "kemoview_gtk4_quilt_menu.h"
 
+struct submenu_windows{
+    struct psf_gtk_window_view    *psf_win_vws;
+    struct fline_gtk_window_view  *fline_win_vws;
+    struct tracer_gtk_window_view *tracer_win_vws;
+    struct mesh_gtk_window_view   *mesh_win_vws;
+};
+ 
+
 struct kemoviewer_gtk_views{
     int id_current[1];
+    
+    struct submenu_windows        *submenu_vws;
     
     struct psf_gtk_window_view    *psf_win_vws;
     struct fline_gtk_window_view  *fline_win_vws;
@@ -52,6 +62,9 @@ struct kemoviewer_gtk_views{
 };
 
 /*  prototypes */
+struct submenu_windows * alloc_submenu_windows(void);
+void dealloc_submenu_windows(struct submenu_windows *submenu_vws);
+
 struct kemoviewer_gtk_views * alloc_kemoviewer_gtk_views(struct kemoviewer_type *kemoviewer_data);
 void dealloc_kemoviewer_gtk_views(struct kemoviewer_gtk_views *mbot);
 
