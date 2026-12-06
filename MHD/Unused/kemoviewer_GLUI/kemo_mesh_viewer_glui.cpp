@@ -1043,7 +1043,7 @@ void draw_mesh_kemo_glui(void) {
 	/* Initialize arrays for viewer */
 	kemoview_allocate_single_viwewer_struct(single_kemoview);
     kemoview_init_cube_buf(single_kemoview);
-    kemo_gl = kemoview_allocate_gl_pointers();
+    kemo_gl = kemoview_allocate_gl_pointers(single_kemoview);
 
 	link_glut_menu_address();
 	

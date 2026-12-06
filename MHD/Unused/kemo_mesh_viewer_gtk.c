@@ -151,9 +151,9 @@ int draw_mesh_kemo(void) {
 	/* Initialize arrays for viewer */
 	
 	single_kemoview = kemoview_allocate_single_viwewer_struct();
-    kemoview_init_cube_buf(single_kemoview);
-    kemo_sgl_gl = kemoview_allocate_gl_pointers();
-	
+    kemo_sgl_gl = kemoview_allocate_gl_pointers(single_kemoview);
+    kemoview_init_cube_buf(kemo_sgl_gl->kemoview_data);
+
 	/*! GTK Initialization*/
 	/* gtk_set_locale(); */
 	gtk_init(&narg_glut, &arg_glut);

@@ -23,15 +23,15 @@ struct kemoview_glfw_top{
     float message_opacity;
     double msg_timer_start;
 
-    GLFWwindow *glfw_window;
+    GLFWwindow *glfw_win;
 };
 
-struct kemoviewer_type      *single_kemoview;
 struct kemoviewer_gl_type   *kemoview_gl;
 struct kemoview_glfw_top    *kemoview_glfw;
-struct kemoviewer_gtk_views *mbot;
+struct kemoviewer_gtk_views *kemoview_gtk4;
 
-struct kemoview_glfw_top * alloc_kemoview_glfw_top(void){
+
+static struct kemoview_glfw_top * alloc_kemoview_glfw_top(void){
     struct kemoview_glfw_top *kemo_glfw;
     kemo_glfw = (struct kemoview_glfw_top *) malloc(sizeof(struct kemoview_glfw_top));
     if (kemo_glfw == NULL) {
@@ -41,7 +41,7 @@ struct kemoview_glfw_top * alloc_kemoview_glfw_top(void){
     return kemo_glfw;
 };
 
-void dealloc_kemoview_glfw_top(struct kemoview_glfw_top *kemo_glfw){
+static void dealloc_kemoview_glfw_top(struct kemoview_glfw_top *kemo_glfw){
     free(kemo_glfw);
     return;
 }
@@ -54,12 +54,12 @@ static void mainloop_4_glfw(struct kemoview_glfw_top *kemo_glfw,
 //    int icou = 0;
 //    int jcou = 0;
 /* Loop until the user closes the window */
-	while (!glfwWindowShouldClose(kemo_glfw->glfw_window)){
-		glfwWindowShouldClose(kemo_glfw->glfw_window);
+	while (!glfwWindowShouldClose(kemo_glfw->glfw_win)){
+		glfwWindowShouldClose(kemo_glfw->glfw_win);
 		
-		if(glfwGetWindowAttrib(kemo_glfw->glfw_window,
+		if(glfwGetWindowAttrib(kemo_glfw->glfw_win,
                                GLFW_FOCUSED) != 0){
-            glfwMakeContextCurrent(kemo_glfw->glfw_window);
+            glfwMakeContextCurrent(kemo_glfw->glfw_win);
             glfwPollEvents();
 //            icou++;
         }
@@ -69,7 +69,7 @@ static void mainloop_4_glfw(struct kemoview_glfw_top *kemo_glfw,
     	    if(delta_t < 4.5){
                 kemo_glfw->message_opacity = log10(10.0 - 2.0*delta_t);
                 kemoview_set_message_opacity(kemo_glfw->message_opacity,
-                                             single_kemoview);
+                                             kemoview_gl->kemoview_data);
                 draw_full_gl(kemoview_gl);
             }else{
                 kemo_glfw->iflag_msg_fade = 0;
@@ -92,11 +92,11 @@ static void mainloop_4_glfw(struct kemoview_glfw_top *kemo_glfw,
 
         /* Collect GTK events */
         if(kemo_glfw->iflag_glfw_end == 1) return;
-        set_viewmatrix_value(single_kemoview,
+        set_viewmatrix_value(kemoview_gl->kemoview_data,
                              kemo_gtk4->menu_vws->view_menu,
                              kemo_gtk4->gtk_window);
 
-		if(glfwGetWindowAttrib(kemo_glfw->glfw_window, GLFW_FOCUSED) == 0){
+		if(glfwGetWindowAttrib(kemo_glfw->glfw_win, GLFW_FOCUSED) == 0){
             glfwMakeContextCurrent(NULL);
             
 //            gtk_window_set_focus(kemo_gtk4->gtk_window);
@@ -113,31 +113,36 @@ static void mainloop_4_glfw(struct kemoview_glfw_top *kemo_glfw,
 /* Callback functions for GTK */
 
 static void gtkWindowclose_CB(GtkWidget *widget, gpointer user_data){
-    GLFWwindow *glfw_win = (GLFWwindow *) user_data;
+    struct kemoview_glfw_top *kemo_glfw = (struct kemoview_glfw_top *) user_data;
 
-    gtk_window_destroy(GTK_WINDOW(mbot->gtk_window));
-	glfwSetWindowShouldClose(glfw_win, GLFW_TRUE);
+    gtk_window_destroy(GTK_WINDOW(kemoview_gtk4->gtk_window));
+	glfwSetWindowShouldClose(kemo_glfw->glfw_win, GLFW_TRUE);
 }
 
 static void gtkWindowfocus_CB(GtkWidget *widget, gpointer user_data){
-    GLFWwindow *glfw_win = (GLFWwindow *) user_data;
+    struct kemoview_glfw_top *kemo_glfw = (struct kemoview_glfw_top *) user_data;
 
-    if (gtk_window_is_active(GTK_WINDOW(mbot->gtk_window))) {
+    if (gtk_window_is_active(GTK_WINDOW(kemoview_gtk4->gtk_window))) {
         glfwMakeContextCurrent(NULL);
         g_print("GTK window gets active focus.\n");
     } else {
-        glfwMakeContextCurrent(glfw_win);
+        glfwMakeContextCurrent(kemo_glfw->glfw_win);
         g_print("GTK window lost active focus.\n");
     }
     return;
 }
 
 /* Callbacks for GLFW */ 
+void glfwWindowclose(struct kemoview_glfw_top *kemo_glfw) {
+    gtk_window_destroy(GTK_WINDOW(kemoview_gtk4->gtk_window));
+    glfwSetWindowShouldClose(kemo_glfw->glfw_win, GLFW_TRUE);
+    kemo_glfw->iflag_glfw_end = 1;
+    return;
+}
+
 
 void glfwWindowclose_CB(GLFWwindow *window) {
-	gtk_window_destroy(GTK_WINDOW(mbot->gtk_window));
-	glfwSetWindowShouldClose(window, GLFW_TRUE);
-    kemoview_glfw->iflag_glfw_end = 1;
+    glfwWindowclose(kemoview_glfw);
 	return;
 }
 
@@ -156,19 +161,21 @@ void dropFileToGlfw_CB(GLFWwindow *window, int num, const char **paths) {
     struct kv_string *filename;
     
     if(kemoview_debug_flag(kemoview_gl)){
-        printf("mbot->submenu_vws in dropFileToGlfw_CB          %p\n", mbot->submenu_vws);
-        printf("mbot->menu_vws->evo_gmenu in dropFileToGlfw_CB  %p\n", mbot->menu_vws->evo_gmenu);
+        printf("kemoview_gtk4->submenu_vws in dropFileToGlfw_CB          %p\n",
+               kemoview_gtk4->submenu_vws);
+        printf("kemoview_gtk4->menu_vws->evo_gmenu in dropFileToGlfw_CB  %p\n",
+               kemoview_gtk4->menu_vws->evo_gmenu);
     };
     for (int i = 0; i < num; i++){
         filename = kemoview_init_kvstring_by_string(paths[i]);
         int iflag_datatype = open_kemoviewer_file_glfw(kemoview_gl,
                                                        filename,
-                                                       mbot->gtk_window);
+                                                       kemoview_gtk4->gtk_window);
         open_window_for_opened_file(iflag_datatype,
                                     kemoview_gl,
-                                    mbot->submenu_vws,
-                                    mbot->menu_vws->evo_gmenu,
-                                    mbot->gtk_window);
+                                    kemoview_gtk4->submenu_vws,
+                                    kemoview_gtk4->menu_vws->evo_gmenu,
+                                    kemoview_gtk4->gtk_window);
         printf("Drugged file: %s\n", filename->string);
         kemoview_free_kvstring(filename);
     }
@@ -181,21 +188,21 @@ void windowSizeCB(GLFWwindow *glfw_win, int width, int height) {
     kemoview_glfw->message_opacity = 1.0;
 	kemoview_update_projection_by_viewer_size(nx_buf, ny_buf,
                                               width, height,
-                                              single_kemoview);
+                                              kemoview_gl->kemoview_data);
 	kemoview_set_message_opacity(kemoview_glfw->message_opacity,
-                                 single_kemoview);
+                                 kemoview_gl->kemoview_data);
 	glViewport(IZERO, IZERO, (GLint) nx_buf, (GLint) ny_buf);
     kemoview_glfw->iflag_msg_fade = 1;
     kemoview_glfw->msg_timer_start = glfwGetTime();
 	
     update_windowsize_menu(kemoview_gl,
-                           mbot->menu_vws->view_menu,
-                           mbot->gtk_window);
+                           kemoview_gtk4->menu_vws->view_menu,
+                           kemoview_gtk4->gtk_window);
     
     if(kemoview_debug_flag(kemoview_gl)){
-        printf("mbot->menu_vws->view_menu in windowSizeCB  %p\n",
-               mbot->menu_vws->view_menu);
-        printf("retinemode %d\n", kemoview_get_retinamode(single_kemoview));
+        printf("kemoview_gtk4->menu_vws->view_menu in windowSizeCB  %p\n",
+               kemoview_gtk4->menu_vws->view_menu);
+        printf("retinemode %d\n", kemoview_get_retinamode(kemoview_gl->kemoview_data));
     };
 }
 
@@ -207,19 +214,20 @@ void frameBufferSizeCB(GLFWwindow *window, int nx_buf, int ny_buf){
     kemoview_glfw->message_opacity = 1.0;
 	kemoview_update_projection_by_viewer_size(nx_buf, ny_buf,
                                               npix_x, npix_y,
-                                              single_kemoview);
+                                              kemoview_gl->kemoview_data);
     kemoview_set_message_opacity(kemoview_glfw->message_opacity,
-                                 single_kemoview);
+                                 kemoview_gl->kemoview_data);
 	glViewport(IZERO, IZERO, (GLint) nx_buf, (GLint) ny_buf);
     kemoview_glfw->iflag_msg_fade = 1;
     kemoview_glfw->msg_timer_start = glfwGetTime();
 	
     if(kemoview_debug_flag(kemoview_gl)){
-        printf("mbot->menu_vws->view_menu in frameBufferSizeCB  %p\n", mbot->menu_vws->view_menu);
+        printf("kemoview_gtk4->menu_vws->view_menu in frameBufferSizeCB  %p\n",
+               kemoview_gtk4->menu_vws->view_menu);
     };
 	update_windowsize_menu(kemoview_gl,
-                           mbot->menu_vws->view_menu,
-                           mbot->gtk_window);
+                           kemoview_gtk4->menu_vws->view_menu,
+                           kemoview_gtk4->gtk_window);
 }
 
 static int find_debug_option(GApplicationCommandLine *cmdline){
@@ -243,37 +251,38 @@ static int find_debug_option(GApplicationCommandLine *cmdline){
 }
 
 /* Main GTK window */
-static void kemoview_activate(GApplication *app,
-                              GApplicationCommandLine *cmdline,
-                              gpointer user_data){
+static void kemoview_activate_CB(GApplication *app,
+                                 GApplicationCommandLine *cmdline,
+                                 gpointer user_data){
     struct kemoview_glfw_top *kemo_glfw = (struct kemoview_glfw_top *) user_data;
     
     int iflag_debug = find_debug_option(cmdline);
     kemoview_set_debug_flag(iflag_debug, kemoview_gl);
     printf("iflag_debug %d\n", kemoview_debug_flag(kemoview_gl));
     
-    mbot = alloc_kemoviewer_gtk_views(single_kemoview);
+    kemoview_gtk4 = alloc_kemoviewer_gtk_views(kemoview_gl->kemoview_data);
     
-    mbot->gtk_window = gtk_application_window_new(GTK_APPLICATION(app));
-    gtk_window_set_title(GTK_WINDOW(mbot->gtk_window), "CalypsoView");
-    g_signal_connect(G_OBJECT(mbot->gtk_window), "destroy",
+    kemoview_gtk4->gtk_window = gtk_application_window_new(GTK_APPLICATION(app));
+    gtk_window_set_title(GTK_WINDOW(kemoview_gtk4->gtk_window), "CalypsoView");
+    g_signal_connect(G_OBJECT(kemoview_gtk4->gtk_window), "destroy",
                      G_CALLBACK(gtkWindowclose_CB),
-                     (gpointer) kemo_glfw->glfw_window);
-    g_signal_connect(G_OBJECT(mbot->gtk_window), "notify::is-active",
+                     (gpointer) kemo_glfw);
+    g_signal_connect(G_OBJECT(kemoview_gtk4->gtk_window), "notify::is-active",
                      G_CALLBACK(gtkWindowfocus_CB),
-                     (gpointer) kemo_glfw->glfw_window);
+                     (gpointer) kemo_glfw);
     
     kemo_glfw->iflag_fast_prev = 0;
-    mbot->quitButton = gtk_button_new_with_label("Quit");
-    g_signal_connect(G_OBJECT(mbot->quitButton), "clicked",
-                     G_CALLBACK(gtkWindowclose_CB), NULL);
+    kemoview_gtk4->quitButton = gtk_button_new_with_label("Quit");
+    g_signal_connect(G_OBJECT(kemoview_gtk4->quitButton), "clicked",
+                     G_CALLBACK(gtkWindowclose_CB), kemo_glfw);
     
-    make_gtk4_main_menu(kemoview_gl, mbot);
+    make_gtk4_main_menu(kemoview_gl, kemoview_gtk4);
     
-    gtk_window_set_child(GTK_WINDOW(mbot->gtk_window), mbot->box_toplevel);
-    gtk_widget_set_visible(mbot->gtk_window, TRUE);
+    gtk_window_set_child(GTK_WINDOW(kemoview_gtk4->gtk_window),
+                         kemoview_gtk4->box_toplevel);
+    gtk_widget_set_visible(kemoview_gtk4->gtk_window, TRUE);
     
-    mainloop_4_glfw(kemo_glfw, mbot);
+    mainloop_4_glfw(kemo_glfw, kemoview_gtk4);
 }
 
 /* Main routine for C */
@@ -281,7 +290,6 @@ static void kemoview_activate(GApplication *app,
 int draw_mesh_kemo(int argc, char *argv[]) {
 	GtkApplication *app;
     
-	int iflag_retinamode = 1;
 	/*! glfw Initialization*/
 	if(!glfwInit()) return -1;
 
@@ -290,6 +298,7 @@ int draw_mesh_kemo(int argc, char *argv[]) {
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
 #ifdef __APPLE__
+    int iflag_retinamode = 1;
 	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); // for MacOS
 	if(iflag_retinamode == 1){
 		glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GLFW_TRUE);
@@ -312,8 +321,8 @@ int draw_mesh_kemo(int argc, char *argv[]) {
 /* Create a windowed mode window and its OpenGL context */
     int nx_buf, ny_buf;
     kemoview_glfw = alloc_kemoview_glfw_top();
-    kemoview_glfw->glfw_window = open_kemoviwer_glfw_window(NPIX_X, NPIX_Y);
-    glfwGetFramebufferSize(kemoview_glfw->glfw_window, &nx_buf, &ny_buf);
+    kemoview_glfw->glfw_win = open_kemoviwer_glfw_window(NPIX_X, NPIX_Y);
+    glfwGetFramebufferSize(kemoview_glfw->glfw_win, &nx_buf, &ny_buf);
     fprintf(
             stdout,
             "INFO: OpenGL Version: %s\n",
@@ -322,38 +331,36 @@ int draw_mesh_kemo(int argc, char *argv[]) {
     
 
 /* Initialize arrays for viewer */
-        
-    single_kemoview = kemoview_allocate_single_viwewer_struct();
-    kemoview_gl = kemoview_allocate_gl_pointers(single_kemoview);
-    kemoview_init_lighting(single_kemoview);
+    kemoview_gl = kemoview_allocate_gl_pointers();
+    kemoview_init_lighting(kemoview_gl->kemoview_data);
     
     kemoview_set_windowsize(nx_buf, ny_buf, NPIX_X, NPIX_Y,
-                            single_kemoview);
+                            kemoview_gl->kemoview_data);
 	
 /* set callback for GLfw*/
-	kemoviewer_reset_to_init_angle(single_kemoview);
-	glfw_callbacks_init(single_kemoview, kemoview_gl);
+	kemoviewer_reset_to_init_angle(kemoview_gl->kemoview_data);
+	glfw_callbacks_init(kemoview_gl);
 	
 	/* Set Cllback for drug and Drop into window */
-	glfwSetDropCallback(kemoview_glfw->glfw_window, dropFileToGlfw_CB);
+	glfwSetDropCallback(kemoview_glfw->glfw_win, dropFileToGlfw_CB);
 	
 	/* Set callback for window size changing */
-	glfwSetWindowSizeCallback(kemoview_glfw->glfw_window, windowSizeCB);
+	glfwSetWindowSizeCallback(kemoview_glfw->glfw_win, windowSizeCB);
 	/* Set callback for window framebuffer size changing
-	glfwSetFramebufferSizeCallback(kemoview_glfw->glfw_window,
+	glfwSetFramebufferSizeCallback(kemoview_glfw->glfw_win,
                                    frameBufferSizeCB);
 	*/
 	/* set callback for window focus */
-	glfwSetWindowFocusCallback(kemoview_glfw->glfw_window,
+	glfwSetWindowFocusCallback(kemoview_glfw->glfw_win,
                                glfwWindowFocus_CB);
 	/* set callback for window focus */
-	glfwSetWindowCloseCallback(kemoview_glfw->glfw_window,
+	glfwSetWindowCloseCallback(kemoview_glfw->glfw_win,
                                glfwWindowclose_CB);
 	
 	/* ! set the perspective and lighting */
-    kemoview_init_background_color(single_kemoview);
-    kemoview_gl_background_color(single_kemoview);
-	kemoview_init_phong_light_list(single_kemoview);
+    kemoview_init_background_color(kemoview_gl->kemoview_data);
+    kemoview_gl_background_color(kemoview_gl->kemoview_data);
+	kemoview_init_phong_light_list(kemoview_gl->kemoview_data);
 	
 	glClear(GL_COLOR_BUFFER_BIT);
     draw_full_gl(kemoview_gl);
@@ -365,7 +372,7 @@ int draw_mesh_kemo(int argc, char *argv[]) {
     app = gtk_application_new("com.example.GTK4CalypsoView", 
                               G_APPLICATION_HANDLES_COMMAND_LINE);
 	g_signal_connect(G_OBJECT(app), "command-line",
-                     G_CALLBACK(kemoview_activate),
+                     G_CALLBACK(kemoview_activate_CB),
                      (gpointer) kemoview_glfw);
     g_application_run(G_APPLICATION(app), argc, argv);
 	glfwTerminate();

@@ -7,7 +7,6 @@
 /* initial settings */
 
 GLFWwindow *glfw_window;
-struct kemoviewer_type *    kemoview_GLFW;
 struct kemoviewer_gl_type * kemoGL_GLFW;
 int iflag_quickdraw = 0;
 
@@ -107,14 +106,16 @@ void mousePosCB(GLFWwindow *window, double xpos, double ypos) {
 	};
 	if (button_function == ZOOM){
 		factor = -0.5*(ypos-begin[1]);
-		kemoview_zooming(factor, kemoview_GLFW);
+		kemoview_zooming(factor, kemoGL_GLFW->kemoview_data);
 	}
 	
 	if (button_function == WALKTO){
-		kemoview_mousedolly(begin, xpos, ypos, kemoview_GLFW);
+		kemoview_mousedolly(begin, xpos, ypos,
+                            kemoGL_GLFW->kemoview_data);
 	}
 	else if(button_function == PAN){
-		kemoview_mousepan(begin, xpos, ypos, kemoview_GLFW);
+		kemoview_mousepan(begin, xpos, ypos,
+                          kemoGL_GLFW->kemoview_data);
 	}
 	else if (button_function == ROTATE) {
 		gTrackBallRotation[0] = ZERO;
@@ -122,12 +123,15 @@ void mousePosCB(GLFWwindow *window, double xpos, double ypos) {
 		gTrackBallRotation[2] = ZERO;
 		gTrackBallRotation[3] = ZERO;
 		
-		kemoview_startTrackball(begin[0], (-begin[1]), kemoview_GLFW);
-		kemoview_rollToTrackball(xpos, (-ypos), kemoview_GLFW);
-		kemoview_drugging_addToRotationTrackball(kemoview_GLFW);
+		kemoview_startTrackball(begin[0], (-begin[1]),
+                                kemoGL_GLFW->kemoview_data);
+		kemoview_rollToTrackball(xpos, (-ypos),
+                                 kemoGL_GLFW->kemoview_data);
+		kemoview_drugging_addToRotationTrackball(kemoGL_GLFW->kemoview_data);
 	}
 	else if (button_function == SCALE){
-		double current_scale = kemoview_get_view_parameter(kemoview_GLFW, ISET_SCALE, 0);
+		double current_scale = kemoview_get_view_parameter(kemoGL_GLFW->kemoview_data,
+                                                           ISET_SCALE, 0);
         
 		if (ypos < begin[1]) {
 			factor = ONE + TWO_MILI*(begin[1]-ypos);
@@ -139,7 +143,8 @@ void mousePosCB(GLFWwindow *window, double xpos, double ypos) {
 			factor = ONE;
 		};
 		current_scale = current_scale * factor;
-		kemoview_set_view_parameter(ISET_SCALE, 0, current_scale, kemoview_GLFW);
+		kemoview_set_view_parameter(ISET_SCALE, 0, current_scale,
+                                    kemoGL_GLFW->kemoview_data);
 	};
     /* ! update private variables and redisplay */
 	
@@ -172,7 +177,7 @@ void set_GLFWindowSize(int width, int height,
 void mouseScrollCB(GLFWwindow *window, double x, double y) {
 /*	printf("mouseScrollCB %.1lf %.1lf\n", x, y);*/
     double newScale = x + y;
-    kemoview_zooming(newScale, kemoview_GLFW);
+    kemoview_zooming(newScale, kemoGL_GLFW->kemoview_data);
 }
 void charFunCB(GLFWwindow* window, unsigned int charInfo) {
 	printf("charFunCB %d\n", charInfo);
@@ -198,7 +203,7 @@ static void keyFuncCB(GLFWwindow* window, int key, int scancode, int action, int
 		else {
 			factor = ZERO;
 		};
-		kemoview_zooming(factor, kemoview_GLFW);
+		kemoview_zooming(factor, kemoGL_GLFW->kemoview_data);
 	}
 	
 	else if (arrow_key_func == WALKTO){
@@ -215,7 +220,8 @@ static void keyFuncCB(GLFWwindow* window, int key, int scancode, int action, int
 		else {
 			factor = ZERO;
 		};
-		kemoview_mousedolly(begin, x_dbl, y_dbl, kemoview_GLFW);
+		kemoview_mousedolly(begin, x_dbl, y_dbl,
+                            kemoGL_GLFW->kemoview_data);
 	}
 	
 	else if (arrow_key_func == PAN){
@@ -237,7 +243,8 @@ static void keyFuncCB(GLFWwindow* window, int key, int scancode, int action, int
 			x_dbl = ZERO;
 			y_dbl = -ONE;
 		};
-		kemoview_mousepan(begin, x_dbl, y_dbl, kemoview_GLFW);
+		kemoview_mousepan(begin, x_dbl, y_dbl,
+                          kemoGL_GLFW->kemoview_data);
 	}
 	
 	else if (arrow_key_func == ROTATE){
@@ -257,13 +264,16 @@ static void keyFuncCB(GLFWwindow* window, int key, int scancode, int action, int
 			x_dbl = begin[0] + ZERO;
 			y_dbl = begin[1] - TEN;
 		};
-		kemoview_startTrackball( begin[0], (-begin[1]), kemoview_GLFW);
-		kemoview_rollToTrackball( x_dbl, (-y_dbl), kemoview_GLFW);
-		kemoview_drugging_addToRotationTrackball(kemoview_GLFW);
+		kemoview_startTrackball( begin[0], (-begin[1]),
+                                kemoGL_GLFW->kemoview_data);
+		kemoview_rollToTrackball( x_dbl, (-y_dbl),
+                                 kemoGL_GLFW->kemoview_data);
+		kemoview_drugging_addToRotationTrackball(kemoGL_GLFW->kemoview_data);
 	}
 	
 	else if (arrow_key_func == SCALE){
-		double current_scale = kemoview_get_view_parameter(kemoview_GLFW, ISET_SCALE, 0);
+		double current_scale = kemoview_get_view_parameter(kemoGL_GLFW->kemoview_data,
+                                                           ISET_SCALE, 0);
         
 		if (key == GLFW_KEY_DOWN && action == GLFW_PRESS)
 		factor = ONE/(ONE + TWO_CENT);
@@ -274,7 +284,8 @@ static void keyFuncCB(GLFWwindow* window, int key, int scancode, int action, int
 			factor = ONE;
 		};
 		current_scale = current_scale * factor;
-		kemoview_set_view_parameter(ISET_SCALE, 0, current_scale, kemoview_GLFW);
+		kemoview_set_view_parameter(ISET_SCALE, 0, current_scale,
+                                    kemoGL_GLFW->kemoview_data);
  	};
     draw_fast_gl(kemoGL_GLFW);
 	return;
@@ -295,12 +306,9 @@ GLFWwindow * open_kemoviwer_glfw_window(int npixel_x, int npixel_y){
 };
 
 
-void glfw_callbacks_init(struct kemoviewer_type *kemo_sgl,
-                         struct kemoviewer_gl_type *kemo_gl){
-    kemoview_GLFW = kemo_sgl;
+void glfw_callbacks_init(struct kemoviewer_gl_type *kemo_gl){
     kemoGL_GLFW = kemo_gl;
-    
-    
+
 	/* set callback for mouse button */
 	glfwSetMouseButtonCallback(glfw_window, mouseButtonCB);
 	/* set callback for cursor position */

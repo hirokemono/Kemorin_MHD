@@ -49,7 +49,7 @@ struct kemoviewer_gl_type{
     int kemoview_debug_flag(struct kemoviewer_gl_type *kemo_gl);
     
 
-    struct kemoviewer_gl_type * kemoview_allocate_gl_pointers(struct kemoviewer_type *kemoviewer);
+    struct kemoviewer_gl_type * kemoview_allocate_gl_pointers(void);
     void kemoview_deallocate_gl_pointers(struct kemoviewer_gl_type *kemo_gl);
 
     void kemoview_gl_background_color(struct kemoviewer_type *kemoviewer);

@@ -9,7 +9,6 @@
 #define NPIX_X  960
 #define NPIX_Y  800
 
-struct kemoviewer_type *single_kemoview;
 struct kemoviewer_gl_type *kemo_sgl_gl;
 
 GLFWwindow *glfw_win;
@@ -39,9 +38,9 @@ static void mainloop_4_glfw(){
     	    if(delta_t < 4.5){
 	    	    message_opacity = log10(10.0 - 2.0*delta_t);
                 kemoview_set_message_opacity(message_opacity,
-                                             single_kemoview);
-            	draw_full(single_kemoview);
-            }else{ 
+                                             kemoview_gl->kemoview_data);
+            	draw_full(kemoview_gl->kemoview_data);
+            }else{
                 iflag_msg_fade = 0;
             };
         };
@@ -54,13 +53,13 @@ static void mainloop_4_glfw(){
 
             delta_t = glfwGetTime() - fast_draw_start;
             if(delta_t > 1.5){
-                draw_full(single_kemoview);
+                draw_full(kemoview_gl->kemoview_data);
                 iflag_fast_prev = 0;
             	iflag_fast_draw = 0;
             };
         };
 		if(iflag_glfw_end == 1) return;
-		draw_fast(single_kemoview);
+		draw_fast(kemoview_gl->kemoview_data);
 	};
 	return;
 }
@@ -91,8 +90,9 @@ void windowSizeCB(GLFWwindow *window, int width, int height) {
     message_opacity = 1.0;
 	kemoview_update_projection_by_viewer_size(nx_buf, ny_buf,
                                               width, height,
-                                              single_kemoview);
-	kemoview_set_message_opacity(message_opacity, single_kemoview);
+                                              kemoview_gl->kemoview_data);
+	kemoview_set_message_opacity(message_opacity,
+                                 kemoview_gl->kemoview_data);
 	glViewport(IZERO, IZERO, (GLint) nx_buf, (GLint) ny_buf);
     iflag_msg_fade = 1;
     msg_timer_start = glfwGetTime();
@@ -106,8 +106,8 @@ void frameBufferSizeCB(GLFWwindow *window, int nx_buf, int ny_buf){
     message_opacity = 1.0;
 	kemoview_update_projection_by_viewer_size(nx_buf, ny_buf,
                                               npix_x, npix_y,
-                                              single_kemoview);
-    kemoview_set_message_opacity(message_opacity, single_kemoview);
+                                              kemoview_gl->kemoview_data);
+    kemoview_set_message_opacity(message_opacity, kemoview_gl->kemoview_data);
 	glViewport(IZERO, IZERO, (GLint) nx_buf, (GLint) ny_buf);
     iflag_msg_fade = 1;
     msg_timer_start = glfwGetTime();
@@ -118,13 +118,12 @@ int draw_mesh_kemo(void) {
 	int iflag_retinamode = 1;
 	/* Initialize arrays for viewer */
 	
-	single_kemoview = kemoview_allocate_single_viwewer_struct();
-
-    CubeNode_to_buf(0.3f, single_kemoview->kemo_buffers->cube_buf, 
-                    single_kemoview->kemo_buffers->cube_index_buf);
-
     kemo_sgl_gl = kemoview_allocate_gl_pointers();
-	
+    CubeNode_to_buf(0.3f,
+                    kemoview_gl->kemoview_data->kemo_buffers->cube_buf,
+                    kemoview_gl->kemoview_data->kemo_buffers->cube_index_buf);
+
+
 	/*! glfw Initialization*/
 	if(!glfwInit()) return -1;
 
@@ -158,7 +157,7 @@ int draw_mesh_kemo(void) {
 	glfw_win = open_kemoviwer_glfw_window(NPIX_X, NPIX_Y);
 	glfwGetFramebufferSize(glfw_win, &nx_buf, &ny_buf);
     kemoview_set_windowsize(nx_buf, ny_buf, NPIX_X, NPIX_Y,
-                            single_kemoview);
+                            kemoview_gl->kemoview_data);
 	
 	fprintf(
 			stdout,
@@ -167,8 +166,8 @@ int draw_mesh_kemo(void) {
 			);
 	
 	/*! set callback for GLfw*/
-	kemoviewer_reset_to_init_angle(single_kemoview);
-	glfw_callbacks_init(single_kemoview, kemo_sgl_gl);
+	kemoviewer_reset_to_init_angle(kemoview_gl->kemoview_data);
+    glfw_test_callbacks_init(kemoview_gl->kemoview_data, kemo_sgl_gl);
 	
 	/* Set Cllback for drug and Drop into window
 	glfwSetDropCallback(glfw_win, dropFileToGlfw_CB);
@@ -184,16 +183,16 @@ int draw_mesh_kemo(void) {
 	glfwSetWindowCloseCallback(glfw_win, glfwWindowclose_CB);
 	
 	/* ! set the perspective and lighting */
-    kemoview_init_background_color(single_kemoview);
-	kemoview_init_lighting(single_kemoview);
-    kemoview_gl_background_color(single_kemoview);
+    kemoview_init_background_color(kemoview_gl->kemoview_data);
+	kemoview_init_lighting(kemoview_gl->kemoview_data);
+    kemoview_gl_background_color(kemoview_gl->kemoview_data);
     
     kemoview_gl_test_init(kemo_sgl_gl);
     
-	kemoview_init_phong_light_list(single_kemoview);
+	kemoview_init_phong_light_list(kemoview_gl->kemoview_data);
 	
 	glClear(GL_COLOR_BUFFER_BIT);
-	draw_full(single_kemoview);
+	draw_full(kemoview_gl->kemoview_data);
 	glfwPollEvents();
 	glfwPostEmptyEvent();
 	

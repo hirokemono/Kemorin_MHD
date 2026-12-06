@@ -294,8 +294,8 @@ GLFWwindow * open_kemoviwer_glfw_window(int npixel_x, int npixel_y){
 };
 
 
-void glfw_callbacks_init(struct kemoviewer_type *kemo_sgl,
-                         struct kemoviewer_gl_type *kemo_gl){
+void glfw_test_callbacks_init(struct kemoviewer_type *kemo_sgl,
+                              struct kemoviewer_gl_type *kemo_gl){
     kemoview_GLFW = kemo_sgl;
     kemoGL_GLFW = kemo_gl;
     

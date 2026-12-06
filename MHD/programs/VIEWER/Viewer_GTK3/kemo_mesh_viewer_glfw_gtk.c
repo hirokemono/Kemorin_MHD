@@ -9,7 +9,6 @@
 #define NPIX_X  960
 #define NPIX_Y  800
 
-struct kemoviewer_type *single_kemoview;
 struct kemoviewer_gl_type *kemoview_gl;
 
 GLFWwindow *glfw_win;
@@ -48,7 +47,7 @@ static void mainloop_glfw_gtk(){
     	    if(delta_t < 4.5){
 	    	    message_opacity = log10(10.0 - 2.0*delta_t);
                 kemoview_set_message_opacity(message_opacity,
-                                             single_kemoview);
+                                             kemoview_gl->kemoview_data);
                 draw_full_gl(kemoview_gl);
             }else{
                 iflag_msg_fade = 0;
@@ -78,7 +77,9 @@ static void mainloop_glfw_gtk(){
         /* Collect GTK events */
         if(mbot == NULL) return;
 		if(iflag_glfw_end == 1) return;
-        set_viewmatrix_value(single_kemoview, mbot->view_menu, gtk_win);
+        set_viewmatrix_value(kemoview_gl->kemoview_data,
+                             mbot->view_menu,
+                             gtk_win);
 
 		if(glfwGetWindowAttrib(glfw_win, GLFW_FOCUSED) == 0){
             while (g_main_context_pending(NULL)) g_main_context_iteration(NULL, TRUE);
@@ -149,15 +150,16 @@ void windowSizeCB(GLFWwindow *window, int width, int height) {
     message_opacity = 1.0;
 	kemoview_update_projection_by_viewer_size(nx_buf, ny_buf,
                                               width, height,
-                                              single_kemoview);
-	kemoview_set_message_opacity(message_opacity, single_kemoview);
+                                              kemoview_gl->kemoview_data);
+	kemoview_set_message_opacity(message_opacity,
+                                 kemoview_gl->kemoview_data);
 	glViewport(IZERO, IZERO, (GLint) nx_buf, (GLint) ny_buf);
     iflag_msg_fade = 1;
     msg_timer_start = glfwGetTime();
 	
     if(mbot == NULL) return;
     update_windowsize_menu(kemoview_gl, mbot->view_menu, gtk_win);
-/*    printf("retinemode %d\n", kemoview_get_retinamode(single_kemoview)); */
+/*    printf("retinemode %d\n", kemoview_get_retinamode(kemoview_gl->kemoview_data)); */
 }
 
 void frameBufferSizeCB(GLFWwindow *window, int nx_buf, int ny_buf){
@@ -168,8 +170,9 @@ void frameBufferSizeCB(GLFWwindow *window, int nx_buf, int ny_buf){
     message_opacity = 1.0;
 	kemoview_update_projection_by_viewer_size(nx_buf, ny_buf,
                                               npix_x, npix_y,
-                                              single_kemoview);
-    kemoview_set_message_opacity(message_opacity, single_kemoview);
+                                              kemoview_gl->kemoview_data);
+    kemoview_set_message_opacity(message_opacity,
+                                 kemoview_gl->kemoview_data);
 	glViewport(IZERO, IZERO, (GLint) nx_buf, (GLint) ny_buf);
     iflag_msg_fade = 1;
     msg_timer_start = glfwGetTime();
@@ -206,7 +209,8 @@ void kemoview_main_window(struct kemoviewer_type *kemoviewer_data){
     mbot->fline_gmenu->iflag_flineBox =  0;
     mbot->mesh_vws->iflag_meshBox =      0;
     mbot->id_current[0] = 1;
-    activate_evolution_menu(single_kemoview, mbot->itemTEvo);
+    activate_evolution_menu(kemoview_gl->kemoview_data,
+                            mbot->itemTEvo);
 
 	gtk_container_add(GTK_CONTAINER(gtk_win), vbox_main);
     
@@ -262,16 +266,15 @@ int draw_mesh_kemo(void) {
 
 /* Initialize arrays for viewer */
         
-    single_kemoview = kemoview_allocate_single_viwewer_struct();
-    kemoview_gl = kemoview_allocate_gl_pointers(single_kemoview);
-    kemoview_init_lighting(single_kemoview);
+    kemoview_gl = kemoview_allocate_gl_pointers();
+    kemoview_init_lighting(kemoview_gl->kemoview_data);
     
     kemoview_set_windowsize(nx_buf, ny_buf, NPIX_X, NPIX_Y,
-                            single_kemoview);
+                            kemoview_gl->kemoview_data);
 	
 /* set callback for GLfw*/
-	kemoviewer_reset_to_init_angle(single_kemoview);
-	glfw_callbacks_init(single_kemoview, kemoview_gl);
+	kemoviewer_reset_to_init_angle(kemoview_gl->kemoview_data);
+	glfw_callbacks_init(kemoview_gl);
 	
 	/* Set Cllback for drug and Drop into window */
 	glfwSetDropCallback(glfw_win, dropFileToGlfw_CB);
@@ -287,9 +290,9 @@ int draw_mesh_kemo(void) {
 	glfwSetWindowCloseCallback(glfw_win, glfwWindowclose_CB);
 	
 	/* ! set the perspective and lighting */
-    kemoview_init_background_color(single_kemoview);
-    kemoview_gl_background_color(single_kemoview);
-	kemoview_init_phong_light_list(single_kemoview);
+    kemoview_init_background_color(kemoview_gl->kemoview_data);
+    kemoview_gl_background_color(kemoview_gl->kemoview_data);
+	kemoview_init_phong_light_list(kemoview_gl->kemoview_data);
 	
 //	iflag_gtk_focus = 1;
 	glClear(GL_COLOR_BUFFER_BIT);
@@ -300,7 +303,7 @@ int draw_mesh_kemo(void) {
     /*! GTK Initialization*/
     /* gtk_set_locale(); */
     gtk_init(&narg_glut, &arg_glut);
-	kemoview_main_window(single_kemoview);
+	kemoview_main_window(kemoview_gl->kemoview_data);
 	mainloop_glfw_gtk();
 	glfwTerminate();
 	
