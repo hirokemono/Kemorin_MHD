@@ -33,7 +33,8 @@
 /* Routines for inout from console */
 void open_window_for_opened_file(int iflag_datatype,
                                  struct kemoviewer_gl_type *kemo_gl,
-                                 struct kemoviewer_gtk_views *mbot,
+                                 struct submenu_windows *submenu_vws,
+                                 struct evolution_gtk_menu *evo_gmenu,
                                  GtkWidget *main_window);
 
 

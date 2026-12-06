@@ -16,26 +16,27 @@
 
 void open_window_for_opened_file(int iflag_datatype,
                                  struct kemoviewer_gl_type *kemo_gl,
-                                 struct kemoviewer_gtk_views *mbot,
+                                 struct submenu_windows *submenu_vws,
+                                 struct evolution_gtk_menu *evo_gmenu,
                                  GtkWidget *main_window){
-    init_psf_window(kemo_gl, mbot->submenu_vws->psf_win_vws,
-                    mbot->evo_gmenu, main_window);
-    init_tracer_window(kemo_gl, mbot->submenu_vws->tracer_win_vws, 
-                       mbot->evo_gmenu, main_window);
-    init_fline_window(kemo_gl, mbot->submenu_vws->fline_win_vws,
-                      mbot->evo_gmenu, main_window);
-    init_mesh_window(kemo_gl, mbot->submenu_vws->mesh_win_vws, main_window);
+    init_psf_window(kemo_gl, submenu_vws->psf_win_vws,
+                    evo_gmenu, main_window);
+    init_tracer_window(kemo_gl, submenu_vws->tracer_win_vws,
+                       evo_gmenu, main_window);
+    init_fline_window(kemo_gl, submenu_vws->fline_win_vws,
+                      evo_gmenu, main_window);
+    init_mesh_window(kemo_gl, submenu_vws->mesh_win_vws, main_window);
     
     if(iflag_datatype == 0 || iflag_datatype == IFLAG_MESH){
-        mbot->evo_gmenu->evo_step_vws->istart_evo = 1;
-        mbot->evo_gmenu->evo_step_vws->iend_evo =   1;
+        evo_gmenu->evo_step_vws->istart_evo = 1;
+        evo_gmenu->evo_step_vws->iend_evo =   1;
     }else{
-        mbot->evo_gmenu->evo_step_vws->istart_evo = kemo_gl->kemoview_data->istep_evo;
-        mbot->evo_gmenu->evo_step_vws->iend_evo =   kemo_gl->kemoview_data->istep_evo;
+        evo_gmenu->evo_step_vws->istart_evo = kemo_gl->kemoview_data->istep_evo;
+        evo_gmenu->evo_step_vws->iend_evo =   kemo_gl->kemoview_data->istep_evo;
     }
-    set_evolution_step_menu(mbot->evo_gmenu->evo_step_vws);
+    set_evolution_step_menu(evo_gmenu->evo_step_vws);
     
-    activate_evolution_menu(kemo_gl, mbot->evo_gmenu);
+    activate_evolution_menu(kemo_gl, evo_gmenu);
     draw_full_gl(kemo_gl);
     return;
 };
@@ -132,7 +133,11 @@ static void kemoview_file_open_CB(GObject *source,
                               strlen(g_file_get_basename(file))+1);
     struct kv_string *filename = kemoview_init_kvstring_by_string(g_file_get_path(file));
     int iflag_datatype = open_kemoviewer_file_glfw(kemo_gl, filename, main_window);
-    open_window_for_opened_file(iflag_datatype, kemo_gl, mbot, main_window);
+    open_window_for_opened_file(iflag_datatype,
+                                kemo_gl,
+                                mbot->submenu_vws,
+                                mbot->evo_gmenu,
+                                main_window);
     draw_full_gl(kemo_gl);
     
 	kemoview_free_kvstring(filename);
