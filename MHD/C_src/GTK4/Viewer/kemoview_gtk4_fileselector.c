@@ -18,13 +18,13 @@ void open_window_for_opened_file(int iflag_datatype,
                                  struct kemoviewer_gl_type *kemo_gl,
                                  struct kemoviewer_gtk_views *mbot,
                                  GtkWidget *main_window){
-    init_psf_window(kemo_gl, mbot->psf_win_vws,
+    init_psf_window(kemo_gl, mbot->submenu_vws->psf_win_vws,
                     mbot->evo_gmenu, main_window);
-    init_tracer_window(kemo_gl, mbot->tracer_win_vws, 
+    init_tracer_window(kemo_gl, mbot->submenu_vws->tracer_win_vws, 
                        mbot->evo_gmenu, main_window);
-    init_fline_window(kemo_gl, mbot->fline_win_vws, 
+    init_fline_window(kemo_gl, mbot->submenu_vws->fline_win_vws,
                       mbot->evo_gmenu, main_window);
-    init_mesh_window(kemo_gl, mbot->mesh_win_vws, main_window);
+    init_mesh_window(kemo_gl, mbot->submenu_vws->mesh_win_vws, main_window);
     
     if(iflag_datatype == 0 || iflag_datatype == IFLAG_MESH){
         mbot->evo_gmenu->evo_step_vws->istart_evo = 1;

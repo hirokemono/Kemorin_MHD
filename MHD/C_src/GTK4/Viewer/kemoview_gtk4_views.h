@@ -46,10 +46,6 @@ struct kemoviewer_gtk_views{
     
     struct submenu_windows        *submenu_vws;
     
-    struct psf_gtk_window_view    *psf_win_vws;
-    struct fline_gtk_window_view  *fline_win_vws;
-    struct tracer_gtk_window_view *tracer_win_vws;
-    struct mesh_gtk_window_view   *mesh_win_vws;
     struct evolution_gtk_menu     *evo_gmenu;
     struct rotation_gtk_menu      *rot_gmenu;
     struct preference_window      *pref_gmenu;
