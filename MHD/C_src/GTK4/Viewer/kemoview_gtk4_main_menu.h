@@ -47,8 +47,9 @@ int open_kemoviewer_file_glfw(struct kemoviewer_gl_type *kemo_gl,
                               struct kv_string *filename, 
                               GtkWidget *main_window);
 
-GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
-                                    GtkWidget *quitButton, GtkWidget *main_window,
-                                    struct kemoviewer_gl_type *kemo_gl);
+GtkWidget * make_gtk4_main_menu(struct kemoviewer_gl_type *kemo_gl,
+                                struct kemoviewer_gtk_views *mbot,
+                                GtkWidget *quitButton,
+                                GtkWidget *main_window);
 
 #endif

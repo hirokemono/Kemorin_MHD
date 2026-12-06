@@ -76,7 +76,9 @@ static void mainloop_4_glfw(){
 
         /* Collect GTK events */
         if(iflag_glfw_end == 1) return;
-        set_viewmatrix_value(single_kemoview, mbot->view_menu, gtk_win);
+        set_viewmatrix_value(single_kemoview,
+                             mbot->menu_vws->view_menu,
+                             gtk_win);
 
 		if(glfwGetWindowAttrib(glfw_win, GLFW_FOCUSED) == 0){
             glfwMakeContextCurrent(NULL);
@@ -145,7 +147,7 @@ void dropFileToGlfw_CB(GLFWwindow *window, int num, const char **paths) {
         open_window_for_opened_file(iflag_datatype,
                                     kemoview_gl,
                                     mbot->submenu_vws,
-                                    mbot->evo_gmenu,
+                                    mbot->menu_vws->evo_gmenu,
                                     gtk_win);
         printf("Drugged file: %s\n", filename->string);
         kemoview_free_kvstring(filename);
@@ -165,7 +167,9 @@ void windowSizeCB(GLFWwindow *window, int width, int height) {
     iflag_msg_fade = 1;
     msg_timer_start = glfwGetTime();
 	
-    update_windowsize_menu(kemoview_gl, mbot->view_menu, gtk_win);
+    update_windowsize_menu(kemoview_gl,
+                           mbot->menu_vws->view_menu,
+                           gtk_win);
     printf("retinemode %d\n", kemoview_get_retinamode(single_kemoview));
 }
 
@@ -183,7 +187,9 @@ void frameBufferSizeCB(GLFWwindow *window, int nx_buf, int ny_buf){
     iflag_msg_fade = 1;
     msg_timer_start = glfwGetTime();
 	
-	update_windowsize_menu(kemoview_gl, mbot->view_menu, gtk_win);
+	update_windowsize_menu(kemoview_gl,
+                           mbot->menu_vws->view_menu,
+                           gtk_win);
 }
 
 static int find_debug_option(GApplicationCommandLine *cmdline){
@@ -229,9 +235,8 @@ static void kemoview_activate(GApplication *app,
                      G_CALLBACK(gtkWindowclose_CB), NULL);
     
     
-    GtkWidget *vbox_main = make_gtk4_main_menu_box(mbot, 
-                                                   quitButton, gtk_win,
-                                                   kemoview_gl);
+    GtkWidget *vbox_main = make_gtk4_main_menu(kemoview_gl, mbot,
+                                               quitButton, gtk_win);
     
     gtk_window_set_child(GTK_WINDOW(gtk_win), vbox_main);
     gtk_widget_set_visible(gtk_win, TRUE);

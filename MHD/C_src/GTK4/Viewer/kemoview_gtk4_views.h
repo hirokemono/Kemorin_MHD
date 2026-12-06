@@ -39,27 +39,32 @@ struct submenu_windows{
     struct tracer_gtk_window_view *tracer_win_vws;
     struct mesh_gtk_window_view   *mesh_win_vws;
 };
- 
+
+struct main_menu_views{
+    struct evolution_gtk_menu     *evo_gmenu;
+    struct rotation_gtk_menu      *rot_gmenu;
+    struct viewmode_button_menu   *viewmode_vws;
+    struct axis_menu_view         *axis_vws;
+    struct view_widgets           *view_menu;
+    struct quilt_gtk_menu         *quilt_gmenu;
+    
+    GtkWidget *box_main_menu;
+};
 
 struct kemoviewer_gtk_views{
     int id_current[1];
     
-    struct submenu_windows        *submenu_vws;
-    
-    struct evolution_gtk_menu     *evo_gmenu;
-    struct rotation_gtk_menu      *rot_gmenu;
-    struct preference_window      *pref_gmenu;
-    struct viewmode_button_menu   *viewmode_vws;
-    struct axis_menu_view         *axis_vws;
-    
-    GtkWidget *expander_view;
-    struct view_widgets *view_menu;
-    struct quilt_gtk_menu *quilt_gmenu;    
+    struct submenu_windows   *submenu_vws;
+    struct main_menu_views   *menu_vws;
+    struct preference_window *pref_gmenu;
 };
 
 /*  prototypes */
 struct submenu_windows * alloc_submenu_windows(void);
 void dealloc_submenu_windows(struct submenu_windows *submenu_vws);
+
+struct main_menu_views * alloc_main_menu_views(void);
+void dealloc_main_menu_views(struct main_menu_views *menu_vws);
 
 struct kemoviewer_gtk_views * alloc_kemoviewer_gtk_views(struct kemoviewer_type *kemoviewer_data);
 void dealloc_kemoviewer_gtk_views(struct kemoviewer_gtk_views *mbot);
