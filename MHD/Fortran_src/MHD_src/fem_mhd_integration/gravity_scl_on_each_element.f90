@@ -187,7 +187,7 @@
 !
       subroutine radial_double_g_each_element                           &
      &         (numnod, numele, nnod_4_ele, ie, np_smp, iele_smp_stack, &
-     &          xx, radius, nd, k2, i_src1, i_src2, ntot_comp, d_nod,  &
+     &          xx, radius, nd, k2, i_src1, i_src2, ntot_comp, d_nod,   &
      &          i_order, ak_buo1, ak_buo2, buo_e)
 !
       integer(kind = kint), intent(in) :: numnod, numele, nnod_4_ele
