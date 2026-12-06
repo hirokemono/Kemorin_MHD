@@ -20,7 +20,6 @@
 
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
-#include "kemoview_gtk4_views.h"
 
 #include "kemoview_gtk4_evolution_menu.h"
 #include "kemoview_gtk4_PSF_window.h"
@@ -29,7 +28,18 @@
 #include "kemoview_gtk4_Mesh_window.h"
 
 
+struct submenu_windows{
+    struct psf_gtk_window_view    *psf_win_vws;
+    struct fline_gtk_window_view  *fline_win_vws;
+    struct tracer_gtk_window_view *tracer_win_vws;
+    struct mesh_gtk_window_view   *mesh_win_vws;
+};
+
+
 /*  prototypes */
+struct submenu_windows * alloc_submenu_windows(void);
+void dealloc_submenu_windows(struct submenu_windows *submenu_vws);
+
 /* Routines for inout from console */
 void open_window_for_opened_file(int iflag_datatype,
                                  struct kemoviewer_gl_type *kemo_gl,

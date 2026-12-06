@@ -22,6 +22,8 @@
 
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_main_menu.h"
+#include "kemoview_gtk4_main_window.h"
+#include "kemoview_gtk4_fileselector.h"
 
 /* prototypes */
 

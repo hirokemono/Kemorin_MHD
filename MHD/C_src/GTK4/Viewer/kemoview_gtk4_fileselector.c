@@ -10,6 +10,30 @@
 
 #include "kemoview_gtk4_fileselector.h"
 
+struct submenu_windows * alloc_submenu_windows(void){
+    struct submenu_windows *submenu_vws;
+    submenu_vws = (struct submenu_windows *) malloc(sizeof(struct submenu_windows));
+    if(submenu_vws == NULL) {
+        printf("malloc error for submenu_windows\n");
+        exit(0);
+    }
+        
+    submenu_vws->psf_win_vws =    alloc_psf_gtk_window_view();
+    submenu_vws->fline_win_vws =  alloc_fline_gtk_window_view();
+    submenu_vws->tracer_win_vws = alloc_tracer_gtk_window_view();
+    submenu_vws->mesh_win_vws =   alloc_mesh_window_view();
+    return submenu_vws;
+}
+
+void dealloc_submenu_windows(struct submenu_windows *submenu_vws){
+    dealloc_psf_gtk_window(submenu_vws->psf_win_vws);
+    dealloc_fline_gtk_window(submenu_vws->fline_win_vws);
+    dealloc_tracer_gtk_window(submenu_vws->tracer_win_vws);
+    dealloc_mesh_window_view(submenu_vws->mesh_win_vws);
+    free(submenu_vws);
+    return;
+};
+
 /*
    Constract input windows
 */
