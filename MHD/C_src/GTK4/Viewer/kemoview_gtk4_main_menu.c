@@ -35,9 +35,10 @@ void dealloc_main_menu_views(struct main_menu_views *menu_vws){
     return;
 };
 
-void make_gtk4_main_menu_box(struct kemoviewer_gl_type *kemo_gl,
-                             struct main_menu_views *menu_vws,
-                             GtkWidget *main_window){
+struct main_menu_views * make_gtk4_main_menu_box(struct kemoviewer_gl_type *kemo_gl,
+                                                 GtkWidget *main_window){
+    struct main_menu_views *menu_vws = alloc_main_menu_views();
+    
     menu_vws->axis_vws =       init_axis_menu_box(kemo_gl, main_window);
     menu_vws->rot_gmenu =      init_rotation_menu_expander(kemo_gl, main_window);
     menu_vws->evo_gmenu =      init_evolution_menu_expander(kemo_gl, main_window);
@@ -55,7 +56,7 @@ void make_gtk4_main_menu_box(struct kemoviewer_gl_type *kemo_gl,
     gtk_box_append(GTK_BOX(menu_vws->box_main_menu), menu_vws->evo_gmenu->scroll_evo_menu);
     gtk_box_append(GTK_BOX(menu_vws->box_main_menu), menu_vws->quilt_gmenu->frame_quilt);
     gtk_box_append(GTK_BOX(menu_vws->box_main_menu), menu_vws->view_menu->frame_view);
-    return;
+    return menu_vws;
 }
 
 

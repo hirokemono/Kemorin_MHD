@@ -33,6 +33,12 @@ struct kemoviewer_gtk_views{
     struct submenu_windows   *submenu_vws;
     struct main_menu_views   *menu_vws;
     struct preference_window *pref_gmenu;
+    
+    GtkWidget *quitButton;
+    GtkWidget *box_open;
+    GtkWidget *box_save;
+    GtkWidget *box_toplevel;
+    GtkWidget *gtk_window;
 };
 
 /*  prototypes */
@@ -43,9 +49,7 @@ int open_kemoviewer_file_glfw(struct kemoviewer_gl_type *kemo_gl,
                               struct kv_string *filename, 
                               GtkWidget *main_window);
 
-GtkWidget * make_gtk4_main_menu(struct kemoviewer_gl_type *kemo_gl,
-                                struct kemoviewer_gtk_views *mbot,
-                                GtkWidget *quitButton,
-                                GtkWidget *main_window);
+void make_gtk4_main_menu(struct kemoviewer_gl_type *kemo_gl,
+                         struct kemoviewer_gtk_views *mbot);
 
 #endif /*  KEMOVIEW_GTK4_MAIN_WINDOW_ */

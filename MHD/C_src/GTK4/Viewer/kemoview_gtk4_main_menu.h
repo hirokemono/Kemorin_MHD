@@ -54,9 +54,8 @@ struct main_menu_views{
 struct main_menu_views * alloc_main_menu_views(void);
 void dealloc_main_menu_views(struct main_menu_views *menu_vws);
 
-void make_gtk4_main_menu_box(struct kemoviewer_gl_type *kemo_gl,
-                             struct main_menu_views *menu_vws,
-                             GtkWidget *main_window);
+struct main_menu_views * make_gtk4_main_menu_box(struct kemoviewer_gl_type *kemo_gl,
+                                                 GtkWidget *main_window);
 void set_gtk4_main_menu_box(struct kemoviewer_gl_type *kemo_gl,
                             struct main_menu_views *menu_vws,
                             GtkWidget *main_window);

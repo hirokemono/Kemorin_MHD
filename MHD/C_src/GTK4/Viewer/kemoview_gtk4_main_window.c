@@ -19,7 +19,6 @@ struct kemoviewer_gtk_views * alloc_kemoviewer_gtk_views(struct kemoviewer_type 
         exit(0);
     }
     mbot->submenu_vws =    alloc_submenu_windows();
-    mbot->menu_vws =       alloc_main_menu_views();
     mbot->pref_gmenu =     alloc_preference_window();
     return mbot;
 };
@@ -29,6 +28,11 @@ void dealloc_kemoviewer_gtk_views(struct kemoviewer_gtk_views *mbot){
     dealloc_preference_window(mbot->pref_gmenu);
     dealloc_main_menu_views(mbot->menu_vws);
 
+    g_object_unref(mbot->quitButton);
+    g_object_unref(mbot->box_open);
+    g_object_unref(mbot->box_save);
+    g_object_unref(mbot->box_toplevel);
+    g_object_unref(mbot->gtk_window);
     free(mbot);
     return;
 };
@@ -93,11 +97,10 @@ static void image_save_CB(GtkButton *button, gpointer user_data){
 };
 
 
-static GtkWidget * make_gtk4_open_file_box(struct kemoviewer_gl_type *kemo_gl,
-                                           GtkWidget *main_window,
-                                           struct kemoviewer_gtk_views *mbot){
+static void make_gtk4_open_file_box(struct kemoviewer_gl_type *kemo_gl,
+                                    GtkWidget *main_window,
+                                    struct kemoviewer_gtk_views *mbot){
     printf("main_window aho %p\n", main_window);
-    GtkWidget *hbox_open;
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     GtkWidget *entry_file = gtk_entry_new_with_buffer(entry_buf);
@@ -114,12 +117,12 @@ static GtkWidget * make_gtk4_open_file_box(struct kemoviewer_gl_type *kemo_gl,
     g_signal_connect(G_OBJECT(open_Button), "clicked",
                      G_CALLBACK(open_file_CB), (gpointer) entry_buf);
     
-    hbox_open = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_box_append(GTK_BOX(hbox_open), menuGrid);
-    gtk_box_append(GTK_BOX(hbox_open), gtk_label_new("File: "));
-    gtk_box_append(GTK_BOX(hbox_open), entry_file);
-    gtk_box_append(GTK_BOX(hbox_open), open_Button);
-    return hbox_open;
+    mbot->box_open = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_box_append(GTK_BOX(mbot->box_open), menuGrid);
+    gtk_box_append(GTK_BOX(mbot->box_open), gtk_label_new("File: "));
+    gtk_box_append(GTK_BOX(mbot->box_open), entry_file);
+    gtk_box_append(GTK_BOX(mbot->box_open), open_Button);
+    return;
 }
 
 
@@ -148,27 +151,24 @@ static GtkWidget * make_gtk4_save_file_box(GtkWidget *quitButton,
     return savebox;
 };
 
-GtkWidget * make_gtk4_main_menu(struct kemoviewer_gl_type *kemo_gl,
-                                struct kemoviewer_gtk_views *mbot,
-                                GtkWidget *quitButton,
-                                GtkWidget *main_window){
-    GtkWidget *vbox_menu;
+void make_gtk4_main_menu(struct kemoviewer_gl_type *kemo_gl,
+                         struct kemoviewer_gtk_views *mbot){
+    mbot->menu_vws = make_gtk4_main_menu_box(kemo_gl, mbot->gtk_window);
+    mbot->box_save = make_gtk4_save_file_box(mbot->quitButton,
+                                             mbot->gtk_window,
+                                             kemo_gl);
+    make_gtk4_open_file_box(kemo_gl, mbot->gtk_window, mbot);
+
+    set_gtk4_main_menu_box(kemo_gl, mbot->menu_vws, mbot->gtk_window);
     
-    make_gtk4_main_menu_box(kemo_gl, mbot->menu_vws, main_window);
+    mbot->box_toplevel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_widget_set_margin_top(mbot->box_toplevel,    5);
+    gtk_widget_set_margin_bottom(mbot->box_toplevel, 5);
+    gtk_widget_set_margin_start(mbot->box_toplevel,  5);
+    gtk_widget_set_margin_end(mbot->box_toplevel,    5);
     
-    GtkWidget *hbox_open = make_gtk4_open_file_box(kemo_gl, main_window, mbot);
-    GtkWidget *savebox =   make_gtk4_save_file_box(quitButton, main_window, kemo_gl);
-    
-    set_gtk4_main_menu_box(kemo_gl, mbot->menu_vws, main_window);
-    
-    vbox_menu = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
-    gtk_widget_set_margin_top(vbox_menu,    5);
-    gtk_widget_set_margin_bottom(vbox_menu, 5);
-    gtk_widget_set_margin_start(vbox_menu,  5);
-    gtk_widget_set_margin_end(vbox_menu,    5);
-    
-    gtk_box_append(GTK_BOX(vbox_menu), hbox_open);
-    gtk_box_append(GTK_BOX(vbox_menu), savebox);
-    gtk_box_append(GTK_BOX(vbox_menu), mbot->menu_vws->box_main_menu);
-    return vbox_menu;
+    gtk_box_append(GTK_BOX(mbot->box_toplevel), mbot->box_open);
+    gtk_box_append(GTK_BOX(mbot->box_toplevel), mbot->box_save);
+    gtk_box_append(GTK_BOX(mbot->box_toplevel), mbot->menu_vws->box_main_menu);
+    return;
 };
