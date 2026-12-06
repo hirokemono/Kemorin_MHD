@@ -19,7 +19,11 @@ static void open_file_CB(GtkButton *button, gpointer user_data){
             = (struct kemoviewer_gtk_views *) g_object_get_data(G_OBJECT(user_data), "buttons");
     
     GtkEntryBuffer *full_path_buf = gtk_entry_buffer_new("", -1);
-    kemoview_gtk4_read_file_select(kemo_gl, mbot, main_window, full_path_buf);
+    kemoview_gtk4_read_file_select(kemo_gl,
+                                   mbot->submenu_vws,
+                                   mbot->evo_gmenu,
+                                   main_window,
+                                   full_path_buf);
     return;
 }
 

@@ -121,9 +121,11 @@ static void kemoview_file_open_CB(GObject *source,
     GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(data), "window"));
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(data), "kemoview_gl");
-    struct kemoviewer_gtk_views *mbot
-            = (struct kemoviewer_gtk_views *) g_object_get_data(G_OBJECT(data), "buttons");
-    
+    struct submenu_windows *submenu_vws
+            = (struct submenu_windows *)    g_object_get_data(G_OBJECT(data), "sub_menus");
+    struct evolution_gtk_menu *evo_gmenu
+            = (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(data), "tevo_menu");
+
     GFile *file = gfile_from_kemoview_open_dialog(GTK_FILE_DIALOG (source), result);
     
     if(!file) return;
@@ -135,8 +137,8 @@ static void kemoview_file_open_CB(GObject *source,
     int iflag_datatype = open_kemoviewer_file_glfw(kemo_gl, filename, main_window);
     open_window_for_opened_file(iflag_datatype,
                                 kemo_gl,
-                                mbot->submenu_vws,
-                                mbot->evo_gmenu,
+                                submenu_vws,
+                                evo_gmenu,
                                 main_window);
     draw_full_gl(kemo_gl);
     
@@ -146,7 +148,8 @@ static void kemoview_file_open_CB(GObject *source,
 }
 
 void kemoview_gtk4_read_file_select(struct kemoviewer_gl_type *kemo_gl,
-                                    struct kemoviewer_gtk_views *mbot,
+                                    struct submenu_windows *submenu_vws,
+                                    struct evolution_gtk_menu *evo_gmenu,
                                     GtkWidget *main_window,
                                     GtkEntryBuffer *full_path_buf){
 	/* generate file selection widget*/
@@ -156,7 +159,8 @@ void kemoview_gtk4_read_file_select(struct kemoviewer_gl_type *kemo_gl,
     g_cancellable_cancel(cancellable);
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
-    g_object_set_data(G_OBJECT(entry_buf), "buttons", (gpointer)     mbot);
+    g_object_set_data(G_OBJECT(entry_buf), "sub_menus", (gpointer)   submenu_vws);
+    g_object_set_data(G_OBJECT(entry_buf), "tevo_menu", (gpointer)   evo_gmenu);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
     g_object_set_data(G_OBJECT(entry_buf), "window", (gpointer)      main_window);
     g_object_set_data(G_OBJECT(entry_buf), "full_path", G_OBJECT(full_path_buf));

@@ -39,7 +39,8 @@ void open_window_for_opened_file(int iflag_datatype,
 
 
 void kemoview_gtk4_read_file_select(struct kemoviewer_gl_type *kemo_gl,
-                                    struct kemoviewer_gtk_views *mbot,
+                                    struct submenu_windows *submenu_vws,
+                                    struct evolution_gtk_menu *evo_gmenu,
                                     GtkWidget *main_window,
                                     GtkEntryBuffer *full_path_buf);
 void kemoview_gtk4_save_image_select(struct kemoviewer_gl_type *kemo_gl,
