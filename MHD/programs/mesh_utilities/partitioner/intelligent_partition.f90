@@ -12,7 +12,6 @@
 !!     &          isf_4_ele, ie_surf, iele_4_surf, xx, field,           &
 !!     &          particles, num_particle, num_domain, time_cost)
 !!
-!!      function field_istack_nod_buffer(nprocs, istack_nod)
 !!      subroutine choose_particles_from_eles                           &
 !!     &         (elements, field_vec, nod_d_grp, particles, num_ptcls)
 !!          type(element_data), intent(in) :: elements
