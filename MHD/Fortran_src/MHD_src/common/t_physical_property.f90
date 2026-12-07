@@ -188,12 +188,22 @@
         integer(kind = kint) :: ir_deta_norm =  izero
 !
 !>       Ratio of magnetic energy to kinetic energy scale
-        real  (kind=kreal) :: me_to_ke_ratio
+        real(kind = kreal) :: me_to_ke_ratio
 !
-!>        Magneto convectio flag
-        integer (kind=kint) :: iflag_magneto_cv = id_turn_OFF
+!>        Magnetoconvection flag
+        integer(kind = kint) :: iflag_magneto_cv = id_turn_OFF
+!>        Evolution of external magnetic field flag
+        integer(kind = kint) :: iflag_external_evolution = id_turn_OFF
+!
+!>        Read external magnetic field file flag
+        integer(kind = kint) :: iflag_ext_magne_file = id_turn_OFF
+!>        External magnetic field file prefix
+        character(len = kchara) :: ext_magne_file_prefix
+!
 !>       external magnetic field (Constant)
-        real (kind=kreal) :: ex_magne(3) = (/zero, zero, zero/)
+        real(kind = kreal) :: ex_magne(3) = (/zero, zero, zero/)
+!>       Anglar frequency of external magnetic field (Constant)
+        real(kind = kreal) :: omega_external_B = zero
 !
 !>        Force flag for induction
         logical :: iflag_4_induction = .FALSE.
