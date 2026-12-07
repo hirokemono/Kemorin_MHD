@@ -297,11 +297,17 @@
       call set_filtered_induction_ctl                                   &
      &   (mcv_ctl%filterd_induction_ctl, cd_prop)
 !
-      if (mcv_ctl%magneto_cv%iflag .eq. 0) then
-        cd_prop%iflag_magneto_cv = id_turn_OFF
-      else
+      cd_prop%iflag_magneto_cv = id_turn_OFF
+      cd_prop%iflag_external_evolution = id_turn_OFF
+      if(mcv_ctl%magneto_cv%iflag .gt. 0) then
         if(yes_flag(mcv_ctl%magneto_cv%charavalue))                     &
      &              cd_prop%iflag_magneto_cv = id_turn_ON
+      end if
+!
+      if(mcv_ctl%ext_B_omega_ctl%iflag .gt. 0) then
+        cd_prop%iflag_external_evolution = id_turn_ON
+        cd_prop%iflag_magneto_cv =         id_turn_ON
+        cd_prop%omega_external_B  = mcv_ctl%ext_B_omega_ctl%realvalue)
       end if
 !
       cd_prop%ex_magne(1:3) = 0.0d0
@@ -328,6 +334,11 @@
         write(*,*) 'Filtered Induction mode',                           &
      &            cd_prop%iflag_4_filter_induction
         write(*,*) 'magneto_cv ', cd_prop%iflag_magneto_cv
+        write(*,*) 'evolution of external B ',                          &
+     &            cd_prop%iflag_external_evolution
+        if(cd_prop%iflag_external_evolution) write(*,*)                 &
+     &             'angular freq. of external B ',                      &
+     &              cd_prop%omega_external_B
         write(*,'(a,1p3E25.15e3)') 'ex_magne ',cd_prop%ex_magne
       end if
 !
