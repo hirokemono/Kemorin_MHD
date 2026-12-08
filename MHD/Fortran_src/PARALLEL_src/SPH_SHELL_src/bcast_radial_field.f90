@@ -1,5 +1,5 @@
-!> @file  bcast_radial_field_IO.f90
-!!      module bcast_radial_field_IO
+!> @file  bcast_radial_field.f90
+!!      module bcast_radial_field
 !!
 !! @author  H. Matsui
 !! @date Programmed in June, 2013
@@ -7,11 +7,11 @@
 !> @brief Broadcast read radial field data from file
 !!
 !!@verbatim
-!!      subroutine s_bcast_radial_field_IO(i_root, r_field)
+!!      subroutine s_bcast_radial_field(i_root, r_field)
 !!        integer, intent(in) :: i_root
 !!        type(radial_field_data), intent(inout) :: r_field
 !!@endverbatim
-      module bcast_radial_field_IO
+      module bcast_radial_field
 !
       use m_precision
 !
@@ -23,7 +23,7 @@
 !
 ! -------------------------------------------------------------------
 !
-      subroutine s_bcast_radial_field_IO(i_root, r_field)
+      subroutine s_bcast_radial_field(i_root, r_field)
 !
       use t_radial_field_data
       use calypso_mpi_char
@@ -41,8 +41,8 @@
       call calypso_mpi_bcast_one_int(r_field%ntot_rcomps, i_root)
 !
       if(my_rank .ne. i_root) then
-        call alloc_radial_fleld_name(r_field)
-        call alloc_radial_fleld_data(r_field)
+        call alloc_radial_field_name(r_field)
+        call alloc_radial_field_data(r_field)
       end if
 !
       len8 = r_field%nfld_rfld + 1
@@ -62,8 +62,8 @@
       len8 = r_field%nri_rfld * r_field%ntot_rcomps
       call calypso_mpi_bcast_real(r_field%r_fld, len8, i_root)
 !
-      end subroutine s_bcast_radial_field_IO
+      end subroutine s_bcast_radial_field
 !
 ! -------------------------------------------------------------------
 !
-      end module bcast_radial_field_IO
+      end module bcast_radial_field
