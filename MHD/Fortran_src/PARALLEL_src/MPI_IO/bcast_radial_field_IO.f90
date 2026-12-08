@@ -7,9 +7,9 @@
 !> @brief Broadcast read radial field data from file
 !!
 !!@verbatim
-!!      subroutine s_bcast_radial_field_IO(i_root, r_fld_IO)
+!!      subroutine s_bcast_radial_field_IO(i_root, r_field)
 !!        integer, intent(in) :: i_root
-!!        type(radial_field_IO), intent(inout) :: r_fld_IO
+!!        type(radial_field_data), intent(inout) :: r_field
 !!@endverbatim
       module bcast_radial_field_IO
 !
@@ -23,48 +23,44 @@
 !
 ! -------------------------------------------------------------------
 !
-      subroutine s_bcast_radial_field_IO(i_root, r_fld_IO)
+      subroutine s_bcast_radial_field_IO(i_root, r_field)
 !
-      use t_radial_field_data_IO
+      use t_radial_field_data
       use calypso_mpi_char
       use calypso_mpi_int
       use calypso_mpi_real
 !
       integer, intent(in) :: i_root
-      type(radial_field_IO), intent(inout) :: r_fld_IO
+      type(radial_field_data), intent(inout) :: r_field
 !
       integer(kind = kint_gl) :: len8
 !
 !
-      call calypso_mpi_bcast_one_int(r_fld_IO%nri_IO,         i_root)
-      call calypso_mpi_bcast_one_int(r_fld_IO%num_r_fld_IO,   i_root)
-      call calypso_mpi_bcast_one_int(r_fld_IO%ntot_r_comp_IO, i_root)
+      call calypso_mpi_bcast_one_int(r_field%nri_rfld,    i_root)
+      call calypso_mpi_bcast_one_int(r_field%nfld_rfld,   i_root)
+      call calypso_mpi_bcast_one_int(r_field%ntot_rcomps, i_root)
 !
       if(my_rank .ne. i_root) then
-        call alloc_radial_fld_name_IO(r_fld_IO)
-        call alloc_radial_fld_data_IO(r_fld_IO)
+        call alloc_radial_fleld_name(r_field)
+        call alloc_radial_fleld_data(r_field)
       end if
 !
-      len8 = r_fld_IO%num_r_fld_IO + 1
-      call calypso_mpi_bcast_int(r_fld_IO%istack_r_comp_IO,             &
-     &                           len8, i_root)
+      len8 = r_field%nfld_rfld + 1
+      call calypso_mpi_bcast_int(r_field%istack_rcomps, len8, i_root)
 !
-      if(r_fld_IO%num_r_fld_IO .gt. 0) then
-        len8 = r_fld_IO%num_r_fld_IO
-        call calypso_mpi_bcast_int(r_fld_IO%num_r_comp_IO,              &
-     &                             len8, i_root)
-        call calypso_mpi_bcast_int(r_fld_IO%l_radial_field,             &
-     &                             len8, i_root)
-        call calypso_mpi_bcast_int(r_fld_IO%m_radial_field,             &
-     &                             len8, i_root)
+      if(r_field%nfld_rfld .gt. 0) then
+        len8 = r_field%nfld_rfld
+        call calypso_mpi_bcast_int(r_field%num_rcomps, len8, i_root)
+        call calypso_mpi_bcast_int(r_field%l_rfld,     len8, i_root)
+        call calypso_mpi_bcast_int(r_field%m_rfld,     len8, i_root)
 !
         len8 = kchara * len8
-        call calypso_mpi_bcast_character(r_fld_IO%radial_fld_name,      &
+        call calypso_mpi_bcast_character(r_field%rfld_name,             &
      &                                   len8, i_root)
       end if
 !
-      len8 = r_fld_IO%nri_IO * r_fld_IO%ntot_r_comp_IO
-      call calypso_mpi_bcast_real(r_fld_IO%radial_fld_IO, len8, i_root)
+      len8 = r_field%nri_rfld * r_field%ntot_rcomps
+      call calypso_mpi_bcast_real(r_field%r_fld, len8, i_root)
 !
       end subroutine s_bcast_radial_field_IO
 !
