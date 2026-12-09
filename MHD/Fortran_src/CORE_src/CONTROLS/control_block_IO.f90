@@ -11,8 +11,8 @@
 !!      subroutine read_control_block_loop(id_ctl, hd_block,            &
 !!     &                                   ctl_item_c, c_buf,           &
 !!     &                                   read_control_block_items,    &
-!!     &                                   set_exit_block_flag,         &
 !!     &                                   init_control_block_label,    &
+!!     &                                   set_exit_block_flag,         &
 !!     &                                   exit_block_flag)
 !!        integer(kind = kint), intent(in) ::         id_ctl
 !!        character(len=kchara), intent(in) ::        hd_block
@@ -91,8 +91,8 @@
       subroutine read_control_block_loop(id_ctl, hd_block,              &
      &                                   ctl_item_c, c_buf,             &
      &                                   read_control_block_items,      &
-     &                                   set_exit_block_flag,           &
      &                                   init_control_block_label,      &
+     &                                   set_exit_block_flag,           &
      &                                   exit_block_flag)
 !
       use ctl_data_platforms_IO

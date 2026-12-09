@@ -7,9 +7,23 @@
 !>@brief  control data for resolutions of spherical shell
 !!
 !!@verbatim
+!!      subroutine read_control_shell_define_c(id_control, hd_block,    &
+!!     &                                       c_spctl, c_buf)
+!!      subroutine init_shell_define_ctl_c(hd_block, c_spctl)
+!!      subroutine set_sphere_data_ctl_flag_c(flag, c_spctl)
+!!      logical function exit_sphere_data_ctl_flag_c(c_spctl)
+!!      subroutine read_control_shell_items_c(id_control,               &
+!!     &                                      c_spctl, c_buf)
+!!        integer(kind = kint), intent(in) :: id_control
+!!        character(len=kchara), intent(in) :: hd_block
+!!        logical, intent(in) :: flag
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!        type(c_ptr) :: c_spctl
+!!
 !!      subroutine init_ctl_shell_define_label(hd_block, spctl)
 !!      subroutine read_control_shell_define                            &
 !!     &         (id_control, hd_block, spctl, c_buf)
+!!      subroutine read_control_shell_items(id_control, spctl, c_buf)
 !!      subroutine read_control_shell_items(id_control, spctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
@@ -173,8 +187,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_shell_define_c                            &
-     &         (id_control, hd_block, c_spctl, c_buf)
+      subroutine read_control_shell_define_c(id_control, hd_block,      &
+     &                                       c_spctl, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -188,6 +202,20 @@
      &                               spctl, c_buf)
 !
       end subroutine read_control_shell_define_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine init_shell_define_ctl_c(hd_block, c_spctl)
+!
+      character(len=kchara), intent(in) :: hd_block
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      call init_ctl_shell_define_label(hd_block, spctl)
+!
+      end subroutine init_shell_define_ctl_c
 !
 !  ---------------------------------------------------------------------
 !
@@ -206,6 +234,7 @@
 !  ---------------------------------------------------------------------
 !
       logical function exit_sphere_data_ctl_flag_c(c_spctl)
+!
       type(c_ptr) :: c_spctl
 !
       type(sphere_data_control), pointer :: spctl
@@ -231,6 +260,7 @@
 !
       end subroutine read_control_shell_items_c
 !
+!  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
       subroutine read_control_shell_define(id_control, hd_block,        &
