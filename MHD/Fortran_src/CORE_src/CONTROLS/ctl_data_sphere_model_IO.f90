@@ -200,8 +200,7 @@
       type(sphere_data_control), pointer :: spctl
 !
       call c_f_pointer(c_spctl, spctl)
-      spctl%i_shell_def = 0
-      if(flag) spctl%i_shell_def = 1
+      spctl%flag_shell_def = flag
 !
       end subroutine set_sphere_data_ctl_flag_c
 !
@@ -213,8 +212,7 @@
       type(sphere_data_control), pointer :: spctl
 !
       call c_f_pointer(c_spctl, spctl)
-      exit_sphere_data_ctl_flag_c = .FALSE.
-      if(spctl%i_shell_def .gt. 0) exit_sphere_data_ctl_flag_c = .TRUE.
+      exit_sphere_data_ctl_flag_c = spctl%flag_shell_def
 !
       end function exit_sphere_data_ctl_flag_c
 !
@@ -322,7 +320,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(spctl%i_shell_def .gt. 0) return
+      if(spctl%flag_shell_def) return
       spctl%block_name = hd_block
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
@@ -332,7 +330,7 @@
 !
         call read_control_shell_items(id_control, spctl, c_buf)
       end do
-      spctl%i_shell_def = 1
+      spctl%flag_shell_def = .TRUE.
 !
       end subroutine read_control_shell_define
 !
@@ -352,7 +350,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(spctl%i_shell_def .le. 0) return
+      if(spctl%flag_shell_def .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_sph_c_type)
       maxlen = max(maxlen, len_trim(hd_sph_c_type))
