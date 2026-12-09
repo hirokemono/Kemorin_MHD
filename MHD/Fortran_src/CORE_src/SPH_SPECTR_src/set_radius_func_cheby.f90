@@ -8,12 +8,24 @@
 !!@n      modified by H. Matsui in Apr., 2013
 !!
 !!@verbatim
-!!      subroutine deallocate_dr_rj_cheby
-!!
-!!      subroutine set_dr_for_cheby                                     &
-!!     &         (nlayer_ICB, nlayer_CMB, nri, radius_1d_rj_r)
+!!      subroutine set_dr_for_cheby(nlayer_ICB, nlayer_CMB, nri,        &
+!!     &                            radius_1d_rj_r, dr_1d_rj, drdn_rj)
+!!        integer(kind = kint), intent(in) :: nlayer_ICB
+!!        integer(kind = kint), intent(in) :: nlayer_CMB
+!!        integer(kind = kint), intent(in) :: nri
+!!        real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+!!        real(kind = kreal), intent(inout) :: dr_1d_rj(nri)
+!!        real(kind = kreal), intent(inout) :: drdn_rj(nri,4)
 !!      subroutine nod_r_2nd_fdm_coefs_cheby                            &
-!!     &        (nlayer_ICB, nlayer_CMB, nri, radius_1d_rj_r, mat_fdm_2)
+!!     &         (nlayer_ICB, nlayer_CMB, nri, radius_1d_rj_r,          &
+!!     &          dr_1d_rj, drdn_rj, mat_fdm_2)
+!!        integer(kind = kint), intent(in) :: nlayer_ICB
+!!        integer(kind = kint), intent(in) :: nlayer_CMB
+!!        integer(kind = kint), intent(in) :: nri
+!!        real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+!!        real(kind = kreal), intent(in) :: dr_1d_rj(nri)
+!!        real(kind = kreal), intent(in) :: drdn_rj(nri,4)
+!!        real(kind = kreal), intent(inout) :: mat_fdm_2(3,3,nri)
 !!
 !!**********************************************************************
 !!
@@ -46,12 +58,11 @@
 !
 !>      1d @f$ \Delta r @f$ for @f$ f(r,j) @f$
 !!@n@see  set_radius_func_cheby or set_radius_func_cheby
-      real(kind = kreal), allocatable :: dr_1d_rj(:)
+!!      real(kind = kreal), allocatable :: dr_1d_rj(:)
 !
 !>      1d @f$ \frac{\partial r}{\partial n} @f$ for @f$ f(r,j) @f$
-      real(kind = kreal), allocatable :: drdn_rj(:,:)
+!!      real(kind = kreal), allocatable :: drdn_rj(:,:)
 !
-      private :: dr_1d_rj
       private :: nod_r_2nd_fdm_coef_cheby
 !
 !  -------------------------------------------------------------------
@@ -60,31 +71,21 @@
 !
 !  -------------------------------------------------------------------
 !
-      subroutine deallocate_dr_rj_cheby
+      subroutine set_dr_for_cheby(nlayer_ICB, nlayer_CMB, nri,          &
+     &                            radius_1d_rj_r, dr_1d_rj, drdn_rj)
 !
-!
-      deallocate(dr_1d_rj, drdn_rj)
-!
-      end subroutine deallocate_dr_rj_cheby
-!
-! ----------------------------------------------------------------------
-! ----------------------------------------------------------------------
-!
-      subroutine set_dr_for_cheby                                       &
-     &         (nlayer_ICB, nlayer_CMB, nri, radius_1d_rj_r)
-!
-      integer(kind = kint), intent(in) :: nlayer_ICB, nlayer_CMB, nri
+      integer(kind = kint), intent(in) :: nlayer_ICB
+      integer(kind = kint), intent(in) :: nlayer_CMB
+      integer(kind = kint), intent(in) :: nri
       real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+!
+      real(kind = kreal), intent(inout) :: dr_1d_rj(nri)
+      real(kind = kreal), intent(inout) :: drdn_rj(nri,4)
 !
       real(kind = kreal) ::  pi
       real(kind = kreal) ::  shell
       integer(kind = kint) :: k, kst, ked, kr, nele_r
 !
-!
-      allocate(dr_1d_rj(nri))
-      allocate(drdn_rj(nri,4))
-      dr_1d_rj = 0.0d0
-      drdn_rj = 0.0d0
 !
       nele_r = nlayer_CMB - nlayer_ICB
       shell = radius_1d_rj_r(nlayer_CMB) - radius_1d_rj_r(nlayer_ICB)
@@ -179,12 +180,17 @@
 !  -------------------------------------------------------------------
 !
       subroutine nod_r_2nd_fdm_coefs_cheby                              &
-     &        (nlayer_ICB, nlayer_CMB, nri, radius_1d_rj_r, mat_fdm_2)
+     &         (nlayer_ICB, nlayer_CMB, nri, radius_1d_rj_r,            &
+     &          dr_1d_rj, drdn_rj, mat_fdm_2)
 !
       use set_radius_func_noequi
 !
-      integer(kind = kint), intent(in) :: nlayer_ICB, nlayer_CMB, nri
+      integer(kind = kint), intent(in) :: nlayer_ICB
+      integer(kind = kint), intent(in) :: nlayer_CMB
+      integer(kind = kint), intent(in) :: nri
       real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+      real(kind = kreal), intent(in) :: dr_1d_rj(nri)
+      real(kind = kreal), intent(in) :: drdn_rj(nri,4)
       real(kind = kreal), intent(inout) :: mat_fdm_2(3,3,nri)
 !
       integer(kind = kint) :: kr, kst, ked
@@ -196,7 +202,8 @@
       end if
 !
       do kr = 2, nlayer_ICB-1
-        call nod_r_2nd_fdm_coef_cheby(kr, mat_fdm_2(1,1,kr) )
+        call nod_r_2nd_fdm_coef_cheby(kr, nri, drdn_rj(1,1),            &
+     &                                mat_fdm_2(1,1,kr))
       end do
 !
       call nod_r_2nd_fdm_coef_noequi(nlayer_ICB,                        &
@@ -206,7 +213,8 @@
 !* ----------  outer core --------
 !*
       do kr = nlayer_ICB+1, nlayer_CMB-1
-        call nod_r_2nd_fdm_coef_cheby(kr, mat_fdm_2(1,1,kr) )
+        call nod_r_2nd_fdm_coef_cheby(kr, nri, drdn_rj(1,1),            &
+     &                                mat_fdm_2(1,1,kr))
       end do
 !*
 !* ----------  core mantle boundary --------
@@ -227,7 +235,8 @@
       kst = nlayer_CMB + 1
       ked = nlayer_CMB + (nlayer_CMB - nlayer_ICB)/2 - 1
       do kr = kst, min(ked,nri-1)
-        call nod_r_2nd_fdm_coef_cheby(kr, mat_fdm_2(1,1,kr) )
+        call nod_r_2nd_fdm_coef_cheby(kr, nri, drdn_rj(1,1),            &
+     &                                mat_fdm_2(1,1,kr))
       end do
 !
       if (ked .gt. nri-1) return
@@ -244,7 +253,7 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine nod_r_2nd_fdm_coef_cheby(kr, mat_fdm)
+      subroutine nod_r_2nd_fdm_coef_cheby(kr, nri, drdn_rj, mat_fdm)
 !
       use m_taylor_exp_matrix
       use small_mat_mat_product
@@ -252,6 +261,9 @@
       use cal_inverse_small_matrix
 !
       integer(kind = kint), intent(in) :: kr
+      integer(kind = kint), intent(in) :: nri
+      real(kind = kreal), intent(in) :: drdn_rj(nri,2)
+!
       real(kind = kreal), intent(inout) :: mat_fdm(3,3)
 !
       real(kind = kreal) :: fdm2_mat_dr_to_dn(3,3)
@@ -260,9 +272,9 @@
 !
 !
       call set_fdm2_dfdn_matrix(drdn_rj(kr,1), drdn_rj(kr,2),         &
-     &    fdm2_mat_dr_to_dn)
+     &                          fdm2_mat_dr_to_dn)
       call mat_3x3_product(Taylor_exp_fdm2, fdm2_mat_dr_to_dn,        &
-     &    mat_taylor_r3)
+     &                     mat_taylor_r3)
       call cal_inverse_33_matrix(mat_taylor_r3, mat_fdm, ierr)
 !
       if(ierr .eq. 1) then

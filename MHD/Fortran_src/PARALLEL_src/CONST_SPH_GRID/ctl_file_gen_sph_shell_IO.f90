@@ -71,7 +71,6 @@
       character(len=kchara), parameter, private                         &
      &      :: hd_sph_shell = 'spherical_shell_ctl'
 !
-      private :: read_ctl_file_gen_shell_grids
       private :: write_ctl_file_gen_shell_grids
 !
 !   --------------------------------------------------------------------

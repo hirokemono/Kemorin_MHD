@@ -10,7 +10,7 @@ TARGET_PSF =         sectioning
 TARGET_FOUR_VIZS =   four_vizs_kemo
 TARGET_PVR =         pvr_kemo
 TARGET_FLINE =       fieldline_kemo
-TARGET_LIC = lic_kemo
+TARGET_LIC =         lic_kemo
 TARGET_VTK_CONVERT = field_to_VTK
 
 TARGET_GZ_BMP_CONVERT = convert_gz_BMP_to_PNG

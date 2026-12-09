@@ -189,6 +189,7 @@
       subroutine init_FDM_coefs_for_test                                &
      &         (sph, r_2nd, r_n2e_3rd, r_e2n_1st, r_4th)
 !
+      use t_noequidistant_radius_func
       use parallel_load_data_4_sph
       use init_radial_infos_sph_mhd
       use second_fdm_node_coefs
@@ -202,16 +203,21 @@
       type(fdm_matrices), intent(inout) :: r_e2n_1st
       type(fdm_matrices), intent(inout) :: r_4th
 !
+      type(noequi_radius_func) :: dr_noeq
       integer(kind = kint), parameter :: id_check = 50
 !
       write(*,*) '...',id_check, iflag_debug
-      if (iflag_debug.gt.0) write(*,*) 'set_delta_r_4_sph_mhd'
-      call set_delta_r_4_sph_mhd(sph%sph_params, sph%sph_rj)
+      if (iflag_debug.gt.0) write(*,*) 'init_delta_r_4_sph_mhd'
+      call alloc_noequi_radius_func(sph%sph_rj%nidx_rj(1), dr_noeq)
+      call init_delta_r_4_sph_mhd(sph%sph_params, sph%sph_rj, dr_noeq)
 !
       open(id_check, file='FDM.dat')
       if (iflag_debug.gt.0) write(*,*) 'const_second_fdm_coefs'
       call const_second_fdm_coefs(id_check, sph%sph_params, sph%sph_rj, &
-     &                            r_2nd)
+     &                            dr_noeq, r_2nd)
+      call dealloc_noequi_radius_func(dr_noeq)
+!
+
       if (iflag_debug.gt.0) write(*,*) 'const_first_fdm_ele_to_node'
       call const_first_fdm_ele_to_node(id_check, sph%sph_rj, r_e2n_1st)
       if (iflag_debug.gt.0) write(*,*) 'const_third_fdm_node_to_ele'

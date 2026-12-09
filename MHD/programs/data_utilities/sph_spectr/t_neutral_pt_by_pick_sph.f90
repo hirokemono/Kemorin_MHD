@@ -151,6 +151,7 @@
 !
       use t_spheric_parameter
       use t_fdm_coefs
+      use t_noequidistant_radius_func
       use second_fdm_node_coefs
 !
       type(picked_spectrum_data_IO), intent(in) :: pick_IO
@@ -161,6 +162,7 @@
 !
       type(neutral_pt_by_pick_sph), intent(inout) :: ntl
 !
+      type(noequi_radius_func) :: dr_noeq
       integer(kind = kint) :: i, k
       integer(kind = kint) :: minmax(4)
 !
@@ -181,11 +183,18 @@
         end if
       end do
 !
-      call allocate_dr_rj_noequi(sph_rj%nidx_rj(1))
+      call alloc_noequi_radius_func(sph_rj%nidx_rj(1), dr_noeq)
       call set_dr_for_nonequi(sph_params%nlayer_CMB,                    &
-     &   sph_rj%nidx_rj(1), sph_rj%radius_1d_rj_r)
-      call const_second_fdm_coefs(50, sph_params, sph_rj, r_2nd)
+     &                        sph_rj%nidx_rj(1), sph_rj%radius_1d_rj_r, &
+     &                        dr_noeq%dr_1d_rj)
+      if(iflag_debug .eq. iflag_full_msg) then
+        call check_radial_func_rj                                       &
+     &     (sph_rj%nidx_rj(1), sph_rj%radius_1d_rj_r, dr_noeq)
+      end if
 !
+      call const_second_fdm_coefs(50, sph_params, sph_rj, dr_noeq,      &
+     &                            r_2nd)
+      call dealloc_noequi_radius_func(dr_noeq)
 !
       write(*,*) 'icomp_temp, icomp_light',                             &
      &           ntl%icomp_temp, ntl%icomp_light
