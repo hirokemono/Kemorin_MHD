@@ -35,8 +35,6 @@
 
       implicit none
 !
-      real(kind = kreal) :: rtime, starttime, endtime
-!
 !  ---------------------------------------------------------------------
 !
       contains
