@@ -95,6 +95,8 @@
 !
       module ctl_data_sphere_model_IO
 !
+      use iso_c_binding
+!
       use m_precision
       use t_control_array_character
       use t_control_array_real
@@ -103,6 +105,7 @@
       use t_control_array_integer2
       use t_control_array_intreal
       use t_ctl_data_4_sphere_model
+      use t_read_control_elements
 !
       implicit  none
 !
@@ -171,27 +174,78 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_shell_define                              &
-     &         (id_control, hd_block, spctl, c_buf)
-!
-      use m_machine_parameter
-      use t_read_control_elements
-      use skip_comment_f
+      subroutine read_control_shell_define_c                            &
+     &         (id_control, hd_block, c_spctl, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      call read_control_shell_define(id_control, hd_block,              &
+     &                               spctl, c_buf)
+!
+      end subroutine read_control_shell_define_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine set_sphere_data_ctl_flag_c(flag, c_spctl)
+!
+      logical, intent(in) :: flag
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      spctl%i_shell_def = 0
+      if(flag) spctl%i_shell_def = 1
+!
+      end subroutine set_sphere_data_ctl_flag_c
+!
+!  ---------------------------------------------------------------------
+!
+      logical function exit_sphere_data_ctl_flag_c(c_spctl)
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      exit_sphere_data_ctl_flag_c = .FALSE.
+      if(spctl%i_shell_def .gt. 0) exit_sphere_data_ctl_flag_c = .TRUE.
+!
+      end function exit_sphere_data_ctl_flag_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_control_shell_items_c(id_control,                 &
+     &                                      c_spctl, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      call read_control_shell_items(id_control, spctl, c_buf)
+!
+      end subroutine read_control_shell_items_c
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine read_control_shell_items(id_control, spctl, c_buf)
+!
+      use m_machine_parameter
+      use skip_comment_f
+!
+      integer(kind = kint), intent(in) :: id_control
 !
       type(sphere_data_control), intent(inout) :: spctl
       type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(spctl%i_shell_def .gt. 0) return
-      spctl%block_name = hd_block
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
 !
 !
         call read_control_array_i_r(id_control,                         &
@@ -250,6 +304,33 @@
      &      hd_list_radial_grp, spctl%radial_layer_list_ctl, c_buf)
         call read_control_array_i2(id_control,                          &
      &      hd_list_med_grp, spctl%med_layer_list_ctl, c_buf)
+!
+      end subroutine read_control_shell_items
+!
+!   --------------------------------------------------------------------
+!
+      subroutine read_control_shell_define(id_control, hd_block,        &
+     &                                     spctl, c_buf)
+!
+      use m_machine_parameter
+      use skip_comment_f
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(sphere_data_control), intent(inout) :: spctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      if(spctl%i_shell_def .gt. 0) return
+      spctl%block_name = hd_block
+      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
+      do
+        call load_one_line_from_control(id_control, hd_block, c_buf)
+        if(c_buf%iend .gt. 0) exit
+        if(check_end_flag(c_buf, hd_block)) exit
+!
+        call read_control_shell_items(id_control, spctl, c_buf)
       end do
       spctl%i_shell_def = 1
 !
@@ -260,7 +341,6 @@
       subroutine write_control_shell_define(id_control, spctl, level)
 !
       use m_machine_parameter
-      use t_read_control_elements
       use write_control_elements
       use skip_comment_f
 !
