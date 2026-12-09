@@ -13,7 +13,7 @@ FILE *FP_Shell;
 const char label_sph_shell_ctl[NLBL_SPH_SHELL_CTL][KCHARA_C] = {
 	/*[ 0]*/	{"FEM_mesh_ctl"},
 	/*[ 1]*/	{"num_domain_ctl"},
-	/*[ 2]*/	{"num_grid_sph"}
+	/*[ 2]*/	{"shell_define_ctl"}
 };
 
 const char label_sph_shell_head[KCHARA_C] = "spherical_shell_ctl";

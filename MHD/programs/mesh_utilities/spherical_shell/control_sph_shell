@@ -33,7 +33,7 @@ begin MHD_control
       end array num_domain_spectr
     end num_domain_ctl
 !
-    begin num_grid_sph
+    begin shell_define_ctl
       sph_coef_type_ctl       no_pole
       sph_grid_type_ctl       no_pole
       truncation_level_ctl     7
@@ -85,6 +85,6 @@ begin MHD_control
         meridional_layering_ctl          6  13
       end array meridional_layering_ctl
 !
-    end num_grid_sph
+    end shell_define_ctl
   end spherical_shell_ctl
 end MHD_control
