@@ -9,6 +9,7 @@ mesh_test      \
 comm_test      \
 node_clustering_test \
 Gauss_point_test  \
+radial_grid_test  \
 test_solver    \
 \
 Legendre_test \
