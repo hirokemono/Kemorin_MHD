@@ -48,12 +48,13 @@
 !!        integer(kind = kint), intent(inout) :: level
 !!        type(c_ptr) :: ctl_item_c
 !!        interface
-!!          subroutine write_control_block(id_ctl, ctl_item_c, level)
+!!          subroutine write_control_block(id_ctl, ctl_item_c, c_buf)
 !!            use iso_c_binding
 !!            use m_precision
-!!            integer(kind = kint), intent(in) ::    id_ctl
-!!            integer(kind = kint), intent(inout) :: level
-!!            type(c_ptr) :: ctl_item_c
+!!            use t_read_control_elements
+!!            integer(kind = kint), intent(in) ::       id_ctl
+!!            type(buffer_for_control), intent(inout) :: c_buf
+!!            type(c_ptr) ::                             ctl_item_c
 !!          end subroutine write_control_block
 !!        end interface
 !!@endverbatim
@@ -83,9 +84,7 @@
      &                             init_control_block_label,            &
      &                             exit_block_flag)
 !
-      use m_precision
       use skip_comment_f
-      use t_read_control_elements
 !
       integer(kind = kint), intent(in) ::        id_ctl
       character(len=kchara), intent(in) ::       file_name
@@ -142,7 +141,6 @@
       subroutine write_control_file(id_ctl, file_name, ctl_item_c,      &
      &                              write_control_block)
 !
-      use m_precision
       use delete_data_files
 !
       integer(kind = kint), intent(in) ::    id_ctl
@@ -151,25 +149,27 @@
 !
 ! Define the signature of the passed subroutine
       interface
-        subroutine write_control_block(id_ctl, ctl_item_c, level)
+        subroutine write_control_block(id_ctl, ctl_item_c, c_buf)
           use iso_c_binding
           use m_precision
-          integer(kind = kint), intent(in) ::    id_ctl
-          integer(kind = kint), intent(inout) :: level
-          type(c_ptr) ::                         ctl_item_c
+          use t_read_control_elements
+          integer(kind = kint), intent(in) ::       id_ctl
+          type(buffer_for_control), intent(inout) :: c_buf
+          type(c_ptr) ::                             ctl_item_c
         end subroutine write_control_block
       end interface
 !
-      integer(kind = kint) :: level
+      type(buffer_for_control) :: c_buf
+!
 !
       if(check_file_exist(file_name)) then
         write(*,*) 'File ', trim(file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      level = 0
+      c_buf%level = 0
       open(id_ctl, file = file_name)
-      call write_control_block(id_ctl, ctl_item_c, level)
+      call write_control_block(id_ctl, ctl_item_c, c_buf)
       close(id_ctl)
 !
       end subroutine write_control_file

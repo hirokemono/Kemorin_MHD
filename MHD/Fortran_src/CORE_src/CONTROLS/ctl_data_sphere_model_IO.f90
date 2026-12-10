@@ -364,6 +364,22 @@
 !
 !   --------------------------------------------------------------------
 !
+      subroutine write_control_shell_define_c(id_control,               &
+     &                                        c_spctl, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      call write_control_shell_define(id_control, spctl, c_buf%level)
+!
+      end subroutine write_control_shell_define_c
+!
+!  ---------------------------------------------------------------------
+!
       subroutine write_control_shell_define(id_control, spctl, level)
 !
       use m_machine_parameter

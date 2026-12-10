@@ -70,6 +70,7 @@
       use const_sph_radial_grid
       use write_control_elements
       use ctl_data_sphere_model_IO
+      use control_file_IO_wrapper
 !
       implicit none
 !
@@ -101,8 +102,12 @@
 !     &                               read_control_shell_define_c,      &
 !     &                               exit_sphere_data_ctl_flag_c)
 !
-      call write_control_file_grid_test(id_ctl, new_file,               &
-     &                                  spctl1, c_buf1)
+      call write_control_file(id_ctl, new_file, c_loc(spctl1),          &
+     &                        write_control_shell_define_c)
+
+!
+!      call write_control_file_grid_test(id_ctl, new_file,              &
+!     &                                  spctl1, c_buf1)
 !
 !
       call set_ctl_radius_4_shell                                       &
