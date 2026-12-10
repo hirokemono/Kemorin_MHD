@@ -104,12 +104,8 @@
 !     &                               init_shell_define_ctl_c,          &
 !     &                               set_sphere_data_ctl_flag_c,       &
 !     &                               exit_sphere_data_ctl_flag_c)
-      call read_control_file(id_ctl, control_file,                      &
-     &                       hd_sph_def, c_loc(spctl1),                 &
-     &                       read_control_shell_items_c,                &
-     &                       init_shell_define_ctl_c,                   &
-     &                       set_sphere_data_ctl_flag_c,                &
-     &                       exit_sphere_data_ctl_flag_c)
+      call read_ctl_file_shell_define(id_ctl, control_file,             &
+     &                                hd_sph_def, spctl1)
 !      call read_control_file_grid_test(id_ctl, control_file,           &
 !     &                                 spctl1, c_buf1)
 !

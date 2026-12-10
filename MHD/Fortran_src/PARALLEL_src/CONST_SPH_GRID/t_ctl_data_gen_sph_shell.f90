@@ -9,12 +9,13 @@
 !!@verbatim
 !!      subroutine init_parallel_shell_ctl_label(hd_block, psph_ctl)
 !!      subroutine read_parallel_shell_ctl                              &
-!!     &         (id_control, hd_block, psph_ctl, c_buf)
+!!     &         (id_control, hd_block, psph_ctl, c_buf, error_file)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len = kchara), intent(inout) :: file_name
 !!        type(parallel_sph_shell_control), intent(inout) :: psph_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
+!!        logical, intent(inout) ::                   error_file
 !!
 !!      subroutine write_parallel_shell_ctl(id_control, hd_block,       &
 !!     &                                    psph_ctl, level)
@@ -76,6 +77,9 @@
         type(FEM_mesh_control) :: Fmesh_ctl
 !>        Structure of spherical shell configuration
         type(sphere_data_control) :: spctl
+!>        control file name for
+        character(len = kchara) :: spctl_file
+!
 !>        Structure of spherical shell domain decomposition
         type(sphere_domain_control) :: sdctl
 !
@@ -103,7 +107,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine read_parallel_shell_ctl                                &
-     &         (id_control, hd_block, psph_ctl, c_buf)
+     &         (id_control, hd_block, psph_ctl, c_buf, error_file)
 !
       use ctl_data_sphere_model_IO
 !
@@ -112,6 +116,7 @@
 !
       type(parallel_sph_shell_control), intent(inout) :: psph_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
+      logical, intent(inout) ::                   error_file
 !
 !
       if(psph_ctl%iflag_sph_shell .gt. 0) return
@@ -124,10 +129,11 @@
         call read_FEM_mesh_control                                      &
      &     (id_control, hd_FEM_mesh, psph_ctl%Fmesh_ctl, c_buf)
 !
-        call read_control_shell_define                                  &
-     &     (id_control, hd_sph_def, psph_ctl%spctl, c_buf)
-        call read_control_shell_define                                  &
-     &     (id_control, hd_shell_def, psph_ctl%spctl, c_buf)
+        call sel_read_ctl_file_shell_define(id_control, hd_sph_def,     &
+     &      psph_ctl%spctl_file, psph_ctl%spctl, c_buf, error_file)
+        call sel_read_ctl_file_shell_define(id_control, hd_shell_def,   &
+     &      psph_ctl%spctl_file, psph_ctl%spctl, c_buf, error_file)
+        if(error_file) return
 !
         call read_control_shell_domain                                  &
      &     (id_control, hd_domains_sph, psph_ctl%sdctl, c_buf)
