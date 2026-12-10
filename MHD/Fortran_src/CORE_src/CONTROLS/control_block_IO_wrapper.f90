@@ -1,5 +1,5 @@
-!>@file  control_block_IO.f90
-!!       module control_block_IO
+!>@file  control_block_IO_wrapper.f90
+!!       module control_block_IO_wrapper
 !!
 !!@author H. Matsui
 !!@date   Programmed in Dec. 2026
@@ -11,7 +11,6 @@
 !!      subroutine read_control_block_loop(id_ctl, hd_block,            &
 !!     &                                   ctl_item_c, c_buf,           &
 !!     &                                   read_control_block_items,    &
-!!     &                                   init_control_block_label,    &
 !!     &                                   set_exit_block_flag,         &
 !!     &                                   exit_block_flag)
 !!        integer(kind = kint), intent(in) ::         id_ctl
@@ -28,12 +27,6 @@
 !!            type(buffer_for_control), intent(inout)  :: c_buf
 !!            type(c_ptr) ::                              ctl_item_c
 !!          end subroutine read_control_block_items
-!!          subroutine init_control_block_label(hd_block, ctl_item_c)
-!!            use iso_c_binding
-!!            use m_precision
-!!            character(len=kchara), intent(in) :: hd_block
-!!            type(c_ptr) ::                       ctl_item_c
-!!          end subroutine init_control_block_label
 !!          subroutine set_exit_block_flag(flag, ctl_item_c)
 !!            use iso_c_binding
 !!            logical, intent(in) :: flag
@@ -74,7 +67,7 @@
 !!          end subroutine write_control_block
 !!        end interface
 !!@endverbatim
-      module control_block_IO
+      module control_block_IO_wrapper
 !
       use iso_c_binding
       use m_precision
@@ -91,7 +84,6 @@
       subroutine read_control_block_loop(id_ctl, hd_block,              &
      &                                   ctl_item_c, c_buf,             &
      &                                   read_control_block_items,      &
-     &                                   init_control_block_label,      &
      &                                   set_exit_block_flag,           &
      &                                   exit_block_flag)
 !
@@ -115,13 +107,6 @@
           type(c_ptr) ::                              ctl_item_c
         end subroutine read_control_block_items
 !
-        subroutine init_control_block_label(hd_block, ctl_item_c)
-          use iso_c_binding
-          use m_precision
-          character(len=kchara), intent(in) :: hd_block
-          type(c_ptr) ::                       ctl_item_c
-        end subroutine init_control_block_label
-!
         subroutine set_exit_block_flag(flag, ctl_item_c)
           use iso_c_binding
           logical, intent(in) :: flag
@@ -138,7 +123,6 @@
       write(*,*) 'read_control_block_loop: ', trim(hd_block)
 !
       if(exit_block_flag(ctl_item_c)) return
-      call init_control_block_label(hd_block, ctl_item_c)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_ctl, hd_block, c_buf)
@@ -211,4 +195,4 @@
 !
 !   --------------------------------------------------------------------
 !
-      end module control_block_IO
+      end module control_block_IO_wrapper

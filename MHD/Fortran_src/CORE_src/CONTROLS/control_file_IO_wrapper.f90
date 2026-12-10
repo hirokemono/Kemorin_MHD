@@ -1,5 +1,5 @@
-!>@file  control_block_file_IO.f90
-!!       module control_block_file_IO
+!>@file  control_file_IO_wrapper.f90
+!!       module control_file_IO_wrapper
 !!
 !!@author H. Matsui
 !!@date   Programmed in Dec. 2026
@@ -13,10 +13,11 @@
 !!     &                                     c_buf, error_file,         &
 !!     &                                     read_ext_control_file,     &
 !!     &                                     read_current_control)
-!!      subroutine read_external_control_file(id_ctl, file_name,        &
-!!     &                                    hd_block, ctl_item_c, c_buf,&
-!!     &                                    read_current_control,       &
-!!     &                                    exit_block_flag)
+!!      subroutine read_control_file(id_ctl, file_name,                 &
+!!     &                             hd_block, ctl_item_c,              &
+!!     &                             read_current_control,              &
+!!     &                             init_control_block_label,          &
+!!     &                             exit_block_flag)
 !!        integer(kind = kint), intent(in) ::        id_ctl
 !!        character(len=kchara), intent(in) ::       file_name
 !!        character(len=kchara), intent(in) ::       hd_block
@@ -26,14 +27,13 @@
 !!        type(c_ptr) ::                             ctl_item_c
 !!        interface
 !!          subroutine read_ext_control_file(id_new, file_name,         &
-!!       &                                   hd_block, ctl_item_c, c_buf)
+!!       &                                   hd_block, ctl_item_c)
 !!            use iso_c_binding
 !!            use m_precision
 !!            use t_read_control_elements
 !!            integer(kind = kint), intent(in) ::         id_new
 !!            character(len = kchara), intent(in) ::      file_name
 !!            character(len = kchara), intent(in) ::      hd_block
-!!            type(buffer_for_control), intent(inout)  :: c_buf
 !!            type(c_ptr) ::                              ctl_item_c
 !!          end subroutine read_ext_control_file
 !!          subroutine read_current_control(id_ctl, hd_block,           &
@@ -46,15 +46,20 @@
 !!            type(buffer_for_control), intent(inout)  :: c_buf
 !!            type(c_ptr) ::                              ctl_item_c
 !!          end subroutine read_current_control
+!!          subroutine init_control_block_label(hd_block, ctl_item_c)
+!!            use iso_c_binding
+!!            use m_precision
+!!            character(len=kchara), intent(in) :: hd_block
+!!            type(c_ptr) ::                       ctl_item_c
+!!          end subroutine init_control_block_label
 !!          logical function exit_block_flag(ctl_item_c)
 !!            use iso_c_binding
 !!            type(c_ptr) :: ctl_item_c
 !!          end function exit_block_flag
 !!        end interface
 !!
-!!      subroutine write_external_control_file(id_ctl, hd_block,        &
-!!     &                                       file_name, ctl_item_c,   &
-!!     &                                       write_control_block)
+!!      subroutine writel_control_file(id_ctl, hd_block, file_name,     &
+!!     &                               ctl_item_c, write_control_block)
 !!        integer(kind = kint), intent(in) ::    id_ctl
 !!        character(len=kchara), intent(in) ::   hd_block
 !!        character(len = kchara), intent(in) :: file_name
@@ -78,7 +83,7 @@
 !     &          file_name, c_loc(kernel_ctl), c_buf, error_file,
 !     &          read_LIC_kernel_control_file, read_current_control)
 !
-      module control_block_file_IO
+      module control_file_IO_wrapper
 !
       use iso_c_binding
       use m_precision
@@ -113,14 +118,12 @@
 ! Define the signature of the passed subroutine
       interface
         subroutine read_ext_control_file(id_new, file_name,             &
-     &                                   hd_block, ctl_item_c, c_buf)
+     &                                   hd_block, ctl_item_c)
           use iso_c_binding
           use m_precision
-          use t_read_control_elements
           integer(kind = kint), intent(in) ::         id_new
           character(len = kchara), intent(in) ::      file_name
           character(len = kchara), intent(in) ::      hd_block
-          type(buffer_for_control), intent(inout)  :: c_buf
           type(c_ptr) ::                              ctl_item_c
         end subroutine read_ext_control_file
 !
@@ -157,10 +160,11 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_external_control_file(id_ctl, file_name,          &
-     &                                    hd_block, ctl_item_c, c_buf,  &
-     &                                    read_current_control,         &
-     &                                    exit_block_flag)
+      subroutine read_control_file(id_ctl, file_name,                   &
+     &                             hd_block, ctl_item_c,                &
+     &                             read_current_control,                &
+     &                             init_control_block_label,            &
+     &                             exit_block_flag)
 !
       use m_precision
       use skip_comment_f
@@ -169,7 +173,6 @@
       integer(kind = kint), intent(in) ::        id_ctl
       character(len=kchara), intent(in) ::       file_name
       character(len=kchara), intent(in) ::       hd_block
-      type(buffer_for_control), intent(inout) :: c_buf
       type(c_ptr) ::                             ctl_item_c
 !
 ! Define the signature of the passed subroutine
@@ -185,14 +188,25 @@
           type(c_ptr) ::                              ctl_item_c
         end subroutine read_current_control
 !
+        subroutine init_control_block_label(hd_block, ctl_item_c)
+          use iso_c_binding
+          use m_precision
+          character(len=kchara), intent(in) :: hd_block
+          type(c_ptr) ::                       ctl_item_c
+        end subroutine init_control_block_label
+!
         logical function exit_block_flag(ctl_item_c)
           use iso_c_binding
           type(c_ptr) :: ctl_item_c
         end function exit_block_flag
       end interface
 !
+      type(buffer_for_control) :: c_buf
 !
-      c_buf%level = c_buf%level + 1
+!
+      c_buf%level = 1
+      call init_control_block_label(hd_block, ctl_item_c)
+!
       open(id_ctl, file=file_name, status='old')
       do
         call load_one_line_from_control(id_ctl, hd_block, c_buf)
@@ -203,16 +217,13 @@
       end do
       close(id_ctl)
 !
-      c_buf%level = c_buf%level - 1
-!
-      end subroutine read_external_control_file
+      end subroutine read_control_file
 !
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine write_external_control_file(id_ctl, hd_block,          &
-     &                                       file_name, ctl_item_c,     &
-     &                                       write_control_block)
+      subroutine writel_control_file(id_ctl, hd_block, file_name,       &
+     &                               ctl_item_c, write_control_block)
 !
       use m_precision
       use delete_data_files
@@ -247,8 +258,8 @@
       call write_control_block(id_ctl, hd_block, ctl_item_c, level)
       close(id_ctl)
 !
-      end subroutine write_external_control_file
+      end subroutine writel_control_file
 !
 ! -----------------------------------------------------------------------
 !
-      end module control_block_file_IO
+      end module control_file_IO_wrapper

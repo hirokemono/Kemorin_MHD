@@ -58,6 +58,8 @@
 !!@endverbatim
       program sph_radial_grid
 !
+      use iso_c_binding
+!
       use m_precision
       use t_spheric_parameter
       use t_const_spherical_grid
@@ -67,6 +69,8 @@
       use set_ctl_4_shell_grids
       use const_sph_radial_grid
       use write_control_elements
+      use control_file_IO_wrapper
+      use ctl_data_sphere_model_IO
 !
       implicit none
 !
@@ -78,7 +82,7 @@
 !
       type(sph_grids) :: sph1
       type(construct_spherical_grid) :: gen_sph1
-      type(sphere_data_control) :: spctl1
+      type(sphere_data_control), target :: spctl1
 !
       integer(kind = kint) :: ierr = 0
       logical :: error_file = .FALSE.
@@ -92,6 +96,10 @@
       if(error_file) stop "Missing control file"
       call read_control_file_grid_test(id_ctl, control_file,            &
      &                                 spctl1, c_buf1)
+!      call read_external_control_file(id_ctl, control_file,            &
+!     &                               hd_sph_def, c_loc(spctl1), c_buf1,&
+!     &                               read_control_shell_define_c,      &
+!     &                               exit_sphere_data_ctl_flag_c)
 !
       call set_ctl_radius_4_shell                                       &
      &   (spctl1, sph1%sph_params, sph1%sph_rtp, sph1%sph_rj,           &
@@ -110,24 +118,31 @@
      &                                       spctl, c_buf)
 !
       use ctl_data_sphere_model_IO
+      use control_block_IO_wrapper
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: file_name
 !
-      type(sphere_data_control), intent(inout) :: spctl
+      type(sphere_data_control), target :: spctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       open(id_control, file = file_name, status='old')
 !
       do
+        write(*,*) 'Old old old!!'
         call load_one_line_from_control                                 &
      &     (id_control, hd_sph_def, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_control_shell_define                                  &
-     &     (id_control, hd_sph_def, spctl, c_buf)
-        if(spctl%i_shell_def .gt. 0) exit
+        call read_control_block_loop(id_control, hd_sph_def,            &
+     &                               c_loc(spctl), c_buf,               &
+     &                               read_control_shell_items_c,        &
+     &                               init_shell_define_ctl_c,           &
+     &                               set_sphere_data_ctl_flag_c,        &
+     &                               exit_sphere_data_ctl_flag_c)
+!
+        if(spctl%flag_shell_def) exit
       end do
       close(id_control)
       c_buf%level = c_buf%level - 1
