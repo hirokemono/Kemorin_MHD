@@ -16,10 +16,11 @@
 !!        type(parallel_sph_shell_control), intent(inout) :: psph_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
-!!      subroutine write_parallel_shell_ctl(id_control, psph_ctl, level)
+!!      subroutine write_parallel_shell_ctl(id_control, hd_block,       &
+!!     &                                    psph_ctl, level)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len = kchara), intent(in) :: file_name
-!!        type(parallel_sph_shell_control), intent(inout) :: psph_ctl
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(parallel_sph_shell_control), intent(in) :: psph_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!
 !!      subroutine dealloc_parallel_shell_ctl(psph_ctl)
@@ -136,12 +137,14 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_parallel_shell_ctl(id_control, psph_ctl, level)
+      subroutine write_parallel_shell_ctl(id_control, hd_block,         &
+     &                                    psph_ctl, level)
 !
       use ctl_data_sphere_model_IO
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
       type(parallel_sph_shell_control), intent(in) :: psph_ctl
 !
       integer(kind = kint), intent(inout) :: level
@@ -149,16 +152,14 @@
 !
       if(psph_ctl%iflag_sph_shell .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 psph_ctl%block_name)
+      level = write_begin_flag_for_ctl(id_control, level, hd_block)
       call write_FEM_mesh_control                                       &
      &   (id_control, psph_ctl%Fmesh_ctl, level)
       call write_control_shell_domain                                   &
      &   (id_control, psph_ctl%sdctl, level)
       call write_control_shell_define                                   &
      &   (id_control, psph_ctl%spctl, level)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                psph_ctl%block_name)
+      level =  write_end_flag_for_ctl(id_control, level, hd_block)
 !
       end subroutine write_parallel_shell_ctl
 !
