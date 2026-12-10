@@ -9,14 +9,13 @@
 !!@verbatim
 !!      subroutine init_lighting_ctl_label(hd_block, light)
 !!      subroutine read_lighting_ctl(id_control, hd_block, light, c_buf)
+!!      subroutine read_lighting_ctl_items(id_control, light, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_light_ctl), intent(inout) :: light
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_lighting_ctl                                   &
-!!     &         (id_control, hd_block, light, level)
+!!      subroutine write_lighting_ctl(id_control, light, level)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_light_ctl), intent(in) :: light
 !!        integer(kind = kint), intent(inout) :: level
 !!      logical function cmp_pvr_light_ctl(light1, light2)
@@ -87,7 +86,7 @@
 !!@n      light_sph_posi_ctl%vec3:  phi-component of light position
         type(ctl_array_r3) :: light_sph_posi_ctl
 !
-        integer (kind=kint) :: i_pvr_lighting = 0
+        logical :: flag_pvr_lighting = .FALSE.
       end type pvr_light_ctl
 !
 !
@@ -118,37 +117,49 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(light%i_pvr_lighting .gt. 0) return
+      if(light%flag_pvr_lighting) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_r3(id_control,                          &
-     &      hd_light_xyz, light%light_position_ctl, c_buf)
-        call read_control_array_r3(id_control,                          &
-     &      hd_light_sph, light%light_sph_posi_ctl, c_buf)
-!
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_ambient, light%ambient_coef_ctl )
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_diffuse, light%diffuse_coef_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_specular, light%specular_coef_ctl)
+        call read_lighting_ctl_items(id_control, light, c_buf)
       end do
-      light%i_pvr_lighting = 1
+      light%flag_pvr_lighting = .TRUE.
 !
       end subroutine read_lighting_ctl
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_lighting_ctl                                     &
-     &         (id_control, hd_block, light, level)
+      subroutine read_lighting_ctl_items(id_control, light, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(pvr_light_ctl), intent(inout) :: light
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_array_r3(id_control, hd_light_xyz,            &
+     &                           light%light_position_ctl, c_buf)
+      call read_control_array_r3(id_control, hd_light_sph,            &
+     &                           light%light_sph_posi_ctl, c_buf)
+!
+      call read_real_ctl_type(c_buf, hd_ambient,                      &
+     &                        light%ambient_coef_ctl)
+      call read_real_ctl_type(c_buf, hd_diffuse,                      &
+     &                        light%diffuse_coef_ctl)
+      call read_real_ctl_type(c_buf, hd_specular,                     &
+     &                        light%specular_coef_ctl)
+!
+      end subroutine read_lighting_ctl_items
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine write_lighting_ctl(id_control, light, level)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(pvr_light_ctl), intent(in) :: light
 !
       integer(kind = kint), intent(inout) :: level
@@ -156,25 +167,27 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(light%i_pvr_lighting .le. 0) return
+      if(light%flag_pvr_lighting .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_ambient)
       maxlen = max(maxlen, len_trim(hd_diffuse))
       maxlen = max(maxlen, len_trim(hd_specular))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      level = write_begin_flag_for_ctl(id_control, level,               &
+     &                                 light%block_name)
       call write_control_array_r3(id_control, level,                    &
-     &    light%light_position_ctl)
+     &                            light%light_position_ctl)
       call write_control_array_r3(id_control, level,                    &
-     &    light%light_sph_posi_ctl)
+     &                            light%light_sph_posi_ctl)
 !
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    light%ambient_coef_ctl )
+     &                         light%ambient_coef_ctl )
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    light%diffuse_coef_ctl)
+     &                         light%diffuse_coef_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    light%specular_coef_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &                         light%specular_coef_ctl)
+      level =  write_end_flag_for_ctl(id_control, level,                &
+     &                                light%block_name)
 !
       end subroutine write_lighting_ctl
 !
@@ -187,17 +200,17 @@
 !
 !
       light%block_name = hd_block
-        call init_r3_ctl_array_label                                    &
-     &     (hd_light_xyz, light%light_position_ctl)
-        call init_r3_ctl_array_label                                    &
-     &     (hd_light_sph, light%light_sph_posi_ctl)
+      call init_r3_ctl_array_label(hd_light_xyz,                        &
+     &                             light%light_position_ctl)
+      call init_r3_ctl_array_label(hd_light_sph,                        &
+     &                             light%light_sph_posi_ctl)
 !
-        call init_real_ctl_item_label                                   &
-     &     (hd_ambient, light%ambient_coef_ctl)
-        call init_real_ctl_item_label                                   &
-     &     (hd_diffuse, light%diffuse_coef_ctl)
-        call init_real_ctl_item_label                                   &
-     &     (hd_specular, light%specular_coef_ctl)
+      call init_real_ctl_item_label(hd_ambient,                         &
+     &                              light%ambient_coef_ctl)
+      call init_real_ctl_item_label(hd_diffuse,                         &
+     &                              light%diffuse_coef_ctl)
+      call init_real_ctl_item_label(hd_specular,                        &
+     &                              light%specular_coef_ctl)
 !
       end subroutine init_lighting_ctl_label
 !
@@ -208,7 +221,8 @@
       type(pvr_light_ctl), intent(in) :: light1, light2
 !
       cmp_pvr_light_ctl = .FALSE.
-      if(light1%i_pvr_lighting .ne. light2%i_pvr_lighting) return
+      if(light1%flag_pvr_lighting                                       &
+     &    .neqv. light2%flag_pvr_lighting) return
       if(cmp_no_case(trim(light1%block_name),                           &
      &               trim(light2%block_name)) .eqv. .FALSE.) return
 !
@@ -243,7 +257,7 @@
       light%ambient_coef_ctl%iflag =  0
       light%diffuse_coef_ctl%iflag =  0
       light%specular_coef_ctl%iflag = 0
-      light%i_pvr_lighting = 0
+      light%flag_pvr_lighting =      .FALSE.
 !
       end subroutine reset_pvr_light_flags
 !
@@ -271,8 +285,8 @@
       type(pvr_light_ctl), intent(inout) :: new_light
 !
 !
-      new_light%block_name =     org_light%block_name
-      new_light%i_pvr_lighting = org_light%i_pvr_lighting
+      new_light%block_name =        org_light%block_name
+      new_light%flag_pvr_lighting = org_light%flag_pvr_lighting
 !
       call dup_control_array_r3(org_light%light_position_ctl,           &
      &                          new_light%light_position_ctl)

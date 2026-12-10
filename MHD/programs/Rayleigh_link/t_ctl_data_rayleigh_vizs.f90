@@ -164,7 +164,7 @@
      &                         :: rayleigh_vizs_ctl
       type(vis4_controls), intent(in) :: viz4_ctls
 !
-      integer(kind = kint) :: level1
+      type(buffer_for_control) :: c_buf1
 !
       if(check_file_exist(file_name)) then
         write(*,*) 'File ', trim(file_name), ' exist. Continue?'
@@ -172,9 +172,9 @@
       end if
 !
       open (viz_ctl_file_code, file=file_name, status='old')
-      level1 = 0
+      c_buf1%level = 0
       call write_rayleigh_vizs_ctl_data(viz_ctl_file_code,              &
-     &    hd_rayleigh_viz, rayleigh_vizs_ctl, viz4_ctls, level1)
+     &    hd_rayleigh_viz, rayleigh_vizs_ctl, viz4_ctls, c_buf1)
       close(viz_ctl_file_code)
 !
       end subroutine write_ctl_file_rayleigh_viz
@@ -238,7 +238,8 @@
 !   --------------------------------------------------------------------
 !
       subroutine write_rayleigh_vizs_ctl_data(id_control, hd_block,     &
-     &          rayleigh_vizs_ctl, viz4_ctls, level)
+     &                                        rayleigh_vizs_ctl,        &
+     &                                        viz4_ctls, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
@@ -251,25 +252,28 @@
       type(control_data_rayleigh_vizs), intent(in) :: rayleigh_vizs_ctl
       type(vis4_controls), intent(in) :: viz4_ctls
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       if(rayleigh_vizs_ctl%i_viz_only_file .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_platforms                                      &
-     &   (id_control, hd_platform, rayleigh_vizs_ctl%viz_plt, level)
-      call write_control_time_step_data(id_control,                     &
-     &    rayleigh_vizs_ctl%t_viz_ctl, level)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       hd_block)
 !
-      call write_phys_data_control(id_control,                          &
-     &    rayleigh_vizs_ctl%fld_ctl, level)
+      call write_control_platforms(id_control, hd_platform,             &
+     &    rayleigh_vizs_ctl%viz_plt, c_buf%level)
+      call write_control_time_step_data                                 &
+     &   (id_control, rayleigh_vizs_ctl%t_viz_ctl, c_buf%level)
+!
+      call write_phys_data_control                                      &
+     &   (id_control, rayleigh_vizs_ctl%fld_ctl, c_buf%level)
 !
       call write_control_shell_domain                                   &
-     &   (id_control, rayleigh_vizs_ctl%sdctl, level)
+     &   (id_control, rayleigh_vizs_ctl%sdctl, c_buf%level)
 !
-      call write_viz4_controls(id_control, viz4_ctls, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_viz4_controls(id_control, viz4_ctls, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      hd_block)
 !
       end subroutine write_rayleigh_vizs_ctl_data
 !

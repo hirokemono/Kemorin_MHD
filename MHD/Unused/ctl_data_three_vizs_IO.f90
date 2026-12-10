@@ -15,12 +15,12 @@
 !!        type(vis3_controls), intent(inout) :: viz3_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine write_viz3_controls                                  &
-!!     &         (id_control, hd_block, viz3_ctls, level)
+!!      subroutine write_viz3_controls(id_control, hd_block,            &
+!!     &                               viz3_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(vis3_controls), intent(in) :: viz3_ctls
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!  begin visual_control
 !!    array  cross_section_ctl
@@ -191,8 +191,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_viz3_controls                                    &
-     &         (id_control, hd_block, viz3_ctls, level)
+      subroutine write_viz3_controls(id_control, hd_block,              &
+     &                               viz3_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_file_sections_IO
@@ -206,7 +206,7 @@
       character(len=kchara), intent(in) :: hd_block
       type(vis3_controls), intent(in) :: viz3_ctls
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -224,41 +224,44 @@
       maxlen = max(maxlen, len_trim(hd_delta_t_ucd))
       maxlen = max(maxlen, len_trim(hd_i_step_ucd))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    viz3_ctls%delta_t_psf_v_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    viz3_ctls%i_step_psf_v_ctl)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       hd_block)
+!
+      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+     &                         viz3_ctls%delta_t_psf_v_ctl)
+      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+     &                            viz3_ctls%i_step_psf_v_ctl)
       call write_files_4_psf_ctl(id_control, hd_section_ctl,            &
-     &                             viz3_ctls%psf_ctls, level)
+     &                           viz3_ctls%psf_ctls, c_buf%level)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    viz3_ctls%delta_t_iso_v_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    viz3_ctls%i_step_iso_v_ctl)
+      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+     &                         viz3_ctls%delta_t_iso_v_ctl)
+      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+     &                            viz3_ctls%i_step_iso_v_ctl)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    viz3_ctls%delta_t_map_v_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    viz3_ctls%i_step_map_v_ctl)
+      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+     &                         viz3_ctls%delta_t_map_v_ctl)
+      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+     &                            viz3_ctls%i_step_map_v_ctl)
       call write_files_4_map_ctl(id_control, hd_map_rendering,          &
-     &                           viz3_ctls%map_ctls, level)
+     &                           viz3_ctls%map_ctls, c_buf%level)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    viz3_ctls%delta_t_pvr_v_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    viz3_ctls%i_step_pvr_v_ctl)
+      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+     &                         viz3_ctls%delta_t_pvr_v_ctl)
+      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+     &                            viz3_ctls%i_step_pvr_v_ctl)
       call write_files_4_pvr_ctl(id_control, hd_pvr_ctl,                &
-     &                           viz3_ctls%pvr_ctls, level)
+     &                           viz3_ctls%pvr_ctls, c_buf)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    viz3_ctls%delta_t_ucd_v_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    viz3_ctls%i_step_ucd_v_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    viz3_ctls%output_field_file_fmt_ctl)
+      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+     &                         viz3_ctls%delta_t_ucd_v_ctl)
+      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+     &                            viz3_ctls%i_step_ucd_v_ctl)
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          viz3_ctls%output_field_file_fmt_ctl)
 !
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      hd_block)
 !
       end subroutine write_viz3_controls
 !

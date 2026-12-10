@@ -20,12 +20,12 @@
 !!        type(volume_rendering_controls), intent(inout) :: pvr_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine write_files_4_pvr_ctl                                &
-!!     &         (id_control, hd_pvr_ctl, pvr_ctls, level)
+!!      subroutine write_files_4_pvr_ctl(id_control, hd_pvr_ctl,        &
+!!     &                                 pvr_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_pvr_ctl
 !!        type(volume_rendering_controls), intent(in) :: pvr_ctls
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !!      subroutine add_fields_4_pvrs_to_fld_ctl(pvr_ctl, field_ctl)
 !!        type(volume_rendering_controls), intent(in) :: pvr_ctls
@@ -159,8 +159,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_files_4_pvr_ctl                                  &
-     &         (id_control, hd_pvr_ctl, pvr_ctls, level)
+      subroutine write_files_4_pvr_ctl(id_control, hd_pvr_ctl,          &
+     &                                 pvr_ctls, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
@@ -171,21 +171,22 @@
       character(len = kchara), intent(in) :: hd_pvr_ctl
 !
       type(volume_rendering_controls), intent(in) :: pvr_ctls
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout) :: c_buf
 !
       integer(kind = kint) :: i
 !
       if(pvr_ctls%num_pvr_ctl .le. 0) return
 !
-      level = write_array_flag_for_ctl(id_control, level, hd_pvr_ctl)
+      c_buf%level = write_array_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       hd_pvr_ctl)
       do i = 1, pvr_ctls%num_pvr_ctl
         write(*,'(3a,i4,a)', ADVANCE='NO') '!  ', trim(hd_pvr_ctl),     &
      &                                     ' No. ', i
         call sel_write_control_pvr(id_control, hd_pvr_ctl,              &
-     &      pvr_ctls%fname_pvr_ctl(i), pvr_ctls%pvr_ctl_type(i), level)
+     &      pvr_ctls%fname_pvr_ctl(i), pvr_ctls%pvr_ctl_type(i), c_buf)
       end do
-      level = write_end_array_flag_for_ctl(id_control, level,           &
-     &                                     hd_pvr_ctl)
+      c_buf%level = write_end_array_flag_for_ctl(id_control,            &
+     &                                         c_buf%level, hd_pvr_ctl)
 !
       end subroutine write_files_4_pvr_ctl
 !

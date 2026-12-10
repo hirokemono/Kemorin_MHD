@@ -72,7 +72,7 @@
 !
       use t_ctl_data_pvr_light
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -81,7 +81,7 @@
 !
       call calypso_mpi_bcast_character(light%block_name,                &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(light%i_pvr_lighting, 0)
+      call calypso_mpi_bcast_one_logical(light%flag_pvr_lighting, 0)
 !
       call bcast_ctl_array_r3(light%light_position_ctl)
       call bcast_ctl_array_r3(light%light_sph_posi_ctl)

@@ -137,7 +137,8 @@
 !
       character(len = kchara), intent(in) :: file_name
       type(control_data_four_vizs), intent(inout) :: viz4_c
-      integer(kind = kint) :: level1
+!
+      type(buffer_for_control) :: c_buf1
 !
 !
       if(check_file_exist(file_name)) then
@@ -146,9 +147,9 @@
       end if
 !
       open (viz_ctl_file_code, file=file_name)
-      level1 = 0
+      c_buf1%level = 0
       call write_four_vizs_control_data                                 &
-     &   (viz_ctl_file_code, hd_viz_only_file, viz4_c, level1)
+     &   (viz_ctl_file_code, hd_viz_only_file, viz4_c, c_buf1)
       close(viz_ctl_file_code)
 !
       end subroutine write_control_file_four_vizs
@@ -196,8 +197,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_four_vizs_control_data                           &
-     &         (id_control, hd_block, viz4_c, level)
+      subroutine write_four_vizs_control_data(id_control, hd_block,     &
+     &                                        viz4_c, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
@@ -209,19 +210,22 @@
       character(len=kchara), intent(in) :: hd_block
       type(control_data_four_vizs), intent(in) :: viz4_c
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       if(viz4_c%i_viz_only_file .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_platforms                                      &
-     &   (id_control, hd_platform, viz4_c%viz_plt, level)
-      call write_control_time_step_data                                 &
-     &   (id_control, viz4_c%t_viz_ctl, level)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       hd_block)
 !
-      call write_viz4_controls(id_control, viz4_c%viz4_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_control_platforms                                      &
+     &   (id_control, hd_platform, viz4_c%viz_plt, c_buf%level)
+      call write_control_time_step_data                                 &
+     &   (id_control, viz4_c%t_viz_ctl, c_buf%level)
+!
+      call write_viz4_controls(id_control, viz4_c%viz4_ctl, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      hd_block)
 !
       end subroutine write_four_vizs_control_data
 !

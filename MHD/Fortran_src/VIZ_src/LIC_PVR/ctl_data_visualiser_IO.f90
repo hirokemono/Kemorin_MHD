@@ -335,7 +335,7 @@
       call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &                            viz_ctls%i_step_pvr_v_ctl)
       call write_files_4_pvr_ctl(id_control, hd_pvr_ctl,                &
-     &                           viz_ctls%pvr_ctls, c_buf%level)
+     &                           viz_ctls%pvr_ctls, c_buf)
 !
       call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &                         viz_ctls%delta_t_lic_v_ctl)

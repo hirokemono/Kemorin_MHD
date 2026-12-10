@@ -27,7 +27,7 @@
 !!      subroutine dealloc_lic_count_data(pvr, lic_ctl)
 !!        type(pvr_parameter_ctl), intent(inout) :: pvr
 !!        type(lic_parameter_ctl), intent(inout) :: lic_ctl
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!     example of control for Kemo's volume rendering
 !!
 !!begin volume_rendering   (BMP or PNG)
@@ -162,7 +162,7 @@
       use ctl_file_pvr_modelview_IO
       use ctl_data_pvr_colorbar_IO
       use ctl_data_pvr_colormap_IO
-      use ctl_file_pvr_light_IO
+      use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_movie_IO
       use ctl_data_view_transfer_IO
 !
@@ -204,9 +204,8 @@
      &      pvr%cmap_cbar_c, c_buf, error_file)
         if(error_file) return
 !
-        call sel_read_ctl_pvr_light_file                                &
-     &     (id_control, hd_pvr_lighting, pvr%fname_pvr_light_c,         &
-     &      pvr%light, c_buf, error_file)
+        call sel_read_ctl_file_pvr_light(id_control, hd_pvr_lighting,   &
+     &      pvr%fname_pvr_light_c, pvr%light, c_buf, error_file)
         if(error_file) return
 !
         if(pvr%cmap_cbar_c%i_cmap_cbar .eq. 0) then
@@ -282,7 +281,7 @@
       use ctl_file_pvr_modelview_IO
       use ctl_data_pvr_colorbar_IO
       use ctl_data_pvr_colormap_IO
-      use ctl_file_pvr_light_IO
+      use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_movie_IO
       use write_control_elements
 !
@@ -345,9 +344,9 @@
      &                           pvr%cmap_cbar_c%cbar_ctl, c_buf%level)
       end if
 !
-      call sel_write_ctl_pvr_light_file(id_control, hd_pvr_lighting,    &
+      call sel_write_ctl_file_pvr_light(id_control, hd_pvr_lighting,    &
      &                                  pvr%fname_pvr_light_c,          &
-     &                                  pvr%light, c_buf%level)
+     &                                  pvr%light, c_buf)
 !
       call write_pvr_sections_ctl(id_control, hd_pvr_sections,          &
      &                            pvr%pvr_scts_c, c_buf%level)
@@ -377,7 +376,6 @@
       use ctl_file_pvr_modelview_IO
       use ctl_data_pvr_colorbar_IO
       use ctl_data_pvr_colormap_IO
-      use ctl_file_pvr_light_IO
       use ctl_data_pvr_movie_IO
       use ctl_data_view_transfer_IO
 !
