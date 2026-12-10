@@ -123,6 +123,7 @@
 !
         call read_FEM_mesh_control                                      &
      &     (id_control, hd_FEM_mesh, psph_ctl%Fmesh_ctl, c_buf)
+!
         call read_control_shell_define                                  &
      &     (id_control, hd_sph_def, psph_ctl%spctl, c_buf)
         call read_control_shell_define                                  &

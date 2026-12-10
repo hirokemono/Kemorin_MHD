@@ -33,7 +33,7 @@ static void set_PSFcolor_GTK(struct kemoviewer_gl_type *kemo_gl,
                              GtkColorChooser *colordialog)
 {
 	GdkRGBA gcolor;
-	gdouble fcolor[4];
+	float fcolor[4];
 	
 	gtk_color_chooser_get_rgba(colordialog, &gcolor);
 	gtk_widget_destroy(window_csel);

@@ -38,9 +38,6 @@
 !>      Structure of communication buffer for 8-byte real
       type(send_recv_real_buffer) :: SR_r1
 !
-      real(kind = kreal) :: RTIME, STARTTIME, ENDTIME
-      private :: RTIME, STARTTIME, ENDTIME
-!
       logical :: flag_TEST_CRS_time = .FALSE.
       integer(kind = kint) :: ist_elapsed_TEST_CRS = 0
       integer(kind = kint) :: ied_elapsed_TEST_CRS = 0
@@ -92,6 +89,7 @@
       use crs_matrix_io
       use solve_by_crs_solver
 !
+      real(kind = kreal) :: RTIME, STARTTIME, ENDTIME
       real(kind = kreal) :: PRECtime, COMPtime, COMMtime
 !C
 !C-- ICCG computation

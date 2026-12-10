@@ -85,7 +85,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(sphere_data_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_sphere_data_ctl_iflag = C_loc(f_ctl%i_shell_def)
+      c_sphere_data_ctl_iflag = C_loc(f_ctl%flag_shell_def)
       end function c_sphere_data_ctl_iflag
 !
 !  ---------------------------------------------------------------------
