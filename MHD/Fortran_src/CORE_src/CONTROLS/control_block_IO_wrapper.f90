@@ -91,8 +91,6 @@
       end interface
 !
 !
-      write(*,*) 'read_control_block_loop: ', trim(hd_block)
-!
       if(exit_block_flag(ctl_item_c)) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
@@ -100,7 +98,6 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        write(*,*) 'read_control_block_items'
         call read_control_block_items(id_ctl, ctl_item_c, c_buf)
       end do
       call set_exit_block_flag(.TRUE., ctl_item_c)

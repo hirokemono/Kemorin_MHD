@@ -95,12 +95,15 @@
       call write_one_ctl_file_message(hd_sph_def, c_buf1%level,         &
      &                                control_file, error_file)
       if(error_file) stop "Missing control file"
-      call read_control_file_grid_test(id_ctl, control_file,            &
-     &                                 spctl1, c_buf1)
-!      call read_external_control_file(id_ctl, control_file,            &
-!     &                               hd_sph_def, c_loc(spctl1), c_buf1,&
-!     &                               read_control_shell_define_c,      &
-!     &                               exit_sphere_data_ctl_flag_c)
+!      call read_control_file_grid_test(id_ctl, control_file,           &
+!     &                                 spctl1, c_buf1)
+!
+      call read_control_file(id_ctl, control_file,                      &
+     &                       hd_sph_def, c_loc(spctl1),                 &
+     &                       read_control_shell_items_c,                &
+     &                       init_shell_define_ctl_c,                   &
+     &                       set_sphere_data_ctl_flag_c,                &
+     &                       exit_sphere_data_ctl_flag_c)
 !
       call write_control_file(id_ctl, new_file, c_loc(spctl1),          &
      &                        write_control_shell_define_c)

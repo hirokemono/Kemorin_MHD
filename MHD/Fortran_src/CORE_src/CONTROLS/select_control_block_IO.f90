@@ -74,13 +74,15 @@
       subroutine select_read_control_block(id_ctl, hd_block,            &
      &                                     file_name, ctl_item_c,       &
      &                                     c_buf, error_file,           &
-     &                                     read_current_control,        &
+     &                                     read_control_block_items,    &
      &                                     init_control_block_label,    &
+     &                                     set_exit_block_flag,         &
      &                                     exit_block_flag)
 !
       use m_precision
       use write_control_elements
       use skip_comment_f
+      use control_block_IO_wrapper
       use control_file_IO_wrapper
 !
       integer(kind = kint), intent(in) ::         id_ctl
@@ -93,16 +95,15 @@
 !
 ! Define the signature of the passed subroutine
       interface
-        subroutine read_current_control(id_ctl, hd_block,               &
-     &                                  ctl_item_c, c_buf)
+        subroutine read_control_block_items(id_ctl,                     &
+     &                                      ctl_item_c, c_buf)
           use iso_c_binding
           use m_precision
           use t_read_control_elements
           integer(kind = kint), intent(in) ::         id_ctl
-          character(len = kchara), intent(in) ::      hd_block
           type(buffer_for_control), intent(inout)  :: c_buf
           type(c_ptr) ::                              ctl_item_c
-        end subroutine read_current_control
+        end subroutine read_control_block_items
 !
         subroutine init_control_block_label(hd_block, ctl_item_c)
           use iso_c_binding
@@ -110,6 +111,12 @@
           character(len=kchara), intent(in) :: hd_block
           type(c_ptr) ::                       ctl_item_c
         end subroutine init_control_block_label
+!
+        subroutine set_exit_block_flag(flag, ctl_item_c)
+          use iso_c_binding
+          logical, intent(in) :: flag
+          type(c_ptr) ::         ctl_item_c
+        end subroutine set_exit_block_flag
 !
         logical function exit_block_flag(ctl_item_c)
           use iso_c_binding
@@ -128,15 +135,19 @@
         if(error_file) return
         id_new = id_ctl + 2
         call read_control_file(id_new, file_name, hd_block, ctl_item_c, &
-     &                         read_current_control,                    &
+     &                         read_control_block_items,                &
      &                         init_control_block_label,                &
+     &                         set_exit_block_flag,                     &
      &                         exit_block_flag)
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'
 !
         call write_included_message(hd_block, c_buf%level)
-        call read_current_control(id_ctl, hd_block,                     &
-     &                            ctl_item_c, c_buf)
+        call read_control_block_loop(id_ctl, hd_block,                  &
+     &                               ctl_item_c, c_buf,                 &
+     &                               read_control_block_items,          &
+     &                               set_exit_block_flag,               &
+     &                               exit_block_flag)
       end if
 !
       end subroutine select_read_control_block
