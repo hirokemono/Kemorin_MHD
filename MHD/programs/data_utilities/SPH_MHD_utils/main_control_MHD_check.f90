@@ -55,7 +55,7 @@
       write(id_monitor,'(a)') '!  Checked control data'
       write(id_monitor,'(a)') '!  '
       call write_sph_mhd_control_data(id_monitor, MHD_ctl3, sgs_ctl3,   &
-     &    tracer_ctls3, viz_ctls3,  zm_ctls3, c_buf1%level)
+     &    tracer_ctls3, viz_ctls3,  zm_ctls3, c_buf1)
 !
       stop '***** program finished *****'
 !

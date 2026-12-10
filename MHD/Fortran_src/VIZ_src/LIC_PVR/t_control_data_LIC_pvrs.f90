@@ -18,11 +18,11 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!      subroutine write_files_4_lic_ctl(id_control, hd_lic_ctl,        &
-!!     &          lic_ctls, level)
+!!     &                                 lic_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_lic_ctl
 !!        type(lic_rendering_controls), intent(in) :: lic_ctls
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine add_fields_4_lics_to_fld_ctl(lic_ctls, field_ctl)
 !!        type(lic_rendering_controls), intent(in) :: lic_ctls
@@ -165,7 +165,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine write_files_4_lic_ctl(id_control, hd_lic_ctl,          &
-     &          lic_ctls, level)
+     &                                 lic_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_file_lic_pvr_IO
@@ -176,23 +176,24 @@
       character(len = kchara), intent(in) :: hd_lic_ctl
       type(lic_rendering_controls), intent(in) :: lic_ctls
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: i
 !
 !
       if(lic_ctls%num_lic_ctl .le. 0) return
 !
-      level = write_array_flag_for_ctl(id_control, level, hd_lic_ctl)
+      c_buf%level = write_array_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       hd_lic_ctl)
       do i = 1, lic_ctls%num_lic_ctl
         write(*,'(3a,i4,a)', ADVANCE='NO') '!  ', trim(hd_lic_ctl),     &
      &                                     ' No. ', i
-        call sel_write_control_lic_pvr                                  &
-     &     (id_control, hd_lic_ctl, lic_ctls%fname_lic_ctl(i),          &
-     &      lic_ctls%pvr_ctl_type(i), lic_ctls%lic_ctl_type(i), level)
+        call sel_write_control_lic_pvr(id_control, hd_lic_ctl,          &
+     &      lic_ctls%fname_lic_ctl(i), lic_ctls%pvr_ctl_type(i),        &
+     &      lic_ctls%lic_ctl_type(i), c_buf)
       end do
-      level = write_end_array_flag_for_ctl(id_control, level,           &
-     &                                     hd_lic_ctl)
+      c_buf%level = write_end_array_flag_for_ctl(id_control,            &
+     &                                         c_buf%level, hd_lic_ctl)
 !
       end subroutine write_files_4_lic_ctl
 !

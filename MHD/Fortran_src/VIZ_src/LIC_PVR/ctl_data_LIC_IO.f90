@@ -16,10 +16,10 @@
 !!        type(lic_parameter_ctl), intent(inout) :: lic_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine write_lic_control_data(id_control, lic_ctl, level)
+!!      subroutine write_lic_control_data(id_control, lic_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        type(lic_parameter_ctl), intent(in) :: lic_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      List of flags
 !!
@@ -136,7 +136,7 @@
       subroutine s_read_lic_control_data(id_control, hd_block,          &
      &                                   lic_ctl, c_buf, error_file)
 !
-      use ctl_file_LIC_kernel_IO
+      use ctl_data_LIC_kernel_IO_wrap
       use ctl_file_LIC_noise_IO
       use ctl_file_volume_repart_IO
       use skip_comment_f
@@ -191,9 +191,9 @@
      &      lic_ctl%noise_ctl, c_buf, error_file)
         if(error_file) return
 !
-        call sel_read_LIC_kernel_ctl_file                               &
-     &     (id_control, hd_kernel, lic_ctl%fname_LIC_kernel_ctl,        &
-     &      lic_ctl%kernel_ctl, c_buf, error_file)
+        call sel_read_ctl_block_lic_kernel(id_control, hd_kernel,       &
+     &      lic_ctl%fname_LIC_kernel_ctl, lic_ctl%kernel_ctl,           &
+     &      c_buf, error_file)
         if(error_file) return
 
         call read_multi_masking_ctl                                     &
@@ -205,9 +205,9 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_lic_control_data(id_control, lic_ctl, level)
+      subroutine write_lic_control_data(id_control, lic_ctl, c_buf)
 !
-      use ctl_file_LIC_kernel_IO
+      use ctl_data_LIC_kernel_IO_wrap
       use ctl_file_LIC_noise_IO
       use ctl_file_volume_repart_IO
       use write_control_elements
@@ -216,7 +216,7 @@
       integer(kind = kint), intent(in) :: id_control
       type(lic_parameter_ctl), intent(in) :: lic_ctl
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -233,45 +233,44 @@
       maxlen = max(maxlen, len_trim(hd_normalization_type))
       maxlen = max(maxlen, len_trim(hd_normalization_value))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 lic_ctl%block_name)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       lic_ctl%block_name)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    lic_ctl%subdomain_elapsed_dump_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    lic_ctl%LIC_field_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    lic_ctl%color_field_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    lic_ctl%color_component_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    lic_ctl%opacity_field_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    lic_ctl%opacity_component_ctl)
 !
       call sel_write_ctl_file_vol_repart(id_control, hd_lic_partition,  &
-     &   lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, level)
+     &   lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, c_buf%level)
       call write_multi_masking_ctl                                      &
-     &   (id_control, lic_ctl%mul_mask_c, level)
+     &   (id_control, lic_ctl%mul_mask_c, c_buf%level)
       call sel_write_cube_noise_ctl_file(id_control, hd_cube_noise,     &
-     &    lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl, level)
-      call sel_write_LIC_kernel_ctl_file                                &
-     &   (id_control, hd_kernel, lic_ctl%fname_LIC_kernel_ctl,          &
-     &    lic_ctl%kernel_ctl, level)
+     &    lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl, c_buf%level)
+      call sel_write_ctl_block_lic_kernel(id_control, hd_kernel,        &
+     &    lic_ctl%fname_LIC_kernel_ctl, lic_ctl%kernel_ctl, c_buf)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    lic_ctl%vr_sample_mode_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &    lic_ctl%step_size_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    lic_ctl%normalization_type_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &    lic_ctl%normalization_value_ctl)
 !
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                lic_ctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      lic_ctl%block_name)
 !
       end subroutine write_lic_control_data
 !
@@ -279,7 +278,7 @@
 !
       subroutine init_lic_control_label(hd_block, lic_ctl)
 !
-      use ctl_file_LIC_kernel_IO
+      use ctl_data_LIC_kernel_IO_wrap
       use ctl_file_LIC_noise_IO
       use ctl_file_volume_repart_IO
 !

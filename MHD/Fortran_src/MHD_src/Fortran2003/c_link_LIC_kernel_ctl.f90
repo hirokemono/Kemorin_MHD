@@ -79,7 +79,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(lic_kernel_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_LIC_kernel_ctl_iflag = C_loc(f_ctl%i_kernel_control)
+      c_LIC_kernel_ctl_iflag = C_loc(f_ctl%flag_kernel_control)
       end function c_LIC_kernel_ctl_iflag
 !
 !  ---------------------------------------------------------------------

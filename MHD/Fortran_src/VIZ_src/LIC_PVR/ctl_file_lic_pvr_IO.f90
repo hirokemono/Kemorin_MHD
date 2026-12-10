@@ -20,7 +20,7 @@
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !!      subroutine sel_write_control_lic_pvr(id_control, hd_lic_ctl,    &
-!!     &          fname_lic_ctl, pvr_ctl_type, lic_ctl_type, level)
+!!     &          fname_lic_ctl, pvr_ctl_type, lic_ctl_type, c_buf)
 !!      subroutine write_control_lic_pvr_file(id_control, fname_lic_ctl,&
 !!     &          hd_lic_ctl, pvr_ctl_type, lic_ctl_type)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -28,7 +28,7 @@
 !!        character(len = kchara), intent(in) :: fname_lic_ctl
 !!        type(pvr_parameter_ctl), intent(in) :: pvr_ctl_type
 !!        type(lic_parameter_ctl), intent(in) :: lic_ctl_type
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!     example of control for Kemo's volume rendering
@@ -176,7 +176,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine sel_write_control_lic_pvr(id_control, hd_lic_ctl,      &
-     &          fname_lic_ctl, pvr_ctl_type, lic_ctl_type, level)
+     &          fname_lic_ctl, pvr_ctl_type, lic_ctl_type, c_buf)
 !
       use ctl_data_lic_pvr_IO
       use write_control_elements
@@ -188,21 +188,21 @@
       type(pvr_parameter_ctl), intent(in) :: pvr_ctl_type
       type(lic_parameter_ctl), intent(in) :: lic_ctl_type
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(no_file_flag(fname_lic_ctl)) then
         write(*,'(a)') ' is included.'
         call write_lic_pvr_ctl(id_control, hd_lic_ctl,                  &
-     &                         pvr_ctl_type, lic_ctl_type, level)
+     &                         pvr_ctl_type, lic_ctl_type, c_buf)
       else if(id_control .eq. id_monitor) then
         write(*,'(2a)') ' should be written to... ',                    &
      &                  trim(fname_lic_ctl)
         call write_lic_pvr_ctl(id_control, hd_lic_ctl,                  &
-     &                         pvr_ctl_type, lic_ctl_type, level)
+     &                         pvr_ctl_type, lic_ctl_type, c_buf)
       else
         write(*,'(2a)') ' is written to... ', trim(fname_lic_ctl)
-        call write_file_name_for_ctl_line(id_control, level,            &
+        call write_file_name_for_ctl_line(id_control, c_buf%level,      &
      &                                    hd_lic_ctl, fname_lic_ctl)
         call write_control_lic_pvr_file(id_control+2, fname_lic_ctl,    &
      &      hd_lic_ctl, pvr_ctl_type, lic_ctl_type)
@@ -223,12 +223,12 @@
       type(pvr_parameter_ctl), intent(in) :: pvr_ctl_type
       type(lic_parameter_ctl), intent(in) :: lic_ctl_type
 !
-      integer(kind = kint) :: level
+      type(buffer_for_control)  :: c_buf
 !
-      level = 0
+      c_buf%level = 0
       open(id_control, file=fname_lic_ctl, status='old')
       call write_lic_pvr_ctl(id_control, hd_lic_ctl,                    &
-     &                       pvr_ctl_type, lic_ctl_type, level)
+     &                       pvr_ctl_type, lic_ctl_type, c_buf)
       close(id_control)
 !
       end subroutine write_control_lic_pvr_file

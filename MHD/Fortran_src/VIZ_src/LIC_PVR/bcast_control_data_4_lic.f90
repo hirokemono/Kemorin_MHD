@@ -136,13 +136,14 @@
       use t_control_data_LIC_kernel
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(lic_kernel_ctl), intent(inout) :: kernel_ctl
 !
 !
-      call calypso_mpi_bcast_one_int(kernel_ctl%i_kernel_control, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (kernel_ctl%flag_kernel_control, 0)
       call calypso_mpi_bcast_character(kernel_ctl%block_name,           &
      &                                 cast_long(kchara), 0)
 !

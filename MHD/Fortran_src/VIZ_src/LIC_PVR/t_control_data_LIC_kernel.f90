@@ -9,16 +9,15 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_kernel_control_label(hd_block, kernel_ctl)
-!!      subroutine read_kernel_control_data                             &
-!!     &         (id_control, hd_block, kernel_ctl, c_buf)
+!!      subroutine read_kernel_control_items(id_control,                &
+!!     &                                     kernel_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(lic_kernel_ctl), intent(inout) :: kernel_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_kernel_control_data                            &
-!!     &         (id_control, hd_block, kernel_ctl, level)
+!!      subroutine write_kernel_control_data(id_control, kernel_ctl,    &
+!!     &                                     level)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len = kchara), intent(in) :: hd_block
 !!        type(lic_kernel_ctl), intent(in) :: kernel_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!
@@ -82,7 +81,7 @@
         type(read_integer_item) :: max_trace_count_ctl
 !
 !>          loaded flag for kernel_ctl
-        integer (kind=kint) :: i_kernel_control = 0
+        logical :: flag_kernel_control = .FALSE.
       end type lic_kernel_ctl
 !
 !     3rd level for noise control
@@ -108,54 +107,42 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_kernel_control_data                               &
-     &         (id_control, hd_block, kernel_ctl, c_buf)
+      subroutine read_kernel_control_items(id_control,                  &
+     &                                     kernel_ctl, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: hd_block
 !
       type(lic_kernel_ctl), intent(inout) :: kernel_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(kernel_ctl%i_kernel_control .gt. 0) return
+      call read_chara_ctl_type(c_buf, hd_kernel_type,                   &
+     &                         kernel_ctl%kernel_type_ctl)
+      call read_chara_ctl_type(c_buf, hd_trace_type,                    &
+     &                         kernel_ctl%trace_length_mode_ctl)
 !
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call read_integer_ctl_type(c_buf, hd_kernel_grid_size,            &
+     &                           kernel_ctl%kernel_resolution_ctl)
+      call read_integer_ctl_type(c_buf, hd_trace_count,                 &
+     &                           kernel_ctl%max_trace_count_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_kernel_type, kernel_ctl%kernel_type_ctl)
-        call read_chara_ctl_type(c_buf, hd_trace_type,                  &
-     &      kernel_ctl%trace_length_mode_ctl)
+      call read_real_ctl_type(c_buf, hd_kernel_sigma,                   &
+     &                        kernel_ctl%kernel_sigma_ctl)
+      call read_real_ctl_type(c_buf, hd_kernel_peak,                    &
+     &                        kernel_ctl%kernel_peak_ctl)
+      call read_real_ctl_type(c_buf, hd_half_length,                    &
+     &                        kernel_ctl%half_length_ctl)
 !
-        call read_integer_ctl_type(c_buf, hd_kernel_grid_size,          &
-     &      kernel_ctl%kernel_resolution_ctl)
-        call read_integer_ctl_type(c_buf, hd_trace_count,               &
-     &      kernel_ctl%max_trace_count_ctl)
-!
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_kernel_sigma, kernel_ctl%kernel_sigma_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_kernel_peak, kernel_ctl%kernel_peak_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_half_length, kernel_ctl%half_length_ctl)
-      end do
-      kernel_ctl%i_kernel_control = 1
-!
-      end subroutine read_kernel_control_data
+      end subroutine read_kernel_control_items
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_kernel_control_data                              &
-     &         (id_control, hd_block, kernel_ctl, level)
+      subroutine write_kernel_control_data(id_control, kernel_ctl,      &
+     &                                     level)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: hd_block
       type(lic_kernel_ctl), intent(in) :: kernel_ctl
 !
       integer(kind = kint), intent(inout) :: level
@@ -163,7 +150,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(kernel_ctl%i_kernel_control .le. 0) return
+      if(kernel_ctl%flag_kernel_control .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_kernel_type)
       maxlen = max(maxlen, len_trim(hd_kernel_grid_size))
@@ -173,21 +160,25 @@
       maxlen = max(maxlen, len_trim(hd_half_length))
       maxlen = max(maxlen, len_trim(hd_trace_count))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      level = write_begin_flag_for_ctl(id_control, level,               &
+     &                                 kernel_ctl%block_name)
+!
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    kernel_ctl%kernel_resolution_ctl)
+     &                            kernel_ctl%kernel_resolution_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    kernel_ctl%kernel_peak_ctl)
+     &                         kernel_ctl%kernel_peak_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    kernel_ctl%kernel_sigma_ctl)
+     &                         kernel_ctl%kernel_sigma_ctl)
 !
       call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    kernel_ctl%trace_length_mode_ctl)
+     &                          kernel_ctl%trace_length_mode_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    kernel_ctl%half_length_ctl)
+     &                         kernel_ctl%half_length_ctl)
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    kernel_ctl%max_trace_count_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &                            kernel_ctl%max_trace_count_ctl)
+!
+      level =  write_end_flag_for_ctl(id_control, level,                &
+     &                                kernel_ctl%block_name)
 !
       end subroutine write_kernel_control_data
 !
@@ -236,7 +227,7 @@
       kernel_ctl%trace_length_mode_ctl%iflag = 0
       kernel_ctl%max_trace_count_ctl%iflag =   0
 !
-      kernel_ctl%i_kernel_control = 0
+      kernel_ctl%flag_kernel_control = .FALSE.
 !
       end subroutine reset_kernel_control_data
 !
@@ -249,8 +240,9 @@
       type(lic_kernel_ctl), intent(inout) :: new_kernel_c
 !
 !
-      new_kernel_c%block_name =       org_kernel_c%block_name
-      new_kernel_c%i_kernel_control = org_kernel_c%i_kernel_control
+      new_kernel_c%block_name =          org_kernel_c%block_name
+      new_kernel_c%flag_kernel_control                                  &
+     &                        = org_kernel_c%flag_kernel_control
 !
       call copy_chara_ctl(org_kernel_c%kernel_type_ctl,                 &
      &                    new_kernel_c%kernel_type_ctl)

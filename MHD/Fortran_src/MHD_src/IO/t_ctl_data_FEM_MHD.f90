@@ -166,7 +166,7 @@
       type(SGS_model_control), intent(in) :: sgs_ctl
       type(visualization_controls), intent(in) :: viz_ctls
 !
-      integer(kind = kint) :: level1
+      type(buffer_for_control) :: c_buf1
 !
 !
       if(check_file_exist(file_name)) then
@@ -175,11 +175,11 @@
       end if
 !
       write(*,*) 'Write MHD control file: ', trim(file_name)
-      level1 = 0
+      c_buf1%level = 0
       open(ctl_file_code, file = file_name)
       call write_fem_mhd_control_data                                   &
      &   (ctl_file_code, FEM_MHD_ctl%block_name,                        &
-     &    FEM_MHD_ctl, sgs_ctl, viz_ctls, level1)
+     &    FEM_MHD_ctl, sgs_ctl, viz_ctls, c_buf1)
       close(ctl_file_code)
 !
       end subroutine write_control_4_fem_MHD
@@ -243,7 +243,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine write_fem_mhd_control_data(id_control, hd_block,       &
-     &          FEM_MHD_ctl, sgs_ctl, viz_ctls, level)
+     &          FEM_MHD_ctl, sgs_ctl, viz_ctls, c_buf)
 !
       use t_ctl_data_SGS_model
 !
@@ -258,26 +258,28 @@
       type(fem_mhd_control), intent(in) :: FEM_MHD_ctl
       type(SGS_model_control), intent(in) :: sgs_ctl
       type(visualization_controls), intent(in) :: viz_ctls
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(FEM_MHD_ctl%i_mhd_ctl .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_platforms                                      &
-     &   (id_control, hd_platform, FEM_MHD_ctl%plt, level)
-      call write_control_platforms                                      &
-     &   (id_control, hd_org_data, FEM_MHD_ctl%org_plt, level)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       hd_block)
+      call write_control_platforms(id_control, hd_platform,             &
+     &                             FEM_MHD_ctl%plt, c_buf%level)
+      call write_control_platforms(id_control, hd_org_data,             &
+     &                             FEM_MHD_ctl%org_plt, c_buf%level)
 !
       call write_sph_sgs_mhd_model(id_control, hd_model,                &
-     &    FEM_MHD_ctl%model_ctl, sgs_ctl, level)
-      call write_fem_mhd_control                                        &
-     &   (id_control, hd_control, FEM_MHD_ctl%fmctl_ctl, level)
+     &    FEM_MHD_ctl%model_ctl, sgs_ctl, c_buf%level)
+      call write_fem_mhd_control(id_control, hd_control,                &
+     &                           FEM_MHD_ctl%fmctl_ctl, c_buf%level)
 !
       call write_monitor_data_ctl(id_control,                           &
-     &                            FEM_MHD_ctl%nmtr_ctl, level)
-      call write_viz_controls(id_control, viz_ctls, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &                            FEM_MHD_ctl%nmtr_ctl, c_buf%level)
+      call write_viz_controls(id_control, viz_ctls, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      hd_block)
 !
       end subroutine write_fem_mhd_control_data
 !

@@ -669,12 +669,12 @@
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
 !
-      integer(kind = kint) :: level
+      type(buffer_for_control) :: c_buf1
 !
-      level = 0
+      c_buf1%level = 0
       call write_sph_mhd_control_data(id_monitor, MHD_ctl_C,            &
     &     add_SSMHD_ctl_C%sgs_ctl, add_SSMHD_ctl_C%tracer_ctls,         &
-    &     add_SSMHD_ctl_C%viz_ctls,  add_SSMHD_ctl_C%zm_ctls, level)
+    &     add_SSMHD_ctl_C%viz_ctls,  add_SSMHD_ctl_C%zm_ctls, c_buf1)
 !
       end subroutine c_view_control_sph_SGS_MHD
 !

@@ -200,7 +200,7 @@
       type(visualization_controls), intent(inout) ::  viz_ctls
       type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
 !
-      integer(kind = kint) :: level1
+      type(buffer_for_control) :: c_buf1
 !
 !
       if(check_file_exist(file_name)) then
@@ -209,10 +209,10 @@
       end if
 !
       write(*,*) 'Write MHD control file: ', trim(file_name)
-      level1 = 0
+      c_buf1%level = 0
       open(id_control_file, file = file_name)
       call write_sph_mhd_control_data(id_control_file,                  &
-     &    MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, level1)
+     &    MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf1)
       close(id_control_file)
 !
       end subroutine write_control_file_sph_SGS_MHD

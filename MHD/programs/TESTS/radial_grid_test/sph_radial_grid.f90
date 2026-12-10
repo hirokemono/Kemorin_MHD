@@ -69,9 +69,7 @@
       use set_ctl_4_shell_grids
       use const_sph_radial_grid
       use write_control_elements
-      use ctl_data_sphere_model_IO
-      use control_file_IO_wrapper
-!      use select_control_block_IO
+      use ctl_data_sphere_mdl_IO_wrap
 !
       implicit none
 !
@@ -98,25 +96,9 @@
      &                                control_file, error_file)
       if(error_file) stop "Missing control file"
 !
-!      call select_read_control_block(id_ctl, hd_sph_def, control_file, &
-!     &                               c_loc(spctl1), c_buf1, error_file,&
-!     &                               read_control_shell_items_c,       &
-!     &                               init_shell_define_ctl_c,          &
-!     &                               set_sphere_data_ctl_flag_c,       &
-!     &                               exit_sphere_data_ctl_flag_c)
       call read_ctl_file_shell_define(id_ctl, control_file,             &
      &                                hd_sph_def, spctl1)
-!      call read_control_file_grid_test(id_ctl, control_file,           &
-!     &                                 spctl1, c_buf1)
-!
-!     call select_write_control_block(id_ctl, hd_sph_def, new_file,     &
-!    &                                c_loc(spctl1), c_buf1,            &
-!    &                                write_control_shell_define_c)
-      call write_control_file(id_ctl, new_file, c_loc(spctl1),          &
-     &                        write_control_shell_define_c)
-!      call write_control_file_grid_test(id_ctl, new_file,              &
-!     &                                  spctl1, c_buf1)
-!
+      call write_control_shell_define(id_ctl, new_file, spctl1)
 !
       call set_ctl_radius_4_shell                                       &
      &   (spctl1, sph1%sph_params, sph1%sph_rtp, sph1%sph_rj,           &
@@ -124,70 +106,5 @@
       call output_set_radial_grid                                       &
      &   (sph1%sph_params, sph1%sph_rtp, gen_sph1%s3d_radius)
 !
-!
-! ----------------------------------------------------------------------
-!
-      contains
-!
-! ----------------------------------------------------------------------
-!
-      subroutine read_control_file_grid_test(id_control, file_name,     &
-     &                                       spctl, c_buf)
-!
-      use ctl_data_sphere_model_IO
-      use control_block_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: file_name
-!
-      type(sphere_data_control), intent(inout), target :: spctl
-      type(buffer_for_control), intent(inout) :: c_buf
-!
-!
-      call init_shell_define_ctl_c(hd_sph_def, c_loc(spctl))
-!
-      open(id_control, file = file_name, status='old')
-      do
-        write(*,*) 'Old old old!!'
-        call load_one_line_from_control                                 &
-     &     (id_control, hd_sph_def, c_buf)
-        if(c_buf%iend .gt. 0) exit
-!
-        call read_control_block_loop(id_control, hd_sph_def,            &
-     &                               c_loc(spctl), c_buf,               &
-     &                               read_control_shell_items_c,        &
-     &                               set_sphere_data_ctl_flag_c,        &
-     &                               exit_sphere_data_ctl_flag_c)
-!
-        if(spctl%flag_shell_def) exit
-      end do
-      close(id_control)
-      c_buf%level = c_buf%level - 1
-!
-      end subroutine read_control_file_grid_test
-!
-! ----------------------------------------------------------------------
-!
-      subroutine write_control_file_grid_test(id_control, file_name,    &
-     &                                        spctl, c_buf)
-!
-      use ctl_data_sphere_model_IO
-      use control_block_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: file_name
-!
-      type(sphere_data_control), intent(in), target :: spctl
-      type(buffer_for_control), intent(inout) :: c_buf
-!
-!
-      c_buf%level = 0
-      open(id_control, file = file_name)
-      call write_control_shell_define(id_control, spctl, c_buf%level)
-      close(id_control)
-!
-      end subroutine write_control_file_grid_test
-!
-! ----------------------------------------------------------------------
 !
       end program sph_radial_grid

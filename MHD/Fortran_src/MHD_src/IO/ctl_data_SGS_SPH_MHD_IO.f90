@@ -33,13 +33,14 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!      subroutine write_sph_mhd_control_data(id_control, MHD_ctl,      &
-!!     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, level)
+!!     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        type(mhd_simulation_control), intent(in) ::  MHD_ctl
 !!        type(SGS_model_control), intent(in) ::       sgs_ctl
 !!        type(visualization_controls), intent(in) ::  viz_ctls
 !!        type(tracers_control), intent(in) ::         tracer_ctls
 !!        type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !! ----------------------------------------------------------------------
 !!
 !!  begin MHD_control
@@ -253,7 +254,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine write_sph_mhd_control_data(id_control, MHD_ctl,        &
-     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, level)
+     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !
       use t_ctl_data_SPH_MHD_control
       use ctl_data_SGS_MHD_model_IO
@@ -271,36 +272,38 @@
       type(tracers_control), intent(in) ::         tracer_ctls
       type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(MHD_ctl%i_mhd_ctl .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 MHD_ctl%block_name)
-      call write_control_platforms                                      &
-     &   (id_control, hd_platform, MHD_ctl%plt, level)
-      call write_control_platforms                                      &
-     &   (id_control, hd_org_data, MHD_ctl%org_plt, level)
-      call write_control_platforms                                      &
-     &   (id_control, hd_new_data, MHD_ctl%new_plt, level)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       MHD_ctl%block_name)
+      call write_control_platforms(id_control, hd_platform,             &
+     &                             MHD_ctl%plt, c_buf%level)
+      call write_control_platforms(id_control, hd_org_data,             &
+     &                             MHD_ctl%org_plt, c_buf%level)
+      call write_control_platforms(id_control, hd_new_data,             &
+     &                             MHD_ctl%new_plt, c_buf%level)
 !
       call sel_write_ctl_gen_shell_grids(id_control, hd_sph_shell,      &
-     &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, level)
+     &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf%level)
 !
       call write_sph_sgs_mhd_model(id_control, hd_model,                &
-     &                             MHD_ctl%model_ctl, sgs_ctl, level)
-      call write_sph_mhd_control(id_control, MHD_ctl%smctl_ctl, level)
+     &    MHD_ctl%model_ctl, sgs_ctl, c_buf%level)
+      call write_sph_mhd_control(id_control, MHD_ctl%smctl_ctl,         &
+     &                           c_buf%level)
 !
-      call write_monitor_data_ctl(id_control, MHD_ctl%nmtr_ctl, level)
-      call write_sph_monitoring_ctl                                     &
-     &   (id_control, MHD_ctl%smonitor_ctl, level)
+      call write_monitor_data_ctl(id_control, MHD_ctl%nmtr_ctl,         &
+     &                            c_buf%level)
+      call write_sph_monitoring_ctl(id_control, MHD_ctl%smonitor_ctl,   &
+     &                              c_buf%level)
 !
-      call write_viz_controls(id_control, viz_ctls, level)
-      call write_tracer_controls(id_control, tracer_ctls, level)
-      call write_dynamo_viz_control(id_control, zm_ctls, level)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                MHD_ctl%block_name)
+      call write_viz_controls(id_control, viz_ctls, c_buf)
+      call write_tracer_controls(id_control, tracer_ctls, c_buf%level)
+      call write_dynamo_viz_control(id_control, zm_ctls, c_buf%level)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      MHD_ctl%block_name)
 !
       end subroutine write_sph_mhd_control_data
 !
