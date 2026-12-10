@@ -24,7 +24,6 @@
 !!      subroutine read_control_shell_define                            &
 !!     &         (id_control, hd_block, spctl, c_buf)
 !!      subroutine read_control_shell_items(id_control, spctl, c_buf)
-!!      subroutine read_control_shell_items(id_control, spctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sphere_data_control), intent(inout) :: spctl

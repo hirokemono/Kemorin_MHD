@@ -69,13 +69,13 @@
       use set_ctl_4_shell_grids
       use const_sph_radial_grid
       use write_control_elements
-      use control_file_IO_wrapper
       use ctl_data_sphere_model_IO
 !
       implicit none
 !
       integer(kind = kint), parameter :: id_ctl = 11
       character(len = kchara) :: control_file = 'control_radial_grid'
+      character(len = kchara) :: new_file =     'ctl_out'
 !
       character(len=kchara), parameter                                  &
      &                     :: hd_sph_def = 'shell_define_ctl'
@@ -101,6 +101,10 @@
 !     &                               read_control_shell_define_c,      &
 !     &                               exit_sphere_data_ctl_flag_c)
 !
+      call write_control_file_grid_test(id_ctl, new_file,               &
+     &                                  spctl1, c_buf1)
+!
+!
       call set_ctl_radius_4_shell                                       &
      &   (spctl1, sph1%sph_params, sph1%sph_rtp, sph1%sph_rj,           &
      &    gen_sph1%added_radial_grp, gen_sph1%s3d_radius, ierr)
@@ -123,12 +127,13 @@
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: file_name
 !
-      type(sphere_data_control), target :: spctl
+      type(sphere_data_control), intent(inout), target :: spctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      open(id_control, file = file_name, status='old')
+      call init_shell_define_ctl_c(hd_sph_def, c_loc(spctl))
 !
+      open(id_control, file = file_name, status='old')
       do
         write(*,*) 'Old old old!!'
         call load_one_line_from_control                                 &
@@ -138,7 +143,6 @@
         call read_control_block_loop(id_control, hd_sph_def,            &
      &                               c_loc(spctl), c_buf,               &
      &                               read_control_shell_items_c,        &
-     &                               init_shell_define_ctl_c,           &
      &                               set_sphere_data_ctl_flag_c,        &
      &                               exit_sphere_data_ctl_flag_c)
 !
@@ -148,6 +152,28 @@
       c_buf%level = c_buf%level - 1
 !
       end subroutine read_control_file_grid_test
+!
+! ----------------------------------------------------------------------
+!
+      subroutine write_control_file_grid_test(id_control, file_name,    &
+     &                                        spctl, c_buf)
+!
+      use ctl_data_sphere_model_IO
+      use control_block_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: file_name
+!
+      type(sphere_data_control), intent(in), target :: spctl
+      type(buffer_for_control), intent(inout) :: c_buf
+!
+!
+      c_buf%level = 0
+      open(id_control, file = file_name)
+      call write_control_shell_define(id_control, spctl, c_buf%level)
+      close(id_control)
+!
+      end subroutine write_control_file_grid_test
 !
 ! ----------------------------------------------------------------------
 !
