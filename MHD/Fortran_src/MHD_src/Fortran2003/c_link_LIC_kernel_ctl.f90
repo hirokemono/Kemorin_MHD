@@ -173,7 +173,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(cube_noise_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_LIC_noise_ctl_iflag = C_loc(f_ctl%i_cube_noise_control)
+      c_LIC_noise_ctl_iflag = C_loc(f_ctl%flag_cube_noise_ctl)
       end function c_LIC_noise_ctl_iflag
 !
 !  ---------------------------------------------------------------------

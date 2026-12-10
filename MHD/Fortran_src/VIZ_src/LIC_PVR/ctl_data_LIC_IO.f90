@@ -137,7 +137,7 @@
      &                                   lic_ctl, c_buf, error_file)
 !
       use ctl_data_LIC_kernel_IO_wrap
-      use ctl_file_LIC_noise_IO
+      use ctl_data_LIC_noise_IO_wrap
       use ctl_file_volume_repart_IO
       use skip_comment_f
 !
@@ -186,9 +186,9 @@
      &      lic_ctl%repart_ctl, c_buf, error_file)
         if(error_file) return
 !
-        call sel_read_cube_noise_ctl_file                               &
-     &     (id_control, hd_cube_noise, lic_ctl%fname_LIC_noise_ctl,     &
-     &      lic_ctl%noise_ctl, c_buf, error_file)
+        call sel_read_ctl_block_lic_noise(id_control, hd_cube_noise,    &
+     &      lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl,             &
+     &      c_buf, error_file)
         if(error_file) return
 !
         call sel_read_ctl_block_lic_kernel(id_control, hd_kernel,       &
@@ -208,7 +208,7 @@
       subroutine write_lic_control_data(id_control, lic_ctl, c_buf)
 !
       use ctl_data_LIC_kernel_IO_wrap
-      use ctl_file_LIC_noise_IO
+      use ctl_data_LIC_noise_IO_wrap
       use ctl_file_volume_repart_IO
       use write_control_elements
       use skip_comment_f
@@ -254,8 +254,8 @@
      &   lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, c_buf%level)
       call write_multi_masking_ctl                                      &
      &   (id_control, lic_ctl%mul_mask_c, c_buf%level)
-      call sel_write_cube_noise_ctl_file(id_control, hd_cube_noise,     &
-     &    lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl, c_buf%level)
+      call sel_write_ctl_block_lic_noise(id_control, hd_cube_noise,     &
+     &    lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl, c_buf)
       call sel_write_ctl_block_lic_kernel(id_control, hd_kernel,        &
      &    lic_ctl%fname_LIC_kernel_ctl, lic_ctl%kernel_ctl, c_buf)
 !
@@ -278,8 +278,6 @@
 !
       subroutine init_lic_control_label(hd_block, lic_ctl)
 !
-      use ctl_data_LIC_kernel_IO_wrap
-      use ctl_file_LIC_noise_IO
       use ctl_file_volume_repart_IO
 !
       character(len = kchara), intent(in) :: hd_block

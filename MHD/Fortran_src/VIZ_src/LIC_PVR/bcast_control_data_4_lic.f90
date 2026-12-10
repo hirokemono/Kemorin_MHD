@@ -166,13 +166,14 @@
       use t_control_data_LIC_noise
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(cube_noise_ctl), intent(inout) :: noise_ctl
 !
 !
-      call calypso_mpi_bcast_one_int(noise_ctl%i_cube_noise_control, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (noise_ctl%flag_cube_noise_ctl, 0)
       call calypso_mpi_bcast_character(noise_ctl%block_name,            &
      &                                 cast_long(kchara), 0)
 !

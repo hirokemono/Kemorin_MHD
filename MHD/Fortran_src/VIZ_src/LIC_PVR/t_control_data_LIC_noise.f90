@@ -9,8 +9,8 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_cube_noise_ctl_label(hd_block, noise_ctl)
-!!      subroutine read_cube_noise_control_data                         &
-!!     &         (id_control, hd_block, noise_ctl, c_buf)
+!!      subroutine read_cube_noise_control_items(id_control,            &
+!!     &                                         noise_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(cube_noise_ctl), intent(inout) :: noise_ctl
@@ -21,8 +21,6 @@
 !!        type(cube_noise_ctl), intent(in) :: noise_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!
-!!      subroutine read_cube_noise_control_data                         &
-!!     &         (id_control, hd_lic_ctl, noise_ctl, c_buf)
 !!      subroutine reset_cube_noise_control_data(noise_ctl)
 !!        type(cube_noise_ctl), intent(inout) :: noise_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -84,7 +82,7 @@
         type(read_real_item) :: noise_deltax_ctl
 !
 !          loaded flag for cube_noise_ctl
-        integer (kind=kint) :: i_cube_noise_control = 0
+        logical :: flag_cube_noise_ctl = .FALSE.
       end type cube_noise_ctl
 !
 !
@@ -121,7 +119,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(noise_ctl%i_cube_noise_control .gt. 0) return
+      if(noise_ctl%flag_cube_noise_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
 !
       do
@@ -129,26 +127,42 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_noise_type, noise_ctl%noise_type_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_noise_file_head, noise_ctl%noise_file_name_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_noise_file_fmt, noise_ctl%noise_file_format_ctl)
-!
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_noise_grid_size, noise_ctl%noise_resolution_ctl)
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_noise_stepping, noise_ctl%noise_stepping_ctl)
-!
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_noise_cube_size, noise_ctl%noise_cube_size_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_noise_delta_x, noise_ctl%noise_deltax_ctl)
+        call read_cube_noise_control_items(id_control,                  &
+     &                                     noise_ctl, c_buf)
       end do
-      noise_ctl%i_cube_noise_control = 1
+      noise_ctl%flag_cube_noise_ctl = .TRUE.
 !
       end subroutine read_cube_noise_control_data
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_cube_noise_control_items(id_control,              &
+     &                                         noise_ctl, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(cube_noise_ctl), intent(inout) :: noise_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_chara_ctl_type(c_buf, hd_noise_type,                    &
+     &                         noise_ctl%noise_type_ctl)
+      call read_chara_ctl_type(c_buf, hd_noise_file_head,               &
+     &                         noise_ctl%noise_file_name_ctl)
+      call read_chara_ctl_type(c_buf, hd_noise_file_fmt,                &
+     &                         noise_ctl%noise_file_format_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_noise_grid_size,             &
+     &                           noise_ctl%noise_resolution_ctl)
+      call read_integer_ctl_type(c_buf, hd_noise_stepping,              &
+     &                           noise_ctl%noise_stepping_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_noise_cube_size,                &
+     &                        noise_ctl%noise_cube_size_ctl)
+      call read_real_ctl_type(c_buf, hd_noise_delta_x,                  &
+     &                        noise_ctl%noise_deltax_ctl)
+!
+      end subroutine read_cube_noise_control_items
 !
 !  ---------------------------------------------------------------------
 !
@@ -165,7 +179,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(noise_ctl%i_cube_noise_control .le. 0) return
+      if(noise_ctl%flag_cube_noise_ctl .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_noise_type)
       maxlen = max(maxlen, len_trim(hd_noise_file_head))
@@ -244,7 +258,7 @@
       noise_ctl%noise_cube_size_ctl%iflag =   0
       noise_ctl%noise_deltax_ctl%iflag =      0
 !
-      noise_ctl%i_cube_noise_control = 0
+      noise_ctl%flag_cube_noise_ctl = .FALSE.
 !
       end subroutine reset_cube_noise_control_data
 !
@@ -257,8 +271,8 @@
 !
 !
       new_noise_c%block_name = org_noise_c%block_name
-      new_noise_c%i_cube_noise_control                                  &
-     &     = org_noise_c%i_cube_noise_control
+      new_noise_c%flag_cube_noise_ctl                                   &
+     &     = org_noise_c%flag_cube_noise_ctl
 !
       call copy_chara_ctl(org_noise_c%noise_type_ctl,                   &
      &                    new_noise_c%noise_type_ctl)
