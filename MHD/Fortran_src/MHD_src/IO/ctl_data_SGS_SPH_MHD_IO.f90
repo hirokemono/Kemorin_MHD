@@ -301,7 +301,7 @@
 !
       call write_viz_controls(id_control, viz_ctls, c_buf)
       call write_tracer_controls(id_control, tracer_ctls, c_buf%level)
-      call write_dynamo_viz_control(id_control, zm_ctls, c_buf%level)
+      call write_dynamo_viz_control(id_control, zm_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      MHD_ctl%block_name)
 !

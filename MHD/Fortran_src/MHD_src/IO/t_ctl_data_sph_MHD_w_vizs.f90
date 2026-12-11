@@ -279,8 +279,8 @@
       call write_viz4_controls(id_control,                              &
      &                         add_VMHD_ctl%viz4_ctls, c_buf)
 !
-      call write_dynamo_viz_control(id_control, add_VMHD_ctl%zm_ctls,   &
-     &                              c_buf%level)
+      call write_dynamo_viz_control(id_control,                         &
+     &                              add_VMHD_ctl%zm_ctls, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      MHD_ctl%block_name)
