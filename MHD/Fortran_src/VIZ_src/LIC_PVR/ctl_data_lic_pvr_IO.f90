@@ -239,7 +239,7 @@
         if(c_buf%error_file) return
 !
         call s_read_lic_control_data(id_control, hd_lic_control,        &
-     &                               lic_ctl, c_buf, c_buf%error_file)
+     &                               lic_ctl, c_buf)
         if(c_buf%error_file) return
 !
 !

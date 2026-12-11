@@ -7,14 +7,13 @@
 !>@brief  Make grouping with respect to volume
 !!
 !!@verbatim
-!!      subroutine read_ctl_file_new_partition(file_name, part_tctl,    &
-!!     &                                       c_buf, error_file)
+!!      subroutine read_ctl_file_new_partition(file_name,                 &
+!!     &                                       part_tctl, c_buf)
 !!      subroutine write_ctl_file_new_partition(file_name, part_tctl)
 !!      subroutine dealloc_control_new_partition(part_tctl)
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(new_patition_test_control), intent(inout) :: part_tctl
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!        logical, intent(inout) :: error_file
 !!
 !!   --------------------------------------------------------------------
 !!    Example of control block
@@ -89,8 +88,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_file_new_partition(file_name, part_tctl,      &
-     &                                       c_buf, error_file)
+      subroutine read_ctl_file_new_partition(file_name,                 &
+     &                                       part_tctl, c_buf)
 !
       use skip_comment_f
       use bcast_4_platform_ctl
@@ -100,7 +99,6 @@
 !
       type(new_patition_test_control), intent(inout) :: part_tctl
       type(buffer_for_control), intent(inout) :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       c_buf%level = c_buf%level + 1
@@ -113,8 +111,8 @@
 !
         call read_control_new_partition                                 &
      &     (part_ctl_file_code, hd_repartition_test_ctl,                &
-     &      part_tctl, c_buf, error_file)
-        if(error_file) return
+     &      part_tctl, c_buf)
+        if(c_buf%error_file) return
         if(part_tctl%i_mesh_test_ctl .gt. 0) exit
       end do
       close(part_ctl_file_code)
@@ -154,7 +152,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine read_control_new_partition(id_control, hd_block,       &
-     &          part_tctl, c_buf, error_file)
+     &                                      part_tctl, c_buf)
 !
       use t_read_control_elements
       use ctl_data_platforms_IO
@@ -167,7 +165,6 @@
 !
       type(new_patition_test_control), intent(inout) :: part_tctl
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(part_tctl%i_mesh_test_ctl .gt. 0) return
@@ -188,8 +185,8 @@
 !
         call sel_read_ctl_file_vol_repart(id_control, hd_viz_partition, &
      &      part_tctl%fname_vol_repart_ctl, part_tctl%viz_repart_c,     &
-     &      c_buf, error_file)
-        if(error_file) return
+     &      c_buf)
+        if(c_buf%error_file) return
       end do
       part_tctl%i_mesh_test_ctl = 1
 !

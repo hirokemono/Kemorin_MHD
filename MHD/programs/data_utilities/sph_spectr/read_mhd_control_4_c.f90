@@ -703,11 +703,12 @@
 !
       character(len=kchara), parameter :: MHD_ctl_name = 'control_MHD'
       type(buffer_for_control) :: c_buf1
-      logical :: error_file = .FALSE.
 !
+      c_buf1%level = 0
+      c_buf1%error_file = .FALSE.
       call read_control_4_sph_MHD_w_psf(MHD_ctl_name, MHD_ctl_C,        &
-     &    add_SMHD_ctl_C, c_buf1, error_file)
-      if(error_file) stop 'Missing control file'
+     &    add_SMHD_ctl_C, c_buf1)
+      if(c_buf1%error_file) stop 'Missing control file'
 !
       end subroutine c_read_control_sph_MHD
 !

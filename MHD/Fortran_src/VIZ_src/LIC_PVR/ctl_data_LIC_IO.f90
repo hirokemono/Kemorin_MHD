@@ -10,12 +10,11 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_lic_control_label(hd_block, lic_ctl)
 !!      subroutine s_read_lic_control_data(id_control, hd_block,        &
-!!     &                                   lic_ctl, c_buf, error_file)
+!!     &                                   lic_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(lic_parameter_ctl), intent(inout) :: lic_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine write_lic_control_data(id_control, lic_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        type(lic_parameter_ctl), intent(in) :: lic_ctl
@@ -134,7 +133,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine s_read_lic_control_data(id_control, hd_block,          &
-     &                                   lic_ctl, c_buf, error_file)
+     &                                   lic_ctl, c_buf)
 !
       use ctl_data_LIC_kernel_IO_wrap
       use ctl_data_LIC_noise_IO_wrap
@@ -146,7 +145,6 @@
 !
       type(lic_parameter_ctl), intent(inout) :: lic_ctl
       type(buffer_for_control), intent(inout) :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(lic_ctl%i_lic_control .gt. 0) return
@@ -183,18 +181,18 @@
 !
         call sel_read_ctl_file_vol_repart                               &
      &     (id_control, hd_lic_partition, lic_ctl%fname_vol_repart_ctl, &
-     &      lic_ctl%repart_ctl, c_buf, error_file)
-        if(error_file) return
+     &      lic_ctl%repart_ctl, c_buf)
+        if(c_buf%error_file) return
 !
         call sel_read_ctl_block_lic_noise(id_control, hd_cube_noise,    &
      &      lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl,             &
-     &      c_buf, error_file)
-        if(error_file) return
+     &      c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
 !
         call sel_read_ctl_block_lic_kernel(id_control, hd_kernel,       &
      &      lic_ctl%fname_LIC_kernel_ctl, lic_ctl%kernel_ctl,           &
-     &      c_buf, error_file)
-        if(error_file) return
+     &      c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
 
         call read_multi_masking_ctl                                     &
      &     (id_control, hd_masking_ctl, lic_ctl%mul_mask_c, c_buf)

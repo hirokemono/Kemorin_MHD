@@ -52,15 +52,14 @@
 !
       type(new_patition_test_control) :: part_tctl
       type(buffer_for_control) :: c_buf1
-      logical :: error_file = .FALSE.
 !
 !
       c_buf1%level = 0
-      error_file = .FALSE.
+      c_buf1%error_file = .FALSE.
       if(my_rank .eq. 0) then
-        call read_ctl_file_new_partition(ctl_file_name, part_tctl,      &
-     &                                   c_buf1, error_file)
-        if(error_file) call calypso_mpi_abort(ierr_file,                &
+        call read_ctl_file_new_partition(ctl_file_name,                 &
+     &                                   part_tctl, c_buf1)
+        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
       call bcast_control_new_partition(part_tctl)
@@ -89,16 +88,15 @@
 !
       type(new_patition_test_control) :: part_tctl
       integer(kind = kint) :: ierr
-      logical :: error_file = .FALSE.
       type(buffer_for_control) :: c_buf1
 !
 !
       c_buf1%level = 0
-      error_file = .FALSE.
+      c_buf1%error_file = .FALSE.
       if(my_rank .eq. 0) then
-        call read_ctl_file_new_partition(ctl_file_name, part_tctl,      &
-     &                                   c_buf1, error_file)
-        if(error_file) call calypso_mpi_abort(ierr_file,                &
+        call read_ctl_file_new_partition(ctl_file_name,                 &
+     &                                   part_tctl, c_buf1)
+        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
       call bcast_control_new_partition(part_tctl)

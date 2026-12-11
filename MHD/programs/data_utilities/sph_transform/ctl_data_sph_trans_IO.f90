@@ -175,7 +175,7 @@
      &     (id_control, hd_FEM_mesh, spt_ctl%Fmesh_ctl, c_buf)
 !
         call sel_read_ctl_gen_shell_grids(id_control, hd_sph_shell,     &
-     &      spt_ctl%fname_psph, spt_ctl%psph_ctl, c_buf, c_buf%error_file)
+     &      spt_ctl%fname_psph, spt_ctl%psph_ctl, c_buf)
         if(c_buf%error_file) return
 !
         call read_sph_trans_model_ctl                                   &

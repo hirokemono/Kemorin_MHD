@@ -70,12 +70,7 @@
 !
 !   read control data
 !
-      error_file = .FALSE.
-      if(my_rank .eq. 0) then
-        call read_control_4_merge(ctl_file_name, mgd_ctl_m, error_file)
-        if(error_file) call calypso_mpi_abort(ierr_file,                &
-     &                                        "Missing control file")
-      end if
+      call read_control_4_merge(ctl_file_name, mgd_ctl_m)
       call bcast_merge_control_data(mgd_ctl_m)
 !
       if(mgd_ctl_m%i_assemble .ne. 1) then

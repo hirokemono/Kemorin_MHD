@@ -83,6 +83,7 @@
 !
       type(time_data), save :: fem_time_IO
       type(ucd_data), save :: fem_ucd
+      type(buffer_for_control), save :: c_buf1
 !
       character(len=kchara), parameter                                  &
       &      :: def_magnetic_field_name = 'magnetic_field'
@@ -96,7 +97,6 @@
       integer(kind = kint) :: num_particle
       integer(kind = kint) :: iflag_part_debug, iflag_part_detail
       real(kind = kreal), pointer :: node_volume(:)
-      logical :: error_file = .FALSE.
 !
 !
       call calypso_MPI_init
@@ -135,10 +135,10 @@
      &    org_fem%mesh%ele, org_fem%mesh%surf, org_fem%mesh%edge)
 !
 !  ========= Read global field data for load balance partition =======
-      error_file = .FALSE.
-      call read_control_4_merge(merge_ctl_file_name,                    &
-     &                          mgd_ctl_p, error_file)
-      if(error_file) stop 'Missing control file'
+      c_buf1%error_file = .FALSE.
+      call sgl_read_control_4_merge(merge_ctl_file_name,                &
+     &                              mgd_ctl_p, c_buf1)
+      if(c_buf1%error_file) stop 'Missing control file'
       if(mgd_ctl_p%i_assemble .ne. 1) stop 'Wrong control file reading'
 !
       call set_control_4_merge(mgd_ctl_p, asbl_param_p, num_pe)

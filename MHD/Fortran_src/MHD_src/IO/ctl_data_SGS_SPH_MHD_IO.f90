@@ -215,7 +215,7 @@
      &     (id_control, hd_new_data, MHD_ctl%new_plt, c_buf)
 !
         call sel_read_ctl_gen_shell_grids(id_control, hd_sph_shell,     &
-     &      MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf, c_buf%error_file)
+     &      MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
         if(c_buf%error_file) return
 !
         call read_sph_sgs_mhd_model(id_control, hd_model,               &

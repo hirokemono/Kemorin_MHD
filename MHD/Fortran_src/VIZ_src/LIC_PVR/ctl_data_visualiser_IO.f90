@@ -187,12 +187,10 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call sel_read_ctl_file_vol_repart(id_control, hd_viz_partition, &
-     &      viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf,  &
-     &      c_buf%error_file)
+     &      viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf)
         if(c_buf%error_file) return
         call sel_read_ctl_file_vol_repart(id_control, hd_lic_partition, &
-     &      viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf,  &
-     &      c_buf%error_file)
+     &      viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf)
         if(c_buf%error_file) return
 !
         call read_files_4_psf_ctl(id_control, hd_psf_ctl,               &
