@@ -213,8 +213,7 @@
         if(c_buf%error_file) return
 !
         call sel_read_ctl_file_pvr_light(id_control, hd_pvr_lighting,   &
-     &      pvr_ctl%fname_pvr_light_c, pvr_ctl%light,                   &
-     &      c_buf, c_buf%error_file)
+     &      pvr_ctl%fname_pvr_light_c, pvr_ctl%light, c_buf)
         if(c_buf%error_file) return
 !
         call read_pvr_sections_ctl(id_control, hd_pvr_sections,         &

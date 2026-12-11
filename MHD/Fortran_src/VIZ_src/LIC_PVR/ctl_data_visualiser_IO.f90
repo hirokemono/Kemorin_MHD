@@ -194,17 +194,17 @@
         if(c_buf%error_file) return
 !
         call read_files_4_psf_ctl(id_control, hd_psf_ctl,               &
-     &                            viz_ctls%psf_ctls, c_buf, c_buf%error_file)
+     &                            viz_ctls%psf_ctls, c_buf)
         if(c_buf%error_file) return
         call read_files_4_psf_ctl(id_control, hd_section_ctl,           &
-     &                            viz_ctls%psf_ctls, c_buf, c_buf%error_file)
+     &                            viz_ctls%psf_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_files_4_iso_ctl(id_control, hd_iso_ctl,               &
-     &                            viz_ctls%iso_ctls, c_buf, c_buf%error_file)
+     &                            viz_ctls%iso_ctls, c_buf)
         if(c_buf%error_file) return
         call read_files_4_iso_ctl(id_control, hd_isosurf_ctl,           &
-     &                            viz_ctls%iso_ctls, c_buf, c_buf%error_file)
+     &                            viz_ctls%iso_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_files_4_map_ctl(id_control, hd_map_rendering,         &

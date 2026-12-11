@@ -185,13 +185,11 @@
         if(c_buf%error_file) return
 !
         call sel_read_ctl_block_lic_noise(id_control, hd_cube_noise,    &
-     &      lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl,             &
-     &      c_buf, c_buf%error_file)
+     &      lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl, c_buf)
         if(c_buf%error_file) return
 !
         call sel_read_ctl_block_lic_kernel(id_control, hd_kernel,       &
-     &      lic_ctl%fname_LIC_kernel_ctl, lic_ctl%kernel_ctl,           &
-     &      c_buf, c_buf%error_file)
+     &      lic_ctl%fname_LIC_kernel_ctl, lic_ctl%kernel_ctl, c_buf)
         if(c_buf%error_file) return
 
         call read_multi_masking_ctl                                     &

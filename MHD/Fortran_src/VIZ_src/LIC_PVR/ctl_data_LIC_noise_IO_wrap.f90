@@ -8,14 +8,12 @@
 !!
 !!@verbatim
 !!      subroutine sel_read_ctl_block_lic_noise(id_control, hd_block,   &
-!!     &                                        file_name, noise_ctl,   &
-!!     &                                        c_buf, error_file)
+!!     &                                    file_name, noise_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(cube_noise_ctl), intent(inout), target :: noise_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine read_ctl_file_lic_noise(id_control, file_name,       &
 !!     &                                   hd_block, noise_ctl)
 !!      subroutine read_ctl_block_lic_noise(id_control, hd_block,       &
@@ -80,8 +78,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine sel_read_ctl_block_lic_noise(id_control, hd_block,     &
-     &                                        file_name, noise_ctl,     &
-     &                                        c_buf, error_file)
+     &                                    file_name, noise_ctl, c_buf)
 !
       use select_control_block_IO
 !
@@ -91,15 +88,14 @@
       character(len=kchara), intent(inout) :: file_name
       type(cube_noise_ctl), intent(inout), target :: noise_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       call select_read_control_block(id_control, hd_block, file_name,   &
-     &                            c_loc(noise_ctl), c_buf, error_file,  &
-     &                            read_lic_noise_control_items_c,       &
-     &                            init_lic_noise_control_label_c,       &
-     &                            set_lic_noise_ctl_flag_c,             &
-     &                            exit_lic_noise_ctl_flag_c)
+     &                               c_loc(noise_ctl), c_buf,           &
+     &                               read_lic_noise_control_items_c,    &
+     &                               init_lic_noise_control_label_c,    &
+     &                               set_lic_noise_ctl_flag_c,          &
+     &                               exit_lic_noise_ctl_flag_c)
 !
       end subroutine sel_read_ctl_block_lic_noise
 !

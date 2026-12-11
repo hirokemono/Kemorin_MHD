@@ -77,8 +77,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine sel_read_ctl_file_pvr_light(id_control, hd_block,      &
-     &                                       file_name, light,          &
-     &                                       c_buf, error_file)
+     &                                       file_name, light, c_buf)
 !
       use select_control_block_IO
 !
@@ -88,11 +87,10 @@
       character(len=kchara), intent(inout) :: file_name
       type(pvr_light_ctl), intent(inout), target :: light
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       call select_read_control_block(id_control, hd_block, file_name,   &
-     &                               c_loc(light), c_buf, error_file,   &
+     &                               c_loc(light), c_buf,               &
      &                               read_ctl_pvr_light_items_c,        &
      &                               init_shell_pvr_light_ctl_c,        &
      &                               set_pvr_light_ctl_flag_c,          &

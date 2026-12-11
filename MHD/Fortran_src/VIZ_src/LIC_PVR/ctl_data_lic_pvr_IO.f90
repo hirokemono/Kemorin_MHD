@@ -203,7 +203,7 @@
         if(c_buf%error_file) return
 !
         call sel_read_ctl_file_pvr_light(id_control, hd_pvr_lighting,   &
-     &      pvr%fname_pvr_light_c, pvr%light, c_buf, c_buf%error_file)
+     &      pvr%fname_pvr_light_c, pvr%light, c_buf)
         if(c_buf%error_file) return
 !
         if(pvr%cmap_cbar_c%i_cmap_cbar .eq. 0) then
