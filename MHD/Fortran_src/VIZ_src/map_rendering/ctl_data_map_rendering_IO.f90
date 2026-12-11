@@ -10,12 +10,11 @@
 !!      subroutine init_map_control_label(hd_block, map_c)
 !
 !!      subroutine s_read_map_control_data(id_control, hd_block,        &
-!!     &                                   map_c, c_buf, error_file)
+!!     &                                   map_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(map_ctl), intent(inout) :: map_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine write_map_control_data                               &
 !!     &         (id_control, hd_block, map_c, level)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -199,7 +198,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine s_read_map_control_data(id_control, hd_block,          &
-     &                                   map_c, c_buf, error_file)
+     &                                   map_c, c_buf)
 !
       use t_ctl_data_pvr_colormap_bar
       use ctl_file_pvr_modelview_IO
@@ -211,7 +210,6 @@
 !
       type(map_ctl), intent(inout) :: map_c
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(map_c%i_map_ctl .gt. 0) return
@@ -222,17 +220,17 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call sel_read_ctl_modelview_file(id_control, hd_map_projection, &
-     &      izero, map_c%fname_mat_ctl, map_c%mat, c_buf, error_file)
-        if(error_file) return
+     &      izero, map_c%fname_mat_ctl, map_c%mat, c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
 !
         call sel_read_ctl_pvr_colormap_file                             &
      &     (id_control, hd_map_colormap_file, map_c%fname_cmap_cbar_c,  &
-     &      map_c%cmap_cbar_c, c_buf, error_file)
-        if(error_file) return
+     &      map_c%cmap_cbar_c, c_buf)
+        if(c_buf%error_file) return
 !
         call read_map_section_ctl(id_control, hd_section_ctl,           &
-     &      izero, map_c%map_define_ctl, c_buf, error_file)
-        if(error_file) return
+     &      izero, map_c%map_define_ctl, c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
 !
         call read_chara_ctl_type(c_buf, hd_map_image_prefix,            &
      &      map_c%map_image_prefix_ctl)

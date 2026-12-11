@@ -9,12 +9,11 @@
 !!@verbatim
 !!      subroutine init_viz3_ctl_label(hd_block, viz3_ctls)
 !!      subroutine s_read_viz3_controls(id_control, hd_block,           &
-!!     &                                viz3_ctls, c_buf, error_file)
+!!     &                                viz3_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(vis3_controls), intent(inout) :: viz3_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine write_viz3_controls(id_control, hd_block,            &
 !!     &                               viz3_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -116,7 +115,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine s_read_viz3_controls(id_control, hd_block,             &
-     &                                viz3_ctls, c_buf, error_file)
+     &                                viz3_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_file_sections_IO
@@ -130,7 +129,6 @@
 !
       type(vis3_controls), intent(inout) :: viz3_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(viz3_ctls%i_viz_control .gt. 0) return
@@ -145,20 +143,20 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_files_4_psf_ctl(id_control, hd_section_ctl,           &
-     &      viz3_ctls%psf_ctls, c_buf, error_file)
-        if(error_file) return
+     &      viz3_ctls%psf_ctls, c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
 !
         call read_files_4_iso_ctl(id_control, hd_isosurf_ctl,           &
-     &      viz3_ctls%iso_ctls, c_buf, error_file)
-        if(error_file) return
+     &      viz3_ctls%iso_ctls, c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
 !
         call read_files_4_map_ctl(id_control, hd_map_rendering,         &
-     &      viz3_ctls%map_ctls, c_buf, error_file)
-        if(error_file) return
+     &                            viz3_ctls%map_ctls, c_buf)
+        if(c_buf%error_file) return
 !
         call read_files_4_pvr_ctl(id_control, hd_pvr_ctl,               &
-     &      viz3_ctls%pvr_ctls, c_buf, error_file)
-        if(error_file) return
+     &      viz3_ctls%pvr_ctls, c_buf)
+        if(c_buf%error_file) return
 !
         call read_integer_ctl_type(c_buf, hd_i_step_section,            &
      &                             viz3_ctls%i_step_psf_v_ctl)

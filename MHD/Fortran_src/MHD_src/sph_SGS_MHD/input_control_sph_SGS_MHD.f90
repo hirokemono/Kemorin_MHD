@@ -84,15 +84,14 @@
       type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
 !
       type(buffer_for_control) :: c_buf1
-      logical :: error_file = .FALSE.
 !
 !
-      error_file = .FALSE.
+      c_buf1%error_file = .FALSE.
       c_buf1%level = 0
       if(my_rank .eq. 0) then
         call read_control_4_sph_SGS_MHD(file_name, MHD_ctl, sgs_ctl,    &
-     &      tracer_ctls, viz_ctls, zm_ctls, c_buf1, error_file)
-        if(error_file) call calypso_mpi_abort(ierr_file,                &
+     &      tracer_ctls, viz_ctls, zm_ctls, c_buf1)
+        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
 !

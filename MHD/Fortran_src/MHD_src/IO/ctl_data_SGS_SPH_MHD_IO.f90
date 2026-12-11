@@ -22,7 +22,7 @@
 !!        type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
 !!      subroutine read_sph_mhd_control_data                            &
 !!     &         (id_control, hd_block, MHD_ctl, sgs_ctl,               &
-!!     &          tracer_ctls, viz_ctls, zm_ctls, c_buf, error_file)
+!!     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_simulation_control), intent(inout) ::  MHD_ctl
@@ -31,7 +31,6 @@
 !!        type(visualization_controls), intent(inout) ::  viz_ctls
 !!        type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine write_sph_mhd_control_data(id_control, MHD_ctl,      &
 !!     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -180,7 +179,7 @@
 !
       subroutine read_sph_mhd_control_data                              &
      &         (id_control, hd_block, MHD_ctl, sgs_ctl,                 &
-     &          tracer_ctls, viz_ctls, zm_ctls, c_buf, error_file)
+     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !
       use t_ctl_data_SPH_MHD_control
       use ctl_file_gen_sph_shell_IO
@@ -198,7 +197,6 @@
       type(visualization_controls), intent(inout) ::  viz_ctls
       type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(MHD_ctl%i_mhd_ctl .gt. 0) return
@@ -217,8 +215,8 @@
      &     (id_control, hd_new_data, MHD_ctl%new_plt, c_buf)
 !
         call sel_read_ctl_gen_shell_grids(id_control, hd_sph_shell,     &
-     &      MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf, error_file)
-        if(error_file) return
+     &      MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
 !
         call read_sph_sgs_mhd_model(id_control, hd_model,               &
      &                              MHD_ctl%model_ctl, sgs_ctl, c_buf)
@@ -231,21 +229,21 @@
      &                               MHD_ctl%smonitor_ctl, c_buf)
 !
         call s_read_viz_controls(id_control, hd_viz_ctl,                &
-     &                           viz_ctls, c_buf, error_file)
-        if(error_file) return
+     &                           viz_ctls, c_buf)
+        if(c_buf%error_file) return
 !
         call read_tracer_controls(id_control, hd_tracer_ctl,            &
-     &                           tracer_ctls, c_buf, error_file)
-        if(error_file) return
+     &                           tracer_ctls, c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
 !
         call read_dynamo_viz_control(id_control, hd_dynamo_viz_ctl,     &
-     &                               zm_ctls, c_buf, error_file)
-        if(error_file) return
+     &                               zm_ctls, c_buf)
+        if(c_buf%error_file) return
 !
 ! -----   Deprecated  ---------
         call read_dynamo_viz_control(id_control, hd_zm_viz_ctl,         &
-     &                               zm_ctls, c_buf, error_file)
-        if(error_file) return
+     &                               zm_ctls, c_buf)
+        if(c_buf%error_file) return
       end do
       MHD_ctl%i_mhd_ctl = 1
 !

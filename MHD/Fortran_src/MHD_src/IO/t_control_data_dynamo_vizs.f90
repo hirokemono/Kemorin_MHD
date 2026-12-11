@@ -9,12 +9,11 @@
 !!@verbatim
 !!      subroutine init_dynamo_viz_control(hd_block, zm_ctls)
 !!      subroutine read_dynamo_viz_control(id_control, hd_block,        &
-!!     &                                   zm_ctls, c_buf, error_file)
+!!     &                                   zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine write_dynamo_viz_control(id_control, zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
@@ -111,7 +110,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_dynamo_viz_control(id_control, hd_block,          &
-     &                                   zm_ctls, c_buf, error_file)
+     &                                   zm_ctls, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
@@ -122,7 +121,6 @@
 !
       type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(zm_ctls%i_viz_ctl .gt. 0) return
@@ -137,18 +135,18 @@
      &      zm_ctls%crust_filter_ctl, c_buf)
 !
         call read_single_section_ctl(id_control, hd_zm_section,         &
-     &      zm_ctls%zm_psf_ctls, c_buf, error_file)
-        if(error_file) return
+     &      zm_ctls%zm_psf_ctls, c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
         call read_single_section_ctl(id_control, hd_zRMS_section,       &
-     &      zm_ctls%zRMS_psf_ctls, c_buf, error_file)
-        if(error_file) return
+     &      zm_ctls%zRMS_psf_ctls, c_buf, c_buf%error_file)
+        if(c_buf%error_file) return
 !
         call read_files_4_map_ctl(id_control, hd_zm_rendering,          &
-     &      zm_ctls%zm_map_ctls, c_buf, error_file)
-        if(error_file) return
+     &      zm_ctls%zm_map_ctls, c_buf)
+        if(c_buf%error_file) return
         call read_files_4_map_ctl(id_control, hd_zRMS_rendering,        &
-     &      zm_ctls%zRMS_map_ctls, c_buf, error_file)
-        if(error_file) return
+     &      zm_ctls%zRMS_map_ctls, c_buf)
+        if(c_buf%error_file) return
       end do
       zm_ctls%i_viz_ctl = 1
 !

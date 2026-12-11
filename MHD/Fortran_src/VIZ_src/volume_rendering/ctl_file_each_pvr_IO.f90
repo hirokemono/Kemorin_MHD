@@ -7,7 +7,7 @@
 !!
 !!@verbatim
 !!      subroutine sel_read_control_pvr(id_control, hd_pvr_ctl,         &
-!!     &          fname_pvr_ctl, pvr_ctl_type, c_buf, error_file)
+!!     &          fname_pvr_ctl, pvr_ctl_type, c_buf)
 !!      subroutine read_control_pvr_file(id_control, fname_pvr_ctl,     &
 !!     &          hd_pvr_ctl, pvr_ctl_type, c_buf, error_file)
 !!      subroutine read_control_pvr_update(id_control, fname_pvr_ctl,   &
@@ -17,7 +17,6 @@
 !!        character(len = kchara), intent(inout) :: fname_pvr_ctl
 !!        type(pvr_parameter_ctl), intent(inout) :: pvr_ctl_type
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine sel_write_control_pvr(id_control, hd_pvr_ctl,        &
 !!     &          fname_pvr_ctl, pvr_ctl_type, c_buf)
 !!      subroutine write_control_pvr_file(id_control, fname_pvr_ctl,    &
@@ -44,7 +43,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine sel_read_control_pvr(id_control, hd_pvr_ctl,           &
-     &          fname_pvr_ctl, pvr_ctl_type, c_buf, error_file)
+     &          fname_pvr_ctl, pvr_ctl_type, c_buf)
 !
       use ctl_data_each_pvr_IO
       use write_control_elements
@@ -55,24 +54,22 @@
       character(len = kchara), intent(inout) :: fname_pvr_ctl
       type(pvr_parameter_ctl), intent(inout) :: pvr_ctl_type
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(check_file_flag(c_buf, hd_pvr_ctl)) then
         fname_pvr_ctl = third_word(c_buf)
 !
-        call check_write_ctl_file_message(fname_pvr_ctl, error_file)
-        if(error_file) return
+        call check_write_ctl_file_message(fname_pvr_ctl, c_buf%error_file)
+        if(c_buf%error_file) return
         call read_control_pvr_file(id_control+2, fname_pvr_ctl,         &
-     &      hd_pvr_ctl, pvr_ctl_type, c_buf, error_file)
-        if(error_file) return
+     &      hd_pvr_ctl, pvr_ctl_type, c_buf)
+        if(c_buf%error_file) return
       else if(check_begin_flag(c_buf, hd_pvr_ctl)) then
         fname_pvr_ctl = 'NO_FILE'
 !
         write(*,*) 'is included.'
-        call read_pvr_ctl(id_control, hd_pvr_ctl,                       &
-     &                    pvr_ctl_type, c_buf, error_file)
-        if(error_file) return
+        call read_pvr_ctl(id_control, hd_pvr_ctl, pvr_ctl_type, c_buf)
+        if(c_buf%error_file) return
       end if
 !
       end subroutine sel_read_control_pvr
@@ -80,7 +77,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_control_pvr_file(id_control, fname_pvr_ctl,       &
-     &          hd_pvr_ctl, pvr_ctl_type, c_buf, error_file)
+     &          hd_pvr_ctl, pvr_ctl_type, c_buf)
 !
       use ctl_data_each_pvr_IO
 !
@@ -89,7 +86,6 @@
       character(len = kchara), intent(in) :: hd_pvr_ctl
       type(pvr_parameter_ctl), intent(inout) :: pvr_ctl_type
       type(buffer_for_control), intent(inout) :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       c_buf%level = c_buf%level + 1
@@ -98,9 +94,8 @@
         call load_one_line_from_control(id_control, hd_pvr_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_pvr_ctl(id_control, hd_pvr_ctl,                       &
-     &                    pvr_ctl_type, c_buf, error_file)
-        if(error_file) return
+        call read_pvr_ctl(id_control, hd_pvr_ctl, pvr_ctl_type, c_buf)
+        if(c_buf%error_file) return
         if(pvr_ctl_type%i_pvr_ctl .gt. 0) exit
       end do
       close(id_control)

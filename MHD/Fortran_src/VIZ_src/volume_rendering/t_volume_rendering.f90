@@ -228,12 +228,11 @@
       type(volume_rendering_controls), intent(inout) :: pvr_ctls
       integer(kind = kint), intent(inout) :: iflag_failed
 !
-      logical :: error_file = .FALSE.
       integer(kind = kint) :: i_pvr
       type(buffer_for_control) :: c_buf1
 !
 !
-      error_file = .FALSE.
+      c_buf1%error_file = .FALSE.
       iflag_failed = 0
       if(my_rank .ne. 0) return
 !
@@ -242,13 +241,13 @@
         if(.not. no_file_flag(pvr_ctls%fname_pvr_ctl(i_pvr))) then
           call read_control_pvr_file                                    &
      &     (id_control, pvr_ctls%fname_pvr_ctl(i_pvr), hd_pvr_ctl,      &
-     &      pvr_ctls%pvr_ctl_type(i_pvr), c_buf1, error_file)
-          if(error_file) exit
+     &      pvr_ctls%pvr_ctl_type(i_pvr), c_buf1)
+          if(c_buf1%error_file) exit
           iflag_failed = pvr_ctls%pvr_ctl_type(i_pvr)%i_pvr_ctl
         end if
       end do
 !
-      if(error_file) call calypso_mpi_abort(ierr_file,                  &
+      if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,           &
      &                                      "Missing control file")
 !
       end subroutine read_ctl_pvr_files_4_update
