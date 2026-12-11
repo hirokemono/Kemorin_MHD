@@ -187,26 +187,26 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine set_lic_noise_ctl_flag_c(flag, c_spctl)
+      subroutine set_lic_noise_ctl_flag_c(flag, blk_ptr)
 !
       logical, intent(in) :: flag
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(cube_noise_ctl), pointer :: noise_ctl
 !
-      call c_f_pointer(c_spctl, noise_ctl)
+      call c_f_pointer(blk_ptr, noise_ctl)
       noise_ctl%flag_cube_noise_ctl = flag
 !
       end subroutine set_lic_noise_ctl_flag_c
 !
 !  ---------------------------------------------------------------------
 !
-      logical function exit_lic_noise_ctl_flag_c(c_spctl)
+      logical function exit_lic_noise_ctl_flag_c(blk_ptr)
 !
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
       type(cube_noise_ctl), pointer :: noise_ctl
 !
-      call c_f_pointer(c_spctl, noise_ctl)
+      call c_f_pointer(blk_ptr, noise_ctl)
       exit_lic_noise_ctl_flag_c = noise_ctl%flag_cube_noise_ctl
 !
       end function exit_lic_noise_ctl_flag_c
@@ -214,15 +214,15 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_lic_noise_control_items_c(id_control,             &
-     &                                          c_spctl, c_buf)
+     &                                          blk_ptr, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(cube_noise_ctl), pointer :: noise_ctl
 !
-      call c_f_pointer(c_spctl, noise_ctl)
+      call c_f_pointer(blk_ptr, noise_ctl)
       call read_cube_noise_control_items(id_control, noise_ctl, c_buf)
 !
       end subroutine read_lic_noise_control_items_c
@@ -230,15 +230,15 @@
 !  ---------------------------------------------------------------------
 !
       subroutine write_lic_noise_control_data_c(id_control,             &
-     &                                          c_spctl, c_buf)
+     &                                          blk_ptr, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(cube_noise_ctl), pointer :: noise_ctl
 !
-      call c_f_pointer(c_spctl, noise_ctl)
+      call c_f_pointer(blk_ptr, noise_ctl)
       call write_cube_noise_control_data(id_control, noise_ctl,         &
      &                                   c_buf%level)
 !
@@ -246,14 +246,14 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine init_lic_noise_control_label_c(hd_block, c_spctl)
+      subroutine init_lic_noise_control_label_c(hd_block, blk_ptr)
 !
       character(len=kchara), intent(in) :: hd_block
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(cube_noise_ctl), pointer :: noise_ctl
 !
-      call c_f_pointer(c_spctl, noise_ctl)
+      call c_f_pointer(blk_ptr, noise_ctl)
       call init_cube_noise_ctl_label(hd_block, noise_ctl)
 !
       end subroutine init_lic_noise_control_label_c

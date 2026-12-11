@@ -133,6 +133,7 @@
       do
         call load_one_line_from_control(id_ctl, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
+        if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_control_block_loop(id_ctl, hd_block,                  &
      &                               ctl_item_c, c_buf,                 &

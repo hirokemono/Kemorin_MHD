@@ -145,7 +145,7 @@
 !
       use ctl_data_platforms_IO
       use ctl_data_four_vizs_IO
-      use ctl_file_gen_sph_shell_IO
+      use ctl_data_gen_sph_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -174,7 +174,7 @@
         call read_FEM_mesh_control                                      &
      &     (id_control, hd_FEM_mesh, spt_ctl%Fmesh_ctl, c_buf)
 !
-        call sel_read_ctl_gen_shell_grids(id_control, hd_sph_shell,     &
+        call sel_read_ctl_block_sph_grids(id_control, hd_sph_shell,     &
      &      spt_ctl%fname_psph, spt_ctl%psph_ctl, c_buf)
         if(c_buf%error_file) return
 !
@@ -198,7 +198,7 @@
 !
       use ctl_data_platforms_IO
       use ctl_data_four_vizs_IO
-      use ctl_file_gen_sph_shell_IO
+      use ctl_data_gen_sph_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
@@ -220,8 +220,8 @@
       call write_FEM_mesh_control(id_control, spt_ctl%Fmesh_ctl,        &
      &                            c_buf%level)
 !
-      call sel_write_ctl_gen_shell_grids(id_control, hd_sph_shell,      &
-     &    spt_ctl%fname_psph, spt_ctl%psph_ctl, c_buf%level)
+      call sel_write_ctl_block_sph_grids(id_control, hd_sph_shell,      &
+     &    spt_ctl%fname_psph, spt_ctl%psph_ctl, c_buf)
 !
       call write_sph_trans_model_ctl(id_control, hd_sph_trans_model,    &
      &                               spt_ctl, c_buf%level)

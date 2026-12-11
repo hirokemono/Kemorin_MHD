@@ -233,19 +233,19 @@
         if(c_buf%error_file) return
 !
         call read_chara_ctl_type(c_buf, hd_map_image_prefix,            &
-     &      map_c%map_image_prefix_ctl)
+     &                           map_c%map_image_prefix_ctl)
         call read_chara_ctl_type(c_buf, hd_map_image_format,            &
-     &      map_c%map_image_fmt_ctl)
+     &                           map_c%map_image_fmt_ctl)
 !
         call read_chara_ctl_type(c_buf, hd_map_output_field,            &
-     &      map_c%map_field_ctl)
+     &                           map_c%map_field_ctl)
         call read_chara_ctl_type(c_buf, hd_map_output_comp,             &
-     &      map_c%map_comp_ctl)
+     &                           map_c%map_comp_ctl)
 !
         call read_chara_ctl_type(c_buf, hd_map_isoline_field,           &
-     &      map_c%isoline_field_ctl)
+     &                           map_c%isoline_field_ctl)
         call read_chara_ctl_type(c_buf, hd_map_isoline_comp,            &
-     &      map_c%isoline_comp_ctl)
+     &                           map_c%isoline_comp_ctl)
       end do
       map_c%i_map_ctl = 1
 !

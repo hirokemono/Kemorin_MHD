@@ -188,26 +188,26 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine set_lic_kernel_ctl_flag_c(flag, c_spctl)
+      subroutine set_lic_kernel_ctl_flag_c(flag, blk_ptr)
 !
       logical, intent(in) :: flag
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(lic_kernel_ctl), pointer :: kernel_ctl
 !
-      call c_f_pointer(c_spctl, kernel_ctl)
+      call c_f_pointer(blk_ptr, kernel_ctl)
       kernel_ctl%flag_kernel_control = flag
 !
       end subroutine set_lic_kernel_ctl_flag_c
 !
 !  ---------------------------------------------------------------------
 !
-      logical function exit_lic_kernel_ctl_flag_c(c_spctl)
+      logical function exit_lic_kernel_ctl_flag_c(blk_ptr)
 !
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
       type(lic_kernel_ctl), pointer :: kernel_ctl
 !
-      call c_f_pointer(c_spctl, kernel_ctl)
+      call c_f_pointer(blk_ptr, kernel_ctl)
       exit_lic_kernel_ctl_flag_c = kernel_ctl%flag_kernel_control
 !
       end function exit_lic_kernel_ctl_flag_c
@@ -215,15 +215,15 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_kernel_control_items_c(id_control,                &
-     &                                      c_spctl, c_buf)
+     &                                      blk_ptr, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(lic_kernel_ctl), pointer :: kernel_ctl
 !
-      call c_f_pointer(c_spctl, kernel_ctl)
+      call c_f_pointer(blk_ptr, kernel_ctl)
       call read_kernel_control_items(id_control, kernel_ctl, c_buf)
 !
       end subroutine read_kernel_control_items_c
@@ -231,29 +231,29 @@
 !  ---------------------------------------------------------------------
 !
       subroutine write_kernel_control_data_c(id_control,                &
-     &                                       c_spctl, c_buf)
+     &                                       blk_ptr, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(lic_kernel_ctl), pointer :: kernel_ctl
 !
-      call c_f_pointer(c_spctl, kernel_ctl)
+      call c_f_pointer(blk_ptr, kernel_ctl)
       call write_kernel_control_data(id_control, kernel_ctl, c_buf%level)
 !
       end subroutine write_kernel_control_data_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine init_kernel_control_label_c(hd_block, c_spctl)
+      subroutine init_kernel_control_label_c(hd_block, blk_ptr)
 !
       character(len=kchara), intent(in) :: hd_block
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(lic_kernel_ctl), pointer :: kernel_ctl
 !
-      call c_f_pointer(c_spctl, kernel_ctl)
+      call c_f_pointer(blk_ptr, kernel_ctl)
       call init_kernel_control_label(hd_block, kernel_ctl)
 !
       end subroutine init_kernel_control_label_c

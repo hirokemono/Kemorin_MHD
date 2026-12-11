@@ -238,26 +238,26 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine set_sphere_data_ctl_flag_c(flag, c_spctl)
+      subroutine set_sphere_data_ctl_flag_c(flag, blk_ptr)
 !
       logical, intent(in) :: flag
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       spctl%flag_shell_def = flag
 !
       end subroutine set_sphere_data_ctl_flag_c
 !
 !  ---------------------------------------------------------------------
 !
-      logical function exit_sphere_data_ctl_flag_c(c_spctl)
+      logical function exit_sphere_data_ctl_flag_c(blk_ptr)
 !
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       exit_sphere_data_ctl_flag_c = spctl%flag_shell_def
 !
       end function exit_sphere_data_ctl_flag_c
@@ -265,17 +265,17 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_control_shell_items_c(id_control,                 &
-     &                                      c_spctl, c_buf)
+     &                                      blk_ptr, c_buf)
 !
       use ctl_data_sphere_model_IO
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       call read_control_shell_items(id_control, spctl, c_buf)
 !
       end subroutine read_control_shell_items_c
@@ -283,33 +283,33 @@
 !  ---------------------------------------------------------------------
 !
       subroutine write_control_shell_define_c(id_control,               &
-     &                                        c_spctl, c_buf)
+     &                                        blk_ptr, c_buf)
 !
       use ctl_data_sphere_model_IO
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       call write_control_shell_define(id_control, spctl, c_buf%level)
 !
       end subroutine write_control_shell_define_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine init_shell_define_ctl_c(hd_block, c_spctl)
+      subroutine init_shell_define_ctl_c(hd_block, blk_ptr)
 !
       use ctl_data_sphere_model_IO
 !
       character(len=kchara), intent(in) :: hd_block
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       call init_ctl_shell_define_label(hd_block, spctl)
 !
       end subroutine init_shell_define_ctl_c

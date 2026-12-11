@@ -187,26 +187,26 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine set_field_on_psf_ctl_flag_c(flag, c_spctl)
+      subroutine set_field_on_psf_ctl_flag_c(flag, blk_ptr)
 !
       logical, intent(in) :: flag
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(field_on_psf_ctl), pointer :: fld_on_psf_c
 !
-      call c_f_pointer(c_spctl, fld_on_psf_c)
+      call c_f_pointer(blk_ptr, fld_on_psf_c)
       fld_on_psf_c%flag_field_on_psf = flag
 !
       end subroutine set_field_on_psf_ctl_flag_c
 !
 !  ---------------------------------------------------------------------
 !
-      logical function exit_field_on_psf_ctl_flag_c(c_spctl)
+      logical function exit_field_on_psf_ctl_flag_c(blk_ptr)
 !
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
       type(field_on_psf_ctl), pointer :: fld_on_psf_c
 !
-      call c_f_pointer(c_spctl, fld_on_psf_c)
+      call c_f_pointer(blk_ptr, fld_on_psf_c)
       exit_field_on_psf_ctl_flag_c = fld_on_psf_c%flag_field_on_psf
 !
       end function exit_field_on_psf_ctl_flag_c
@@ -214,15 +214,15 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_field_on_psf_ctl_items_c(id_control,              &
-     &                                         c_spctl, c_buf)
+     &                                         blk_ptr, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(field_on_psf_ctl), pointer :: fld_on_psf_c
 !
-      call c_f_pointer(c_spctl, fld_on_psf_c)
+      call c_f_pointer(blk_ptr, fld_on_psf_c)
       call read_fld_on_psf_ctl_items(id_control, fld_on_psf_c, c_buf)
 !
       end subroutine read_field_on_psf_ctl_items_c
@@ -230,15 +230,15 @@
 !  ---------------------------------------------------------------------
 !
       subroutine write_field_on_psf_ctl_items_c(id_control,             &
-     &                                          c_spctl, c_buf)
+     &                                          blk_ptr, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(field_on_psf_ctl), pointer :: fld_on_psf_c
 !
-      call c_f_pointer(c_spctl, fld_on_psf_c)
+      call c_f_pointer(blk_ptr, fld_on_psf_c)
       call write_fld_on_psf_control(id_control, fld_on_psf_c,           &
      &                              c_buf%level)
 !
@@ -246,14 +246,14 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine init_field_on_psf_ctl_label_c(hd_block, c_spctl)
+      subroutine init_field_on_psf_ctl_label_c(hd_block, blk_ptr)
 !
       character(len=kchara), intent(in) :: hd_block
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(field_on_psf_ctl), pointer :: fld_on_psf_c
 !
-      call c_f_pointer(c_spctl, fld_on_psf_c)
+      call c_f_pointer(blk_ptr, fld_on_psf_c)
       call init_fld_on_psf_control(hd_block, fld_on_psf_c)
 !
       end subroutine init_field_on_psf_ctl_label_c

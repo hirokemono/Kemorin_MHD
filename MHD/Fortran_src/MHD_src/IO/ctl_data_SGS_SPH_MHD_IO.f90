@@ -142,7 +142,6 @@
      &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
 !
       use t_ctl_data_SPH_MHD_control
-      use ctl_file_gen_sph_shell_IO
       use ctl_data_platforms_IO
       use ctl_data_sph_monitor_IO
       use ctl_data_SGS_MHD_model_IO
@@ -182,7 +181,7 @@
      &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !
       use t_ctl_data_SPH_MHD_control
-      use ctl_file_gen_sph_shell_IO
+      use ctl_data_gen_sph_IO_wrap
       use ctl_data_platforms_IO
       use ctl_data_sph_monitor_IO
       use ctl_data_SGS_MHD_model_IO
@@ -214,7 +213,7 @@
         call read_control_platforms                                     &
      &     (id_control, hd_new_data, MHD_ctl%new_plt, c_buf)
 !
-        call sel_read_ctl_gen_shell_grids(id_control, hd_sph_shell,     &
+        call sel_read_ctl_block_sph_grids(id_control, hd_sph_shell,     &
      &      MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
         if(c_buf%error_file) return
 !
@@ -256,7 +255,7 @@
 !
       use t_ctl_data_SPH_MHD_control
       use ctl_data_SGS_MHD_model_IO
-      use ctl_file_gen_sph_shell_IO
+      use ctl_data_gen_sph_IO_wrap
       use ctl_data_platforms_IO
       use ctl_data_sph_monitor_IO
       use ctl_data_visualiser_IO
@@ -284,8 +283,8 @@
       call write_control_platforms(id_control, hd_new_data,             &
      &                             MHD_ctl%new_plt, c_buf%level)
 !
-      call sel_write_ctl_gen_shell_grids(id_control, hd_sph_shell,      &
-     &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf%level)
+      call sel_write_ctl_block_sph_grids(id_control, hd_sph_shell,      &
+     &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
 !
       call write_sph_sgs_mhd_model(id_control, hd_model,                &
      &    MHD_ctl%model_ctl, sgs_ctl, c_buf%level)

@@ -369,7 +369,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(parallel_sph_shell_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_sph_shell_ctl_iflag = C_loc(f_ctl%iflag_sph_shell)
+      c_sph_shell_ctl_iflag = C_loc(f_ctl%flag_sph_shell)
       end function c_sph_shell_ctl_iflag
 !
 !  ---------------------------------------------------------------------

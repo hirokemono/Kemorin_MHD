@@ -185,43 +185,43 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine set_pvr_light_ctl_flag_c(flag, c_spctl)
+      subroutine set_pvr_light_ctl_flag_c(flag, blk_ptr)
 !
       logical, intent(in) :: flag
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(pvr_light_ctl), pointer :: light
 !
-      call c_f_pointer(c_spctl, light)
+      call c_f_pointer(blk_ptr, light)
       light%flag_pvr_lighting = flag
 !
       end subroutine set_pvr_light_ctl_flag_c
 !
 !  ---------------------------------------------------------------------
 !
-      logical function exit_pvr_light_ctl_flag_c(c_spctl)
+      logical function exit_pvr_light_ctl_flag_c(blk_ptr)
 !
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
       type(pvr_light_ctl), pointer :: light
 !
-      call c_f_pointer(c_spctl, light)
+      call c_f_pointer(blk_ptr, light)
       exit_pvr_light_ctl_flag_c = light%flag_pvr_lighting
 !
       end function exit_pvr_light_ctl_flag_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_pvr_light_items_c(id_control, c_spctl, c_buf)
+      subroutine read_ctl_pvr_light_items_c(id_control, blk_ptr, c_buf)
 !
       use ctl_data_sphere_model_IO
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(pvr_light_ctl), pointer :: light
 !
-      call c_f_pointer(c_spctl, light)
+      call c_f_pointer(blk_ptr, light)
       call read_lighting_ctl_items(id_control, light, c_buf)
 !
       end subroutine read_ctl_pvr_light_items_c
@@ -229,31 +229,31 @@
 !  ---------------------------------------------------------------------
 !
       subroutine write_ctl_data_pvr_light_c(id_control,                 &
-     &                                      c_spctl, c_buf)
+     &                                      blk_ptr, c_buf)
 !
       use ctl_data_sphere_model_IO
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(pvr_light_ctl), pointer :: light
 !
-      call c_f_pointer(c_spctl, light)
+      call c_f_pointer(blk_ptr, light)
       call write_lighting_ctl(id_control, light, c_buf%level)
 !
       end subroutine write_ctl_data_pvr_light_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine init_shell_pvr_light_ctl_c(hd_block, c_spctl)
+      subroutine init_shell_pvr_light_ctl_c(hd_block, blk_ptr)
 !
       character(len=kchara), intent(in) :: hd_block
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(pvr_light_ctl), pointer :: light
 !
-      call c_f_pointer(c_spctl, light)
+      call c_f_pointer(blk_ptr, light)
       call init_lighting_ctl_label(hd_block, light)
 !
       end subroutine init_shell_pvr_light_ctl_c
