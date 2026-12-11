@@ -220,7 +220,7 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call sel_read_ctl_modelview_file(id_control, hd_map_projection, &
-     &      izero, map_c%fname_mat_ctl, map_c%mat, c_buf, c_buf%error_file)
+     &      izero, map_c%fname_mat_ctl, map_c%mat, c_buf)
         if(c_buf%error_file) return
 !
         call sel_read_ctl_pvr_colormap_file                             &
@@ -229,7 +229,7 @@
         if(c_buf%error_file) return
 !
         call read_map_section_ctl(id_control, hd_section_ctl,           &
-     &      izero, map_c%map_define_ctl, c_buf, c_buf%error_file)
+     &                            izero, map_c%map_define_ctl, c_buf)
         if(c_buf%error_file) return
 !
         call read_chara_ctl_type(c_buf, hd_map_image_prefix,            &

@@ -13,12 +13,11 @@
 !!        type(tracers_control), intent(in) :: tracer_ctls
 !!        type(ctl_array_c3), intent(inout) :: field_ctl
 !!      subroutine read_tracer_controls(id_control, hd_block,           &
-!!     &                                tracer_ctls, c_buf, error_file)
+!!     &                                tracer_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(tracers_control), intent(inout) :: tracer_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine write_tracer_controls(id_control, tracer_ctls, level)
 !!        integer(kind = kint), intent(in) :: id_control 
 !!        type(tracers_control), intent(in) :: tracer_ctls
@@ -118,7 +117,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_tracer_controls(id_control, hd_block,             &
-     &                                tracer_ctls, c_buf, error_file)
+     &                                tracer_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_file_fieldlines_IO
@@ -129,7 +128,6 @@
 !
       type(tracers_control), intent(inout) :: tracer_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(tracer_ctls%i_tracers_control .gt. 0) return
@@ -143,8 +141,8 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_files_4_fline_ctl(id_control, hd_tracer_ctl,          &
-     &      tracer_ctls%tracer_controls, c_buf, error_file)
-        if(error_file) return
+     &      tracer_ctls%tracer_controls, c_buf)
+        if(c_buf%error_file) return
 !
         call read_integer_ctl_type(c_buf, hd_i_step_tracer,             &
      &                             tracer_ctls%i_step_tracer_out_ctl)

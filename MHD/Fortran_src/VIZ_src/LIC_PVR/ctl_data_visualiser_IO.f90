@@ -216,7 +216,7 @@
         if(c_buf%error_file) return
 !
         call read_files_4_fline_ctl(id_control, hd_fline_ctl,           &
-     &      viz_ctls%fline_ctls, c_buf, c_buf%error_file)
+     &                              viz_ctls%fline_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_files_4_lic_ctl(id_control, hd_lic_ctl,               &

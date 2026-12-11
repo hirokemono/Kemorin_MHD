@@ -228,7 +228,7 @@
         if(c_buf%error_file) return
 !
         call read_tracer_controls(id_control, hd_viz_control,            &
-     &      tracer_ctls, c_buf, c_buf%error_file)
+     &                            tracer_ctls, c_buf)
         if(c_buf%error_file) return
       end do
       FEM_MHD_ctl%i_mhd_ctl = 1

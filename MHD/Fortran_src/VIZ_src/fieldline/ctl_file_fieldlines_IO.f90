@@ -7,7 +7,7 @@
 !!
 !!@verbatim
 !!      subroutine read_files_4_fline_ctl(id_control, hd_block,         &
-!!     &                                  fline_ctls, c_buf, error_file)
+!!     &                                  fline_ctls, c_buf)
 !!      subroutine sel_read_fline_control(id_control, hd_block,         &
 !!     &          file_name, fline_ctl_struct, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -16,7 +16,6 @@
 !!        type(fieldline_controls), intent(inout) :: fline_ctls
 !!        type(fline_ctl), intent(inout)  :: fline_ctl_struct
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!
 !!      subroutine write_files_4_fline_ctl(id_control, hd_block,        &
 !!     &                                   fline_ctls, level)
@@ -57,7 +56,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_files_4_fline_ctl(id_control, hd_block,           &
-     &                                  fline_ctls, c_buf, error_file)
+     &                                  fline_ctls, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
@@ -69,7 +68,6 @@
 !
       type(fieldline_controls), intent(inout) :: fline_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
       integer(kind = kint) :: n_append
 !
@@ -92,8 +90,8 @@
           call sel_read_fline_control(id_control, hd_block,             &
      &        fline_ctls%fname_fline_ctl(fline_ctls%num_fline_ctl),     &
      &        fline_ctls%fline_ctl_struct(fline_ctls%num_fline_ctl),    &
-     &        c_buf, error_file)
-          if(error_file) return
+     &        c_buf)
+          if(c_buf%error_file) return
         end if
       end do
 !
@@ -102,7 +100,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine sel_read_fline_control(id_control, hd_block,           &
-     &          file_name, fline_ctl_struct, c_buf, error_file)
+     &          file_name, fline_ctl_struct, c_buf)
 !
       use ctl_data_field_line_IO
       use write_control_elements
@@ -112,14 +110,13 @@
       character(len = kchara), intent(inout) :: file_name
       type(fline_ctl), intent(inout)  :: fline_ctl_struct
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(check_file_flag(c_buf, hd_block)) then
         file_name = third_word(c_buf)
 !
-        call check_write_ctl_file_message(file_name, error_file)
-        if(error_file) return
+        call check_write_ctl_file_message(file_name, c_buf%error_file)
+        if(c_buf%error_file) return
         call read_fline_control_file((id_control+2), file_name,         &
      &                               hd_block, fline_ctl_struct, c_buf)
       else if(check_begin_flag(c_buf, hd_block)) then

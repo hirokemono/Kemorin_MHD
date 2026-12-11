@@ -233,7 +233,7 @@
         if(c_buf%error_file) return
 !
         call read_tracer_controls(id_control, hd_tracer_ctl,            &
-     &                           tracer_ctls, c_buf, c_buf%error_file)
+     &                            tracer_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_dynamo_viz_control(id_control, hd_dynamo_viz_ctl,     &

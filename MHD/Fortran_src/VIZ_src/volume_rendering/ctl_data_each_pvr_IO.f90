@@ -203,8 +203,7 @@
 !
         call sel_read_ctl_modelview_file                                &
      &     (id_control, hd_view_transform, izero,                       &
-     &      pvr_ctl%fname_mat_ctl, pvr_ctl%mat,                         &
-     &      c_buf, c_buf%error_file)
+     &      pvr_ctl%fname_mat_ctl, pvr_ctl%mat, c_buf)
         if(c_buf%error_file) return
 !
         call sel_read_ctl_pvr_colormap_file                             &
@@ -217,7 +216,7 @@
         if(c_buf%error_file) return
 !
         call read_pvr_sections_ctl(id_control, hd_pvr_sections,         &
-     &      pvr_ctl%pvr_scts_c, c_buf, c_buf%error_file)
+     &                             pvr_ctl%pvr_scts_c, c_buf)
         if(c_buf%error_file) return
 !
         call read_pvr_isosurfs_ctl(id_control, hd_pvr_isosurf,          &
@@ -231,14 +230,14 @@
         call read_pvr_render_area_ctl(id_control, hd_plot_area,         &
      &                                pvr_ctl%render_area_c, c_buf)
         call read_quilt_image_ctl(id_control, hd_quilt_image,           &
-     &                            pvr_ctl%quilt_c, c_buf, c_buf%error_file)
+     &                            pvr_ctl%quilt_c, c_buf)
         if(c_buf%error_file) return
 !
         call read_pvr_rotation_ctl(id_control, hd_snapshot_movie,       &
-     &                             pvr_ctl%movie, c_buf, c_buf%error_file)
+     &                             pvr_ctl%movie, c_buf)
         if(c_buf%error_file) return
         call read_pvr_rotation_ctl(id_control, hd_pvr_rotation,         &
-     &                             pvr_ctl%movie, c_buf, c_buf%error_file)
+     &                             pvr_ctl%movie, c_buf)
         if(c_buf%error_file) return
 !
 !

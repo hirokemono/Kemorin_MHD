@@ -85,16 +85,15 @@
       type(sphere_data_control), target :: spctl1
 !
       integer(kind = kint) :: ierr = 0
-      logical :: error_file = .FALSE.
       type(buffer_for_control) :: c_buf1
 !
 !
-      error_file = .FALSE.
+      c_buf1%error_file = .FALSE.
       c_buf1%level = 0
 !
       call write_one_ctl_file_message(hd_sph_def, c_buf1%level,         &
      &                                control_file, c_buf1%error_file)
-      if(error_file) stop "Missing control file"
+      if(c_buf1%error_file) stop "Missing control file"
 !
       call read_ctl_file_shell_define(id_ctl, control_file,             &
      &                                hd_sph_def, spctl1)

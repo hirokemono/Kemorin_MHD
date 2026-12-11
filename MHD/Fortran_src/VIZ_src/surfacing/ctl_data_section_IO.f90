@@ -185,7 +185,7 @@
      &       (hd_surface_define, izero, c_buf%level)
           call sel_read_ctl_pvr_section_def(id_control,                 &
      &        hd_surface_define, psf_c%fname_section_ctl,               &
-     &        psf_c%psf_def_c, c_buf, c_buf%error_file)
+     &        psf_c%psf_def_c, c_buf)
           if(c_buf%error_file) return
         end if
 !
