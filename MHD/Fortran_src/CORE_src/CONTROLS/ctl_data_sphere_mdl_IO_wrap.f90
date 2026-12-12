@@ -113,6 +113,7 @@
       use iso_c_binding
 !
       use m_precision
+      use m_constants
       use t_ctl_data_4_sphere_model
 !
       implicit  none
@@ -142,8 +143,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(id_control, hd_block, file_name,   &
-     &                               c_loc(spctl), c_buf,               &
+      call select_read_control_block(iminus, id_control, hd_block,      &
+     &                               file_name, c_loc(spctl), c_buf,    &
      &                               read_control_shell_items_c,        &
      &                               init_shell_define_ctl_c,           &
      &                               set_sphere_data_ctl_flag_c,        &

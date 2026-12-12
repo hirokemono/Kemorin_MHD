@@ -8,12 +8,13 @@
 !!        between current file or external file
 !!
 !!@verbatim
-!!      subroutine select_read_control_block(id_ctl, hd_block,          &
+!!      subroutine select_read_control_block(icount, id_ctl, hd_block,  &
 !!     &                                   file_name, ctl_item_c, c_buf,&
 !!     &                                   read_control_block_items,    &
 !!     &                                   init_control_block_label,    &
 !!     &                                   set_exit_block_flag,         &
 !!     &                                   exit_block_flag)
+!!        integer(kind = kint), intent(in) ::        icount
 !!        integer(kind = kint), intent(in) ::        id_ctl
 !!        character(len=kchara), intent(in) ::       hd_block
 !!        character(len = kchara), intent(inout) ::  file_name
@@ -78,7 +79,7 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine select_read_control_block(id_ctl, hd_block,            &
+      subroutine select_read_control_block(icount, id_ctl, hd_block,    &
      &                                   file_name, ctl_item_c, c_buf,  &
      &                                   read_control_block_items,      &
      &                                   init_control_block_label,      &
@@ -91,6 +92,7 @@
       use control_block_IO_wrapper
       use control_file_IO_wrapper
 !
+      integer(kind = kint), intent(in) ::         icount
       integer(kind = kint), intent(in) ::         id_ctl
       character(len=kchara), intent(in) ::        hd_block
       character(len = kchara), intent(inout) ::   file_name
@@ -134,10 +136,10 @@
 !
       if(check_file_flag(c_buf, hd_block)) then
         file_name = third_word(c_buf)
-!
-        call write_one_ctl_file_message(hd_block, c_buf%level,          &
-     &                                  file_name, c_buf%error_file)
+        call write_read_ctl_file_message(hd_block, icount, c_buf%level, &
+     &                                   file_name, c_buf%error_file)
         if(c_buf%error_file) return
+
         id_new = id_ctl + 2
         call read_control_file(id_new, file_name, hd_block, ctl_item_c, &
      &                         read_control_block_items,                &
@@ -147,7 +149,7 @@
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'
 !
-        call write_included_message(hd_block, c_buf%level)
+        call write_included_message(hd_block, icount, c_buf%level)
         call read_control_block_loop(id_ctl, hd_block,                  &
      &                               ctl_item_c, c_buf,                 &
      &                               read_control_block_items,          &

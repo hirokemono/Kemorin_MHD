@@ -62,6 +62,7 @@
       use iso_c_binding
 !
       use m_precision
+      use m_constants
       use t_control_data_LIC_kernel
 !
       implicit  none
@@ -91,12 +92,12 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(id_control, hd_block, file_name,   &
-     &                            c_loc(kernel_ctl), c_buf,             &
-     &                            read_kernel_control_items_c,          &
-     &                            init_kernel_control_label_c,          &
-     &                            set_lic_kernel_ctl_flag_c,            &
-     &                            exit_lic_kernel_ctl_flag_c)
+      call select_read_control_block(iminus, id_control, hd_block,      &
+     &                             file_name, c_loc(kernel_ctl), c_buf, &
+     &                             read_kernel_control_items_c,         &
+     &                             init_kernel_control_label_c,         &
+     &                             set_lic_kernel_ctl_flag_c,           &
+     &                             exit_lic_kernel_ctl_flag_c)
 !
       end subroutine sel_read_ctl_block_lic_kernel
 !

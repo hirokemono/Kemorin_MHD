@@ -91,8 +91,10 @@
       c_buf1%error_file = .FALSE.
       c_buf1%level = 0
 !
-      call write_one_ctl_file_message(hd_sph_def, c_buf1%level,         &
-     &                                control_file, c_buf1%error_file)
+      call write_multi_ctl_file_message(hd_sph_def,                     &
+     &                                  iminus, c_buf1%level)
+      call check_write_ctl_file_message(control_file,                   &
+     &                                  c_buf1%error_file)
       if(c_buf1%error_file) stop "Missing control file"
 !
       call read_ctl_file_shell_define(id_ctl, control_file,             &

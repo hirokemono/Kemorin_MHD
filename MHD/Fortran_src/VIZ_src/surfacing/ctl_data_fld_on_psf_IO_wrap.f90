@@ -61,6 +61,7 @@
       use iso_c_binding
 !
       use m_precision
+      use m_constants
       use t_control_data_4_fld_on_psf
 !
       implicit  none
@@ -90,12 +91,12 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(id_control, hd_block, file_name,   &
-     &                          c_loc(fld_on_psf_c), c_buf,             &
-     &                          read_field_on_psf_ctl_items_c,          &
-     &                          init_field_on_psf_ctl_label_c,          &
-     &                          set_field_on_psf_ctl_flag_c,            &
-     &                          exit_field_on_psf_ctl_flag_c)
+      call select_read_control_block(iminus, id_control, hd_block,      &
+     &                           file_name, c_loc(fld_on_psf_c), c_buf, &
+     &                           read_field_on_psf_ctl_items_c,         &
+     &                           init_field_on_psf_ctl_label_c,         &
+     &                           set_field_on_psf_ctl_flag_c,           &
+     &                           exit_field_on_psf_ctl_flag_c)
 !
       end subroutine sel_read_ctl_block_fld_on_psf
 !
