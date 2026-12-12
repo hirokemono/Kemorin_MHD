@@ -9,8 +9,9 @@
 !!      subroutine read_files_4_fline_ctl(id_control, hd_block,         &
 !!     &                                  fline_ctls, c_buf)
 !!      subroutine sel_read_fline_control(id_control, hd_block,         &
-!!     &          file_name, fline_ctl_struct, c_buf)
+!!     &          icount, file_name, fline_ctl_struct, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: icount
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len = kchara), intent(inout) :: file_name
 !!        type(fieldline_controls), intent(inout) :: fline_ctls
@@ -85,9 +86,8 @@
           n_append = fline_ctls%num_fline_ctl
           call append_fline_control(n_append, hd_block, fline_ctls)
 !
-          call write_multi_ctl_file_message                             &
-     &       (hd_block, fline_ctls%num_fline_ctl, c_buf%level)
-          call sel_read_fline_control(id_control, hd_block,             &
+          call sel_read_fline_control                                   &
+     &       (id_control, hd_block, fline_ctls%num_fline_ctl,           &
      &        fline_ctls%fname_fline_ctl(fline_ctls%num_fline_ctl),     &
      &        fline_ctls%fline_ctl_struct(fline_ctls%num_fline_ctl),    &
      &        c_buf)
@@ -100,17 +100,20 @@
 !   --------------------------------------------------------------------
 !
       subroutine sel_read_fline_control(id_control, hd_block,           &
-     &          file_name, fline_ctl_struct, c_buf)
+     &          icount, file_name, fline_ctl_struct, c_buf)
 !
       use ctl_data_field_line_IO
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: icount
       character(len=kchara), intent(in) :: hd_block
       character(len = kchara), intent(inout) :: file_name
       type(fline_ctl), intent(inout)  :: fline_ctl_struct
       type(buffer_for_control), intent(inout)  :: c_buf
 !
+!
+      call write_multi_ctl_file_message(hd_block, icount, c_buf%level)
 !
       if(check_file_flag(c_buf, hd_block)) then
         file_name = third_word(c_buf)

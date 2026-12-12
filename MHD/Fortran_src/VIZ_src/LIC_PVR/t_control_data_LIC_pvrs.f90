@@ -147,9 +147,8 @@
           n_append = lic_ctls%num_lic_ctl
           call append_lic_ctl_struct(n_append, hd_lic_ctl, lic_ctls)
 !
-          call write_multi_ctl_file_message                             &
-     &       (hd_lic_ctl, lic_ctls%num_lic_ctl, c_buf%level)
-          call sel_read_control_lic_pvr(id_control, hd_lic_ctl,         &
+          call sel_read_control_lic_pvr                                 &
+     &       (id_control, hd_lic_ctl, lic_ctls%num_lic_ctl,             &
      &        lic_ctls%fname_lic_ctl(lic_ctls%num_lic_ctl),             &
      &        lic_ctls%pvr_ctl_type(lic_ctls%num_lic_ctl),              &
      &        lic_ctls%lic_ctl_type(lic_ctls%num_lic_ctl), c_buf)

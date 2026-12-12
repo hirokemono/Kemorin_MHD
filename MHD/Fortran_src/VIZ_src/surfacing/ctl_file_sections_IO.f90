@@ -9,8 +9,9 @@
 !!      subroutine read_files_4_psf_ctl(id_control, hd_block,           &
 !!     &                                psf_ctls, c_buf)
 !!      subroutine sel_read_control_4_psf_file(id_control, hd_block,    &
-!!     &          file_name, psf_ctl_struct, c_buf)
+!!     &          icount, file_name, psf_ctl_struct, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: icount
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len = kchara), intent(inout) :: file_name
 !!        type(section_controls), intent(inout) :: psf_ctls
@@ -94,9 +95,8 @@
           n_append = psf_ctls%num_psf_ctl
           call append_section_control(n_append, hd_block, psf_ctls)
 !
-          call write_multi_ctl_file_message                             &
-     &       (hd_block, psf_ctls%num_psf_ctl, c_buf%level)
-          call sel_read_control_4_psf_file(id_control, hd_block,        &
+          call sel_read_control_4_psf_file                              &
+     &       (id_control, hd_block, psf_ctls%num_psf_ctl,               &
      &        psf_ctls%fname_psf_ctl(psf_ctls%num_psf_ctl),             &
      &        psf_ctls%psf_ctl_struct(psf_ctls%num_psf_ctl), c_buf)
            if(c_buf%error_file) return
@@ -108,19 +108,23 @@
 !   --------------------------------------------------------------------
 !
       subroutine sel_read_control_4_psf_file(id_control, hd_block,      &
-     &          file_name, psf_ctl_struct, c_buf)
+     &          icount, file_name, psf_ctl_struct, c_buf)
 !
       use t_read_control_elements
       use ctl_data_section_IO
       use write_control_elements
       use skip_comment_f
 !
+      integer(kind = kint), intent(in) :: icount
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       character(len = kchara), intent(inout) :: file_name
       type(psf_ctl), intent(inout) :: psf_ctl_struct
       type(buffer_for_control), intent(inout)  :: c_buf
 !
+!
+      call write_multi_ctl_file_message(hd_block, icount,               &
+     &                                  c_buf%level)
 !
       if(check_file_flag(c_buf, hd_block)) then
         file_name = third_word(c_buf)

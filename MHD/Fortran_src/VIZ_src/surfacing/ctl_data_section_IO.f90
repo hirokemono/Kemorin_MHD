@@ -181,11 +181,10 @@
 !
         if(check_file_flag(c_buf, hd_surface_define)                    &
      &        .or. check_begin_flag(c_buf, hd_surface_define)) then
-          call write_multi_ctl_file_message                             &
-     &       (hd_surface_define, izero, c_buf%level)
           call sel_read_ctl_pvr_section_def(id_control,                 &
-     &        hd_surface_define, psf_c%fname_section_ctl,               &
-     &        psf_c%psf_def_c, c_buf)
+     &                                      hd_surface_define, izero,   &
+     &                                      psf_c%fname_section_ctl,    &
+     &                                      psf_c%psf_def_c, c_buf)
           if(c_buf%error_file) return
         end if
 !

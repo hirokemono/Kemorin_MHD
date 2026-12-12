@@ -7,12 +7,13 @@
 !> @brief control data for parallel volume rendering
 !!
 !!@verbatim
-!!      subroutine sel_read_control_lic_pvr(id_control, hd_lic_ctl,     &
-!!     &          fname_lic_ctl, pvr_ctl_type, lic_ctl_type,            &
-!!     &          c_buf, error_file)
+!!      subroutine sel_read_control_lic_pvr                             &
+!!     &         (id_control, hd_lic_ctl, icount, fname_lic_ctl,        &
+!!     &          pvr_ctl_type, lic_ctl_type, c_buf)
 !!      subroutine read_control_lic_pvr_file(id_control, fname_lic_ctl, &
 !!     &          hd_lic_ctl, pvr_ctl_type, lic_ctl_type, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: icount
 !!        character(len = kchara), intent(in) :: hd_lic_ctl
 !!        character(len = kchara), intent(inout) :: fname_lic_ctl
 !!        type(pvr_parameter_ctl), intent(inout) :: pvr_ctl_type
@@ -97,13 +98,15 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_control_lic_pvr(id_control, hd_lic_ctl,       &
-     &          fname_lic_ctl, pvr_ctl_type, lic_ctl_type, c_buf)
+      subroutine sel_read_control_lic_pvr                               &
+     &         (id_control, hd_lic_ctl, icount, fname_lic_ctl,          &
+     &          pvr_ctl_type, lic_ctl_type, c_buf)
 !
       use ctl_data_lic_pvr_IO
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: icount
       character(len = kchara), intent(in) :: hd_lic_ctl
 !
       character(len = kchara), intent(inout) :: fname_lic_ctl
@@ -112,9 +115,13 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
+      call write_multi_ctl_file_message(hd_lic_ctl,                     &
+     &                                  icount, c_buf%level)
+!
       if(check_file_flag(c_buf, hd_lic_ctl)) then
         fname_lic_ctl = third_word(c_buf)
-        call check_write_ctl_file_message(fname_lic_ctl, c_buf%error_file)
+        call check_write_ctl_file_message(fname_lic_ctl,                &
+     &                                    c_buf%error_file)
         if(c_buf%error_file) return
 !
         call read_control_lic_pvr_file(id_control+2, fname_lic_ctl,     &

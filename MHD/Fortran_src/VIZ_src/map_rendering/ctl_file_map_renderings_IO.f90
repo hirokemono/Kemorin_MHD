@@ -50,6 +50,7 @@
      &             :: hd_map_rendering = 'map_rendering_ctl'
 !
       private :: read_control_4_map_file
+      private :: sel_read_control_4_map_file
 !
 !   --------------------------------------------------------------------
 !
@@ -88,9 +89,8 @@
           n_append = map_ctls%num_map_ctl
           call append_map_render_control(n_append, hd_block, map_ctls)
 !
-          call write_multi_ctl_file_message                             &
-     &       (hd_block, map_ctls%num_map_ctl, c_buf%level)
-          call sel_read_control_4_map_file(id_control, hd_block,        &
+          call sel_read_control_4_map_file                              &
+     &       (id_control, hd_block, map_ctls%num_map_ctl,               &
      &        map_ctls%fname_map_ctl(map_ctls%num_map_ctl),             &
      &        map_ctls%map_ctl_struct(map_ctls%num_map_ctl), c_buf)
           if(c_buf%error_file) return
@@ -102,7 +102,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine sel_read_control_4_map_file(id_control, hd_block,      &
-     &          file_name, map_ctl_struct, c_buf)
+     &          icount, file_name, map_ctl_struct, c_buf)
 !
       use t_read_control_elements
       use ctl_data_map_rendering_IO
@@ -110,12 +110,15 @@
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: icount
       character(len=kchara), intent(in) :: hd_block
 !
       character(len = kchara), intent(inout) :: file_name
       type(map_ctl), intent(inout) :: map_ctl_struct
       type(buffer_for_control), intent(inout)  :: c_buf
 !
+!
+      call write_multi_ctl_file_message(hd_block, icount, c_buf%level)
 !
       if(check_file_flag(c_buf, hd_block)) then
         file_name = third_word(c_buf)

@@ -8,8 +8,9 @@
 !!
 !!@verbatim
 !!      subroutine sel_read_ctl_pvr_section_def(id_control, hd_block,   &
-!!     &          fname_sect_ctl, psf_def_c, c_buf)
+!!     &          icount, fname_sect_ctl, psf_def_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: icount
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len = kchara), intent(inout) :: fname_sect_ctl
 !!        type(psf_define_ctl), intent(inout) :: psf_def_c
@@ -58,17 +59,20 @@
 ! -----------------------------------------------------------------------
 !
       subroutine sel_read_ctl_pvr_section_def(id_control, hd_block,     &
-     &          fname_sect_ctl, psf_def_c, c_buf)
+     &          icount, fname_sect_ctl, psf_def_c, c_buf)
 !
       use ctl_data_section_def_IO
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: icount
       character(len=kchara), intent(in) :: hd_block
       character(len = kchara), intent(inout) :: fname_sect_ctl
       type(psf_define_ctl), intent(inout) :: psf_def_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
+!
+      call write_multi_ctl_file_message(hd_block, icount, c_buf%level)
 !
       if(check_file_flag(c_buf, hd_block)) then
         fname_sect_ctl = third_word(c_buf)

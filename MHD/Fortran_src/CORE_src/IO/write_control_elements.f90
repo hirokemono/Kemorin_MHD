@@ -56,10 +56,10 @@
 !!      subroutine write_chara_int3_ctl_item(id_file, level,maxlen,     &
 !!     &          label, chara_data, ivec1, ivec2, ivec3)
 !!
-!!      subroutine write_file_name_for_ctl_line                         &
-!!     &         (id_file, level, label, fname)
-!!      subroutine write_file_names_from_ctl_line                       &
-!!     &         (id_file, level, label, num, fname)
+!!      subroutine write_file_name_for_ctl_line(id_file, level,         &
+!!     &                                        label, fname)
+!!      subroutine write_file_names_from_ctl_line(id_file, label, num,  &
+!!     &                                          fname, level)
 !!        integer(kind = kint), intent(in) :: id_file
 !!        integer (kind=kint), intent(in) :: num
 !!        character(len=kchara), intent(in) :: label
@@ -675,8 +675,8 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine write_file_name_for_ctl_line                           &
-     &         (id_file, level, label, fname)
+      subroutine write_file_name_for_ctl_line(id_file, level,           &
+     &                                        label, fname)
 !
       use write_control_items
 !
@@ -693,8 +693,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_file_names_from_ctl_line                         &
-     &         (id_file, label, num, fname, level)
+      subroutine write_file_names_from_ctl_line(id_file, label, num,    &
+     &                                          fname, level)
 !
       use write_control_items
 !
@@ -726,7 +726,8 @@
 !
       write(id_monitor,'(a)',ADVANCE='NO') '! '
       call write_space_4_parse(id_monitor, level)
-      write(id_monitor,'(2a)',ADVANCE='NO') 'Control for ', trim(label)
+      write(id_monitor,'(2a)',ADVANCE='NO')                             &
+     &                         'Control block ', trim(label)
       if(num .le. 0) return
 !
       write(id_monitor,'(a,i4)', ADVANCE='NO') ' No. ',  num
@@ -742,10 +743,7 @@
       character(len=kchara), intent(in) :: label, file_name
       logical, intent(inout) :: error_file
 !
-      write(id_monitor,'(a)',ADVANCE='NO') '! '
-      call write_space_4_parse(id_monitor, level)
-      write(id_monitor,'(2a)',ADVANCE='NO')                             &
-     &                         'Control block ', trim(label)
+      call write_multi_ctl_file_message(label, -1, level)
       call check_write_ctl_file_message(file_name, error_file)
 !
       end subroutine write_one_ctl_file_message

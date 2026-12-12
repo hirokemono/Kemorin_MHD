@@ -143,9 +143,8 @@
           n_append = pvr_ctls%num_pvr_ctl
           call append_pvr_ctl_struct(n_append, hd_pvr_ctl, pvr_ctls)
 !
-          call write_multi_ctl_file_message                             &
-     &       (hd_pvr_ctl, pvr_ctls%num_pvr_ctl, c_buf%level)
-          call sel_read_control_pvr(id_control, hd_pvr_ctl,             &
+          call sel_read_control_pvr                                     &
+     &       (id_control, hd_pvr_ctl, pvr_ctls%num_pvr_ctl,             &
      &        pvr_ctls%fname_pvr_ctl(pvr_ctls%num_pvr_ctl),             &
      &        pvr_ctls%pvr_ctl_type(pvr_ctls%num_pvr_ctl), c_buf)
           if(c_buf%error_file) return

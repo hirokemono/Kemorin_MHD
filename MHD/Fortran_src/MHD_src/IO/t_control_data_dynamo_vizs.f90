@@ -54,6 +54,7 @@
       module t_control_data_dynamo_vizs
 !
       use m_precision
+      use m_constants
 !
       use m_machine_parameter
       use t_control_data_sections
@@ -254,10 +255,7 @@
      &                           psf_ctls%psf_ctl_struct(1))
         psf_ctls%fname_psf_ctl(1) = 'NO_FILE'
 !
-        call write_multi_ctl_file_message                               &
-     &     (hd_section, psf_ctls%num_psf_ctl, c_buf%level)
-!
-        call sel_read_control_4_psf_file(id_control, hd_section,        &
+        call sel_read_control_4_psf_file(id_control, hd_section, -1,    &
      &      psf_ctls%fname_psf_ctl(psf_ctls%num_psf_ctl),               &
      &      psf_ctls%psf_ctl_struct(psf_ctls%num_psf_ctl), c_buf)
         if(c_buf%error_file) return
