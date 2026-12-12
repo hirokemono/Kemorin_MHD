@@ -128,9 +128,9 @@
       use delete_data_files
 !
       character(len=kchara), intent(in) :: file_name
-      type(new_patition_test_control), intent(inout) :: part_tctl
+      type(new_patition_test_control), intent(in) :: part_tctl
 !
-      integer(kind = kint) :: level1
+      type(buffer_for_control) :: c_buf1
 !
 !
       if(check_file_exist(file_name)) then
@@ -139,11 +139,10 @@
       end if
 !
       write(*,*) 'Write control file: ', trim(file_name)
-      level1 = 0
+      c_buf1%level = 0
       open(part_ctl_file_code, file=file_name)
-      call write_control_new_partition                                  &
-     &   (part_ctl_file_code, hd_repartition_test_ctl,                  &
-     &    part_tctl, level1)
+      call write_control_new_partition(part_ctl_file_code,              &
+     &    hd_repartition_test_ctl, part_tctl, c_buf1)
       close(part_ctl_file_code)
 !
       end subroutine write_ctl_file_new_partition
@@ -157,7 +156,7 @@
       use t_read_control_elements
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
-      use ctl_file_volume_repart_IO
+      use ctl_data_viz_repart_IO_wrap
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control
@@ -183,7 +182,7 @@
         call read_control_time_step_data                                &
      &     (id_control, hd_time_step, part_tctl%t_viz_ctl, c_buf)
 !
-        call sel_read_ctl_file_vol_repart(id_control, hd_viz_partition, &
+        call sel_read_ctl_file_repart(id_control, hd_viz_partition,     &
      &      part_tctl%fname_vol_repart_ctl, part_tctl%viz_repart_c,     &
      &      c_buf)
         if(c_buf%error_file) return
@@ -194,33 +193,35 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_control_new_partition                            &
-     &         (id_control, hd_block, part_tctl, level)
+      subroutine write_control_new_partition(id_control, hd_block,      &
+     &                                       part_tctl, c_buf)
 !
       use t_read_control_elements
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
-      use ctl_file_volume_repart_IO
+      use ctl_data_viz_repart_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
-      type(new_patition_test_control), intent(inout) :: part_tctl
-      integer(kind = kint), intent(inout) :: level
+      type(new_patition_test_control), intent(in) :: part_tctl
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(part_tctl%i_mesh_test_ctl .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_platforms                                      &
-     &   (id_control, hd_platform, part_tctl%plt, level)
-      call write_control_time_step_data                                 &
-     &   (id_control, part_tctl%t_viz_ctl, level)
+      c_buf%level = write_begin_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
+      call write_control_platforms(id_control, hd_platform,             &
+     &                             part_tctl%plt, c_buf%level)
+      call write_control_time_step_data(id_control,                     &
+     &                               part_tctl%t_viz_ctl, c_buf%level)
 !
-      call sel_write_ctl_file_vol_repart(id_control, hd_viz_partition,  &
-     &   part_tctl%fname_vol_repart_ctl, part_tctl%viz_repart_c, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call sel_write_ctl_file_repart(id_control, hd_viz_partition,      &
+     &   part_tctl%fname_vol_repart_ctl, part_tctl%viz_repart_c, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_control_new_partition
 !

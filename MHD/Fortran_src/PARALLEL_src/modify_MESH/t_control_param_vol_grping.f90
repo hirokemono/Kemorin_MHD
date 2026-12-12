@@ -135,7 +135,7 @@
       call set_merged_ucd_file_define(viz_repart_c%viz_plt,             &
      &                                part_param%viz_ucd_file)
 !
-      if(viz_repart_c%i_viz_repartition_ctl .gt. 0) then
+      if(viz_repart_c%flag_viz_repartition_ctl) then
         part_param%flag_repartition = .TRUE.
 !
         call set_ctl_param_vol_grping                                   &

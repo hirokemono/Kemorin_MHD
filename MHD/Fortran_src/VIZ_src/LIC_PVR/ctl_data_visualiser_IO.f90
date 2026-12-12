@@ -160,7 +160,7 @@
       use ctl_file_isosurfaces_IO
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
-      use ctl_file_volume_repart_IO
+      use ctl_data_viz_repart_IO_wrap
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control 
@@ -186,10 +186,10 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_ctl_file_vol_repart(id_control, hd_viz_partition, &
+        call sel_read_ctl_file_repart(id_control, hd_viz_partition,     &
      &      viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf)
         if(c_buf%error_file) return
-        call sel_read_ctl_file_vol_repart(id_control, hd_lic_partition, &
+        call sel_read_ctl_file_repart(id_control, hd_lic_partition,     &
      &      viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf)
         if(c_buf%error_file) return
 !
@@ -269,7 +269,7 @@
       use ctl_file_isosurfaces_IO
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
-      use ctl_file_volume_repart_IO
+      use ctl_data_viz_repart_IO_wrap
       use write_control_elements
       use skip_comment_f
 !
@@ -301,9 +301,8 @@
 !
       c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
      &                                       viz_ctls%block_name)
-      call sel_write_ctl_file_vol_repart(id_control, hd_viz_partition,  &
-     &    viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl,           &
-     &    c_buf%level)
+      call sel_write_ctl_file_repart(id_control, hd_viz_partition,      &
+     &    viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf)
 !
       call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &                         viz_ctls%delta_t_psf_v_ctl)
@@ -367,7 +366,6 @@
       use ctl_file_isosurfaces_IO
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
-      use ctl_file_volume_repart_IO
 !
       character(len=kchara), intent(in) :: hd_block
       type(visualization_controls), intent(inout) :: viz_ctls

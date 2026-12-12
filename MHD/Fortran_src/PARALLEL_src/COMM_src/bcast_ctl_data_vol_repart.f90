@@ -36,7 +36,7 @@
       subroutine bcast_control_vol_repart(viz_repart_c)
 !
       use t_ctl_data_volume_repart
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
       use bcast_4_platform_ctl
@@ -50,8 +50,8 @@
       call bcast_ctl_data_new_decomp(viz_repart_c%new_part_ctl)
       call bcast_FEM_sleeve_control(viz_repart_c%Fsleeve_ctl)
 !
-      call calypso_mpi_bcast_one_int                                    &
-     &   (viz_repart_c%i_viz_repartition_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (viz_repart_c%flag_viz_repartition_ctl, 0)
       call calypso_mpi_bcast_character(viz_repart_c%block_name,         &
      &                                 cast_long(kchara), 0)
 !

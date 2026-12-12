@@ -213,8 +213,6 @@
 !
       subroutine read_ctl_pvr_light_items_c(id_control, blk_ptr, c_buf)
 !
-      use ctl_data_sphere_model_IO
-!
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
@@ -230,8 +228,6 @@
 !
       subroutine write_ctl_data_pvr_light_c(id_control,                 &
      &                                      blk_ptr, c_buf)
-!
-      use ctl_data_sphere_model_IO
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf

@@ -15,10 +15,9 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(viz_repartition_ctl), intent(inout) :: viz_repart_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_control_vol_repart                             &
-!!     &         (id_control, hd_block, viz_repart_c, level)
+!!      subroutine write_control_vol_repart(id_control,                 &
+!!     &                                    viz_repart_c, level)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(viz_repartition_ctl), intent(in) :: viz_repart_c
 !!        integer(kind = kint), intent(inout) :: level
 !!      subroutine dealloc_control_vol_repart(viz_repart_c)
@@ -81,7 +80,7 @@
 !>        Structure of Sleeve size controls
         type(FEM_sleeve_control) :: Fsleeve_ctl
 !
-        integer(kind = kint) :: i_viz_repartition_ctl = 0
+        logical :: flag_viz_repartition_ctl = .FALSE.
       end type viz_repartition_ctl
 !
 !     Top level
@@ -116,37 +115,52 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(viz_repart_c%i_viz_repartition_ctl .gt. 0) return
-      call init_platforms_labels(hd_viz_platform, viz_repart_c%viz_plt)
-      call init_ctl_label_new_partition(hd_new_partition,               &
-     &                                  viz_repart_c%new_part_ctl)
-      call init_FEM_mesh_ctl_label(hd_FEM_mesh, viz_repart_c%Fmesh_ctl)
-      call init_FEM_sleeve_ctl_label(hd_FEM_sleeve,                     &
-     &                               viz_repart_c%Fsleeve_ctl)
+      if(viz_repart_c%flag_viz_repartition_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_viz_platform, viz_repart_c%viz_plt, c_buf)
-!
-        call read_FEM_mesh_control                                      &
-     &     (id_control, hd_FEM_mesh, viz_repart_c%Fmesh_ctl, c_buf)
-        call read_ctl_data_new_partition(id_control, hd_new_partition,  &
-     &      viz_repart_c%new_part_ctl, c_buf)
-        call read_FEM_sleeve_control                                    &
-     &     (id_control, hd_FEM_sleeve, viz_repart_c%Fsleeve_ctl, c_buf)
+        call read_control_vol_repart_item(id_control,                  &
+     &                                    viz_repart_c, c_buf)
       end do
-      viz_repart_c%i_viz_repartition_ctl = 1
+      viz_repart_c%flag_viz_repartition_ctl = .TRUE.
 !
       end subroutine read_control_vol_repart
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_control_vol_repart                               &
-     &         (id_control, hd_block, viz_repart_c, level)
+      subroutine read_control_vol_repart_item(id_control,               &
+     &                                        viz_repart_c, c_buf)
+!
+      use t_read_control_elements
+      use ctl_data_platforms_IO
+      use ctl_data_volume_grouping_IO
+      use skip_comment_f
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(viz_repartition_ctl), intent(inout) :: viz_repart_c
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_platforms(id_control, hd_viz_platform,          &
+     &                            viz_repart_c%viz_plt, c_buf)
+!
+      call read_FEM_mesh_control(id_control, hd_FEM_mesh,               &
+     &                           viz_repart_c%Fmesh_ctl, c_buf)
+      call read_ctl_data_new_partition(id_control, hd_new_partition,    &
+     &                                viz_repart_c%new_part_ctl, c_buf)
+      call read_FEM_sleeve_control(id_control, hd_FEM_sleeve,           &
+     &                             viz_repart_c%Fsleeve_ctl, c_buf)
+!
+      end subroutine read_control_vol_repart_item
+!
+!   --------------------------------------------------------------------
+!
+      subroutine write_control_vol_repart(id_control,                   &
+     &                                    viz_repart_c, level)
 !
       use t_read_control_elements
       use ctl_data_platforms_IO
@@ -155,15 +169,16 @@
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(viz_repartition_ctl), intent(in) :: viz_repart_c
 !
       integer(kind = kint), intent(inout) :: level
 !
 !
-      if(viz_repart_c%i_viz_repartition_ctl .le. 0) return
+      if(viz_repart_c%flag_viz_repartition_ctl .eqv. .FALSE.) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      level = write_begin_flag_for_ctl(id_control, level,               &
+     &                                 viz_repart_c%block_name)
+!
       call write_control_platforms                                      &
      &   (id_control, hd_viz_platform, viz_repart_c%viz_plt, level)
 !
@@ -173,7 +188,9 @@
      &    viz_repart_c%new_part_ctl, level)
       call write_FEM_sleeve_control                                     &
      &   (id_control, hd_FEM_sleeve, viz_repart_c%Fsleeve_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+!
+      level =  write_end_flag_for_ctl(id_control, level,                &
+     &                                viz_repart_c%block_name)
 !
       end subroutine write_control_vol_repart
 !
@@ -210,7 +227,7 @@
       call dealloc_ctl_data_new_decomp(viz_repart_c%new_part_ctl)
       call dealloc_ctl_data_FEM_sleeve(viz_repart_c%Fsleeve_ctl)
 !
-      viz_repart_c%i_viz_repartition_ctl =   0
+      viz_repart_c%flag_viz_repartition_ctl = .FALSE.
 !
       end subroutine dealloc_control_vol_repart
 !
@@ -235,8 +252,8 @@
      &                             new_viz_repart_c%Fsleeve_ctl)
 !
       new_viz_repart_c%block_name = org_viz_repart_c%block_name
-      new_viz_repart_c%i_viz_repartition_ctl                            &
-     &      = org_viz_repart_c%i_viz_repartition_ctl
+      new_viz_repart_c%flag_viz_repartition_ctl                         &
+     &      = org_viz_repart_c%flag_viz_repartition_ctl
 !
       end subroutine dup_control_vol_repart
 !

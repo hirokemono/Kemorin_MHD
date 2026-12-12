@@ -137,7 +137,7 @@
 !
       use ctl_data_LIC_kernel_IO_wrap
       use ctl_data_LIC_noise_IO_wrap
-      use ctl_file_volume_repart_IO
+      use ctl_data_viz_repart_IO_wrap
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control
@@ -179,9 +179,8 @@
         call read_real_ctl_type(c_buf, hd_normalization_value,          &
      &      lic_ctl%normalization_value_ctl)
 !
-        call sel_read_ctl_file_vol_repart                               &
-     &     (id_control, hd_lic_partition, lic_ctl%fname_vol_repart_ctl, &
-     &      lic_ctl%repart_ctl, c_buf)
+        call sel_read_ctl_file_repart(id_control, hd_lic_partition,     &
+     &      lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, c_buf)
         if(c_buf%error_file) return
 !
         call sel_read_ctl_block_lic_noise(id_control, hd_cube_noise,    &
@@ -205,7 +204,7 @@
 !
       use ctl_data_LIC_kernel_IO_wrap
       use ctl_data_LIC_noise_IO_wrap
-      use ctl_file_volume_repart_IO
+      use ctl_data_viz_repart_IO_wrap
       use write_control_elements
       use skip_comment_f
 !
@@ -246,10 +245,10 @@
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    lic_ctl%opacity_component_ctl)
 !
-      call sel_write_ctl_file_vol_repart(id_control, hd_lic_partition,  &
-     &   lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, c_buf%level)
-      call write_multi_masking_ctl                                      &
-     &   (id_control, lic_ctl%mul_mask_c, c_buf%level)
+      call sel_write_ctl_file_repart(id_control, hd_lic_partition,      &
+     &    lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, c_buf)
+      call write_multi_masking_ctl(id_control,                          &
+     &                             lic_ctl%mul_mask_c, c_buf%level)
       call sel_write_ctl_block_lic_noise(id_control, hd_cube_noise,     &
      &    lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl, c_buf)
       call sel_write_ctl_block_lic_kernel(id_control, hd_kernel,        &
@@ -273,8 +272,6 @@
 !  ---------------------------------------------------------------------
 !
       subroutine init_lic_control_label(hd_block, lic_ctl)
-!
-      use ctl_file_volume_repart_IO
 !
       character(len = kchara), intent(in) :: hd_block
       type(lic_parameter_ctl), intent(inout) :: lic_ctl

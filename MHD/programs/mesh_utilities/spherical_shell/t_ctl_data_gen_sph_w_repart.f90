@@ -208,7 +208,7 @@
       call sel_write_ctl_block_sph_grids(id_control, hd_sph_shell,      &
      &    gen_SPH_wP_c%fname_psph, gen_SPH_wP_c%psph_ctl, c_buf)
       call write_viz_repart_ctl_only(id_control, hd_viz_control,        &
-     &                               gen_SPH_wP_c, c_buf%level)
+     &                               gen_SPH_wP_c, c_buf)
       c_buf%level =  write_end_flag_for_ctl(id_control,                 &
      &                                      c_buf%level, hd_block)
 !
@@ -221,7 +221,7 @@
      &                                    gen_SPH_wP_c, c_buf)
 !
       use t_read_control_elements
-      use ctl_file_volume_repart_IO
+      use ctl_data_viz_repart_IO_wrap
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control 
@@ -240,12 +240,12 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_ctl_file_vol_repart(id_control, hd_viz_partition, &
+        call sel_read_ctl_file_repart(id_control, hd_viz_partition,     &
      &      gen_SPH_wP_c%fname_vol_repart_ctl,                          &
      &      gen_SPH_wP_c%repart_ctl, c_buf)
         if(c_buf%error_file) return
 !
-        call sel_read_ctl_file_vol_repart(id_control, hd_lic_partition, &
+        call sel_read_ctl_file_repart(id_control, hd_lic_partition,     &
      &      gen_SPH_wP_c%fname_vol_repart_ctl,                          &
      &      gen_SPH_wP_c%repart_ctl, c_buf)
         if(c_buf%error_file) return
@@ -256,25 +256,27 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_viz_repart_ctl_only                              &
-     &         (id_control, hd_block, gen_SPH_wP_c, level)
+      subroutine write_viz_repart_ctl_only(id_control, hd_block,        &
+     &                                     gen_SPH_wP_c, c_buf)
 !
-      use ctl_file_volume_repart_IO
+      use ctl_data_viz_repart_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control 
       character(len=kchara), intent(in) :: hd_block
       type(ctl_data_gen_sph_w_repart), intent(in) :: gen_SPH_wP_c
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(gen_SPH_wP_c%i_viz_control .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call sel_write_ctl_file_vol_repart(id_control, hd_viz_partition,  &
+      c_buf%level = write_begin_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
+      call sel_write_ctl_file_repart(id_control, hd_viz_partition,      &
      &    gen_SPH_wP_c%fname_vol_repart_ctl, gen_SPH_wP_c%repart_ctl,   &
-     &    level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &    c_buf)
+      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_viz_repart_ctl_only
 !
