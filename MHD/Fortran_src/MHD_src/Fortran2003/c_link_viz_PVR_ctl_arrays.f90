@@ -414,7 +414,7 @@
       call c_f_pointer(c_ctl, f_ctl)
       call append_fline_control(idx, copy_char_from_c(c_name), f_ctl)
       c_append_viz_fline_ctls = C_loc(f_ctl%fline_ctl_struct)
-      f_ctl%fline_ctl_struct(idx+1)%i_vr_fline_ctl = 1
+      f_ctl%fline_ctl_struct(idx+1)%flag_fline_ctl = .TRUE.
 !
       end function c_append_viz_fline_ctls
 !

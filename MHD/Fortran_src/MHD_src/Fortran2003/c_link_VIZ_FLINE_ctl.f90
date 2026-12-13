@@ -87,7 +87,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(fline_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_VIZ_FLINE_ctl_iflag = C_loc(f_ctl%i_vr_fline_ctl)
+      c_VIZ_FLINE_ctl_iflag = C_loc(f_ctl%flag_fline_ctl)
       end function c_VIZ_FLINE_ctl_iflag
 !
 !  ---------------------------------------------------------------------

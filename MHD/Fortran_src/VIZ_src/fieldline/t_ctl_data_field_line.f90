@@ -141,7 +141,7 @@
 !
         type(fline_seeds_list_ctl) :: seeds_ctl
 !
-        integer (kind=kint) :: i_vr_fline_ctl = 0
+        logical :: flag_fline_ctl = .FALSE.
       end type fline_ctl
 !
 !  ---------------------------------------------------------------------
@@ -192,8 +192,6 @@
       fln%seed_ref_comp_ctl%iflag =  0
       fln%seed_file_prefix_ctl%iflag =  0
 !
-      fln%i_vr_fline_ctl = 0
-!
       fln%fline_area_grp_ctl%icou =  0
       fln%fline_field_output_ctl%icou = 0
 !
@@ -201,6 +199,8 @@
       fln%fline_color_comp_ctl%iflag =    0
       fln%fline_field_ctl%iflag = 0
       fln%line_direction_ctl%iflag = 0
+!
+      fln%flag_fline_ctl = .FALSE.
 !
       end subroutine reset_fline_control_flags
 !
@@ -269,7 +269,7 @@
      &                          new_fln%fline_field_output_ctl)
 !
       new_fln%block_name =      org_fln%block_name
-      new_fln%i_vr_fline_ctl =  org_fln%i_vr_fline_ctl
+      new_fln%flag_fline_ctl =  org_fln%flag_fline_ctl
 !
       end subroutine dup_control_4_fline
 !

@@ -18,10 +18,10 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(tracers_control), intent(inout) :: tracer_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_tracer_controls(id_control, tracer_ctls, level)
+!!      subroutine write_tracer_controls(id_control, tracer_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control 
 !!        type(tracers_control), intent(in) :: tracer_ctls
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine init_tracers_ctl_label(hd_block, tracer_ctls)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(tracers_control), intent(inout) :: tracer_ctls
@@ -155,7 +155,7 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_tracer_controls(id_control, tracer_ctls, level)
+      subroutine write_tracer_controls(id_control, tracer_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_file_fieldlines_IO
@@ -164,7 +164,7 @@
 !
       integer(kind = kint), intent(in) :: id_control 
       type(tracers_control), intent(in) :: tracer_ctls
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout) :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -174,17 +174,17 @@
       maxlen = len_trim(hd_delta_t_tracer)
       maxlen = max(maxlen, len_trim(hd_i_step_tracer))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 tracer_ctls%block_name)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       tracer_ctls%block_name)
+      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &    tracer_ctls%delta_t_tracer_out_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &    tracer_ctls%i_step_tracer_out_ctl)
       call write_files_4_fline_ctl(id_control, hd_tracer_ctl,           &
-     &                             tracer_ctls%tracer_controls, level)
+     &                             tracer_ctls%tracer_controls, c_buf)
 !
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                             tracer_ctls%block_name)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      tracer_ctls%block_name)
 !
       end subroutine write_tracer_controls
 !

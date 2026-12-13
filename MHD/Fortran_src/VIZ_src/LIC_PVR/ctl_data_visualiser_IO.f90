@@ -344,7 +344,7 @@
       call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &                            viz_ctls%i_step_fline_v_ctl)
       call write_files_4_fline_ctl(id_control, hd_fline_ctl,            &
-     &                             viz_ctls%fline_ctls, c_buf%level)
+     &                             viz_ctls%fline_ctls, c_buf)
 !
       call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &                         viz_ctls%delta_t_ucd_v_ctl)

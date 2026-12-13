@@ -160,9 +160,10 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(id_control, hd_block, file_name,   &
-    &                                c_loc(light), c_buf,               &
-    &                                write_ctl_data_pvr_light_c)
+     call select_write_control_block(iminus, id_control, hd_block,      &
+    &                                file_name, c_loc(light), c_buf,    &
+    &                                write_ctl_data_pvr_light_c,        &
+    &                                exit_pvr_light_ctl_flag_c)
 !
       end subroutine sel_write_ctl_file_pvr_light
 !

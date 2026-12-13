@@ -30,7 +30,7 @@ begin  MHD_control
     restart_file_fmt_ctl            merged_bin_gz
     field_file_fmt_ctl              merged_VTK_gz
   end  data_files_def
-!  spherical_shell_ctl should be written to file ... sph_lm63_r80c_6/control_resolution
+!   Control block spherical_shell_ctl should be written to file ... sph_lm63_r80c_6/control_resolution
   begin  spherical_shell_ctl
     begin  num_domain_ctl
       num_radial_domain_ctl                         2
@@ -266,6 +266,7 @@ begin  MHD_control
             coefs_ctl  const      -2.366700000000000E+000
           end  array  coefs_ctl
         end  surface_define
+! Control block output_field_define is included.
         begin  output_field_define
           array  output_field
             output_field  temperature               scalar
@@ -295,7 +296,7 @@ begin  MHD_control
             coefs_ctl  const       0.000000000000000E+000
           end  array  coefs_ctl
         end  surface_define
-!  output_field_define should be written to file ... controls/control_z_section_fields
+! Control block output_field_define should be written to file ... controls/control_z_section_fields
         begin  output_field_define
           array  output_field
             output_field  temperature     scalar
@@ -326,7 +327,7 @@ begin  MHD_control
             coefs_ctl  const      -3.000000000000000E-001
           end  array  coefs_ctl
         end  surface_define
-!  output_field_define should be written to file ... controls/control_z_section_fields
+!         Control block output_field_define should be written to file ... controls/control_z_section_fields
         begin  output_field_define
           array  output_field
             output_field  temperature     scalar
@@ -358,6 +359,7 @@ begin  MHD_control
             coefs_ctl  const      -2.900000000000000E-001
           end  array  coefs_ctl
         end  surface_define
+! Control block output_field_define is included.
         begin  output_field_define
           array  output_field
             output_field  magnetic_field  spherical_vector
@@ -380,6 +382,7 @@ begin  MHD_control
             isosurf_area_ctl      outer_core
           end  array  isosurf_area_ctl
         end  isosurf_define
+! Control block field_on_isosurf is included.
         begin  field_on_isosurf
           array  output_field
             output_field  velocity        vector
@@ -413,6 +416,7 @@ begin  MHD_control
           coefs_ctl  const       0.000000000000000E+000
         end  array  coefs_ctl
       end  surface_define
+! Control block output_field_define is included.
       begin  output_field_define
         array  output_field
           output_field  temperature                 scalar

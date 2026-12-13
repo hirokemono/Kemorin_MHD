@@ -63,7 +63,7 @@
       use t_ctl_data_field_line
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(fline_ctl), intent(inout) :: fln
@@ -71,7 +71,7 @@
 !
       call calypso_mpi_bcast_character(fln%block_name,                  &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(fln%i_vr_fline_ctl, 0)
+      call calypso_mpi_bcast_one_logical(fln%flag_fline_ctl, 0)
 !
       call bcast_ctl_array_c1(fln%fline_area_grp_ctl)
 !

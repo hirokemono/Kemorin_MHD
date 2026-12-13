@@ -162,9 +162,10 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(id_control, hd_block, file_name,   &
-    &                                c_loc(fld_on_psf_c), c_buf,        &
-    &                                write_field_on_psf_ctl_items_c)
+     call select_write_control_block(iminus, id_control, hd_block,      &
+    &                            file_name, c_loc(fld_on_psf_c), c_buf, &
+    &                            write_field_on_psf_ctl_items_c,        &
+    &                            exit_field_on_psf_ctl_flag_c)
 !
       end subroutine sel_write_ctl_block_fld_on_psf
 !

@@ -231,8 +231,8 @@
       call write_control_time_step_data(id_control, vizs_ctl%t_viz_ctl, &
      &                                  c_buf%level)
 !
-      call write_tracer_controls(id_control, vizs_ctl%tracer_ctls,      &
-     &                           c_buf%level)
+      call write_tracer_controls(id_control,                            &
+     &                           vizs_ctl%tracer_ctls, c_buf)
       call write_viz_controls(id_control, vizs_ctl%viz_ctl_v, c_buf)
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      hd_block)

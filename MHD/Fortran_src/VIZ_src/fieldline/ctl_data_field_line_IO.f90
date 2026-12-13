@@ -9,12 +9,12 @@
 !!      subroutine init_field_line_ctl_label(hd_block, fln)
 !!      subroutine s_read_field_line_ctl(id_control, hd_block,          &
 !!     &                                 fln, c_buf)
+!!      subroutine read_field_line_ctl_items(id_control, fln, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(fline_ctl), intent(inout) :: fln
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_field_line_ctl(id_control, hd_block,           &
-!!     &                                 fln, level)
+!!      subroutine write_field_line_ctl(id_control, fln, level)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(fline_ctl), intent(in) :: fln
@@ -180,90 +180,104 @@
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
 !
-      if (fln%i_vr_fline_ctl.gt.0) return
+      if(fln%flag_fline_ctl) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_fline_seeds_list_ctl(id_control, hd_seed_lists,       &
-     &                                 fln%seeds_ctl, c_buf)
-!
-        call read_control_array_c1(id_control,                          &
-     &      hd_fline_grp, fln%fline_area_grp_ctl, c_buf)
-!
-        call read_control_array_c2(id_control,                          &
-     &      hd_fline_result_field, fln%fline_field_output_ctl, c_buf)
-!
-        call read_chara_ctl_type(c_buf, hd_fline_file_prefix,           &
-     &                           fln%fline_file_head_ctl)
-        call read_chara_ctl_type(c_buf, hd_fline_output_format,         &
-     &                           fln%fline_output_type_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_tracer_rst_prefix,           &
-     &                           fln%tracer_rst_prefix_ctl)
-        call read_chara_ctl_type(c_buf, hd_tracer_rst_format,           &
-     &                           fln%tracer_rst_format_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_field_line_field,            &
-     &                           fln%fline_field_ctl)
-        call read_chara_ctl_type(c_buf, hd_coloring_field,              &
-     &                           fln%fline_color_field_ctl)
-        call read_chara_ctl_type(c_buf, hd_coloring_comp,               &
-     &                           fln%fline_color_comp_ctl)
-        call read_chara_ctl_type(c_buf, hd_starting_type,               &
-     &                           fln%starting_type_ctl)
-        call read_chara_ctl_type(c_buf, hd_fline_comm_type,             &
-     &                           fln%fline_comm_mode_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_seed_surf_grp,               &
-     &                           fln%seed_surf_grp_ctl)
-        call read_chara_ctl_type(c_buf, hd_seed_ele_grp,                &
-     &                           fln%seed_ele_grp_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_seed_ref_field,              &
-     &                           fln%seed_ref_field_ctl)
-        call read_chara_ctl_type(c_buf, hd_seed_ref_comp,               &
-     &                           fln%seed_ref_comp_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_seed_file_prefix,            &
-     &                           fln%seed_file_prefix_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_selection_type,              &
-     &      fln%selection_type_ctl )
-        call read_chara_ctl_type(c_buf, hd_line_direction,              &
-     &      fln%line_direction_ctl )
-!
-        call read_integer_ctl_type(c_buf, hd_num_fieldline,             &
-     &      fln%num_fieldline_ctl )
-        call read_integer_ctl_type(c_buf, hd_max_line_stepping,         &
-     &      fln%max_line_stepping_ctl)
-
-        call read_real_ctl_type(c_buf, hd_max_trace_length,             &
-     &      fln%max_trace_length_ctl)
-!
-! ---------------Deprecated items
-        call read_chara_ctl_type(c_buf, hd_start_surf_grp,              &
-     &                           fln%seed_surf_grp_ctl)
-        call read_chara_ctl_type(c_buf, hd_fline_file_head,             &
-     &      fln%fline_file_head_ctl)
-        call read_chara_ctl_type(c_buf, hd_fline_output_type,           &
-     &      fln%fline_output_type_ctl)
+        call read_field_line_ctl_items(id_control, fln, c_buf)
       end do
-      fln%i_vr_fline_ctl = 1 
+      fln%flag_fline_ctl = .TRUE.
 !
       end subroutine s_read_field_line_ctl
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_field_line_ctl(id_control, hd_block,             &
-     &                                 fln, level)
+      subroutine read_field_line_ctl_items(id_control, fln, c_buf)
+!
+      use skip_comment_f
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(fline_ctl), intent(inout) :: fln
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_fline_seeds_list_ctl(id_control, hd_seed_lists,         &
+     &                               fln%seeds_ctl, c_buf)
+!
+      call read_control_array_c1(id_control,  hd_fline_grp,             &
+     &                           fln%fline_area_grp_ctl, c_buf)
+!
+      call read_control_array_c2(id_control, hd_fline_result_field,     &
+     &                           fln%fline_field_output_ctl, c_buf)
+!
+      call read_chara_ctl_type(c_buf, hd_fline_file_prefix,             &
+     &                         fln%fline_file_head_ctl)
+      call read_chara_ctl_type(c_buf, hd_fline_output_format,           &
+     &                         fln%fline_output_type_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_tracer_rst_prefix,             &
+     &                         fln%tracer_rst_prefix_ctl)
+      call read_chara_ctl_type(c_buf, hd_tracer_rst_format,             &
+     &                         fln%tracer_rst_format_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_field_line_field,              &
+     &                         fln%fline_field_ctl)
+      call read_chara_ctl_type(c_buf, hd_coloring_field,                &
+     &                         fln%fline_color_field_ctl)
+      call read_chara_ctl_type(c_buf, hd_coloring_comp,                 &
+     &                         fln%fline_color_comp_ctl)
+      call read_chara_ctl_type(c_buf, hd_starting_type,                 &
+     &                         fln%starting_type_ctl)
+      call read_chara_ctl_type(c_buf, hd_fline_comm_type,               &
+     &                         fln%fline_comm_mode_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_seed_surf_grp,                 &
+     &                         fln%seed_surf_grp_ctl)
+      call read_chara_ctl_type(c_buf, hd_seed_ele_grp,                  &
+     &                         fln%seed_ele_grp_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_seed_ref_field,                &
+     &                         fln%seed_ref_field_ctl)
+      call read_chara_ctl_type(c_buf, hd_seed_ref_comp,                 &
+     &                         fln%seed_ref_comp_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_seed_file_prefix,              &
+     &                         fln%seed_file_prefix_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_selection_type,                &
+     &                         fln%selection_type_ctl)
+      call read_chara_ctl_type(c_buf, hd_line_direction,                &
+     &                         fln%line_direction_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_num_fieldline,               &
+     &                           fln%num_fieldline_ctl)
+      call read_integer_ctl_type(c_buf, hd_max_line_stepping,           &
+     &                           fln%max_line_stepping_ctl)
+
+      call read_real_ctl_type(c_buf, hd_max_trace_length,               &
+     &                        fln%max_trace_length_ctl)
+!
+! ---------------Deprecated items
+      call read_chara_ctl_type(c_buf, hd_start_surf_grp,                &
+     &                         fln%seed_surf_grp_ctl)
+      call read_chara_ctl_type(c_buf, hd_fline_file_head,               &
+     &                         fln%fline_file_head_ctl)
+      call read_chara_ctl_type(c_buf, hd_fline_output_type,             &
+     &                         fln%fline_output_type_ctl)
+!
+      end subroutine read_field_line_ctl_items
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine write_field_line_ctl(id_control, fln, level)
 !
       use skip_comment_f
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(fline_ctl), intent(in) :: fln
 !
       integer(kind = kint), intent(inout) :: level
@@ -271,7 +285,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(fln%i_vr_fline_ctl .le. 0) return
+      if(fln%flag_fline_ctl .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_fline_file_prefix)
       maxlen = max(maxlen, len_trim(hd_fline_output_format))
@@ -292,7 +306,9 @@
       maxlen = max(maxlen, len_trim(hd_num_fieldline))
       maxlen = max(maxlen, len_trim(hd_selection_type))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      level = write_begin_flag_for_ctl(id_control, level,               &
+     &                                 fln%block_name)
+!
       call write_chara_ctl_type(id_control, level, maxlen,              &
      &    fln%fline_file_head_ctl)
       call write_chara_ctl_type(id_control, level, maxlen,              &
@@ -342,7 +358,8 @@
 !
       call write_fline_seeds_list_ctl(id_control, fln%seeds_ctl, level)
 !
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      level =  write_end_flag_for_ctl(id_control, level,                &
+     &                                fln%block_name)
 !
       end subroutine write_field_line_ctl
 !
@@ -358,64 +375,64 @@
 !
       call init_fline_seeds_list_ctl(hd_seed_lists, fln%seeds_ctl)
 !
-        call init_chara_ctl_array_label                                 &
-     &     (hd_fline_grp, fln%fline_area_grp_ctl)
+      call init_chara_ctl_array_label(hd_fline_grp,                     &
+     &                                fln%fline_area_grp_ctl)
 !
-        call init_chara2_ctl_array_label                                &
-     &     (hd_fline_result_field, fln%fline_field_output_ctl)
+      call init_chara2_ctl_array_label(hd_fline_result_field,           &
+     &                                 fln%fline_field_output_ctl)
 !
-        call init_chara_ctl_item_label(hd_fline_file_prefix,            &
-     &                                 fln%fline_file_head_ctl)
-        call init_chara_ctl_item_label(hd_fline_output_format,          &
-     &                                 fln%fline_output_type_ctl)
+      call init_chara_ctl_item_label(hd_fline_file_prefix,              &
+     &                               fln%fline_file_head_ctl)
+      call init_chara_ctl_item_label(hd_fline_output_format,            &
+     &                               fln%fline_output_type_ctl)
 !
-        call init_chara_ctl_item_label(hd_tracer_rst_prefix,            &
-     &                                 fln%tracer_rst_prefix_ctl)
-        call init_chara_ctl_item_label(hd_tracer_rst_format,            &
-     &                                 fln%tracer_rst_format_ctl)
+      call init_chara_ctl_item_label(hd_tracer_rst_prefix,              &
+     &                               fln%tracer_rst_prefix_ctl)
+      call init_chara_ctl_item_label(hd_tracer_rst_format,              &
+     &                               fln%tracer_rst_format_ctl)
 !
-        call init_chara_ctl_item_label(hd_field_line_field,             &
-     &                                 fln%fline_field_ctl)
-        call init_chara_ctl_item_label(hd_coloring_field,               &
-     &                                 fln%fline_color_field_ctl)
-        call init_chara_ctl_item_label(hd_coloring_comp,                &
-     &                                 fln%fline_color_comp_ctl)
-        call init_chara_ctl_item_label(hd_starting_type,                &
-     &                                 fln%starting_type_ctl)
+      call init_chara_ctl_item_label(hd_field_line_field,               &
+     &                               fln%fline_field_ctl)
+      call init_chara_ctl_item_label(hd_coloring_field,                 &
+     &                               fln%fline_color_field_ctl)
+      call init_chara_ctl_item_label(hd_coloring_comp,                  &
+     &                               fln%fline_color_comp_ctl)
+      call init_chara_ctl_item_label(hd_starting_type,                  &
+     &                               fln%starting_type_ctl)
 !
-        call init_chara_ctl_item_label(hd_fline_comm_type,              &
-     &                                 fln%fline_comm_mode_ctl)
+      call init_chara_ctl_item_label(hd_fline_comm_type,                &
+     &                               fln%fline_comm_mode_ctl)
 !
-        call init_chara_ctl_item_label(hd_seed_surf_grp,                &
-     &                                fln%seed_surf_grp_ctl)
-        call init_chara_ctl_item_label(hd_seed_ele_grp,                 &
-     &                                fln%seed_ele_grp_ctl)
+      call init_chara_ctl_item_label(hd_seed_surf_grp,                  &
+     &                              fln%seed_surf_grp_ctl)
+      call init_chara_ctl_item_label(hd_seed_ele_grp,                   &
+     &                              fln%seed_ele_grp_ctl)
 !
-        call init_chara_ctl_item_label(hd_seed_ref_field,               &
-     &                                fln%seed_ref_field_ctl)
-        call init_chara_ctl_item_label(hd_seed_ref_comp,                &
-     &                                fln%seed_ref_comp_ctl)
+      call init_chara_ctl_item_label(hd_seed_ref_field,                 &
+     &                              fln%seed_ref_field_ctl)
+      call init_chara_ctl_item_label(hd_seed_ref_comp,                  &
+     &                              fln%seed_ref_comp_ctl)
 !
-        call init_chara_ctl_item_label(hd_seed_file_prefix,             &
-     &                                fln%seed_file_prefix_ctl)
+      call init_chara_ctl_item_label(hd_seed_file_prefix,               &
+     &                              fln%seed_file_prefix_ctl)
 !
-        call init_chara_ctl_item_label(hd_selection_type,               &
-     &                                 fln%selection_type_ctl)
-        call init_chara_ctl_item_label(hd_line_direction,               &
-     &                                 fln%line_direction_ctl)
+      call init_chara_ctl_item_label(hd_selection_type,                 &
+     &                               fln%selection_type_ctl)
+      call init_chara_ctl_item_label(hd_line_direction,                 &
+     &                               fln%line_direction_ctl)
 !
-        call init_int_ctl_item_label(hd_num_fieldline,                  &
-     &                               fln%num_fieldline_ctl)
-        call init_int_ctl_item_label(hd_max_line_stepping,              &
-     &                               fln%max_line_stepping_ctl)
-        call init_real_ctl_item_label(hd_max_trace_length,              &
-     &                                fln%max_trace_length_ctl)
+      call init_int_ctl_item_label(hd_num_fieldline,                    &
+     &                             fln%num_fieldline_ctl)
+      call init_int_ctl_item_label(hd_max_line_stepping,                &
+     &                             fln%max_line_stepping_ctl)
+      call init_real_ctl_item_label(hd_max_trace_length,                &
+     &                              fln%max_trace_length_ctl)
 !
 ! ---------------Deprecated items
-        call init_chara_ctl_item_label(hd_fline_file_head,              &
-     &      fln%fline_file_head_ctl)
-        call init_chara_ctl_item_label(hd_fline_output_type,            &
-     &      fln%fline_output_type_ctl)
+      call init_chara_ctl_item_label(hd_fline_file_head,                &
+     &                              fln%fline_file_head_ctl)
+      call init_chara_ctl_item_label(hd_fline_output_type,              &
+     &                              fln%fline_output_type_ctl)
 !
       end subroutine init_field_line_ctl_label
 !

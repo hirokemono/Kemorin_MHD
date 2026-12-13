@@ -213,9 +213,10 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(id_control, hd_block, file_name,   &
-    &                                c_loc(spctl), c_buf,               &
-    &                                write_control_shell_define_c)
+     call select_write_control_block(iminus, id_control, hd_block,      &
+    &                                file_name, c_loc(spctl), c_buf,    &
+    &                                write_control_shell_define_c,      &
+    &                                exit_sphere_data_ctl_flag_c)
 !
       end subroutine sel_write_ctl_file_shell_define
 !
