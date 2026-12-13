@@ -106,7 +106,6 @@
 !
 !
       call calypso_mpi_bcast_one_int(psf_c%i_psf_ctl, 0)
-      call calypso_mpi_bcast_one_int(psf_c%i_output_field, 0)
       call calypso_mpi_bcast_character(psf_c%fname_section_ctl,         &
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_character(psf_c%fname_fld_on_psf,          &

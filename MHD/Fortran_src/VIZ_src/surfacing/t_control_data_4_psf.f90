@@ -152,8 +152,6 @@
 !
 !     Top level
         integer (kind=kint) :: i_psf_ctl = 0
-!     2nd level for cross_section_ctl
-        integer (kind=kint) :: i_output_field =   0
       end type psf_ctl
 !
 !  ---------------------------------------------------------------------
@@ -174,7 +172,6 @@
       psf_c%psf_file_format_ctl%iflag = 0
 !
       psf_c%i_psf_ctl =        0
-      psf_c%i_output_field =   0
 !
       end subroutine dealloc_cont_dat_4_psf
 !
@@ -200,7 +197,6 @@
       new_psf_c%fname_fld_on_psf =  org_psf_c%fname_fld_on_psf
       new_psf_c%block_name =        org_psf_c%block_name
       new_psf_c%i_psf_ctl =         org_psf_c%i_psf_ctl
-      new_psf_c%i_output_field =    org_psf_c%i_output_field
 !
       end subroutine dup_control_4_psf
 !

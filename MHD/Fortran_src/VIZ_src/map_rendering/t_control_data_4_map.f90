@@ -208,8 +208,6 @@
 !
 !     Top level
         integer (kind=kint) :: i_map_ctl = 0
-!     2nd level for cross_section_ctl
-        integer (kind=kint) :: i_output_field =   0
       end type map_ctl
 !
 !  ---------------------------------------------------------------------
@@ -238,7 +236,6 @@
       map_c%fname_cmap_cbar_c = 'NO_FILE'
 !
       map_c%i_map_ctl =        0
-      map_c%i_output_field =   0
 !
       end subroutine dealloc_cont_dat_4_map
 !
@@ -274,7 +271,6 @@
 !
       new_map_c%block_name =       org_map_c%block_name
       new_map_c%i_map_ctl =        org_map_c%i_map_ctl
-      new_map_c%i_output_field =   org_map_c%i_output_field
 !
       end subroutine dup_control_4_map
 !
