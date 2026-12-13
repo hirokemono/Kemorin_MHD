@@ -62,7 +62,7 @@
       subroutine bcast_map_control_data(map_c)
 !
       use t_control_data_4_map
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_control_arrays
       use bcast_ctl_data_pvr_surfaces
@@ -75,7 +75,7 @@
 !
       call calypso_mpi_bcast_character(map_c%block_name,                &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(map_c%i_map_ctl, 0)
+      call calypso_mpi_bcast_one_logical(map_c%flag_map_ctl, 0)
       call calypso_mpi_bcast_character(map_c%fname_mat_ctl,             &
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_character(map_c%fname_cmap_cbar_c,         &

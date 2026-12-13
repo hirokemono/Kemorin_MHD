@@ -169,7 +169,7 @@
         call s_read_map_control_data(id_control, hd_map_rendering,      &
      &                               map_ctl_struct, c_buf)
         if(c_buf%error_file) return
-        if(map_ctl_struct%i_map_ctl .gt. 0) exit
+        if(map_ctl_struct%flag_map_ctl) exit
       end do
       close(id_control)
       c_buf%level = c_buf%level - 1
@@ -223,12 +223,10 @@
 !
 !
       if(no_file_flag(file_name)) then
-        call write_map_control_data(id_control, hd_block,               &
-     &                              map_ctl_struct, level)
+        call write_map_control_data(id_control, map_ctl_struct, level)
       else if(id_control .eq. id_monitor) then
         write(*,'(2a)') ' should be written to ... ', trim(file_name)
-        call write_map_control_data(id_control, hd_block,               &
-     &                              map_ctl_struct, level)
+        call write_map_control_data(id_control, map_ctl_struct, level)
       else
         write(*,'(2a)') ' is written to ... ', trim(file_name)
         call write_file_name_for_ctl_line(id_control, level,            &
@@ -258,8 +256,7 @@
 !
       level = 0
       open(id_control, file=file_name)
-      call write_map_control_data(id_control, hd_block,                 &
-     &                            map_ctl_struct, level)
+      call write_map_control_data(id_control, map_ctl_struct, level)
       close(id_control)
 !
       end subroutine write_control_4_map_file

@@ -207,7 +207,7 @@
         type(pvr_colormap_bar_ctl) :: cmap_cbar_c
 !
 !     Top level
-        integer (kind=kint) :: i_map_ctl = 0
+        logical :: flag_map_ctl = .FALSE.
       end type map_ctl
 !
 !  ---------------------------------------------------------------------
@@ -235,7 +235,7 @@
       map_c%fname_mat_ctl = 'NO_FILE'
       map_c%fname_cmap_cbar_c = 'NO_FILE'
 !
-      map_c%i_map_ctl =        0
+      map_c%flag_map_ctl = .FALSE.
 !
       end subroutine dealloc_cont_dat_4_map
 !
@@ -270,7 +270,7 @@
       new_map_c%fname_cmap_cbar_c = org_map_c%fname_cmap_cbar_c
 !
       new_map_c%block_name =       org_map_c%block_name
-      new_map_c%i_map_ctl =        org_map_c%i_map_ctl
+      new_map_c%flag_map_ctl =     org_map_c%flag_map_ctl
 !
       end subroutine dup_control_4_map
 !

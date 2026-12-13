@@ -156,7 +156,7 @@
       call append_map_render_control(idx, copy_char_from_c(c_name),     &
      &                               f_ctl)
       c_append_viz_map_render_ctls = C_loc(f_ctl%map_ctl_struct)
-      f_ctl%map_ctl_struct(idx+1)%i_map_ctl = 1
+      f_ctl%map_ctl_struct(idx+1)%flag_map_ctl = .TRUE.
 !
       end function c_append_viz_map_render_ctls
 !
