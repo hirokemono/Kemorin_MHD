@@ -79,7 +79,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(psf_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_VIZ_PSF_ctl_iflag = C_loc(f_ctl%i_psf_ctl)
+      c_VIZ_PSF_ctl_iflag = C_loc(f_ctl%flag_psf_ctl)
       end function c_VIZ_PSF_ctl_iflag
 !
 !  ---------------------------------------------------------------------

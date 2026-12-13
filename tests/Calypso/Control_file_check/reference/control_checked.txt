@@ -246,7 +246,7 @@ begin  MHD_control
   end  sph_monitor_ctl
   begin  visual_control
     array  cross_section_ctl
-!  cross_section_ctl No.    1 should be written to file ... controls/control_section_cmb
+! Control block cross_section_ctl No.    1 should be written to file ... controls/control_section_cmb
       begin  cross_section_ctl
         section_file_prefix            'sections/cmb'
         section_file_format          PSF_gz
@@ -277,7 +277,7 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    2 should be written to file ... controls/control_section_z0
+! Control block cross_section_ctl No.    2 should be written to file ... controls/control_section_cmb
       begin  cross_section_ctl
         section_file_prefix            'sections/equator'
         section_file_format          UDT_gz

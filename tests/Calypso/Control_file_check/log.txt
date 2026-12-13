@@ -1,22 +1,22 @@
 !   Control block spherical_shell_ctl is read from: sph_lm63_r80c_6/control_resolution
 !   Control block shell_define_ctl is included.
 !   Control block cross_section_ctl No.    1 is read from: controls/control_section_cmb
-!     Control block surface_define is read from: controls/control_surface_CMB
-!     Control block output_field_define is included.
+!   Control block surface_define is read from: controls/control_surface_CMB
+!   Control block output_field_define is included.
 !   Control block cross_section_ctl No.    2 is read from: controls/control_section_z0
-!     Control block surface_define is included.
-!     Control block output_field_define is read from: controls/control_z_section_fields
+!   Control block surface_define is included.
+!   Control block output_field_define is read from: controls/control_z_section_fields
 !   Control block cross_section_ctl No.    3 is read from: controls/control_section_z0.3
-!     Control block surface_define is included.
-!     Control block output_field_define is read from: controls/control_z_section_fields
+!   Control block surface_define is included.
+!   Control block output_field_define is read from: controls/control_z_section_fields
 !   Control block cross_section_ctl No.    4 is read from: controls/control_section_icb
-!     Control block surface_define is read from: controls/control_surface_ICB
-!     Control block output_field_define is included.
+!   Control block surface_define is read from: controls/control_surface_ICB
+!   Control block output_field_define is included.
 !   Control block isosurface_ctl No.    1 is read from: controls/control_isosurf_t0.25
 !     Control block field_on_isosurf is included.
 !   Control block zonal_mean_section_ctl is read from: controls/control_zonal_mean
-!     Control block surface_define is read from: controls/control_surface_y0
-!     Control block output_field_define is included.
+ File is probably incorrect.
+ End of file is detected in reading zonal_mean_section_ctl block.
 !  
 !  Checked control data
 !  
@@ -246,7 +246,7 @@ begin  MHD_control
   end  sph_monitor_ctl
   begin  visual_control
     array  cross_section_ctl
-!  cross_section_ctl No.    1 should be written to file ... controls/control_section_cmb
+! Control block cross_section_ctl No.    1 should be written to file ... controls/control_section_cmb
       begin  cross_section_ctl
         section_file_prefix      'sections/cmb'
         section_file_format      PSF_gz
@@ -277,7 +277,7 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    2 should be written to file ... controls/control_section_z0
+! Control block cross_section_ctl No.    2 should be written to file ... controls/control_section_z0
       begin  cross_section_ctl
         section_file_prefix      'sections/equator'
         section_file_format      UDT_gz
@@ -308,7 +308,7 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    3 should be written to file ... controls/control_section_z0.3
+! Control block cross_section_ctl No.    3 should be written to file ... controls/control_section_z0.3
       begin  cross_section_ctl
         section_file_prefix      'sections/z0.3'
         section_file_format      UDT_gzip
@@ -339,7 +339,7 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    4 should be written to file ... controls/control_section_icb
+! Control block cross_section_ctl No.    4 should be written to file ... controls/control_section_icb
       begin  cross_section_ctl
         section_file_prefix      'sections/icb'
         section_file_format      UDT_gz
@@ -396,48 +396,9 @@ begin  MHD_control
     begin  crustal_filtering_ctl
       truncation_degree_ctl                    13
     end  crustal_filtering_ctl
- should be written to file ... controls/control_zonal_mean
-    begin  zonal_mean_section_ctl
-      section_file_prefix      'sections/zm_y0'
-      section_file_format      PSF_gz
-!  surface_define should be written to file ... controls/control_surface_y0
-      begin  surface_define
-        section_method      equation
-        array  coefs_ctl
-          coefs_ctl  x2          0.000000000000000E+000
-          coefs_ctl  y2          0.000000000000000E+000
-          coefs_ctl  z2          0.000000000000000E+000
-          coefs_ctl  xy          0.000000000000000E+000
-          coefs_ctl  yz          0.000000000000000E+000
-          coefs_ctl  zx          0.000000000000000E+000
-          coefs_ctl  x           0.000000000000000E+000
-          coefs_ctl  y          -1.000000000000000E+000
-          coefs_ctl  z           0.000000000000000E+000
-          coefs_ctl  const       0.000000000000000E+000
-        end  array  coefs_ctl
-      end  surface_define
-! Control block output_field_define is included.
-      begin  output_field_define
-        array  output_field
-          output_field  temperature                 scalar
-          output_field  velocity                    spherical_vector
-          output_field  vorticity                   spherical_vector
-          output_field  magnetic_field              spherical_vector
-          output_field  stream_pol_velocity         phi
-          output_field  stream_pol_magne            phi
-          output_field  sym_temperature             scalar
-          output_field  asym_temperature            scalar
-          output_field  sym_magnetic_field          spherical_vector
-          output_field  asym_magnetic_field         spherical_vector
-          output_field  sym_thermal_buoyancy_flux   scalar
-          output_field  asym_thermal_buoyancy_flux  scalar
-          output_field  us_d_js_x_ba                scalar
-          output_field  us_d_ja_x_bs                scalar
-          output_field  ua_d_ja_x_ba                scalar
-          output_field  ua_d_js_x_bs                scalar
-          output_field  -us_d_ws_x_ua               scalar
-        end  array  output_field
-      end  output_field_define
-    end  zonal_mean_section_ctl
+    array  zonal_mean_section_ctl
+    end  array  zonal_mean_section_ctl
+    array  zonal_RMS_section_ctl
+    end  array  zonal_RMS_section_ctl
   end  dynamo_vizs_control
 end  MHD_control

@@ -161,6 +161,7 @@
       use write_control_elements
       use skip_comment_f
       use ctl_file_map_renderings_IO
+      use ctl_file_sections_IO
 !
       integer(kind = kint), intent(in) :: id_control
       type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
@@ -174,10 +175,10 @@
       call write_crustal_filtering_ctl(id_control,                      &
      &    zm_ctls%crust_filter_ctl, c_buf%level)
 !
-      call write_single_section_ctl(id_control, hd_zm_section,          &
-     &                              zm_ctls%zm_psf_ctls, c_buf)
-      call write_single_section_ctl(id_control, hd_zRMS_section,        &
-     &                              zm_ctls%zRMS_psf_ctls, c_buf)
+      call write_files_4_psf_ctl(id_control, hd_zm_section,             &
+     &                           zm_ctls%zm_psf_ctls, c_buf)
+      call write_files_4_psf_ctl(id_control, hd_zRMS_section,           &
+     &                           zm_ctls%zRMS_psf_ctls, c_buf)
 !
       call write_files_4_map_ctl(id_control, hd_zm_rendering,           &
      &                           zm_ctls%zm_map_ctls, c_buf)
@@ -234,7 +235,7 @@
       use t_read_control_elements
       use t_control_data_sections
       use ctl_data_section_IO
-      use ctl_file_sections_IO
+      use ctl_data_sections_IO_wrap
       use skip_comment_f
       use write_control_elements
 !
@@ -255,7 +256,7 @@
      &                           psf_ctls%psf_ctl_struct(1))
         psf_ctls%fname_psf_ctl(1) = 'NO_FILE'
 !
-        call sel_read_control_4_psf_file(id_control, hd_section, -1,    &
+        call sel_reads_ctl_section(iminus, id_control, hd_section,      &
      &      psf_ctls%fname_psf_ctl(psf_ctls%num_psf_ctl),               &
      &      psf_ctls%psf_ctl_struct(psf_ctls%num_psf_ctl), c_buf)
         if(c_buf%error_file) return
@@ -269,7 +270,7 @@
      &                                    psf_ctls, c_buf)
 !
       use t_control_data_sections
-      use ctl_file_sections_IO
+      use ctl_data_sections_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_section
@@ -278,7 +279,7 @@
 !
 !
       if(psf_ctls%num_psf_ctl .le. 0) return
-      call sel_write_control_4_psf_file(id_control, hd_section,         &
+      call sel_write_ctl_section(iminus, id_control, hd_section,        &
      &    psf_ctls%fname_psf_ctl(1), psf_ctls%psf_ctl_struct(1), c_buf)
 !
       end subroutine write_single_section_ctl
