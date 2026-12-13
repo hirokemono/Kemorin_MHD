@@ -146,13 +146,14 @@
         call write_read_ctl_file_message(hd_block, icount, c_buf%level, &
      &                                   file_name, c_buf%error_file)
         if(c_buf%error_file) return
-
+!
         id_new = id_ctl + 2
         call read_control_file(id_new, file_name, hd_block, ctl_item_c, &
      &                         read_control_block_items,                &
      &                         init_control_block_label,                &
      &                         set_exit_block_flag,                     &
      &                         exit_block_flag)
+        if(c_buf%error_file) return
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'
 !
@@ -162,6 +163,7 @@
      &                               read_control_block_items,          &
      &                               set_exit_block_flag,               &
      &                               exit_block_flag)
+        if(c_buf%error_file) return
       end if
 !
       end subroutine select_read_control_block

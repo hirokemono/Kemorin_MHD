@@ -180,9 +180,9 @@
      &                              zm_ctls%zRMS_psf_ctls, c_buf)
 !
       call write_files_4_map_ctl(id_control, hd_zm_rendering,           &
-     &                           zm_ctls%zm_map_ctls, c_buf%level)
+     &                           zm_ctls%zm_map_ctls, c_buf)
       call write_files_4_map_ctl(id_control, hd_zRMS_rendering,         &
-     &                           zm_ctls%zRMS_map_ctls, c_buf%level)
+     &                           zm_ctls%zRMS_map_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      zm_ctls%block_name)
 !

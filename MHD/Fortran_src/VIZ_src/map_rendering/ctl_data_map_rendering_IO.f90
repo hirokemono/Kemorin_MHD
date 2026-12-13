@@ -70,9 +70,7 @@
 !!
 !!      data_mapping_ctl   Colormap_list
 !!      array color_table_ctl
-!!        color_table_ctl    0.0   0.0
-!!        color_table_ctl    0.5   0.5
-!!        color_table_ctl    1.0   1.0
+!!         ...
 !!      end array color_table_ctl
 !!    end   colormap_ctl
 !!
@@ -83,7 +81,7 @@
 !!      zeromarker_switch      ON
 !!      colorbar_range     0.0   1.0
 !!      font_size_ctl         3
-!!      num_grid_ctl     4
+!!      num_grid_ctl           4
 !!!
 !!      axis_label_switch      ON
 !!      time_label_switch      ON
@@ -107,37 +105,22 @@
 !!           plane, sphere, ellipsoid, hyperboloid, paraboloid
 !!           equation, group
 !!    normal_vector: normal vector (for plane)
-!!        array normal_vector    3
-!!          normal_vector  x   0.0
-!!          normal_vector  y   0.0
-!!          normal_vector  z   1.0
+!!        array normal_vector
+!!           ...
 !!        end array normal_vector
 !!    center_position: position of center (for sphere and plane)
-!!        array center_position    3
-!!          center_position  x   0.0
-!!          center_position  y   0.0
-!!          center_position  z   0.0
+!!        array center_position
+!!           ...
 !!        end array center_position
 !!    radius:  radius of sphere
 !!    axial_length: length of axis
 !!          (for ellipsoid, hyperboloid, paraboloid)
-!!        array axial_length   3
-!!          axial_length  x   1.0
-!!          axial_length  y   0.5
-!!          axial_length  z   0.0
+!!        array axial_length
+!!           ...
 !!        end array axial_length
 !!    coefficients:  coefficients for equation
-!!        array coefs_ctl  10
-!!          coefs_ctl  x2     1.0
-!!          coefs_ctl  y2     0.5
-!!          coefs_ctl  z2     0.0
-!!          coefs_ctl  xy     1.0
-!!          coefs_ctl  yz     0.5
-!!          coefs_ctl  zx     0.0
-!!          coefs_ctl  x      1.0
-!!          coefs_ctl  y      0.5
-!!          coefs_ctl  z      0.0
-!!          coefs_ctl  const  1.0
+!!        array coefs_ctl
+!!           ...
 !!        end array coefs_ctl
 !!    group_type:  (Original: defined_style)
 !!           node_group or surface_group

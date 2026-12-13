@@ -17,10 +17,6 @@
 !!
 !!      subroutine write_files_4_map_ctl                                &
 !!     &         (id_control, hd_block, map_ctls, level)
-!!      subroutine sel_write_control_4_map_file(id_control, hd_block,   &
-!!     &          file_name, map_ctl_struct, level)
-!!      subroutine write_control_4_map_file(id_control, file_name,      &
-!!     &                                    hd_block, map_ctl_struct)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: file_name
 !!        character(len=kchara), intent(in) :: hd_block
@@ -49,9 +45,6 @@
       character(len=kchara), parameter, private                         &
      &             :: hd_map_rendering = 'map_rendering_ctl'
 !
-      private :: read_control_4_map_file
-      private :: sel_read_control_4_map_file
-!
 !   --------------------------------------------------------------------
 !
       contains
@@ -65,6 +58,7 @@
       use ctl_data_section_IO
       use skip_comment_f
       use write_control_elements
+      use ctl_data_map_render_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -89,8 +83,8 @@
           n_append = map_ctls%num_map_ctl
           call append_map_render_control(n_append, hd_block, map_ctls)
 !
-          call sel_read_control_4_map_file                              &
-     &       (id_control, hd_block, map_ctls%num_map_ctl,               &
+          call sel_read_ctl_map_rendering                               &
+     &       (map_ctls%num_map_ctl, id_control, hd_block,               &
      &        map_ctls%fname_map_ctl(map_ctls%num_map_ctl),             &
      &        map_ctls%map_ctl_struct(map_ctls%num_map_ctl), c_buf)
           if(c_buf%error_file) return
@@ -100,167 +94,39 @@
       end subroutine read_files_4_map_ctl
 !
 !   --------------------------------------------------------------------
-!
-      subroutine sel_read_control_4_map_file(id_control, hd_block,      &
-     &          icount, file_name, map_ctl_struct, c_buf)
-!
-      use t_read_control_elements
-      use ctl_data_map_rendering_IO
-      use write_control_elements
-      use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
-      integer(kind = kint), intent(in) :: icount
-      character(len=kchara), intent(in) :: hd_block
-!
-      character(len = kchara), intent(inout) :: file_name
-      type(map_ctl), intent(inout) :: map_ctl_struct
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(check_file_flag(c_buf, hd_block)) then
-        file_name = third_word(c_buf)
-!
-        call write_read_ctl_file_message(hd_block, icount, c_buf%level, &
-     &                                   file_name, c_buf%error_file)
-        if(c_buf%error_file) return
-!
-        call read_control_4_map_file((id_control+2), file_name,         &
-     &                               hd_block, map_ctl_struct, c_buf)
-        if(c_buf%error_file) return
-      else if(check_begin_flag(c_buf, hd_block)) then
-        file_name = 'NO_FILE'
-!
-        call write_included_message(hd_block, icount, c_buf%level)
-        call s_read_map_control_data(id_control, hd_block,              &
-     &                               map_ctl_struct, c_buf)
-        if(c_buf%error_file) return
-      end if
-!
-      end subroutine sel_read_control_4_map_file
-!
-!   --------------------------------------------------------------------
-!
-      subroutine read_control_4_map_file(id_control, file_name,         &
-     &          hd_block, map_ctl_struct, c_buf)
-!
-      use t_read_control_elements
-      use t_control_data_4_map
-      use ctl_data_map_rendering_IO
-!
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: file_name
-      character(len=kchara), intent(in) :: hd_block
-      type(map_ctl), intent(inout) :: map_ctl_struct
-      type(buffer_for_control), intent(inout) :: c_buf
-!
-!
-      c_buf%level = c_buf%level + 1
-      open(id_control, file=file_name, status='old')
-!
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-!
-        call s_read_map_control_data(id_control, hd_block,              &
-     &                               map_ctl_struct, c_buf)
-        if(c_buf%error_file) return
-        call s_read_map_control_data(id_control, hd_map_rendering,      &
-     &                               map_ctl_struct, c_buf)
-        if(c_buf%error_file) return
-        if(map_ctl_struct%flag_map_ctl) exit
-      end do
-      close(id_control)
-      c_buf%level = c_buf%level - 1
-!
-      end subroutine read_control_4_map_file
-!
-!  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine write_files_4_map_ctl                                  &
-     &         (id_control, hd_block, map_ctls, level)
+      subroutine write_files_4_map_ctl(id_control, hd_block,            &
+     &                                 map_ctls, c_buf)
 !
       use write_control_elements
+      use ctl_data_map_render_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(map_rendering_controls), intent(in) :: map_ctls
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: i
 !
 !
       if(map_ctls%num_map_ctl .le. 0) return
-      level = write_array_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_array_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
+!
       do i = 1, map_ctls%num_map_ctl
         write(*,'(3a,i4)', ADVANCE='NO') '!  ', trim(hd_block),         &
      &                                     ' No. ', i
-        call sel_write_control_4_map_file(id_control, hd_block,         &
+        call sel_write_ctl_map_rendering(i, id_control, hd_block,       &
      &      map_ctls%fname_map_ctl(i), map_ctls%map_ctl_struct(i),      &
-     &      level)
+     &      c_buf)
       end do
-      level = write_end_array_flag_for_ctl(id_control, level, hd_block)
+!
+      c_buf%level = write_end_array_flag_for_ctl(id_control,            &
+     &                                           c_buf%level, hd_block)
 !
       end subroutine write_files_4_map_ctl
 !
 !   --------------------------------------------------------------------
-!
-      subroutine sel_write_control_4_map_file(id_control, hd_block,     &
-     &          file_name, map_ctl_struct, level)
-!
-      use t_read_control_elements
-      use write_control_elements
-      use ctl_data_map_rendering_IO
-      use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: file_name
-      character(len=kchara), intent(in) :: hd_block
-      type(map_ctl), intent(in) :: map_ctl_struct
-      integer(kind = kint), intent(inout) :: level
-!
-!
-      if(no_file_flag(file_name)) then
-        call write_map_control_data(id_control, map_ctl_struct, level)
-      else if(id_control .eq. id_monitor) then
-        write(*,'(2a)') ' should be written to ... ', trim(file_name)
-        call write_map_control_data(id_control, map_ctl_struct, level)
-      else
-        write(*,'(2a)') ' is written to ... ', trim(file_name)
-        call write_file_name_for_ctl_line(id_control, level,            &
-     &                                    hd_block, file_name)
-        call write_control_4_map_file((id_control+2), file_name,        &
-     &                                hd_block, map_ctl_struct)
-      end if
-!
-      end subroutine sel_write_control_4_map_file
-!
-!   --------------------------------------------------------------------
-!
-      subroutine write_control_4_map_file(id_control, file_name,        &
-     &                                    hd_block, map_ctl_struct)
-!
-      use t_read_control_elements
-      use t_control_data_4_map
-      use ctl_data_map_rendering_IO
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: file_name
-      character(len=kchara), intent(in) :: hd_block
-      type(map_ctl), intent(in) :: map_ctl_struct
-!
-      integer(kind = kint) :: level
-!
-!
-      level = 0
-      open(id_control, file=file_name)
-      call write_map_control_data(id_control, map_ctl_struct, level)
-      close(id_control)
-!
-      end subroutine write_control_4_map_file
-!
-!  ---------------------------------------------------------------------
 !
       end module ctl_file_map_renderings_IO

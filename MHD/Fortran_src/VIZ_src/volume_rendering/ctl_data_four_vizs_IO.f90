@@ -268,7 +268,7 @@
       call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &                            viz4_ctls%i_step_map_v_ctl)
       call write_files_4_map_ctl(id_control, hd_map_rendering,          &
-     &                           viz4_ctls%map_ctls, c_buf%level)
+     &                           viz4_ctls%map_ctls, c_buf)
 !
       call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &                         viz4_ctls%delta_t_pvr_v_ctl)
