@@ -120,7 +120,7 @@
 !!    section_method: (original: method)
 !!           sphere, ellipsoid, equation, group
 !!    center_position: position of center (for sphere and plane)
-!!        array center_position    3
+!!        array center_position
 !!          center_position  x   0.0
 !!          center_position  y   0.0
 !!          center_position  z   0.0
@@ -128,13 +128,13 @@
 !!    radius:  radius of sphere
 !!    axial_length: length of axis
 !!          (for ellipsoid, hyperboloid, paraboloid)
-!!        array axial_length   3
+!!        array axial_length
 !!          axial_length  x   1.0
 !!          axial_length  y   0.5
 !!          axial_length  z   0.0
 !!        end array axial_length
 !!    coefficients:  coefficients for equation
-!!        array coefs_ctl  10
+!!        array coefs_ctl
 !!          coefs_ctl  x2     1.0
 !!          coefs_ctl  y2     0.5
 !!          coefs_ctl  z2     0.0
