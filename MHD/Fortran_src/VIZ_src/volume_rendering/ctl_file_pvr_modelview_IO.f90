@@ -148,8 +148,8 @@
       if(check_file_flag(c_buf, hd_block)) then
         file_name = third_word(c_buf)
 !
-        call write_multi_ctl_file_message(hd_block, icou, c_buf%level)
-        call check_write_ctl_file_message(file_name, c_buf%error_file)
+        call write_read_ctl_file_message(hd_block, icou, c_buf%level,   &
+     &                                   file_name, c_buf%error_file)
         if(c_buf%error_file) return
 !
         call read_control_modelview_file(id_control+2, file_name,       &
@@ -157,7 +157,7 @@
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'
 !
-        write(*,'(a)') ' is included'
+        call write_included_message(hd_block, icou, c_buf%level)
         call read_view_transfer_ctl(id_control, hd_block, mat, c_buf)
       end if
 !

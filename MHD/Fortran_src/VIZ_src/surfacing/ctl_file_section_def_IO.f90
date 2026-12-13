@@ -72,13 +72,11 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_multi_ctl_file_message(hd_block, icount, c_buf%level)
-!
       if(check_file_flag(c_buf, hd_block)) then
         fname_sect_ctl = third_word(c_buf)
 !
-        call check_write_ctl_file_message(fname_sect_ctl,               &
-     &                                    c_buf%error_file)
+        call write_read_ctl_file_message(hd_block, icount, c_buf%level, &
+     &                                fname_sect_ctl, c_buf%error_file)
         if(c_buf%error_file) return
 !
         call read_ctl_file_pvr_section_def(id_control+2,                &
@@ -86,7 +84,7 @@
       else if(check_begin_flag(c_buf, hd_block)) then
         fname_sect_ctl = 'NO_FILE'
 !
-        write(*,'(a)') ' is included.'
+        call write_included_message(hd_block, icount, c_buf%level)
         call read_section_def_control(id_control, hd_block,             &
      &                                psf_def_c, c_buf)
       end if

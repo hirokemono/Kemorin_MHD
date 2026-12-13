@@ -58,14 +58,12 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_multi_ctl_file_message(hd_pvr_ctl,                     &
-     &                                  icount, c_buf%level)
-!
       if(check_file_flag(c_buf, hd_pvr_ctl)) then
         fname_pvr_ctl = third_word(c_buf)
 !
-        call check_write_ctl_file_message(fname_pvr_ctl,                &
-     &                                    c_buf%error_file)
+        call write_read_ctl_file_message                                &
+     &                                (hd_pvr_ctl, icount, c_buf%level, &
+     &                                fname_pvr_ctl, c_buf%error_file)
         if(c_buf%error_file) return
         call read_control_pvr_file(id_control+2, fname_pvr_ctl,         &
      &      hd_pvr_ctl, pvr_ctl_type, c_buf)
@@ -73,7 +71,7 @@
       else if(check_begin_flag(c_buf, hd_pvr_ctl)) then
         fname_pvr_ctl = 'NO_FILE'
 !
-        write(*,*) 'is included.'
+        call write_included_message(hd_pvr_ctl, icount, c_buf%level)
         call read_pvr_ctl(id_control, hd_pvr_ctl, pvr_ctl_type, c_buf)
         if(c_buf%error_file) return
       end if

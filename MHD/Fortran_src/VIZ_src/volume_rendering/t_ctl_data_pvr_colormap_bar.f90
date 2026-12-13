@@ -153,26 +153,25 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_multi_ctl_file_message(hd_block, iminus, c_buf%level)
-!
       if(check_file_flag(c_buf, hd_block)) then
         file_name = third_word(c_buf)
 !
-        call check_write_ctl_file_message(file_name, c_buf%error_file)
+        call write_read_ctl_file_message(hd_block, iminus, c_buf%level, &
+     &                                   file_name, c_buf%error_file)
         if(c_buf%error_file) return
         call read_control_pvr_colormap_file                             &
      &     (id_control+2, file_name, hd_block, cmap_cbar_c, c_buf)
 !
       else if(check_begin_flag(c_buf, hd_block)) then
-        write(id_monitor,'(a)') ' is included.'
         file_name = 'NO_FILE'
 !
+        call write_included_message(hd_block, iminus, c_buf%level)
         call read_pvr_cmap_cbar(id_control, hd_block,                   &
      &                          cmap_cbar_c, c_buf)
       else if(cmap_cbar_c%i_cmap_cbar .eq. 0) then
-        write(id_monitor,'(a)') ' is included.'
         file_name = 'NO_FILE'
 !
+        call write_included_message(hd_block, iminus, c_buf%level)
         call read_pvr_colordef_ctl(id_control, hd_colormap_file,        &
      &      cmap_cbar_c%color, c_buf)
         call read_pvr_colordef_ctl(id_control, hd_colormap,             &

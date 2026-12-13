@@ -123,13 +123,11 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_multi_ctl_file_message(hd_block, icount,               &
-     &                                  c_buf%level)
-!
       if(check_file_flag(c_buf, hd_block)) then
         file_name = third_word(c_buf)
 !
-        call check_write_ctl_file_message(file_name, c_buf%error_file)
+        call write_read_ctl_file_message(hd_block, icount, c_buf%level, &
+     &                                   file_name, c_buf%error_file)
         if(c_buf%error_file) return
 !
         call read_control_4_psf_file((id_control+2), file_name,         &
@@ -138,7 +136,7 @@
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'
 !
-        write(*,*) ' is included'
+        call write_included_message(hd_block, icount, c_buf%level)
         call s_read_psf_control_data(id_control, hd_block,              &
      &                               psf_ctl_struct, c_buf)
         if(c_buf%error_file) return
