@@ -182,9 +182,7 @@
      &                                   map_c, c_buf)
 !
       use t_ctl_data_pvr_colormap_bar
-      use ctl_file_pvr_modelview_IO
       use ctl_data_map_section_IO
-      use ctl_data_view_transfer_IO
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -211,10 +209,10 @@
       subroutine read_map_control_items(id_control, map_c, c_buf)
 !
       use t_ctl_data_pvr_colormap_bar
-      use ctl_file_pvr_modelview_IO
       use ctl_data_map_section_IO
       use ctl_data_view_transfer_IO
       use ctl_data_pvr_color_IO_wrap
+      use ctl_data_view_trans_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
 !
@@ -222,8 +220,9 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-        call sel_read_ctl_modelview_file(id_control, hd_map_projection, &
-     &      izero, map_c%fname_mat_ctl, map_c%mat, c_buf)
+        call sel_read_ctl_view_transfer                                 &
+     &     (iminus, id_control, hd_map_projection,                      &
+     &      map_c%fname_mat_ctl, map_c%mat, c_buf)
         if(c_buf%error_file) return
 !
         call sel_read_ctl_pvr_color_file                                &
@@ -257,8 +256,8 @@
       subroutine write_map_control_data(id_control, map_c, c_buf)
 !
       use t_ctl_data_pvr_colormap_bar
-      use ctl_file_pvr_modelview_IO
       use ctl_data_map_section_IO
+      use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_color_IO_wrap
       use write_control_elements
 !
@@ -299,8 +298,9 @@
       call write_map_section_ctl(id_control, map_c%map_define_ctl,      &
      &                           c_buf%level)
 !
-      call sel_write_ctl_modelview_file(id_control, hd_map_projection,  &
-     &    map_c%fname_mat_ctl, map_c%mat, c_buf%level)
+      call sel_write_ctl_view_transfer(iminus, id_control,              &
+     &    hd_map_projection, map_c%fname_mat_ctl, map_c%mat, c_buf)
+!
       call sel_write_ctl_pvr_color_file                                 &
      &   (id_control, hd_map_colormap_file, map_c%fname_cmap_cbar_c,    &
      &    map_c%cmap_cbar_c, c_buf)
@@ -315,7 +315,6 @@
       subroutine init_map_control_label(hd_block, map_c)
 !
       use t_ctl_data_pvr_colormap_bar
-      use ctl_file_pvr_modelview_IO
       use ctl_data_view_transfer_IO
       use ctl_data_map_section_IO
 !
@@ -330,20 +329,20 @@
      &                              map_c%cmap_cbar_c)
       call init_view_transfer_ctl_label(hd_map_projection, map_c%mat)
 !
-        call init_chara_ctl_item_label(hd_map_image_prefix,             &
-     &      map_c%map_image_prefix_ctl)
-        call init_chara_ctl_item_label(hd_map_image_format,             &
-     &      map_c%map_image_fmt_ctl)
+      call init_chara_ctl_item_label(hd_map_image_prefix,               &
+     &                               map_c%map_image_prefix_ctl)
+      call init_chara_ctl_item_label(hd_map_image_format,               &
+     &                               map_c%map_image_fmt_ctl)
 !
-        call init_chara_ctl_item_label(hd_map_output_field,             &
-     &      map_c%map_field_ctl)
-        call init_chara_ctl_item_label(hd_map_output_comp,              &
-     &      map_c%map_comp_ctl)
+      call init_chara_ctl_item_label(hd_map_output_field,               &
+     &                               map_c%map_field_ctl)
+      call init_chara_ctl_item_label(hd_map_output_comp,                &
+     &                               map_c%map_comp_ctl)
 !
-        call init_chara_ctl_item_label(hd_map_isoline_field,            &
-     &      map_c%isoline_field_ctl)
-        call init_chara_ctl_item_label(hd_map_isoline_comp,             &
-     &      map_c%isoline_comp_ctl)
+      call init_chara_ctl_item_label(hd_map_isoline_field,              &
+     &                               map_c%isoline_field_ctl)
+      call init_chara_ctl_item_label(hd_map_isoline_comp,               &
+     &                               map_c%isoline_comp_ctl)
 !
       end subroutine init_map_control_label
 !

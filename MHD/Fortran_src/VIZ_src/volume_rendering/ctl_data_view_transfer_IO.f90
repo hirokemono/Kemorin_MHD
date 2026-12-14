@@ -10,14 +10,13 @@
 !!      subroutine init_view_transfer_ctl_label(hd_block, mat)
 !!      subroutine read_view_transfer_ctl                               &
 !!     &         (id_control, hd_block, mat, c_buf)
+!!      subroutine read_ctl_view_transfer_item(id_control, mat, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(modeview_ctl), intent(inout) :: mat
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_view_transfer_ctl                              &
-!!     &         (id_control, hd_block, mat, level)
+!!      subroutine write_view_transfer_ctl(id_control, mat, level)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(modeview_ctl), intent(in) :: mat
 !!        integer(kind = kint), intent(inout) :: level
 !!
@@ -188,44 +187,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_projection_mat_ctl                                    &
-     &     (id_control, hd_project_mat, mat%proj, c_buf)
-        call read_image_size_ctl                                        &
-     &     (id_control, hd_image_size, mat%pixel, c_buf)
-        call read_stereo_view_ctl                                       &
-     &     (id_control, hd_stereo_view, mat%streo, c_buf)
-!
-!
-        call read_control_array_c_r(id_control,                         &
-     &      hd_look_point, mat%lookpoint_ctl, c_buf)
-!
-        call read_control_array_c_r(id_control,                         &
-     &      hd_eye_position, mat%viewpoint_ctl, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_view_point, mat%viewpoint_ctl, c_buf)
-!
-        call read_control_array_c_r(id_control,                         &
-     &      hd_up_dir, mat%up_dir_ctl, c_buf)
-!
-        call read_control_array_c_r(id_control,                         &
-     &      hd_view_rot_dir, mat%view_rot_vec_ctl, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_scale_fac_dir, mat%scale_vector_ctl, c_buf)
-!
-        call read_control_array_c_r(id_control,                         &
-     &      hd_eye_in_view, mat%viewpt_in_viewer_ctl, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_viewpt_in_view, mat%viewpt_in_viewer_ctl, c_buf)
-!
-        call read_control_array_c2_r(id_control,                        &
-     &      hd_model_mat, mat%modelview_mat_ctl, c_buf)
-!
-        call read_real_ctl_type(c_buf, hd_view_rot_deg,                 &
-     &      mat%view_rotation_deg_ctl)
-        call read_real_ctl_type(c_buf, hd_scale_factor,                 &
-     &      mat%scale_factor_ctl)
-        call read_chara_ctl_type(c_buf, hd_projection_type,             &
-     &      mat%projection_type_ctl)
+        call read_ctl_view_transfer_item(id_control, mat, c_buf)
       end do
       mat%flag_view_transform = .TRUE.
 !
@@ -233,13 +195,62 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_view_transfer_ctl                                &
-     &         (id_control, hd_block, mat, level)
+      subroutine read_ctl_view_transfer_item(id_control, mat, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(modeview_ctl), intent(inout) :: mat
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_projection_mat_ctl (id_control, hd_project_mat,         &
+     &                              mat%proj, c_buf)
+      call read_image_size_ctl(id_control, hd_image_size,               &
+     &                         mat%pixel, c_buf)
+      call read_stereo_view_ctl(id_control, hd_stereo_view,             &
+     &                          mat%streo, c_buf)
+!
+!
+      call read_control_array_c_r(id_control, hd_look_point,            &
+     &                            mat%lookpoint_ctl, c_buf)
+!
+      call read_control_array_c_r(id_control, hd_eye_position,          &
+     &                            mat%viewpoint_ctl, c_buf)
+      call read_control_array_c_r(id_control,  hd_view_point,           &
+     &                            mat%viewpoint_ctl, c_buf)
+!
+      call read_control_array_c_r(id_control, hd_up_dir,                &
+     &                            mat%up_dir_ctl, c_buf)
+!
+      call read_control_array_c_r(id_control, hd_view_rot_dir,          &
+     &                            mat%view_rot_vec_ctl, c_buf)
+      call read_control_array_c_r(id_control, hd_scale_fac_dir,         &
+     &                            mat%scale_vector_ctl, c_buf)
+!
+      call read_control_array_c_r(id_control, hd_eye_in_view,           &
+     &                            mat%viewpt_in_viewer_ctl, c_buf)
+      call read_control_array_c_r(id_control, hd_viewpt_in_view,        &
+     &                            mat%viewpt_in_viewer_ctl, c_buf)
+!
+      call read_control_array_c2_r(id_control, hd_model_mat,            &
+     &                             mat%modelview_mat_ctl, c_buf)
+!
+      call read_real_ctl_type(c_buf, hd_view_rot_deg,                   &
+     &                         mat%view_rotation_deg_ctl)
+      call read_real_ctl_type(c_buf, hd_scale_factor,                   &
+     &                         mat%scale_factor_ctl)
+      call read_chara_ctl_type(c_buf, hd_projection_type,               &
+     &                         mat%projection_type_ctl)
+!
+      end subroutine read_ctl_view_transfer_item
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine write_view_transfer_ctl(id_control, mat, level)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(modeview_ctl), intent(in) :: mat
 !
       integer(kind = kint), intent(inout) :: level
@@ -253,38 +264,40 @@
       maxlen = max(maxlen, len_trim(hd_scale_factor))
       maxlen = max(maxlen, len_trim(hd_projection_type))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      level = write_begin_flag_for_ctl(id_control, level,               &
+     &                                 mat%block_name)
       call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    mat%projection_type_ctl)
-      call write_projection_mat_ctl                                     &
-     &   (id_control, hd_project_mat, mat%proj, level)
-      call write_image_size_ctl                                         &
-     &   (id_control, hd_image_size, mat%pixel, level)
-      call write_stereo_view_ctl                                        &
-     &   (id_control, hd_stereo_view, mat%streo, level)
+     &                          mat%projection_type_ctl)
+      call write_projection_mat_ctl(id_control, hd_project_mat,         &
+     &                              mat%proj, level)
+      call write_image_size_ctl(id_control, hd_image_size,              &
+     &                           mat%pixel, level)
+      call write_stereo_view_ctl(id_control, hd_stereo_view,            &
+     &                           mat%streo, level)
 !
       call write_control_array_c_r(id_control, level,                   &
-     &    mat%lookpoint_ctl)
+     &                             mat%lookpoint_ctl)
       call write_control_array_c_r(id_control, level,                   &
-     &    mat%viewpoint_ctl)
+     &                             mat%viewpoint_ctl)
       call write_control_array_c_r(id_control, level,                   &
-     &    mat%up_dir_ctl)
+     &                             mat%up_dir_ctl)
 !
       call write_control_array_c_r(id_control, level,                   &
-     &    mat%view_rot_vec_ctl)
+     &                             mat%view_rot_vec_ctl)
       call write_control_array_c_r(id_control, level,                   &
-     &    mat%scale_vector_ctl)
+     &                             mat%scale_vector_ctl)
       call write_control_array_c_r(id_control, level,                   &
-     &    mat%viewpt_in_viewer_ctl)
+     &                             mat%viewpt_in_viewer_ctl)
 !
       call write_control_array_c2_r(id_control, level,                  &
-     &    mat%modelview_mat_ctl)
+     &                              mat%modelview_mat_ctl)
 !
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    mat%view_rotation_deg_ctl)
+     &                         mat%view_rotation_deg_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    mat%scale_factor_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &                         mat%scale_factor_ctl)
+      level =  write_end_flag_for_ctl(id_control, level,                &
+     &                                mat%block_name)
 !
       end subroutine write_view_transfer_ctl
 !
@@ -302,36 +315,32 @@
       call init_projection_mat_ctl_label(hd_project_mat, mat%proj)
       call init_stereo_view_ctl_label(hd_stereo_view, mat%streo)
 !
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_look_point, mat%lookpoint_ctl)
+      call init_c_r_ctl_array_label(hd_look_point, mat%lookpoint_ctl)
 !
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_eye_position, mat%viewpoint_ctl)
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_view_point, mat%viewpoint_ctl)
+      call init_c_r_ctl_array_label(hd_eye_position, mat%viewpoint_ctl)
+      call init_c_r_ctl_array_label(hd_view_point, mat%viewpoint_ctl)
 !
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_up_dir, mat%up_dir_ctl)
+      call init_c_r_ctl_array_label(hd_up_dir, mat%up_dir_ctl)
 !
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_view_rot_dir, mat%view_rot_vec_ctl)
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_scale_fac_dir, mat%scale_vector_ctl)
+      call init_c_r_ctl_array_label(hd_view_rot_dir,                    &
+     &                              mat%view_rot_vec_ctl)
+      call init_c_r_ctl_array_label(hd_scale_fac_dir,                   &
+     &                              mat%scale_vector_ctl)
 !
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_eye_in_view, mat%viewpt_in_viewer_ctl)
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_viewpt_in_view, mat%viewpt_in_viewer_ctl)
+      call init_c_r_ctl_array_label(hd_eye_in_view,                     &
+     &                              mat%viewpt_in_viewer_ctl)
+      call init_c_r_ctl_array_label(hd_viewpt_in_view,                  &
+     &                              mat%viewpt_in_viewer_ctl)
 !
-        call init_c2_r_ctl_array_label                                  &
-     &     (hd_model_mat, mat%modelview_mat_ctl)
+      call init_c2_r_ctl_array_label(hd_model_mat,                      &
+     &                               mat%modelview_mat_ctl)
 !
-        call init_real_ctl_item_label(hd_view_rot_deg,                  &
-     &      mat%view_rotation_deg_ctl)
-        call init_real_ctl_item_label(hd_scale_factor,                  &
-     &      mat%scale_factor_ctl)
-        call init_chara_ctl_item_label(hd_projection_type,              &
-     &      mat%projection_type_ctl)
+      call init_real_ctl_item_label(hd_view_rot_deg,                    &
+     &                              mat%view_rotation_deg_ctl)
+      call init_real_ctl_item_label(hd_scale_factor,                    &
+     &                              mat%scale_factor_ctl)
+      call init_chara_ctl_item_label(hd_projection_type,                &
+     &                               mat%projection_type_ctl)
 !
       end subroutine init_view_transfer_ctl_label
 !

@@ -16,12 +16,12 @@
 !!        type(pvr_movie_ctl), intent(inout) :: movie
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine write_pvr_rotation_ctl                               &
-!!     &         (id_control, hd_block, movie, level)
+!!      subroutine write_pvr_rotation_ctl(id_control, hd_block,         &
+!!     &                                  movie, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_movie_ctl), intent(in) :: movie
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!    Avaiable parameters for movie_mode_ctl:
 !!        rotation, zoom, view_matrices, LIC_kernel, looking_glass
@@ -105,9 +105,8 @@
       subroutine read_pvr_rotation_ctl(id_control, hd_block,            &
      &                                  movie, c_buf)
 !
-      use ctl_file_pvr_modelview_IO
       use write_control_elements
-      use ctl_data_view_transfer_IO
+      use ctl_data_view_trans_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -123,12 +122,12 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_ctl_modelview_file                                &
-     &     (id_control, hd_start_view_control, izero,                   &
+        call sel_read_ctl_view_transfer                                 &
+     &     (iminus, id_control, hd_start_view_control,                  &
      &      movie%fname_view_start_ctl, movie%view_start_ctl, c_buf)
         if(c_buf%error_file) return
-        call sel_read_ctl_modelview_file                                &
-     &     (id_control, hd_end_view_control, izero,                     &
+        call sel_read_ctl_view_transfer                                 &
+     &     (iminus, id_control, hd_end_view_control,                    &
      &      movie%fname_view_end_ctl, movie%view_end_ctl, c_buf)
         if(c_buf%error_file) return
 !
@@ -157,17 +156,17 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_pvr_rotation_ctl                                 &
-     &         (id_control, hd_block, movie, level)
+      subroutine write_pvr_rotation_ctl(id_control, hd_block,           &
+     &                                  movie, c_buf)
 !
-      use ctl_file_pvr_modelview_IO
+      use ctl_data_view_trans_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(pvr_movie_ctl), intent(in) :: movie
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -180,34 +179,35 @@
       maxlen = max(maxlen, len_trim(hd_apature_range))
       maxlen = max(maxlen, len_trim(hd_LIC_kernel_peak))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    movie%movie_mode_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    movie%num_frames_ctl)
+      c_buf%level = write_begin_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    movie%rotation_axis_ctl)
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          movie%movie_mode_ctl)
+      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+     &                            movie%num_frames_ctl)
 !
-      write(*,'(2a)', ADVANCE='NO') '!  ', trim(hd_start_view_control)
-      call sel_write_ctl_modelview_file                                 &
-     &   (id_control, hd_start_view_control,                            &
-     &    movie%fname_view_start_ctl, movie%view_start_ctl, level)
-      write(*,'(2a)', ADVANCE='NO') '!  ', trim(hd_end_view_control)
-      call sel_write_ctl_modelview_file                                 &
-     &   (id_control, hd_end_view_control,                              &
-     &    movie%fname_view_end_ctl, movie%view_end_ctl, level)
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          movie%rotation_axis_ctl)
 !
-      call write_mul_view_transfer_ctl                                  &
-     &   (id_control, hd_mview_transform, movie%mul_mmats_c, level)
+      call sel_write_ctl_view_transfer                                  &
+     &   (iminus, id_control, hd_start_view_control,                    &
+     &    movie%fname_view_start_ctl, movie%view_start_ctl, c_buf)
+      call sel_write_ctl_view_transfer                                  &
+     &   (iminus, id_control, hd_end_view_control,                      &
+     &    movie%fname_view_end_ctl, movie%view_end_ctl, c_buf)
 !
-      call write_real2_ctl_type(id_control, level, maxlen,              &
-     &    movie%angle_range_ctl)
-      call write_real2_ctl_type(id_control, level, maxlen,              &
-     &    movie%apature_range_ctl)
-      call write_real2_ctl_type(id_control, level, maxlen,              &
-     &    movie%LIC_kernel_peak_range_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_mul_view_transfer_ctl(id_control, hd_mview_transform,  &
+     &                                 movie%mul_mmats_c, c_buf)
+!
+      call write_real2_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          movie%angle_range_ctl)
+      call write_real2_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          movie%apature_range_ctl)
+      call write_real2_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          movie%LIC_kernel_peak_range_ctl)
+      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_pvr_rotation_ctl
 !
@@ -215,7 +215,6 @@
 !
       subroutine init_pvr_rotation_ctl_label(hd_block, movie)
 !
-      use ctl_file_pvr_modelview_IO
       use ctl_data_view_transfer_IO
 !
       character(len=kchara), intent(in) :: hd_block
@@ -230,20 +229,20 @@
       call init_multi_modeview_ctl(hd_mview_transform,                  &
      &                             movie%mul_mmats_c)
 !
-        call init_chara_ctl_item_label(hd_movie_mode,                   &
-     &      movie%movie_mode_ctl)
+      call init_chara_ctl_item_label(hd_movie_mode,                     &
+     &                               movie%movie_mode_ctl)
 !
-        call init_int_ctl_item_label(hd_movie_num_frame,                &
-     &      movie%num_frames_ctl)
-        call init_chara_ctl_item_label(hd_movie_rot_axis,               &
-     &      movie%rotation_axis_ctl)
+      call init_int_ctl_item_label(hd_movie_num_frame,                  &
+     &                             movie%num_frames_ctl)
+      call init_chara_ctl_item_label(hd_movie_rot_axis,                 &
+     &                               movie%rotation_axis_ctl)
 !
-        call init_real2_ctl_item_label(hd_angle_range,                  &
-     &      movie%angle_range_ctl)
-        call init_real2_ctl_item_label(hd_apature_range,                &
-     &      movie%apature_range_ctl)
-        call init_real2_ctl_item_label(hd_LIC_kernel_peak,              &
-     &      movie%LIC_kernel_peak_range_ctl)
+      call init_real2_ctl_item_label(hd_angle_range,                    &
+     &                               movie%angle_range_ctl)
+      call init_real2_ctl_item_label(hd_apature_range,                  &
+     &                               movie%apature_range_ctl)
+      call init_real2_ctl_item_label(hd_LIC_kernel_peak,                &
+     &                               movie%LIC_kernel_peak_range_ctl)
 !
       end subroutine init_pvr_rotation_ctl_label
 !

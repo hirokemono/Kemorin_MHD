@@ -15,12 +15,12 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(quilt_image_ctl), intent(inout) :: quilt_c
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_quilt_image_ctl                                &
-!!     &         (id_control, hd_block, quilt_c, level)
+!!      subroutine write_quilt_image_ctl(id_control, hd_block,          &
+!!     &                                 quilt_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(quilt_image_ctl), intent(in) :: quilt_c
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine dup_quilt_image_ctl(org_quilt, new_quilt)
 !!        type(quilt_image_ctl), intent(in) :: org_quilt
 !!        type(quilt_image_ctl), intent(inout) :: new_quilt
@@ -93,8 +93,6 @@
       subroutine read_quilt_image_ctl(id_control, hd_block,             &
      &                                quilt_c, c_buf)
 !
-      use ctl_file_pvr_modelview_IO
-!
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
@@ -125,16 +123,16 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_quilt_image_ctl                                  &
-     &         (id_control, hd_block, quilt_c, level)
+      subroutine write_quilt_image_ctl(id_control, hd_block,            &
+     &                                 quilt_c, c_buf)
 !
-      use ctl_file_pvr_modelview_IO
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(quilt_image_ctl), intent(in) :: quilt_c
-      integer(kind = kint), intent(inout) :: level
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -144,23 +142,24 @@
       maxlen = len_trim(hd_column_row)
       maxlen = max(maxlen, len_trim(hd_row_column))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_integer2_ctl_type(id_control, level, maxlen,           &
+      c_buf%level = write_begin_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
+!
+      call write_integer2_ctl_type(id_control, c_buf%level, maxlen,     &
      &    quilt_c%num_column_row_ctl)
-      call write_integer2_ctl_type(id_control, level, maxlen,           &
+      call write_integer2_ctl_type(id_control, c_buf%level, maxlen,     &
      &    quilt_c%num_row_column_ctl)
 !
-      call write_mul_view_transfer_ctl                                  &
-     &   (id_control, hd_qview_transform, quilt_c%mul_qmats_c, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_mul_view_transfer_ctl(id_control, hd_qview_transform,  &
+     &                                 quilt_c%mul_qmats_c, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_quilt_image_ctl
 !
 !  ---------------------------------------------------------------------
 !
       subroutine init_quilt_image_ctl_label(hd_block, quilt_c)
-!
-      use ctl_file_pvr_modelview_IO
 !
       character(len=kchara), intent(in) :: hd_block
       type(quilt_image_ctl), intent(inout) :: quilt_c
@@ -170,10 +169,10 @@
       call init_multi_modeview_ctl(hd_qview_transform,                  &
      &                             quilt_c%mul_qmats_c)
 !
-        call init_integer2_ctl_item_label(hd_column_row,                &
-     &      quilt_c%num_column_row_ctl)
-        call init_integer2_ctl_item_label(hd_row_column,                &
-     &      quilt_c%num_row_column_ctl)
+      call init_integer2_ctl_item_label(hd_column_row,                  &
+     &                                  quilt_c%num_column_row_ctl)
+      call init_integer2_ctl_item_label(hd_row_column,                  &
+     &                                  quilt_c%num_row_column_ctl)
 !
       end subroutine init_quilt_image_ctl_label
 !

@@ -156,6 +156,7 @@
      &                               viz_ctls, c_buf)
 !
       use t_read_control_elements
+      use t_control_data_LIC_pvrs
       use ctl_file_sections_IO
       use ctl_file_isosurfaces_IO
       use ctl_file_map_renderings_IO

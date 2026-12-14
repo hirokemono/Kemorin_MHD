@@ -16,12 +16,12 @@
 !!        type(multi_modelview_ctl), intent(inout) :: mul_mats_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine write_mul_view_transfer_ctl                          &
-!!     &         (id_control, hd_block, mul_mats_c, level)
+!!      subroutine write_mul_view_transfer_ctl(id_control, hd_block,    &
+!!     &                                       mul_mats_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(multi_modelview_ctl), intent(in) :: mul_mats_c
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine append_mul_view_trans_ctl(idx_in, hd_block,          &
 !!     &                                     mul_mats_c)
@@ -123,8 +123,7 @@
       subroutine read_mul_view_transfer_ctl(id_control, hd_block,       &
      &                                      mul_mats_c, c_buf)
 !
-      use ctl_file_pvr_modelview_IO
-      use ctl_data_view_transfer_IO
+      use ctl_data_view_trans_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -150,8 +149,8 @@
           call append_mul_view_trans_ctl(n_append, hd_block,            &
      &                                   mul_mats_c)
 !
-          call sel_read_ctl_modelview_file                              &
-     &       (id_control, hd_block, mul_mats_c%num_modelviews_c,        &
+          call sel_read_ctl_view_transfer                               &
+     &       (mul_mats_c%num_modelviews_c, id_control, hd_block,        &
      &        mul_mats_c%fname_mat_ctl(mul_mats_c%num_modelviews_c),    &
      &        mul_mats_c%matrices(mul_mats_c%num_modelviews_c), c_buf)
           if(c_buf%error_file) return
@@ -162,29 +161,27 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_mul_view_transfer_ctl                            &
-     &         (id_control, hd_block, mul_mats_c, level)
+      subroutine write_mul_view_transfer_ctl(id_control, hd_block,      &
+     &                                       mul_mats_c, c_buf)
 !
-      use ctl_file_pvr_modelview_IO
-      use ctl_data_view_transfer_IO
+      use ctl_data_view_trans_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(multi_modelview_ctl), intent(in) :: mul_mats_c
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: i
 !
-      level = write_array_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_array_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
       do i = 1, mul_mats_c%num_modelviews_c
-        write(*,'(3a,i4)', ADVANCE='NO') '!  ', trim(hd_block),         &
-     &                                   ' No. ', i
-!
-        call sel_write_ctl_modelview_file(id_control, hd_block,         &
-     &      mul_mats_c%fname_mat_ctl(i), mul_mats_c%matrices(i), level)
+        call sel_write_ctl_view_transfer(i, id_control, hd_block,       &
+     &      mul_mats_c%fname_mat_ctl(i), mul_mats_c%matrices(i), c_buf)
       end do
-      level = write_end_array_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_end_array_flag_for_ctl(id_control,            &
+     &                                           c_buf%level, hd_block)
 !
       end subroutine write_mul_view_transfer_ctl
 !

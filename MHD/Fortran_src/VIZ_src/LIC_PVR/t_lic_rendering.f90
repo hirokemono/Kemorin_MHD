@@ -158,6 +158,7 @@
       use m_error_IDs
       use t_read_control_elements
       use ctl_file_lic_pvr_IO
+      use ctl_data_lic_pvr_IO
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control
@@ -171,6 +172,9 @@
       c_buf1%level = 0
       do i_lic = 1, lic_ctls%num_lic_ctl
         if(.not. no_file_flag(lic_ctls%fname_lic_ctl(i_lic))) then
+          call init_lic_pvr_ctl_label(hd_lic_ctl,                       &
+     &                                lic_ctls%pvr_ctl_type(i_lic),     &
+     &                                lic_ctls%lic_ctl_type(i_lic))
           call read_control_lic_pvr_file                                &
      &     (id_control, lic_ctls%fname_lic_ctl(i_lic), hd_lic_ctl,      &
      &      lic_ctls%pvr_ctl_type(i_lic), lic_ctls%lic_ctl_type(i_lic), &

@@ -180,11 +180,10 @@
 !
       subroutine read_pvr_ctl(id_control, hd_block, pvr_ctl, c_buf)
 !
-      use ctl_file_pvr_modelview_IO
-      use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_movie_IO
-      use ctl_data_view_transfer_IO
+      use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_color_IO_wrap
+      use ctl_data_pvr_light_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -202,8 +201,8 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call sel_read_ctl_modelview_file                                &
-     &     (id_control, hd_view_transform, izero,                       &
+        call sel_read_ctl_view_transfer                                 &
+     &     (iminus, id_control, hd_view_transform,                      &
      &      pvr_ctl%fname_mat_ctl, pvr_ctl%mat, c_buf)
         if(c_buf%error_file) return
 !
@@ -306,7 +305,7 @@
 !
       subroutine write_pvr_ctl(id_control, hd_block, pvr_ctl, c_buf)
 !
-      use ctl_file_pvr_modelview_IO
+      use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_color_IO_wrap
       use ctl_data_pvr_movie_IO
@@ -358,8 +357,10 @@
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &                          pvr_ctl%pvr_comp_ctl)
 !
-      call sel_write_ctl_modelview_file(id_control, hd_view_transform,  &
-     &    pvr_ctl%fname_mat_ctl, pvr_ctl%mat, c_buf%level)
+      call sel_write_ctl_view_transfer                                  &
+     &   (iminus, id_control, hd_view_transform,                        &
+     &    pvr_ctl%fname_mat_ctl, pvr_ctl%mat, c_buf)
+!
       call write_pvr_render_area_ctl(id_control, hd_plot_area,          &
      &    pvr_ctl%render_area_c, c_buf%level)
 !
@@ -381,9 +382,9 @@
      &                           pvr_ctl%pvr_tracers_c, c_buf%level)
 !
       call write_quilt_image_ctl(id_control, hd_quilt_image,            &
-     &                           pvr_ctl%quilt_c, c_buf%level)
+     &                           pvr_ctl%quilt_c, c_buf)
       call write_pvr_rotation_ctl(id_control, hd_snapshot_movie,        &
-     &                            pvr_ctl%movie, c_buf%level)
+     &                            pvr_ctl%movie, c_buf)
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      hd_block)
 !
@@ -393,7 +394,6 @@
 !
       subroutine init_pvr_ctl_label(hd_block, pvr_ctl)
 !
-      use ctl_file_pvr_modelview_IO
       use ctl_data_pvr_movie_IO
       use ctl_data_view_transfer_IO
 !

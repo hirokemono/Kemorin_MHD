@@ -121,6 +121,7 @@
 !
       use t_read_control_elements
       use ctl_file_lic_pvr_IO
+      use ctl_data_lic_pvr_IO
       use skip_comment_f
       use write_control_elements
 !
@@ -146,6 +147,9 @@
      &        .or. check_begin_flag(c_buf, hd_lic_ctl)) then
           n_append = lic_ctls%num_lic_ctl
           call append_lic_ctl_struct(n_append, hd_lic_ctl, lic_ctls)
+          call init_lic_pvr_ctl_label(hd_lic_ctl,                       &
+     &        lic_ctls%pvr_ctl_type(lic_ctls%num_lic_ctl),              &
+     &        lic_ctls%lic_ctl_type(lic_ctls%num_lic_ctl))
 !
           call sel_read_control_lic_pvr                                 &
      &       (id_control, hd_lic_ctl, lic_ctls%num_lic_ctl,             &

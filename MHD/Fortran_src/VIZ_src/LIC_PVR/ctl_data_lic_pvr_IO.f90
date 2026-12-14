@@ -158,13 +158,13 @@
      &                            pvr, lic_ctl, c_buf)
 !
       use ctl_data_LIC_IO
-      use ctl_file_pvr_modelview_IO
       use ctl_data_pvr_colorbar_IO
       use ctl_data_pvr_colormap_IO
-      use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_movie_IO
       use ctl_data_view_transfer_IO
+      use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_color_IO_wrap
+      use ctl_data_pvr_light_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -175,18 +175,6 @@
 !
 !
       if(pvr%i_pvr_ctl .gt. 0) return
-      lic_ctl%block_name = hd_block
-      call int_pvr_render_area_ctl(hd_plot_area, pvr%render_area_c)
-      call init_pvr_cmap_cbar_label(hd_lic_colordef, pvr%cmap_cbar_c)
-      call init_view_transfer_ctl_label(hd_view_transform, pvr%mat)
-      call init_lighting_ctl_label(hd_pvr_lighting, pvr%light)
-      call init_pvr_sections_ctl(hd_pvr_sections, pvr%pvr_scts_c)
-      call init_pvr_isosurfs_ctl(hd_pvr_isosurf, pvr%pvr_isos_c)
-      call init_pvr_tracerss_ctl(hd_pvr_flines, pvr%pvr_flines_c)
-      call init_pvr_tracerss_ctl(hd_pvr_tracers, pvr%pvr_tracers_c)
-      call init_quilt_image_ctl_label(hd_quilt_image, pvr%quilt_c)
-      call init_pvr_rotation_ctl_label(hd_snapshot_movie, pvr%movie)
-      call init_lic_control_label(hd_lic_control, lic_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
 !
       do
@@ -194,8 +182,9 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_ctl_modelview_file(id_control, hd_view_transform, &
-     &      izero, pvr%fname_mat_ctl, pvr%mat, c_buf)
+        call sel_read_ctl_view_transfer                                 &
+     &     (iminus, id_control, hd_view_transform,                      &
+     &      pvr%fname_mat_ctl, pvr%mat, c_buf)
         if(c_buf%error_file) return
 !
         call sel_read_ctl_file_pvr_light(id_control, hd_pvr_lighting,   &
@@ -267,9 +256,9 @@
      &                             pvr, lic_ctl, c_buf)
 !
       use ctl_data_LIC_IO
-      use ctl_file_pvr_modelview_IO
       use ctl_data_pvr_colorbar_IO
       use ctl_data_pvr_colormap_IO
+      use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_color_IO_wrap
       use ctl_data_pvr_movie_IO
@@ -319,9 +308,8 @@
      &                               pvr%render_area_c, c_buf%level)
       call write_lic_control_data(id_control, lic_ctl, c_buf)
 !
-      write(*,'(2a)', ADVANCE='NO') '!  ', trim(hd_view_transform)
-      call sel_write_ctl_modelview_file(id_control, hd_view_transform,  &
-     &    pvr%fname_mat_ctl, pvr%mat, c_buf%level)
+      call sel_write_ctl_view_transfer(iminus, id_control,              &
+     &    hd_view_transform, pvr%fname_mat_ctl, pvr%mat, c_buf)
 !
       call sel_write_ctl_pvr_color_file(id_control, hd_lic_colordef,    &
      &    pvr%fname_cmap_cbar_c, pvr%cmap_cbar_c, c_buf)
@@ -341,9 +329,9 @@
      &                           pvr%pvr_tracers_c, c_buf%level)
 !
       call write_quilt_image_ctl(id_control, hd_quilt_image,            &
-     &                           pvr%quilt_c, c_buf%level)
+     &                           pvr%quilt_c, c_buf)
       call write_pvr_rotation_ctl(id_control, hd_snapshot_movie,        &
-     &                            pvr%movie, c_buf%level)
+     &                            pvr%movie, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      hd_block)
@@ -355,7 +343,6 @@
       subroutine init_lic_pvr_ctl_label(hd_block, pvr, lic_ctl)
 !
       use ctl_data_LIC_IO
-      use ctl_file_pvr_modelview_IO
       use ctl_data_pvr_colorbar_IO
       use ctl_data_pvr_colormap_IO
       use ctl_data_pvr_movie_IO
@@ -380,25 +367,22 @@
       call init_pvr_rotation_ctl_label(hd_snapshot_movie, pvr%movie)
       call init_lic_control_label(hd_lic_control, lic_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_updated, pvr%updated_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_lic_file_head, pvr%file_head_ctl)
+      call init_chara_ctl_item_label(hd_pvr_updated,                    &
+     &                                pvr%updated_ctl)
+      call init_chara_ctl_item_label(hd_lic_file_head,                  &
+     &                                pvr%file_head_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_lic_out_format, pvr%file_fmt_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_lic_out_type, pvr%file_fmt_ctl)
+      call init_chara_ctl_item_label(hd_lic_out_format,                 &
+     &                               pvr%file_fmt_ctl)
+      call init_chara_ctl_item_label(hd_lic_out_type, pvr%file_fmt_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_monitor, pvr%monitoring_ctl)
+      call init_chara_ctl_item_label(hd_pvr_monitor,                    &
+     &                               pvr%monitoring_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_stereo, pvr%streo_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_anaglyph_switch, pvr%anaglyph_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_quilt_3d, pvr%quilt_ctl)
+      call init_chara_ctl_item_label(hd_pvr_stereo, pvr%streo_ctl)
+      call init_chara_ctl_item_label(hd_anaglyph_switch,                &
+     &                               pvr%anaglyph_ctl)
+      call init_chara_ctl_item_label(hd_pvr_quilt_3d, pvr%quilt_ctl)
 !
       end subroutine init_lic_pvr_ctl_label
 !
