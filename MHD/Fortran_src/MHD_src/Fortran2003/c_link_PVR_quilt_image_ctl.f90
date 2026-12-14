@@ -161,7 +161,7 @@
       call append_mul_view_trans_ctl(idx, copy_char_from_c(c_name),     &
      &                               f_ctl)
       c_append_mul_mdlvw_mat_ctl = C_loc(f_ctl%matrices)
-      f_ctl%matrices(idx+1)%i_view_transform = 1
+      f_ctl%matrices(idx+1)%flag_view_transform = .TRUE.
 !
       end function c_append_mul_mdlvw_mat_ctl
 !

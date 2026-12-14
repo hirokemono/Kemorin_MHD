@@ -221,7 +221,7 @@
         if(c_buf%iend .gt. 0) exit
 !
         call read_view_transfer_ctl(id_control, hd_block, mat, c_buf)
-        if(mat%i_view_transform .gt. 0) exit
+        if(mat%flag_view_transform) exit
       end do
       close(id_control)
 !

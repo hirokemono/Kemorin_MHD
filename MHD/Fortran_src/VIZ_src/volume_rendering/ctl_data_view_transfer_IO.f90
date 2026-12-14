@@ -181,7 +181,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(mat%i_view_transform .gt. 0) return
+      if(mat%flag_view_transform) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
@@ -227,7 +227,7 @@
         call read_chara_ctl_type(c_buf, hd_projection_type,             &
      &      mat%projection_type_ctl)
       end do
-      mat%i_view_transform = 1
+      mat%flag_view_transform = .TRUE.
 !
       end subroutine read_view_transfer_ctl
 !
@@ -247,7 +247,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(mat%i_view_transform .le. 0) return
+      if(mat%flag_view_transform .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_view_rot_deg)
       maxlen = max(maxlen, len_trim(hd_scale_factor))

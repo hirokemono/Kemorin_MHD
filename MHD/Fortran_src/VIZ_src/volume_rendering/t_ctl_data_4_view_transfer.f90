@@ -185,7 +185,7 @@
         type(read_character_item) :: projection_type_ctl
 !
 !>        loaded flag
-        integer (kind=kint) :: i_view_transform = 0
+        logical :: flag_view_transform = .FALSE.
 !
 !>        Consistency check flag
         logical :: flag_checked = .FALSE.
@@ -202,7 +202,7 @@
       type(modeview_ctl), intent(inout) :: mat
 !
 !
-      mat%i_view_transform = 0
+      mat%flag_view_transform = .FALSE.
 !
       call dealloc_control_array_c2_r(mat%modelview_mat_ctl)
       mat%modelview_mat_ctl%num =    0
@@ -251,8 +251,8 @@
       type(modeview_ctl), intent(inout) :: new_mat
 !
 !
-      new_mat%block_name =       org_mat%block_name
-      new_mat%i_view_transform = org_mat%i_view_transform
+      new_mat%block_name =          org_mat%block_name
+      new_mat%flag_view_transform = org_mat%flag_view_transform
 !
       call dup_control_array_c_r(org_mat%lookpoint_ctl,                 &
      &                           new_mat%lookpoint_ctl)
@@ -292,7 +292,7 @@
       type(modeview_ctl), intent(in) :: mat1, mat2
 !
       cmp_modeview_ctl = .FALSE.
-      if(mat1%i_view_transform .ne. mat2%i_view_transform) return
+      if(mat1%flag_view_transform .eqv. mat2%flag_view_transform) return
       if(cmp_no_case(trim(mat1%block_name),                             &
      &               trim(mat2%block_name)) .eqv. .FALSE.) return
 !

@@ -140,7 +140,7 @@
 !
       use t_ctl_data_4_view_transfer
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -149,7 +149,7 @@
 !
       call calypso_mpi_bcast_character(mat%block_name,                  &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(mat%i_view_transform, 0)
+      call calypso_mpi_bcast_one_logical(mat%flag_view_transform, 0)
 !
       call bcast_ctl_array_cr(mat%lookpoint_ctl)
       call bcast_ctl_array_cr(mat%viewpoint_ctl)
