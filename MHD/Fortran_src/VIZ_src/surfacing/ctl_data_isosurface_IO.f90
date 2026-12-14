@@ -125,7 +125,7 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(iso_c%i_iso_ctl.gt.0) return
+      if(iso_c%flag_iso_ctl) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
@@ -152,7 +152,7 @@
         call read_chara_ctl_type(c_buf, hd_iso_out_type,                &
      &      iso_c%iso_file_format_ctl)
       end do
-      iso_c%i_iso_ctl = 1
+      iso_c%flag_iso_ctl = .TRUE.
 !
       end subroutine s_read_iso_control_data
 !
@@ -173,7 +173,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(iso_c%i_iso_ctl .le. 0) return
+      if(iso_c%flag_iso_ctl .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_isosurf_prefix)
       maxlen = max(maxlen, len_trim(hd_isosurf_format))

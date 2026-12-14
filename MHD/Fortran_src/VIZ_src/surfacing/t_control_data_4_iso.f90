@@ -99,7 +99,7 @@
         type(read_character_item) :: iso_file_format_ctl
 !
 !     Top level
-        integer (kind=kint) :: i_iso_ctl = 0
+        logical :: flag_iso_ctl = .FALSE.
       end type iso_ctl
 !
 !  ---------------------------------------------------------------------
@@ -116,7 +116,7 @@
       iso_c%iso_file_head_ctl%iflag =    0
       iso_c%iso_file_format_ctl%iflag =  0
 !
-      iso_c%i_iso_ctl =         0
+      iso_c%flag_iso_ctl = .FALSE.
 !
       call dealloc_iso_define_control(iso_c%iso_def_c)
       call dealloc_fld_on_psf_control(iso_c%fld_on_iso_c)
@@ -136,7 +136,7 @@
       call copy_chara_ctl(org_iso_c%iso_file_format_ctl,                &
      &                    new_iso_c%iso_file_format_ctl)
 !
-      new_iso_c%i_iso_ctl =        org_iso_c%i_iso_ctl
+      new_iso_c%flag_iso_ctl =     org_iso_c%flag_iso_ctl
       new_iso_c%block_name =       org_iso_c%block_name
       new_iso_c%fname_fld_on_iso = org_iso_c%fname_fld_on_iso
 !

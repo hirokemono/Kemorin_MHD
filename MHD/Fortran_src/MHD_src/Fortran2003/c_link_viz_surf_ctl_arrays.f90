@@ -197,7 +197,7 @@
       call append_isosurface_control(idx, copy_char_from_c(c_name),     &
      &                               f_ctl)
       c_append_viz_isosurf_ctls = C_loc(f_ctl%iso_ctl_struct)
-      f_ctl%iso_ctl_struct(idx+1)%i_iso_ctl = 1
+      f_ctl%iso_ctl_struct(idx+1)%flag_iso_ctl = .TRUE.
 !
       end function c_append_viz_isosurf_ctls
 !

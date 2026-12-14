@@ -179,10 +179,8 @@
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_block_loop(id_ctl, hd_block, blk_ptr, c_buf,    &
-     &                             read_section_control_c,              &
-     &                             set_section_ctl_flag_c,              &
-     &                             exit_section_ctl_flag_c)
+      call read_ctl_data_sectioning_c(id_ctl, hd_block,                 &
+     &                                blk_ptr, c_buf)
       if(c_buf%error_file) return
 !
       call read_control_block_loop(id_ctl, hd_section_ctl,              &

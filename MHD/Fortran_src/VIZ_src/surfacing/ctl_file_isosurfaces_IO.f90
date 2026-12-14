@@ -176,7 +176,7 @@
         call s_read_iso_control_data(id_control, hd_iso_ctl,            &
      &                               iso_ctl_struct, c_buf)
         if(c_buf%error_file) return
-        if(iso_ctl_struct%i_iso_ctl .gt. 0) exit
+        if(iso_ctl_struct%flag_iso_ctl) exit
       end do
       close(id_control)
 !

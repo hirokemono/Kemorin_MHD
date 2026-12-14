@@ -125,14 +125,14 @@
 !
       use t_control_data_4_iso
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
       type(iso_ctl), intent(inout) :: iso_c
 !
 !
-      call calypso_mpi_bcast_one_int(iso_c%i_iso_ctl, 0)
+      call calypso_mpi_bcast_one_logical(iso_c%flag_iso_ctl, 0)
       call calypso_mpi_bcast_character(iso_c%fname_fld_on_iso,          &
      &                                 cast_long(kchara), 0)
 !

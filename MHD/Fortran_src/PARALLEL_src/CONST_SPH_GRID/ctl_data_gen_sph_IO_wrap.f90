@@ -15,15 +15,6 @@
 !!        type(parallel_sph_shell_control),                             &
 !!     &                         intent(inout), target :: psph_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine read_ctl_file_gen_sph_grids(id_control, file_name,   &
-!!     &                                      hd_block, psph_ctl, c_buf)
-!!      subroutine read_ctl_block_gen_sph_grids(id_control, hd_block,   &
-!!     &                                        psph_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
-!!        character(len=kchara), intent(in) :: file_name
-!!        type(parallel_sph_shell_control), intent(inout) :: psph_ctl
-!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine sel_write_ctl_block_sph_grids(id_control, hd_block,  &
 !!     &                                       file_name, psph_ctl,     &
@@ -73,11 +64,18 @@
 !
       implicit  none
 !
+      private :: read_ctl_file_gen_sph_grids_c
+      private :: read_ctl_blk_gen_sph_grids_def
+      private :: read_ctl_block_gen_sph_grids_c
+!
       private :: set_gen_sph_grids_ctl_flag_c
       private :: exit_gen_sph_grids_ctl_flag_c
       private :: read_gen_sph_grids_ctl_items_c
       private :: write_gen_sph_grids_ctl_items_c
       private :: init_gen_sph_grids_ctl_label_c
+!
+      character(len=kchara), parameter, private                         &
+     &        :: hd_sph_shell = 'spherical_shell_ctl'
 !
 !  ---------------------------------------------------------------------
 !
@@ -99,62 +97,13 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block_o(iminus, id_control, hd_block,      &
+      call select_read_control_block(iminus, id_control, hd_block,      &
      &                               file_name, c_loc(psph_ctl), c_buf, &
-     &                               read_gen_sph_grids_ctl_items_c,    &
-     &                               init_gen_sph_grids_ctl_label_c,    &
-     &                               set_gen_sph_grids_ctl_flag_c,      &
-     &                               exit_gen_sph_grids_ctl_flag_c)
+     &                               read_ctl_file_gen_sph_grids_c,     &
+     &                               read_ctl_block_gen_sph_grids_c)
 !
       end subroutine sel_read_ctl_block_sph_grids
 !
-!  ---------------------------------------------------------------------
-!
-      subroutine read_ctl_file_gen_sph_grids(id_control, file_name,     &
-     &                                      hd_block, psph_ctl, c_buf)
-!
-      use control_file_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: file_name
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(parallel_sph_shell_control),                                 &
-     &                       intent(inout), target :: psph_ctl
-      type(buffer_for_control), intent(inout) :: c_buf
-!
-!
-      call read_control_file_o(id_control, file_name,                     &
-     &                       hd_block, c_loc(psph_ctl), c_buf,          &
-     &                       read_gen_sph_grids_ctl_items_c,            &
-     &                       init_gen_sph_grids_ctl_label_c,            &
-     &                       set_gen_sph_grids_ctl_flag_c,              &
-     &                       exit_gen_sph_grids_ctl_flag_c)
-!
-      end subroutine read_ctl_file_gen_sph_grids
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_ctl_block_gen_sph_grids(id_ctl, hd_block,         &
-     &                                        blk_ptr, c_buf)
-!
-      use control_block_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: blk_ptr
-!
-!
-      call read_control_block_loop(id_ctl, hd_block, blk_ptr, c_buf,    &
-     &                             read_gen_sph_grids_ctl_items_c,      &
-     &                             set_gen_sph_grids_ctl_flag_c,        &
-     &                             exit_gen_sph_grids_ctl_flag_c)
-!
-      end subroutine read_ctl_block_gen_sph_grids
-!
-!  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
       subroutine sel_write_ctl_block_sph_grids(id_control, hd_block,    &
@@ -191,10 +140,81 @@
      &                         intent(in), target :: psph_ctl
 !
 !
-      call write_control_file(id_control, file_name,                    &
-     &    c_loc(psph_ctl), write_gen_sph_grids_ctl_items_c)
+      call write_control_file(id_control, file_name, c_loc(psph_ctl),   &
+     &                        write_gen_sph_grids_ctl_items_c)
 !
       end subroutine write_ctl_file_gen_sph_grids
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_file_gen_sph_grids_c(id_control, file_name,   &
+     &                                      hd_block, blk_ptr, c_buf)
+!
+      use control_file_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: file_name
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout) :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_control_file(id_control, file_name,                     &
+     &                       hd_block, blk_ptr, c_buf,                  &
+     &                       read_ctl_blk_gen_sph_grids_def,            &
+     &                       init_gen_sph_grids_ctl_label_c,            &
+     &                       exit_gen_sph_grids_ctl_flag_c)
+!
+      end subroutine read_ctl_file_gen_sph_grids_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_blk_gen_sph_grids_def(id_ctl, hd_block,       &
+     &                                          blk_ptr, c_buf)
+!
+      use control_block_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_ctl
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_ctl_block_gen_sph_grids_c(id_ctl, hd_block,             &
+     &                                          blk_ptr, c_buf)
+      if(c_buf%error_file) return
+!
+      call read_control_block_loop(id_ctl, hd_sph_shell,                &
+     &                             blk_ptr, c_buf,                      &
+     &                             read_gen_sph_grids_ctl_items_c,      &
+     &                             set_gen_sph_grids_ctl_flag_c,        &
+     &                             exit_gen_sph_grids_ctl_flag_c)
+!
+      end subroutine read_ctl_blk_gen_sph_grids_def
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_block_gen_sph_grids_c(id_ctl, hd_block,       &
+     &                                          blk_ptr, c_buf)
+!
+      use control_block_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_ctl
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_control_block_loop(id_ctl, hd_block, blk_ptr, c_buf,    &
+     &                             read_gen_sph_grids_ctl_items_c,      &
+     &                             set_gen_sph_grids_ctl_flag_c,        &
+     &                             exit_gen_sph_grids_ctl_flag_c)
+!
+      end subroutine read_ctl_block_gen_sph_grids_c
 !
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
