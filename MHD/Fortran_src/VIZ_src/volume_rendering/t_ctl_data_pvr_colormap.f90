@@ -202,8 +202,8 @@
       type(pvr_colormap_ctl), intent(in) :: color1, color2
 !
       cmp_pvr_colormap_ctl = .FALSE.
-      if(color1%flag_pvr_colordef                                       &
-     &                       .eqv. color2%flag_pvr_colordef) return
+      if((color1%flag_pvr_colordef                                       &
+     &        .eqv. color2%flag_pvr_colordef) .eqv. .FALSE.) return
       if(cmp_no_case(trim(color1%block_name),                           &
      &               trim(color2%block_name)) .eqv. .FALSE.) return
       if(cmp_read_chara_item(color1%lic_color_fld_ctl,                  &

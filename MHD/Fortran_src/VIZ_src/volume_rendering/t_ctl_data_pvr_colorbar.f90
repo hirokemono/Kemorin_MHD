@@ -137,8 +137,8 @@
       type(pvr_colorbar_ctl), intent(in) :: cbar_ctl1, cbar_ctl2
 !
       cmp_pvr_colorbar_ctl = .FALSE.
-      if(cbar_ctl1%flag_pvr_colorbar                                    &
-     &               .eqv. cbar_ctl2%flag_pvr_colorbar) return
+      if((cbar_ctl1%flag_pvr_colorbar                                   &
+     &        .eqv. cbar_ctl2%flag_pvr_colorbar) .eqv. .FALSE.) return
       if(cmp_no_case(trim(cbar_ctl1%block_name),                        &
      &               trim(cbar_ctl2%block_name)) .eqv. .FALSE.) return
       if(cmp_read_chara_item(cbar_ctl1%colorbar_switch_ctl,             &

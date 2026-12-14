@@ -220,8 +220,8 @@
       type(pvr_colormap_bar_ctl), intent(in) :: cmap_cbar2
 !
       cmp_pvr_colormap_bar_ctl = .FALSE.
-      if(cmap_cbar1%flag_cmap_cbar                                      &
-     &               .eqv. cmap_cbar2%flag_cmap_cbar) return
+      if((cmap_cbar1%flag_cmap_cbar                                     &
+     &           .eqv. cmap_cbar2%flag_cmap_cbar) .eqv. .FALSE.) return
       if(cmp_no_case(trim(cmap_cbar1%block_name),                       &
      &               trim(cmap_cbar2%block_name)) .eqv. .FALSE.) return
       if(cmp_pvr_colormap_ctl(cmap_cbar1%color, cmap_cbar2%color)       &

@@ -104,10 +104,12 @@
         end if
 !
       else if(movie_def%iflag_movie_mode .eq. I_START_END_VIEW) then
-        if(movie_ctl%view_start_ctl%i_view_transform .eq. 0) then
+        if(movie_ctl%view_start_ctl%flag_view_transform                 &
+     &                                    .eqv. .FALSE.) then
           movie_def%iflag_movie_mode = IFLAG_NO_MOVIE
         end if
-        if(movie_ctl%view_end_ctl%i_view_transform .eq. 0) then
+        if(movie_ctl%view_end_ctl%flag_view_transform                   &
+     &                                    .eqv. .FALSE.) then
           movie_def%iflag_movie_mode = IFLAG_NO_MOVIE
         end if
       end if
