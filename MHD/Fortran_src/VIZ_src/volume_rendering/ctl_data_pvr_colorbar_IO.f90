@@ -10,14 +10,14 @@
 !!      subroutine init_pvr_colorbar_ctl_label(hd_block, cbar_ctl)
 !!      subroutine read_pvr_colorbar_ctl                                &
 !!     &          (id_control, hd_block, cbar_ctl, c_buf)
+!!      subroutine read_pvr_colorbar_ctl_items(id_control,              &
+!!     &                                       cbar_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_colorbar_ctl), intent(inout) :: cbar_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_pvr_colorbar_ctl                               &
-!!     &          (id_control, hd_block, cbar_ctl, level)
+!!      subroutine write_pvr_colorbar_ctl(id_control, cbar_ctl, level)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_colorbar_ctl), intent(in) :: cbar_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -100,53 +100,65 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(cbar_ctl%i_pvr_colorbar .gt. 0) return
+      if(cbar_ctl%flag_pvr_colorbar) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_pvr_font_size, cbar_ctl%font_size_ctl)
-        call read_integer_ctl_type(c_buf, hd_pvr_numgrid_cbar,          &
-     &      cbar_ctl%ngrid_cbar_ctl)
-!
-!
-        call read_chara_ctl_type(c_buf, hd_colorbar_switch,             &
-     &      cbar_ctl%colorbar_switch_ctl)
-        call read_chara_ctl_type(c_buf, hd_colorbar_scale,              &
-     &      cbar_ctl%colorbar_scale_ctl)
-        call read_chara_ctl_type(c_buf, hd_cbar_position,               &
-     &      cbar_ctl%colorbar_position_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_zeromarker_switch,           &
-     &      cbar_ctl%zeromarker_flag_ctl)
-        call read_chara_ctl_type(c_buf, hd_zeromarker_flag,             &
-     &      cbar_ctl%zeromarker_flag_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_axis_switch,                 &
-     &      cbar_ctl%axis_switch_ctl)
-        call read_chara_ctl_type(c_buf, hd_time_switch,                 &
-     &      cbar_ctl%time_switch_ctl)
-        call read_chara_ctl_type(c_buf, hd_mapgrid_switch,              &
-     &      cbar_ctl%mapgrid_switch_ctl)
-!
-        call read_real2_ctl_type(c_buf,                                 &
-     &      hd_cbar_range, cbar_ctl%cbar_range_ctl)
+        call read_pvr_colorbar_ctl_items(id_control, cbar_ctl, c_buf)
       end do
-      cbar_ctl%i_pvr_colorbar = 1
+      cbar_ctl%flag_pvr_colorbar = .TRUE.
 !
       end subroutine read_pvr_colorbar_ctl
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_pvr_colorbar_ctl                                 &
-     &          (id_control, hd_block, cbar_ctl, level)
+      subroutine read_pvr_colorbar_ctl_items(id_control,                &
+     &                                       cbar_ctl, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(pvr_colorbar_ctl), intent(inout) :: cbar_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_integer_ctl_type(c_buf, hd_pvr_font_size,               &
+     &                           cbar_ctl%font_size_ctl)
+      call read_integer_ctl_type(c_buf, hd_pvr_numgrid_cbar,            &
+     &                           cbar_ctl%ngrid_cbar_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_colorbar_switch,               &
+     &                         cbar_ctl%colorbar_switch_ctl)
+      call read_chara_ctl_type(c_buf, hd_colorbar_scale,                &
+     &                         cbar_ctl%colorbar_scale_ctl)
+      call read_chara_ctl_type(c_buf, hd_cbar_position,                 &
+     &                         cbar_ctl%colorbar_position_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_zeromarker_switch,             &
+     &                         cbar_ctl%zeromarker_flag_ctl)
+      call read_chara_ctl_type(c_buf, hd_zeromarker_flag,               &
+     &                         cbar_ctl%zeromarker_flag_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_axis_switch,                   &
+     &                         cbar_ctl%axis_switch_ctl)
+      call read_chara_ctl_type(c_buf, hd_time_switch,                   &
+     &                         cbar_ctl%time_switch_ctl)
+      call read_chara_ctl_type(c_buf, hd_mapgrid_switch,                &
+     &                         cbar_ctl%mapgrid_switch_ctl)
+!
+      call read_real2_ctl_type(c_buf, hd_cbar_range,                    &
+     &                         cbar_ctl%cbar_range_ctl)
+!
+      end subroutine read_pvr_colorbar_ctl_items
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine write_pvr_colorbar_ctl(id_control, cbar_ctl, level)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(pvr_colorbar_ctl), intent(in) :: cbar_ctl
 !
       integer(kind = kint), intent(inout) :: level
@@ -154,7 +166,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(cbar_ctl%i_pvr_colorbar .le. 0) return
+      if(cbar_ctl%flag_pvr_colorbar .eqv. .TRUE.) return
 !
       maxlen = len_trim(hd_colorbar_switch)
       maxlen = max(maxlen, len_trim(hd_pvr_font_size))
@@ -167,7 +179,8 @@
       maxlen = max(maxlen, len_trim(hd_mapgrid_switch))
       maxlen = max(maxlen, len_trim(hd_cbar_range))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      level = write_begin_flag_for_ctl(id_control, level,               &
+     &                                 cbar_ctl%block_name)
 !
       call write_chara_ctl_type(id_control, level, maxlen,              &
      &    cbar_ctl%colorbar_switch_ctl)
@@ -192,7 +205,8 @@
       call write_chara_ctl_type(id_control, level, maxlen,              &
      &    cbar_ctl%mapgrid_switch_ctl)
 !
-      level = write_end_flag_for_ctl(id_control, level, hd_block)
+      level = write_end_flag_for_ctl(id_control, level,                 &
+     &                               cbar_ctl%block_name)
 !
       end subroutine write_pvr_colorbar_ctl
 !
@@ -205,30 +219,30 @@
 !
 !
       cbar_ctl%block_name = hd_block
-        call init_int_ctl_item_label                                    &
-     &     (hd_pvr_font_size, cbar_ctl%font_size_ctl)
-        call init_int_ctl_item_label(hd_pvr_numgrid_cbar,               &
-     &      cbar_ctl%ngrid_cbar_ctl)
+      call init_int_ctl_item_label(hd_pvr_font_size,                    &
+     &                             cbar_ctl%font_size_ctl)
+      call init_int_ctl_item_label(hd_pvr_numgrid_cbar,                 &
+     &                             cbar_ctl%ngrid_cbar_ctl)
 !
 !
-        call init_chara_ctl_item_label(hd_colorbar_switch,              &
-     &      cbar_ctl%colorbar_switch_ctl)
-        call init_chara_ctl_item_label(hd_colorbar_scale,               &
-     &      cbar_ctl%colorbar_scale_ctl)
-        call init_chara_ctl_item_label(hd_cbar_position,                &
-     &      cbar_ctl%colorbar_position_ctl)
-        call init_chara_ctl_item_label(hd_zeromarker_switch,            &
-     &      cbar_ctl%zeromarker_flag_ctl)
+      call init_chara_ctl_item_label(hd_colorbar_switch,                &
+     &                               cbar_ctl%colorbar_switch_ctl)
+      call init_chara_ctl_item_label(hd_colorbar_scale,                 &
+     &                               cbar_ctl%colorbar_scale_ctl)
+      call init_chara_ctl_item_label(hd_cbar_position,                  &
+     &                               cbar_ctl%colorbar_position_ctl)
+      call init_chara_ctl_item_label(hd_zeromarker_switch,              &
+     &                               cbar_ctl%zeromarker_flag_ctl)
 !
-        call init_chara_ctl_item_label(hd_axis_switch,                  &
-     &      cbar_ctl%axis_switch_ctl)
-        call init_chara_ctl_item_label(hd_time_switch,                  &
-     &      cbar_ctl%time_switch_ctl)
-        call init_chara_ctl_item_label(hd_mapgrid_switch,               &
-     &      cbar_ctl%mapgrid_switch_ctl)
+      call init_chara_ctl_item_label(hd_axis_switch,                    &
+     &                               cbar_ctl%axis_switch_ctl)
+      call init_chara_ctl_item_label(hd_time_switch,                    &
+     &                               cbar_ctl%time_switch_ctl)
+      call init_chara_ctl_item_label(hd_mapgrid_switch,                 &
+     &                               cbar_ctl%mapgrid_switch_ctl)
 !
-        call init_real2_ctl_item_label                                  &
-     &     (hd_cbar_range, cbar_ctl%cbar_range_ctl)
+      call init_real2_ctl_item_label(hd_cbar_range,                     &
+     &                               cbar_ctl%cbar_range_ctl)
 !
       end subroutine init_pvr_colorbar_ctl_label
 !

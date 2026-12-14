@@ -118,7 +118,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(pvr_colorbar_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_PVR_colorbar_ctl_iflag = C_loc(f_ctl%i_pvr_colorbar)
+      c_PVR_colorbar_ctl_iflag = C_loc(f_ctl%flag_pvr_colorbar)
       end function c_PVR_colorbar_ctl_iflag
 !
 !  ---------------------------------------------------------------------

@@ -8,10 +8,8 @@
 !!
 !!@verbatim
 !!      subroutine init_pvr_cmap_cbar_label(hd_block, cmap_cbar_c)
-!!      subroutine sel_read_ctl_pvr_colormap_file(id_control, hd_block, &
-!!     &          file_name, cmap_cbar_c, c_buf)
-!!      subroutine read_pvr_cmap_cbar                                   &
-!!     &         (id_control, hd_block, cmap_cbar_c, c_buf)
+!!      subroutine read_pvr_cmap_cbar_items(id_control,                 &
+!!     &                                    cmap_cbar_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len = kchara), intent(inout) :: file_name
@@ -19,17 +17,12 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        type(pvr_colormap_bar_ctl), intent(inout) :: cmap_cbar_c
 !!
-!!      subroutine sel_write_ctl_pvr_colormap_file                      &
-!!     &         (id_control, hd_block, file_name, cmap_cbar_c, level)
-!!      subroutine write_control_pvr_colormap_file                      &
-!!     &         (id_control, file_name, hd_block, cmap_cbar_c)
 !!      subroutine write_pvr_cmap_cbar(id_control, hd_block,            &
-!!     &                               cmap_cbar_c, level)
+!!     &                               cmap_cbar_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len = kchara), intent(in) :: file_name
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_colormap_bar_ctl), intent(in) :: cmap_cbar_c
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      logical function cmp_pvr_colormap_bar_ctl(cmap_cbar1,           &
 !!     &                                          cmap_cbar2)
@@ -123,15 +116,10 @@
 !
 !     2nd level for colormap and colorbar
 !
-      character(len=kchara) :: hd_colormap_file =  "pvr_color_ctl"
-!
-      character(len=kchara) :: hd_colormap =      'colormap_ctl'
-      character(len=kchara) :: hd_pvr_colorbar =  'colorbar_ctl'
-!
-      private :: hd_colormap, hd_pvr_colorbar
-      private :: hd_colormap_file
-!
-      private ::  read_control_pvr_colormap_file
+      character(len=kchara), parameter, private                       &
+     &              :: hd_colormap =      'colormap_ctl'
+      character(len=kchara), parameter, private                       &
+     &              :: hd_pvr_colorbar =  'colorbar_ctl'
 !
 !  ---------------------------------------------------------------------
 !
@@ -139,120 +127,45 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_pvr_colormap_file(id_control, hd_block,   &
-     &          file_name, cmap_cbar_c, c_buf)
+      subroutine read_pvr_cmap_cbar_items(id_control,                   &
+     &                                    cmap_cbar_c, c_buf)
 !
+      use ctl_data_pvr_colorbar_IO
+      use ctl_data_pvr_colormap_IO
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(pvr_colormap_bar_ctl), intent(inout) :: cmap_cbar_c
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+      call read_pvr_colordef_ctl(id_control, hd_colormap,               &
+     &                           cmap_cbar_c%color, c_buf)
+      call read_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,           &
+     &                           cmap_cbar_c%cbar_ctl, c_buf)
+!
+      end subroutine read_pvr_cmap_cbar_items
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine write_pvr_cmap_cbar_items(id_control, cmap_cbar_c,     &
+     &                                     level)
+!
+      use ctl_data_pvr_colorbar_IO
+      use ctl_data_pvr_colormap_IO
       use write_control_elements
-      use ctl_data_pvr_colorbar_IO
-      use ctl_data_pvr_colormap_IO
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-      character(len = kchara), intent(inout) :: file_name
-      type(pvr_colormap_bar_ctl), intent(inout) :: cmap_cbar_c
-      type(buffer_for_control), intent(inout)  :: c_buf
+      type(pvr_colormap_bar_ctl), intent(in) :: cmap_cbar_c
+!
+      integer(kind = kint), intent(inout) :: level
 !
 !
-      if(check_file_flag(c_buf, hd_block)) then
-        file_name = third_word(c_buf)
+      call write_pvr_colordef_ctl(id_control,                           &
+     &                            cmap_cbar_c%color, level)
+      call write_pvr_colorbar_ctl(id_control,                           &
+     &                            cmap_cbar_c%cbar_ctl, level)
 !
-        call write_read_ctl_file_message(hd_block, iminus, c_buf%level, &
-     &                                   file_name, c_buf%error_file)
-        if(c_buf%error_file) return
-        call read_control_pvr_colormap_file                             &
-     &     (id_control+2, file_name, hd_block, cmap_cbar_c, c_buf)
-!
-      else if(check_begin_flag(c_buf, hd_block)) then
-        file_name = 'NO_FILE'
-!
-        call write_included_message(hd_block, iminus, c_buf%level)
-        call read_pvr_cmap_cbar(id_control, hd_block,                   &
-     &                          cmap_cbar_c, c_buf)
-      else if(cmap_cbar_c%flag_cmap_cbar .eqv. .FALSE.) then
-        file_name = 'NO_FILE'
-!
-!        call write_included_message(hd_block, iminus, c_buf%level)
-        call read_pvr_colordef_ctl(id_control, hd_colormap_file,        &
-     &                             cmap_cbar_c%color, c_buf)
-        call read_pvr_colordef_ctl(id_control, hd_colormap,             &
-     &                             cmap_cbar_c%color, c_buf)
-!
-        call read_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,         &
-     &                             cmap_cbar_c%cbar_ctl, c_buf)
-      end if
-!
-      end subroutine sel_read_ctl_pvr_colormap_file
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_control_pvr_colormap_file                         &
-     &         (id_control, file_name, hd_block, cmap_cbar_c, c_buf)
-!
-      use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: file_name
-      character(len=kchara), intent(in) :: hd_block
-      type(pvr_colormap_bar_ctl), intent(inout) :: cmap_cbar_c
-      type(buffer_for_control), intent(inout) :: c_buf
-!
-!
-      if(no_file_flag(file_name)) then
-        write(*,*)  'Colormap control is included'
-        return
-      end if
-!
-!
-      c_buf%level = c_buf%level + 1
-      open(id_control, file = file_name, status='old')
-!
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-!
-        call read_pvr_cmap_cbar(id_control, hd_block,                   &
-     &      cmap_cbar_c, c_buf)
-        call read_pvr_cmap_cbar(id_control, hd_colormap_file,           &
-     &      cmap_cbar_c, c_buf)
-        if(cmap_cbar_c%flag_cmap_cbar) exit
-      end do
-      close(id_control)
-!
-      c_buf%level = c_buf%level - 1
-!
-      end subroutine read_control_pvr_colormap_file
-!
-!  ---------------------------------------------------------------------
-!  ---------------------------------------------------------------------
-!
-      subroutine read_pvr_cmap_cbar                                     &
-     &         (id_control, hd_block, cmap_cbar_c, c_buf)
-!
-      use ctl_data_pvr_colorbar_IO
-      use ctl_data_pvr_colormap_IO
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(pvr_colormap_bar_ctl), intent(inout) :: cmap_cbar_c
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(cmap_cbar_c%flag_cmap_cbar) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_pvr_colordef_ctl(id_control, hd_colormap,             &
-     &      cmap_cbar_c%color, c_buf)
-        call read_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,         &
-     &      cmap_cbar_c%cbar_ctl, c_buf)
-      end do
-      cmap_cbar_c%flag_cmap_cbar = .TRUE.
-!
-      end subroutine read_pvr_cmap_cbar
+      end subroutine write_pvr_cmap_cbar_items
 !
 !  ---------------------------------------------------------------------
 !
@@ -274,92 +187,27 @@
       end subroutine init_pvr_cmap_cbar_label
 !
 !  ---------------------------------------------------------------------
-!  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_pvr_colormap_file                        &
-     &         (id_control, hd_block, file_name, cmap_cbar_c, level)
-!
-      use ctl_data_pvr_colorbar_IO
-      use ctl_data_pvr_colormap_IO
-      use write_control_elements
-      use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: file_name
-      character(len=kchara), intent(in) :: hd_block
-      type(pvr_colormap_bar_ctl), intent(in) :: cmap_cbar_c
-!
-      integer(kind = kint), intent(inout) :: level
-!
-!
-      if(cmp_no_case(file_name, 'NO_FILE')) then
-        call write_pvr_colordef_ctl(id_control,                         &
-     &                              cmap_cbar_c%color, level)
-        call write_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,        &
-     &                              cmap_cbar_c%cbar_ctl, level)
-      else if(id_control .eq. id_monitor) then
-        write(*,'(4a)') '!  ', trim(hd_block),                          &
-     &        ' should be written to file ... ', trim(file_name)
-        call write_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,        &
-     &                              cmap_cbar_c%cbar_ctl, level)
-      else
-        write(*,'(3a)') trim(hd_block),                                 &
-     &        ' is written to file ... ', trim(file_name)
-        call write_file_name_for_ctl_line(id_control, level,            &
-     &                                    hd_block, file_name)
-        call write_control_pvr_colormap_file                            &
-     &     (id_control+2, file_name, hd_block, cmap_cbar_c)
-      end if
-!
-      end subroutine sel_write_ctl_pvr_colormap_file
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine write_control_pvr_colormap_file                        &
-     &         (id_control, file_name, hd_block, cmap_cbar_c)
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: file_name
-      character(len=kchara), intent(in) :: hd_block
-      type(pvr_colormap_bar_ctl), intent(in) :: cmap_cbar_c
-!
-      integer(kind = kint) :: level
-!
-!
-      if(no_file_flag(file_name)) return
-!
-      level = 0
-      open(id_control, file = file_name)
-      call write_pvr_cmap_cbar(id_control, hd_block,                    &
-     &                         cmap_cbar_c, level)
-      close(id_control)
-!
-      end subroutine write_control_pvr_colormap_file
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine write_pvr_cmap_cbar(id_control, hd_block,              &
-     &                               cmap_cbar_c, level)
+      subroutine write_pvr_cmap_cbar(id_control, cmap_cbar_c, c_buf)
 !
       use ctl_data_pvr_colorbar_IO
       use ctl_data_pvr_colormap_IO
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(pvr_colormap_bar_ctl), intent(in) :: cmap_cbar_c
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(cmap_cbar_c%flag_cmap_cbar .eqv. .FALSE.) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_pvr_colordef_ctl(id_control,                           &
-     &                            cmap_cbar_c%color, level)
-      call write_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,          &
-     &                            cmap_cbar_c%cbar_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       cmap_cbar_c%block_name)
+      call write_pvr_cmap_cbar_items(id_control, cmap_cbar_c,           &
+     &                               c_buf%level)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      cmap_cbar_c%block_name)
 !
       end subroutine write_pvr_cmap_cbar
 !

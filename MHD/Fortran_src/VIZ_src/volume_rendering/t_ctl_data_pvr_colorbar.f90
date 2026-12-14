@@ -65,7 +65,7 @@
         type(read_character_item) :: mapgrid_switch_ctl
 !
 !     2nd level for volume rendering
-        integer(kind = kint) :: i_pvr_colorbar = 0
+        logical :: flag_pvr_colorbar = .FALSE.
       end type pvr_colorbar_ctl
 !
 !  ---------------------------------------------------------------------
@@ -87,7 +87,7 @@
       cbar_ctl%zeromarker_flag_ctl%iflag = 0
       cbar_ctl%cbar_range_ctl%iflag =      0
 !
-      cbar_ctl%i_pvr_colorbar = 0
+      cbar_ctl%flag_pvr_colorbar = .FALSE.
 !
       end subroutine reset_pvr_colorbar_ctl_flags
 !
@@ -100,7 +100,7 @@
       type(pvr_colorbar_ctl), intent(inout) :: new_cbar_c
 !
 !
-      new_cbar_c%i_pvr_colorbar = org_cbar_c%i_pvr_colorbar
+      new_cbar_c%flag_pvr_colorbar = org_cbar_c%flag_pvr_colorbar
 !
       call copy_integer_ctl(org_cbar_c%font_size_ctl,                   &
      &                      new_cbar_c%font_size_ctl)
@@ -137,7 +137,8 @@
       type(pvr_colorbar_ctl), intent(in) :: cbar_ctl1, cbar_ctl2
 !
       cmp_pvr_colorbar_ctl = .FALSE.
-      if(cbar_ctl1%i_pvr_colorbar .ne. cbar_ctl2%i_pvr_colorbar) return
+      if(cbar_ctl1%flag_pvr_colorbar                                    &
+     &               .eqv. cbar_ctl2%flag_pvr_colorbar) return
       if(cmp_no_case(trim(cbar_ctl1%block_name),                        &
      &               trim(cbar_ctl2%block_name)) .eqv. .FALSE.) return
       if(cmp_read_chara_item(cbar_ctl1%colorbar_switch_ctl,             &

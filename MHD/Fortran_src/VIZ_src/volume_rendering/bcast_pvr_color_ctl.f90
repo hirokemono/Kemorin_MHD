@@ -98,7 +98,7 @@
 !
       use t_ctl_data_pvr_colorbar
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -107,7 +107,7 @@
 !
       call calypso_mpi_bcast_character(cbar_ctl%block_name,             &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(cbar_ctl%i_pvr_colorbar, 0)
+      call calypso_mpi_bcast_one_logical(cbar_ctl%flag_pvr_colorbar, 0)
 !
       call bcast_ctl_type_i1(cbar_ctl%font_size_ctl)
       call bcast_ctl_type_i1(cbar_ctl%ngrid_cbar_ctl)

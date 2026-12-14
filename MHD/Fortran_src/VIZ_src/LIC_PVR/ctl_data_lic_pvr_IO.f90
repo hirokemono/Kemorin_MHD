@@ -164,6 +164,7 @@
       use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_movie_IO
       use ctl_data_view_transfer_IO
+      use ctl_data_pvr_color_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -201,9 +202,9 @@
      &      pvr%fname_pvr_light_c, pvr%light, c_buf)
         if(c_buf%error_file) return
 !
-        call sel_read_ctl_pvr_colormap_file                             &
-     &     (id_control, hd_lic_colordef, pvr%fname_cmap_cbar_c,         &
-     &      pvr%cmap_cbar_c, c_buf)
+        call sel_read_ctl_pvr_color_file(id_control, hd_lic_colordef,   &
+     &                                   pvr%fname_cmap_cbar_c,         &
+     &                                   pvr%cmap_cbar_c, c_buf)
         if(c_buf%error_file) return
 !
         call read_pvr_sections_ctl(id_control, hd_pvr_sections,         &
@@ -270,6 +271,7 @@
       use ctl_data_pvr_colorbar_IO
       use ctl_data_pvr_colormap_IO
       use ctl_data_pvr_light_IO_wrap
+      use ctl_data_pvr_color_IO_wrap
       use ctl_data_pvr_movie_IO
       use write_control_elements
 !
@@ -321,16 +323,8 @@
       call sel_write_ctl_modelview_file(id_control, hd_view_transform,  &
      &    pvr%fname_mat_ctl, pvr%mat, c_buf%level)
 !
-      call sel_write_ctl_pvr_colormap_file                              &
-     &   (id_control, hd_lic_colordef, pvr%fname_cmap_cbar_c,           &
-     &    pvr%cmap_cbar_c, c_buf%level)
-!
-      if(pvr%cmap_cbar_c%flag_cmap_cbar .eqv. .FALSE.) then
-        call write_pvr_colordef_ctl(id_control,                         &
-     &                              pvr%cmap_cbar_c%color, c_buf%level)
-        call write_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,        &
-     &                           pvr%cmap_cbar_c%cbar_ctl, c_buf%level)
-      end if
+      call sel_write_ctl_pvr_color_file(id_control, hd_lic_colordef,    &
+     &    pvr%fname_cmap_cbar_c, pvr%cmap_cbar_c, c_buf)
 !
       call sel_write_ctl_file_pvr_light(id_control, hd_pvr_lighting,    &
      &                                  pvr%fname_pvr_light_c,          &
