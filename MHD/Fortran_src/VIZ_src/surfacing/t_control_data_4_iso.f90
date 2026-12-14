@@ -27,7 +27,7 @@
 !!      isosurf_component      scalar
 !!      isosurf_value            4000.0
 !!
-!!      array isosurf_area_ctl   2
+!!      array isosurf_area_ctl
 !!        isosurf_area_ctl   inner_core   end
 !!        isosurf_area_ctl   outer_core   end
 !!      end array isosurf_area_ctl
@@ -36,7 +36,7 @@
 !!    begin field_on_isosurf
 !!      result_type      constant
 !!      result_value     0.7
-!!      array output_field   2
+!!      array output_field
 !!        output_field    velocity         vector   end
 !!        output_field    magnetic_field   radial   end
 !!      end array output_field
