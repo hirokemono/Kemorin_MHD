@@ -8,7 +8,7 @@
 !!        between current file or external file
 !!
 !!@verbatim
-!!      subroutine read_control_file(id_ctl, file_name,                 &
+!!      subroutine read_control_file_o(id_ctl, file_name,                 &
 !!     &                             hd_block, ctl_item_c,              &
 !!     &                             read_control_block_items,          &
 !!     &                             init_control_block_label,          &
@@ -138,7 +138,7 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_control_file(id_ctl, file_name,                   &
+      subroutine read_control_file_o(id_ctl, file_name,                   &
      &                             hd_block, ctl_item_c, c_buf,         &
      &                             read_control_block_items,            &
      &                             init_control_block_label,            &
@@ -205,7 +205,7 @@
       close(id_ctl)
       c_buf%level = c_buf%level - 1
 !
-      end subroutine read_control_file
+      end subroutine read_control_file_o
 !
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------

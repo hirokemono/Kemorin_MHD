@@ -8,7 +8,7 @@
 !!        between current file or external file
 !!
 !!@verbatim
-!!      subroutine select_read_control_block(icount, id_ctl, hd_block,  &
+!!      subroutine select_read_control_block_o(icount, id_ctl, hd_block,  &
 !!     &                                   file_name, ctl_item_c, c_buf,&
 !!     &                                   read_control_block_items,    &
 !!     &                                   init_control_block_label,    &
@@ -155,7 +155,7 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine select_read_control_block(icount, id_ctl, hd_block,    &
+      subroutine select_read_control_block_o(icount, id_ctl, hd_block,    &
      &                                   file_name, ctl_item_c, c_buf,  &
      &                                   read_control_block_items,      &
      &                                   init_control_block_label,      &
@@ -217,7 +217,7 @@
         if(c_buf%error_file) return
 !
         id_new = id_ctl + 2
-        call read_control_file(id_new, file_name,                       &
+        call read_control_file_o(id_new, file_name,                       &
      &                         hd_block, ctl_item_c, c_buf,             &
      &                         read_control_block_items,                &
      &                         init_control_block_label,                &
@@ -236,7 +236,7 @@
         if(c_buf%error_file) return
       end if
 !
-      end subroutine select_read_control_block
+      end subroutine select_read_control_block_o
 !
 !   --------------------------------------------------------------------
 !

@@ -93,7 +93,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, id_control,                &
+      call select_read_control_block_o(iminus, id_control,                &
      &                               hd_block, file_name,               &
      &                               c_loc(viz_repart_c), c_buf,        &
      &                               read_ctl_viz_repart_items_c,       &
@@ -119,7 +119,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_file(id_control, file_name,                     &
+      call read_control_file_o(id_control, file_name,                     &
      &                       hd_block, c_loc(viz_repart_c), c_buf,      &
      &                       read_ctl_viz_repart_items_c,               &
      &                       init_viz_repart_ctl_c,                     &

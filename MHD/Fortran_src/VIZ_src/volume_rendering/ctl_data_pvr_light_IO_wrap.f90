@@ -86,7 +86,7 @@
      &                               file_name, c_loc(light), c_buf,    &
      &                               read_ctl_file_pvr_light_c,         &
      &                               read_ctl_data_pvr_light_c)
-!      call select_read_control_block(iminus, id_control, hd_block,     &
+!      call select_read_control_block_o(iminus, id_control, hd_block,     &
 !     &                               file_name, c_loc(light), c_buf,   &
 !     &                               read_ctl_pvr_light_items_c,       &
 !     &                               init_shell_pvr_light_ctl_c,       &

@@ -92,7 +92,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, id_control, hd_block,      &
+      call select_read_control_block_o(iminus, id_control, hd_block,      &
      &                             file_name, c_loc(kernel_ctl), c_buf, &
      &                             read_kernel_control_items_c,         &
      &                             init_kernel_control_label_c,         &
@@ -116,7 +116,7 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      call read_control_file(id_control, file_name,                     &
+      call read_control_file_o(id_control, file_name,                     &
      &                       hd_block, c_loc(kernel_ctl), c_buf,        &
      &                       read_kernel_control_items_c,               &
      &                       init_kernel_control_label_c,               &
