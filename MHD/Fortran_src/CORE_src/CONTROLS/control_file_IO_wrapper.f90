@@ -8,38 +8,33 @@
 !!        between current file or external file
 !!
 !!@verbatim
-!!      subroutine read_control_file_o(id_ctl, file_name,                 &
-!!     &                             hd_block, ctl_item_c,              &
-!!     &                             read_control_block_items,          &
+!!      subroutine read_control_file(id_ctl, file_name,                 &
+!!     &                             hd_block, ctl_item_c, c_buf,       &
+!!     &                             read_control_block_loop_c,         &
 !!     &                             init_control_block_label,          &
-!!     &                             set_exit_block_flag,               &
 !!     &                             exit_block_flag)
 !!        integer(kind = kint), intent(in) ::        id_ctl
 !!        character(len=kchara), intent(in) ::       file_name
 !!        character(len=kchara), intent(in) ::       hd_block
-!!        type(buffer_for_control), intent(inout) :: c_buf
 !!        type(c_ptr) ::                             ctl_item_c
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!        interface
-!!          subroutine read_control_block_items(id_ctl,                 &
-!!       &                                      ctl_item_c, c_buf)
+!!          subroutine read_control_block_loop_c(id_ctl, hd_block,      &
+!!       &                                       ctl_item_c, c_buf)
 !!            use iso_c_binding
 !!            use m_precision
 !!            use t_read_control_elements
 !!            integer(kind = kint), intent(in) ::         id_ctl
+!!            character(len = kchara), intent(in) ::      hd_block
 !!            type(buffer_for_control), intent(inout)  :: c_buf
 !!            type(c_ptr) ::                              ctl_item_c
-!!          end subroutine read_control_block_items
+!!          end subroutine read_control_block_loop_c
 !!          subroutine init_control_block_label(hd_block, ctl_item_c)
 !!            use iso_c_binding
 !!            use m_precision
-!!            character(len=kchara), intent(in) :: hd_block
-!!            type(c_ptr) ::                       ctl_item_c
+!!            character(len = kchara), intent(in) :: hd_block
+!!            type(c_ptr) ::                         ctl_item_c
 !!          end subroutine init_control_block_label
-!!          subroutine set_exit_block_flag(flag, ctl_item_c)
-!!            use iso_c_binding
-!!            logical, intent(in) :: flag
-!!            type(c_ptr) ::         ctl_item_c
-!!          end subroutine set_exit_block_flag
 !!          logical function exit_block_flag(ctl_item_c)
 !!            use iso_c_binding
 !!            type(c_ptr) :: ctl_item_c
@@ -77,7 +72,7 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_control_file2(id_ctl, file_name,                  &
+      subroutine read_control_file(id_ctl, file_name,                   &
      &                             hd_block, ctl_item_c, c_buf,         &
      &                             read_control_block_loop_c,           &
      &                             init_control_block_label,            &
@@ -134,7 +129,7 @@
       close(id_ctl)
       c_buf%level = c_buf%level - 1
 !
-      end subroutine read_control_file2
+      end subroutine read_control_file
 !
 !   --------------------------------------------------------------------
 !

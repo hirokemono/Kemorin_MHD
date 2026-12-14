@@ -234,7 +234,7 @@
       use t_read_control_elements
       use t_control_data_sections
       use ctl_data_section_IO
-      use ctl_file_sections_IO
+      use ctl_data_sections_IO_wrap
       use skip_comment_f
       use write_control_elements
 !
@@ -255,7 +255,7 @@
      &                           psf_ctls%psf_ctl_struct(1))
         psf_ctls%fname_psf_ctl(1) = 'NO_FILE'
 !
-        call sel_read_control_4_psf_file(id_control, hd_section, -1,    &
+        call sel_reads_ctl_sectioninig(iminus, id_control, hd_section,  &
      &      psf_ctls%fname_psf_ctl(psf_ctls%num_psf_ctl),               &
      &      psf_ctls%psf_ctl_struct(psf_ctls%num_psf_ctl), c_buf)
         if(c_buf%error_file) return
@@ -269,7 +269,7 @@
      &                                    psf_ctls, c_buf)
 !
       use t_control_data_sections
-      use ctl_file_sections_IO
+      use ctl_data_sections_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_section
@@ -278,7 +278,7 @@
 !
 !
       if(psf_ctls%num_psf_ctl .le. 0) return
-      call sel_write_control_4_psf_file(id_control, hd_section,         &
+      call sel_write_ctl_sectioning(ione, id_control, hd_section,       &
      &    psf_ctls%fname_psf_ctl(1), psf_ctls%psf_ctl_struct(1), c_buf)
 !
       end subroutine write_single_section_ctl

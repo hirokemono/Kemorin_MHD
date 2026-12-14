@@ -7,19 +7,19 @@
 !>@brief  control block IO for light parameter for PVR
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_file_pvr_light(id_control, hd_block,    &
+!!      subroutine sel_read_ctl_file_pvr_light(id_ctl, hd_block,        &
 !!     &                                       file_name, light,        &
 !!     &                                       c_buf, error_file)
-!!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(pvr_light_ctl), intent(inout), target :: light
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!
-!!      subroutine sel_write_ctl_file_pvr_light(id_control, hd_block,   &
+!!      subroutine sel_write_ctl_file_pvr_light(id_ctl, hd_block,       &
 !!     &                                        file_name, light, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(pvr_light_ctl), intent(inout), target :: light
@@ -69,40 +69,33 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_file_pvr_light(id_control, hd_block,      &
+      subroutine sel_read_ctl_file_pvr_light(id_ctl, hd_block,          &
      &                                       file_name, light, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
       type(pvr_light_ctl), intent(inout), target :: light
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-!
-      call select_read_control_block2(iminus, id_control, hd_block,     &
+      call select_read_control_block(iminus, id_ctl, hd_block,          &
      &                               file_name, c_loc(light), c_buf,    &
      &                               read_ctl_file_pvr_light_c,         &
      &                               read_ctl_data_pvr_light_c)
-!      call select_read_control_block_o(iminus, id_control, hd_block,     &
-!     &                               file_name, c_loc(light), c_buf,   &
-!     &                               read_ctl_pvr_light_items_c,       &
-!     &                               init_shell_pvr_light_ctl_c,       &
-!     &                               set_pvr_light_ctl_flag_c,         &
-!     &                               exit_pvr_light_ctl_flag_c)
 !
       end subroutine sel_read_ctl_file_pvr_light
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_file_pvr_light(id_control, hd_block,     &
+      subroutine sel_write_ctl_file_pvr_light(id_ctl, hd_block,         &
      &                                        file_name, light, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(pvr_light_ctl), intent(in), target :: light
@@ -110,7 +103,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(iminus, id_control, hd_block,      &
+     call select_write_control_block(iminus, id_ctl, hd_block,          &
     &                                file_name, c_loc(light), c_buf,    &
     &                                write_ctl_data_pvr_light_c,        &
     &                                exit_pvr_light_ctl_flag_c)
@@ -120,19 +113,19 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_file_pvr_light_c(id_control, file_name,       &
+      subroutine read_ctl_file_pvr_light_c(id_ctl, file_name,           &
      &                                      hd_block, blk_ptr, c_buf)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout) :: c_buf
       type(c_ptr) :: blk_ptr
 !
-      call read_control_file2(id_control, file_name,                    &
+      call read_control_file(id_ctl, file_name,                         &
      &                       hd_block, blk_ptr, c_buf,                  &
      &                       read_ctl_data_pvr_light_c,                 &
      &                       init_shell_pvr_light_ctl_c,                &
@@ -190,32 +183,31 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_pvr_light_items_c(id_control, blk_ptr, c_buf)
+      subroutine read_ctl_pvr_light_items_c(id_ctl, blk_ptr, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(pvr_light_ctl), pointer :: light
 !
       call c_f_pointer(blk_ptr, light)
-      call read_lighting_ctl_items(id_control, light, c_buf)
+      call read_lighting_ctl_items(id_ctl, light, c_buf)
 !
       end subroutine read_ctl_pvr_light_items_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_ctl_data_pvr_light_c(id_control,                 &
-     &                                      blk_ptr, c_buf)
+      subroutine write_ctl_data_pvr_light_c(id_ctl, blk_ptr, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(pvr_light_ctl), pointer :: light
 !
       call c_f_pointer(blk_ptr, light)
-      call write_lighting_ctl(id_control, light, c_buf%level)
+      call write_lighting_ctl(id_ctl, light, c_buf%level)
 !
       end subroutine write_ctl_data_pvr_light_c
 !

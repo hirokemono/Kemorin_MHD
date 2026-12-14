@@ -97,7 +97,7 @@
       subroutine bcast_psf_control_data(psf_c)
 !
       use t_control_data_4_psf
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_control_arrays
       use transfer_to_long_integers
@@ -105,7 +105,7 @@
       type(psf_ctl), intent(inout) :: psf_c
 !
 !
-      call calypso_mpi_bcast_one_int(psf_c%i_psf_ctl, 0)
+      call calypso_mpi_bcast_one_logical(psf_c%flag_psf_ctl, 0)
       call calypso_mpi_bcast_character(psf_c%fname_section_ctl,         &
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_character(psf_c%fname_fld_on_psf,          &

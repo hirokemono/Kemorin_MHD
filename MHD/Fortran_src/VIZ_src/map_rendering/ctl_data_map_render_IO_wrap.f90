@@ -17,7 +17,7 @@
 !!        type(map_ctl), intent(inout), target :: map_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine read_ctl_file_fieldline(id_control, file_name,       &
+!!      subroutine read_ctl_map_rendering(id_control, file_name,        &
 !!     &                                   hd_block, map_c, c_buf)
 !!      subroutine read_ctl_file_map_rendering(id_control, hd_block,    &
 !!     &                                       map_c, c_buf)
@@ -203,8 +203,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_file_fieldline(id_control, file_name,         &
-     &                                   hd_block, map_c, c_buf)
+      subroutine read_ctl_map_rendering(id_control, file_name,          &
+     &                                  hd_block, map_c, c_buf)
 !
       use control_file_IO_wrapper
 !
@@ -223,7 +223,7 @@
      &                       set_map_rendering_ctl_flag_c,              &
      &                       exit_map_rendering_ctl_flag_c)
 !
-      end subroutine read_ctl_file_fieldline
+      end subroutine read_ctl_map_rendering
 !
 !  ---------------------------------------------------------------------
 !
