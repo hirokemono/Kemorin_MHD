@@ -18,7 +18,7 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!      subroutine read_ctl_file_fieldline(id_control, file_name,       &
-!!     &                                   hd_block, map_c)
+!!     &                                   hd_block, map_c, c_buf)
 !!      subroutine read_ctl_file_map_rendering(id_control, hd_block,    &
 !!     &                                       map_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -204,7 +204,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_ctl_file_fieldline(id_control, file_name,         &
-     &                                   hd_block, map_c)
+     &                                   hd_block, map_c, c_buf)
 !
       use control_file_IO_wrapper
 !
@@ -213,10 +213,11 @@
       character(len=kchara), intent(in) :: hd_block
 !
       type(map_ctl), intent(inout), target :: map_c
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       call read_control_file(id_control, file_name,                     &
-     &                       hd_block, c_loc(map_c),                    &
+     &                       hd_block, c_loc(map_c), c_buf,             &
      &                       read_map_rendering_ctl_c,                  &
      &                       init_map_rendering_ctl_label_c,            &
      &                       set_map_rendering_ctl_flag_c,              &

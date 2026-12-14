@@ -171,7 +171,7 @@
       else if(cmap_cbar_c%i_cmap_cbar .eq. 0) then
         file_name = 'NO_FILE'
 !
-        call write_included_message(hd_block, iminus, c_buf%level)
+!        call write_included_message(hd_block, iminus, c_buf%level)
         call read_pvr_colordef_ctl(id_control, hd_colormap_file,        &
      &      cmap_cbar_c%color, c_buf)
         call read_pvr_colordef_ctl(id_control, hd_colormap,             &

@@ -43,7 +43,7 @@
 !
 !
       character(len=kchara), parameter, private                         &
-     &             :: hd_map_rendering = 'map_rendering_ctl'
+     &             :: hd_map_rendering = ' '
 !
 !   --------------------------------------------------------------------
 !
@@ -115,8 +115,6 @@
      &                                       c_buf%level, hd_block)
 !
       do i = 1, map_ctls%num_map_ctl
-        write(*,'(3a,i4)', ADVANCE='NO') '!  ', trim(hd_block),         &
-     &                                     ' No. ', i
         call sel_write_ctl_map_rendering(i, id_control, hd_block,       &
      &      map_ctls%fname_map_ctl(i), map_ctls%map_ctl_struct(i),      &
      &      c_buf)

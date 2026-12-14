@@ -78,7 +78,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine read_control_file(id_ctl, file_name,                   &
-     &                             hd_block, ctl_item_c,                &
+     &                             hd_block, ctl_item_c, c_buf,         &
      &                             read_control_block_items,            &
      &                             init_control_block_label,            &
      &                             set_exit_block_flag,                 &
@@ -91,6 +91,7 @@
       character(len=kchara), intent(in) ::       file_name
       character(len=kchara), intent(in) ::       hd_block
       type(c_ptr) ::                             ctl_item_c
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 ! Define the signature of the passed subroutine
       interface
@@ -123,12 +124,10 @@
         end function exit_block_flag
       end interface
 !
-      type(buffer_for_control) :: c_buf
-!
 !
       call init_control_block_label(hd_block, ctl_item_c)
 !
-      c_buf%level = 1
+      c_buf%level = c_buf%level + 1
       open(id_ctl, file=file_name, status='old')
       do
         call load_one_line_from_control(id_ctl, hd_block, c_buf)
@@ -143,6 +142,7 @@
         if(exit_block_flag(ctl_item_c)) exit
       end do
       close(id_ctl)
+      c_buf%level = c_buf%level - 1
 !
       end subroutine read_control_file
 !

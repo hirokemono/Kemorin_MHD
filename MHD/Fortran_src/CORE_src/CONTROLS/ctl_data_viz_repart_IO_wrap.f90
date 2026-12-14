@@ -17,7 +17,8 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!      subroutine read_ctl_file_viz_repartition(id_control, file_name, &
-!!     &                                         hd_block, viz_repart_c)
+!!     &                                         hd_block, viz_repart_c,&
+!!     &                                         c_buf)
 !!      subroutine read_ctl_data_viz_repartition(id_control, hd_block,  &
 !!     &                                         viz_repart_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -105,7 +106,8 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_ctl_file_viz_repartition(id_control, file_name,   &
-     &                                         hd_block, viz_repart_c)
+     &                                         hd_block, viz_repart_c,  &
+     &                                         c_buf)
 !
       use control_file_IO_wrapper
 !
@@ -114,10 +116,11 @@
       character(len=kchara), intent(in) :: hd_block
 !
       type(viz_repartition_ctl), intent(inout), target :: viz_repart_c
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       call read_control_file(id_control, file_name,                     &
-     &                       hd_block, c_loc(viz_repart_c),             &
+     &                       hd_block, c_loc(viz_repart_c), c_buf,      &
      &                       read_ctl_viz_repart_items_c,               &
      &                       init_viz_repart_ctl_c,                     &
      &                       set_viz_repart_ctl_flag_c,                 &

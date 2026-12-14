@@ -18,7 +18,7 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!      subroutine read_ctl_file_fieldline(id_control, file_name,       &
-!!     &                                   hd_block, fline_c)
+!!     &                                   hd_block, fline_c, c_buf)
 !!      subroutine read_ctl_block_fieldline(id_control, hd_block,       &
 !!     &                                    fline_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -96,7 +96,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_ctl_file_fieldline(id_control, file_name,         &
-     &                                   hd_block, fline_c)
+     &                                   hd_block, fline_c, c_buf)
 !
       use control_file_IO_wrapper
 !
@@ -105,10 +105,11 @@
       character(len=kchara), intent(in) :: hd_block
 !
       type(fline_ctl), intent(inout), target :: fline_c
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       call read_control_file(id_control, file_name,                     &
-     &                       hd_block, c_loc(fline_c),                  &
+     &                       hd_block, c_loc(fline_c), c_buf,           &
      &                       read_field_line_ctl_items_c,               &
      &                       init_field_line_ctl_label_c,               &
      &                       set_fieldline_ctl_flag_c,                  &

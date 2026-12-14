@@ -47,13 +47,15 @@
       type(phys_data) :: nod_fld
       type(ucd_data) :: ucd
       type(mesh_SR), save :: m_SR_n
+      type(buffer_for_control) :: c_buf1
 !
       integer(kind = kint) :: inod, ierr
 !
       iflag_debug = 0
 !
+      c_buf1%level = 0
       call read_ctl_file_lic_noise(id_control, ctl_file_name,           &
-     &                             hd_cube_noise, noise_c1)
+     &                             hd_cube_noise, noise_c1, c_buf1)
 !
       call set_control_3d_cube_noise(noise_c1, noise_t1)
       call sel_const_3d_cube_noise(noise_t1)

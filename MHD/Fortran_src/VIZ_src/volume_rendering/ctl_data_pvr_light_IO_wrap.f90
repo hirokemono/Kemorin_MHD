@@ -17,7 +17,7 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!      subroutine read_ctl_file_pvr_light(id_control, file_name,       &
-!!     &                                   hd_block, light)
+!!     &                                   hd_block, light, c_buf)
 !!      subroutine read_control_pvr_light(id_control, hd_block,         &
 !!     &                                  light, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -102,7 +102,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_ctl_file_pvr_light(id_control, file_name,         &
-     &                                      hd_block, light)
+     &                                      hd_block, light, c_buf)
 !
       use control_file_IO_wrapper
 !
@@ -111,10 +111,11 @@
       character(len=kchara), intent(in) :: hd_block
 !
       type(pvr_light_ctl), intent(inout), target :: light
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       call read_control_file(id_control, file_name,                     &
-     &                       hd_block, c_loc(light),                    &
+     &                       hd_block, c_loc(light), c_buf,             &
      &                       read_ctl_pvr_light_items_c,                &
      &                       init_shell_pvr_light_ctl_c,                &
      &                       set_pvr_light_ctl_flag_c,                  &

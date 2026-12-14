@@ -16,7 +16,7 @@
 !!     &                         intent(inout), target :: psph_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine read_ctl_file_gen_sph_grids(id_control, file_name,   &
-!!     &                                       hd_block, psph_ctl)
+!!     &                                      hd_block, psph_ctl, c_buf)
 !!      subroutine read_ctl_block_gen_sph_grids(id_control, hd_block,   &
 !!     &                                        psph_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -111,7 +111,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_ctl_file_gen_sph_grids(id_control, file_name,     &
-     &                                       hd_block, psph_ctl)
+     &                                      hd_block, psph_ctl, c_buf)
 !
       use control_file_IO_wrapper
 !
@@ -121,10 +121,11 @@
 !
       type(parallel_sph_shell_control),                                 &
      &                       intent(inout), target :: psph_ctl
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       call read_control_file(id_control, file_name,                     &
-     &                       hd_block, c_loc(psph_ctl),                 &
+     &                       hd_block, c_loc(psph_ctl), c_buf,          &
      &                       read_gen_sph_grids_ctl_items_c,            &
      &                       init_gen_sph_grids_ctl_label_c,            &
      &                       set_gen_sph_grids_ctl_flag_c,              &

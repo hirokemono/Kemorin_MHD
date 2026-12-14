@@ -15,7 +15,7 @@
 !!        type(lic_kernel_ctl), intent(inout), target :: kernel_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine read_ctl_file_lic_kernel(id_control, file_name,      &
-!!     &                                    hd_block, kernel_ctl)
+!!     &                                    hd_block, kernel_ctl, c_buf)
 !!      subroutine read_ctl_block_lic_kernel(id_control, hd_block,      &
 !!     &                                     kernel_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -104,7 +104,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_ctl_file_lic_kernel(id_control, file_name,        &
-     &                                    hd_block, kernel_ctl)
+     &                                    hd_block, kernel_ctl, c_buf)
 !
       use control_file_IO_wrapper
 !
@@ -113,10 +113,11 @@
       character(len=kchara), intent(in) :: hd_block
 !
       type(lic_kernel_ctl), intent(inout), target :: kernel_ctl
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       call read_control_file(id_control, file_name,                     &
-     &                       hd_block, c_loc(kernel_ctl),               &
+     &                       hd_block, c_loc(kernel_ctl), c_buf,        &
      &                       read_kernel_control_items_c,               &
      &                       init_kernel_control_label_c,               &
      &                       set_lic_kernel_ctl_flag_c,                 &
