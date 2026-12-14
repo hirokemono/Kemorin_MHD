@@ -160,7 +160,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(pvr_colormap_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_PVR_colormap_ctl_iflag = C_loc(f_ctl%i_pvr_colordef)
+      c_PVR_colormap_ctl_iflag = C_loc(f_ctl%flag_pvr_colordef)
       end function c_PVR_colormap_ctl_iflag
 !
 !  ---------------------------------------------------------------------

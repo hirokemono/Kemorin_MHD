@@ -101,7 +101,7 @@
 !
 !     Top level
 !     2nd level for color definition
-        integer (kind=kint) :: i_pvr_colordef =        0
+        logical :: flag_pvr_colordef = .FALSE.
       end type pvr_colormap_ctl
 !
 !  ---------------------------------------------------------------------
@@ -128,7 +128,7 @@
       color%fix_opacity_ctl%iflag =     0
       color%background_color_ctl%iflag = 0
 !
-      color%i_pvr_colordef = 0
+      color%flag_pvr_colordef = .FALSE.
 !
       end subroutine reset_pvr_colormap_flags
 !
@@ -159,8 +159,8 @@
       type(pvr_colormap_ctl), intent(inout) :: new_color
 !
 !
-      new_color%block_name =     org_color%block_name
-      new_color%i_pvr_colordef = org_color%i_pvr_colordef
+      new_color%block_name =        org_color%block_name
+      new_color%flag_pvr_colordef = org_color%flag_pvr_colordef
 !
       call dup_control_array_r2(org_color%colortbl_ctl,                 &
      &                          new_color%colortbl_ctl)
@@ -202,7 +202,8 @@
       type(pvr_colormap_ctl), intent(in) :: color1, color2
 !
       cmp_pvr_colormap_ctl = .FALSE.
-      if(color1%i_pvr_colordef .ne. color2%i_pvr_colordef) return
+      if(color1%flag_pvr_colordef                                       &
+     &                       .eqv. color2%flag_pvr_colordef) return
       if(cmp_no_case(trim(color1%block_name),                           &
      &               trim(color2%block_name)) .eqv. .FALSE.) return
       if(cmp_read_chara_item(color1%lic_color_fld_ctl,                  &

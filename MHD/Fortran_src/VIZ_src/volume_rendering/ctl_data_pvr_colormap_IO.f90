@@ -8,14 +8,14 @@
 !!
 !!@verbatim
 !!      subroutine init_pvr_colordef_ctl_labels(hd_block, color)
-!!      subroutine read_pvr_colordef_ctl                                &
-!!     &         (id_control, hd_block, color, c_buf)
+!!      subroutine read_pvr_colordef_ctl(id_control, hd_block,          &
+!!     &                                 color, c_buf)
+!!      subroutine read_pvr_colordef_ctl_items(id_control, color, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_colormap_ctl), intent(inout) :: color
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_pvr_colordef_ctl                               &
-!!     &         (id_control, hd_block, color, level)
+!!      subroutine write_pvr_colordef_ctl(id_control, color, level)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_colormap_ctl), intent(in) :: color
@@ -113,8 +113,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_pvr_colordef_ctl                                  &
-     &         (id_control, hd_block, color, c_buf)
+      subroutine read_pvr_colordef_ctl(id_control, hd_block,            &
+     &                                 color, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -124,11 +124,27 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(color%i_pvr_colordef.gt.0) return
+      if(color%flag_pvr_colordef) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
+!
+!
+        call read_pvr_colordef_ctl_items(id_control, color, c_buf)
+      end do
+      color%flag_pvr_colordef = .TRUE.
+!
+      end subroutine read_pvr_colordef_ctl
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_pvr_colordef_ctl_items(id_control, color, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(pvr_colormap_ctl), intent(inout) :: color
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
         call read_control_array_r2(id_control, hd_colortable,           &
@@ -160,20 +176,16 @@
      &      color%fix_opacity_ctl)
         call read_real3_ctl_type                                        &
      &     (c_buf, hd_background_color, color%background_color_ctl)
-      end do
-      color%i_pvr_colordef = 1
 !
-      end subroutine read_pvr_colordef_ctl
+      end subroutine read_pvr_colordef_ctl_items
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_pvr_colordef_ctl                                 &
-     &         (id_control, hd_block, color, level)
+      subroutine write_pvr_colordef_ctl(id_control, color, level)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(pvr_colormap_ctl), intent(in) :: color
 !
       integer(kind = kint), intent(inout) :: level
@@ -181,7 +193,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(color%i_pvr_colordef .le. 0) return
+      if(color%flag_pvr_colordef .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_lic_color_fld)
       maxlen = max(maxlen, len_trim(hd_lic_color_comp))
@@ -195,7 +207,9 @@
       maxlen = max(maxlen, len_trim(hd_colormap_mode))
       maxlen = max(maxlen, len_trim(hd_background_color))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      level = write_begin_flag_for_ctl(id_control, level,               &
+     &                                 color%block_name)
+!
       call write_chara_ctl_type(id_control, level, maxlen,              &
      &    color%colormap_mode_ctl)
       call write_real3_ctl_type(id_control, level, maxlen,              &
@@ -226,7 +240,8 @@
       call write_real_ctl_type(id_control, level, maxlen,               &
      &    color%range_max_ctl)
 !
-      level = write_end_flag_for_ctl(id_control, level, hd_block)
+      level = write_end_flag_for_ctl(id_control, level,                 &
+     &                               color%block_name)
 !
       end subroutine write_pvr_colordef_ctl
 !
@@ -239,35 +254,35 @@
 !
 !
       color%block_name = hd_block
-        call init_r2_ctl_array_label(hd_colortable,                     &
-     &      color%colortbl_ctl)
-        call init_r2_ctl_array_label(hd_linear_opacity,                 &
-     &      color%linear_opacity_ctl)
+      call init_r2_ctl_array_label(hd_colortable,                       &
+     &                             color%colortbl_ctl)
+      call init_r2_ctl_array_label(hd_linear_opacity,                   &
+     &                             color%linear_opacity_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_lic_color_fld, color%lic_color_fld_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_lic_color_comp, color%lic_color_comp_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_lic_opacity_fld, color%lic_opacity_fld_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_lic_opacity_comp, color%lic_opacity_comp_ctl)
+      call init_chara_ctl_item_label(hd_lic_color_fld,                  &
+     &                               color%lic_color_fld_ctl)
+      call init_chara_ctl_item_label(hd_lic_color_comp,                 &
+     &                               color%lic_color_comp_ctl)
+      call init_chara_ctl_item_label(hd_lic_opacity_fld,                &
+     &                               color%lic_opacity_fld_ctl)
+      call init_chara_ctl_item_label(hd_lic_opacity_comp,               &
+     &                               color%lic_opacity_comp_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_colormap_mode, color%colormap_mode_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_data_mapping, color%data_mapping_ctl)
-        call init_chara_ctl_item_label(hd_opacity_style,                &
-     &      color%opacity_style_ctl)
+      call init_chara_ctl_item_label(hd_colormap_mode,                  &
+     &                               color%colormap_mode_ctl)
+      call init_chara_ctl_item_label(hd_data_mapping,                   &
+     &                               color%data_mapping_ctl)
+      call init_chara_ctl_item_label(hd_opacity_style,                  &
+     &                               color%opacity_style_ctl)
 !
-        call init_real_ctl_item_label(hd_pvr_range_min,                 &
-     &      color%range_min_ctl)
-        call init_real_ctl_item_label(hd_pvr_range_max,                 &
-     &      color%range_max_ctl)
-        call init_real_ctl_item_label(hd_constant_opacity,              &
-     &      color%fix_opacity_ctl)
-        call init_real3_ctl_item_label                                  &
-     &     (hd_background_color, color%background_color_ctl)
+      call init_real_ctl_item_label(hd_pvr_range_min,                   &
+     &                              color%range_min_ctl)
+      call init_real_ctl_item_label(hd_pvr_range_max,                   &
+     &                              color%range_max_ctl)
+      call init_real_ctl_item_label(hd_constant_opacity,                &
+     &                              color%fix_opacity_ctl)
+      call init_real3_ctl_item_label(hd_background_color,               &
+     &                               color%background_color_ctl)
 !
       end subroutine init_pvr_colordef_ctl_labels
 !

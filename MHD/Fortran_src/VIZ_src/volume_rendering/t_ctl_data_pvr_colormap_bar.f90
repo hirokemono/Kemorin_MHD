@@ -118,7 +118,7 @@
 !>        Structure for colorbar
         type(pvr_colorbar_ctl) :: cbar_ctl
 !
-        integer (kind=kint) :: i_cmap_cbar = 0
+        logical :: flag_cmap_cbar = .FALSE.
       end type pvr_colormap_bar_ctl
 !
 !     2nd level for colormap and colorbar
@@ -168,17 +168,17 @@
         call write_included_message(hd_block, iminus, c_buf%level)
         call read_pvr_cmap_cbar(id_control, hd_block,                   &
      &                          cmap_cbar_c, c_buf)
-      else if(cmap_cbar_c%i_cmap_cbar .eq. 0) then
+      else if(cmap_cbar_c%flag_cmap_cbar .eqv. .FALSE.) then
         file_name = 'NO_FILE'
 !
 !        call write_included_message(hd_block, iminus, c_buf%level)
         call read_pvr_colordef_ctl(id_control, hd_colormap_file,        &
-     &      cmap_cbar_c%color, c_buf)
+     &                             cmap_cbar_c%color, c_buf)
         call read_pvr_colordef_ctl(id_control, hd_colormap,             &
-     &      cmap_cbar_c%color, c_buf)
+     &                             cmap_cbar_c%color, c_buf)
 !
         call read_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,         &
-     &      cmap_cbar_c%cbar_ctl, c_buf)
+     &                             cmap_cbar_c%cbar_ctl, c_buf)
       end if
 !
       end subroutine sel_read_ctl_pvr_colormap_file
@@ -214,7 +214,7 @@
      &      cmap_cbar_c, c_buf)
         call read_pvr_cmap_cbar(id_control, hd_colormap_file,           &
      &      cmap_cbar_c, c_buf)
-        if(cmap_cbar_c%i_cmap_cbar .gt. 0) exit
+        if(cmap_cbar_c%flag_cmap_cbar) exit
       end do
       close(id_control)
 !
@@ -238,7 +238,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(cmap_cbar_c%i_cmap_cbar .gt. 0) return
+      if(cmap_cbar_c%flag_cmap_cbar) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
@@ -250,7 +250,7 @@
         call read_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,         &
      &      cmap_cbar_c%cbar_ctl, c_buf)
       end do
-      cmap_cbar_c%i_cmap_cbar = 1
+      cmap_cbar_c%flag_cmap_cbar = .TRUE.
 !
       end subroutine read_pvr_cmap_cbar
 !
@@ -293,15 +293,15 @@
 !
 !
       if(cmp_no_case(file_name, 'NO_FILE')) then
-        call write_pvr_colordef_ctl(id_control, hd_colormap,            &
-     &      cmap_cbar_c%color, level)
+        call write_pvr_colordef_ctl(id_control,                         &
+     &                              cmap_cbar_c%color, level)
         call write_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,        &
-     &      cmap_cbar_c%cbar_ctl, level)
+     &                              cmap_cbar_c%cbar_ctl, level)
       else if(id_control .eq. id_monitor) then
         write(*,'(4a)') '!  ', trim(hd_block),                          &
      &        ' should be written to file ... ', trim(file_name)
         call write_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,        &
-     &      cmap_cbar_c%cbar_ctl, level)
+     &                              cmap_cbar_c%cbar_ctl, level)
       else
         write(*,'(3a)') trim(hd_block),                                 &
      &        ' is written to file ... ', trim(file_name)
@@ -352,13 +352,13 @@
       integer(kind = kint), intent(inout) :: level
 !
 !
-      if(cmap_cbar_c%i_cmap_cbar .le. 0) return
+      if(cmap_cbar_c%flag_cmap_cbar .eqv. .FALSE.) return
 !
       level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_pvr_colordef_ctl(id_control, hd_colormap,              &
-     &    cmap_cbar_c%color, level)
+      call write_pvr_colordef_ctl(id_control,                           &
+     &                            cmap_cbar_c%color, level)
       call write_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,          &
-     &    cmap_cbar_c%cbar_ctl, level)
+     &                            cmap_cbar_c%cbar_ctl, level)
       level =  write_end_flag_for_ctl(id_control, level, hd_block)
 !
       end subroutine write_pvr_cmap_cbar
@@ -372,7 +372,8 @@
       type(pvr_colormap_bar_ctl), intent(in) :: cmap_cbar2
 !
       cmp_pvr_colormap_bar_ctl = .FALSE.
-      if(cmap_cbar1%i_cmap_cbar .ne. cmap_cbar2%i_cmap_cbar) return
+      if(cmap_cbar1%flag_cmap_cbar                                      &
+     &               .eqv. cmap_cbar2%flag_cmap_cbar) return
       if(cmp_no_case(trim(cmap_cbar1%block_name),                       &
      &               trim(cmap_cbar2%block_name)) .eqv. .FALSE.) return
       if(cmp_pvr_colormap_ctl(cmap_cbar1%color, cmap_cbar2%color)       &
@@ -394,7 +395,7 @@
       call reset_pvr_colorbar_ctl_flags(cmap_cbar_c%cbar_ctl)
       call dealloc_pvr_color_crl(cmap_cbar_c%color)
 !
-      cmap_cbar_c%i_cmap_cbar = 0
+      cmap_cbar_c%flag_cmap_cbar = .FALSE.
 !
       end subroutine deallocate_pvr_cmap_cbar
 !
@@ -407,8 +408,8 @@
       type(pvr_colormap_bar_ctl), intent(inout) :: new_cmap_cbar_c
 !
 !
-      new_cmap_cbar_c%block_name = org_cmap_cbar_c%block_name
-      new_cmap_cbar_c%i_cmap_cbar = org_cmap_cbar_c%i_cmap_cbar
+      new_cmap_cbar_c%block_name =     org_cmap_cbar_c%block_name
+      new_cmap_cbar_c%flag_cmap_cbar = org_cmap_cbar_c%flag_cmap_cbar
 !
       call dup_pvr_colordef_ctl(org_cmap_cbar_c%color,                  &
      &                          new_cmap_cbar_c%color)

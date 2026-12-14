@@ -197,24 +197,14 @@
      &      izero, pvr%fname_mat_ctl, pvr%mat, c_buf)
         if(c_buf%error_file) return
 !
-        call sel_read_ctl_pvr_colormap_file                             &
-     &     (id_control, hd_lic_colordef, pvr%fname_cmap_cbar_c,         &
-     &      pvr%cmap_cbar_c, c_buf)
-        if(c_buf%error_file) return
-!
         call sel_read_ctl_file_pvr_light(id_control, hd_pvr_lighting,   &
      &      pvr%fname_pvr_light_c, pvr%light, c_buf)
         if(c_buf%error_file) return
 !
-        if(pvr%cmap_cbar_c%i_cmap_cbar .eq. 0) then
-          call read_pvr_colordef_ctl(id_control, hd_lic_colordef,       &
-     &        pvr%cmap_cbar_c%color, c_buf)
-          call read_pvr_colordef_ctl(id_control, hd_colormap,           &
-     &        pvr%cmap_cbar_c%color, c_buf)
-!
-          call read_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,       &
-     &        pvr%cmap_cbar_c%cbar_ctl, c_buf)
-        end if
+        call sel_read_ctl_pvr_colormap_file                             &
+     &     (id_control, hd_lic_colordef, pvr%fname_cmap_cbar_c,         &
+     &      pvr%cmap_cbar_c, c_buf)
+        if(c_buf%error_file) return
 !
         call read_pvr_sections_ctl(id_control, hd_pvr_sections,         &
      &                             pvr%pvr_scts_c, c_buf)
@@ -335,8 +325,8 @@
      &   (id_control, hd_lic_colordef, pvr%fname_cmap_cbar_c,           &
      &    pvr%cmap_cbar_c, c_buf%level)
 !
-      if(pvr%cmap_cbar_c%i_cmap_cbar .eq. 0) then
-        call write_pvr_colordef_ctl(id_control, hd_colormap,            &
+      if(pvr%cmap_cbar_c%flag_cmap_cbar .eqv. .FALSE.) then
+        call write_pvr_colordef_ctl(id_control,                         &
      &                              pvr%cmap_cbar_c%color, c_buf%level)
         call write_pvr_colorbar_ctl(id_control, hd_pvr_colorbar,        &
      &                           pvr%cmap_cbar_c%cbar_ctl, c_buf%level)
