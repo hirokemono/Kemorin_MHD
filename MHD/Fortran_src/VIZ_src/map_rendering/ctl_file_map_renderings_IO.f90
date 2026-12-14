@@ -42,9 +42,6 @@
       implicit  none
 !
 !
-      character(len=kchara), parameter, private                         &
-     &             :: hd_map_rendering = ' '
-!
 !   --------------------------------------------------------------------
 !
       contains

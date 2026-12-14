@@ -7,33 +7,23 @@
 !>@brief  control block IO for map rendering 
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_map_rendering(icount, id_control,       &
-!!     &                                      hd_block, file_name,      &
-!!     &                                      map_c, c_buf)
+!!      subroutine sel_read_ctl_map_rendering(icount, id_ctl, hd_block, &
+!!     &                                      file_name, map_c, c_buf)
 !!        integer(kind = kint), intent(in) :: icount
-!!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(map_ctl), intent(inout), target :: map_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine read_ctl_map_rendering(id_control, file_name,        &
-!!     &                                   hd_block, map_c, c_buf)
-!!      subroutine read_ctl_file_map_rendering(id_control, hd_block,    &
-!!     &                                       map_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
-!!        character(len=kchara), intent(in) :: file_name
-!!        type(map_ctl), intent(inout) :: map_c
-!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
-!!      subroutine sel_write_ctl_map_rendering(icount, id_control,      &
+!!      subroutine sel_write_ctl_map_rendering(icount, id_ctl,          &
 !!     &                                       hd_block, file_name,     &
 !!     &                                       map_c, c_buf)
-!!      subroutine write_ctl_file_map_rendering(id_control, file_name,  &
+!!      subroutine write_ctl_file_map_rendering(id_ctl, file_name,      &
 !!     &                                        map_c)
 !!        integer(kind = kint), intent(in) :: icount
-!!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(map_ctl), intent(inout), target :: map_c
@@ -165,11 +155,18 @@
 !
       implicit  none
 !
+      private :: read_ctl_file_map_rendering_c
+      private :: read_ctl_data_map_render_w_def
+      private :: read_ctl_data_map_rendering_c
+!
       private :: set_map_rendering_ctl_flag_c
       private :: exit_map_rendering_ctl_flag_c
       private :: read_map_rendering_ctl_c
       private :: write_map_rendering_ctl_c
       private :: init_map_rendering_ctl_label_c
+!
+      character(len=kchara), parameter, private                         &
+     &             :: hd_map_rendering = 'map_rendering_ctl'
 !
 !  ---------------------------------------------------------------------
 !
@@ -177,14 +174,13 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_map_rendering(icount, id_control,         &
-     &                                      hd_block, file_name,        &
-     &                                      map_c, c_buf)
+      subroutine sel_read_ctl_map_rendering(icount, id_ctl, hd_block,   &
+     &                                      file_name, map_c, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
@@ -192,72 +188,22 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block_o(icount, id_control, hd_block,      &
+      call select_read_control_block(icount, id_ctl, hd_block,          &
      &                               file_name, c_loc(map_c), c_buf,    &
-     &                               read_map_rendering_ctl_c,          &
-     &                               init_map_rendering_ctl_label_c,    &
-     &                               set_map_rendering_ctl_flag_c,      &
-     &                               exit_map_rendering_ctl_flag_c)
+     &                               read_ctl_file_map_rendering_c,     &
+     &                               read_ctl_data_map_rendering_c)
 !
       end subroutine sel_read_ctl_map_rendering
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_map_rendering(id_control, file_name,          &
-     &                                  hd_block, map_c, c_buf)
-!
-      use control_file_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: file_name
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(map_ctl), intent(inout), target :: map_c
-      type(buffer_for_control), intent(inout) :: c_buf
-!
-!
-      call read_control_file_o(id_control, file_name,                     &
-     &                       hd_block, c_loc(map_c), c_buf,             &
-     &                       read_map_rendering_ctl_c,                  &
-     &                       init_map_rendering_ctl_label_c,            &
-     &                       set_map_rendering_ctl_flag_c,              &
-     &                       exit_map_rendering_ctl_flag_c)
-!
-      end subroutine read_ctl_map_rendering
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_ctl_file_map_rendering(id_control, hd_block,      &
-     &                                       map_c, c_buf)
-!
-      use control_block_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(map_ctl), intent(inout), target :: map_c
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      call read_control_block_loop(id_control, hd_block,                &
-     &                             c_loc(map_c), c_buf,                 &
-     &                             read_map_rendering_ctl_c,            &
-     &                             set_map_rendering_ctl_flag_c,        &
-     &                             exit_map_rendering_ctl_flag_c)
-!
-      end subroutine read_ctl_file_map_rendering
-!
-!  ---------------------------------------------------------------------
-!  ---------------------------------------------------------------------
-!
-      subroutine sel_write_ctl_map_rendering(icount, id_control,        &
-     &                                       hd_block, file_name,       &
-     &                                       map_c, c_buf)
+      subroutine sel_write_ctl_map_rendering(icount, id_ctl, hd_block,  &
+     &                                       file_name, map_c, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(map_ctl), intent(in), target :: map_c
@@ -265,7 +211,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(icount, id_control, hd_block,      &
+     call select_write_control_block(icount, id_ctl, hd_block,          &
     &                                file_name, c_loc(map_c), c_buf,    &
     &                                write_map_rendering_ctl_c,         &
     &                                exit_map_rendering_ctl_flag_c)
@@ -274,20 +220,92 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_ctl_file_map_rendering(id_control, file_name,    &
-     &                                        map_c)
+      subroutine write_ctl_file_map_rendering(id_ctl, file_name, map_c)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: file_name
       type(map_ctl), intent(in), target :: map_c
 !
 !
-      call write_control_file(id_control, file_name,                    &
-     &                        c_loc(map_c), write_map_rendering_ctl_c)
+      call write_control_file(id_ctl, file_name, c_loc(map_c),          &
+     &                        write_map_rendering_ctl_c)
 !
       end subroutine write_ctl_file_map_rendering
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_file_map_rendering_c(id_ctl, file_name,       &
+     &                                       hd_block, blk_ptr, c_buf)
+!
+      use control_file_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_ctl
+      character(len=kchara), intent(in) :: file_name
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout) :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_control_file(id_ctl, file_name,                         &
+     &                       hd_block, blk_ptr, c_buf,                  &
+     &                       read_ctl_data_map_render_w_def,            &
+     &                       init_map_rendering_ctl_label_c,            &
+     &                       exit_map_rendering_ctl_flag_c)
+!
+      end subroutine read_ctl_file_map_rendering_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_data_map_render_w_def(id_ctl, hd_block,       &
+     &                                          blk_ptr, c_buf)
+!
+      use control_block_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_ctl
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_ctl_data_map_rendering_c(id_ctl, hd_block,              &
+     &                                   blk_ptr, c_buf)
+      if(c_buf%error_file) return
+!
+      call read_control_block_loop(id_ctl, hd_map_rendering,            &
+     &                             blk_ptr, c_buf,                      &
+     &                             read_map_rendering_ctl_c,            &
+     &                             set_map_rendering_ctl_flag_c,        &
+     &                             exit_map_rendering_ctl_flag_c)
+      if(c_buf%error_file) return
+!
+      end subroutine read_ctl_data_map_render_w_def
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_data_map_rendering_c(id_ctl, hd_block,       &
+     &                                         blk_ptr, c_buf)
+!
+      use control_block_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_ctl
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_control_block_loop(id_ctl, hd_block,                    &
+     &                             blk_ptr, c_buf,                      &
+     &                             read_map_rendering_ctl_c,            &
+     &                             set_map_rendering_ctl_flag_c,        &
+     &                             exit_map_rendering_ctl_flag_c)
+!
+      end subroutine read_ctl_data_map_rendering_c
 !
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
@@ -318,35 +336,35 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_map_rendering_ctl_c(id_control, blk_ptr, c_buf)
+      subroutine read_map_rendering_ctl_c(id_ctl, blk_ptr, c_buf)
 !
       use ctl_data_map_rendering_IO
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(map_ctl), pointer :: map_c
 !
       call c_f_pointer(blk_ptr, map_c)
-      call read_map_control_items(id_control, map_c, c_buf)
+      call read_map_control_items(id_ctl, map_c, c_buf)
 !
       end subroutine read_map_rendering_ctl_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_map_rendering_ctl_c(id_control, blk_ptr, c_buf)
+      subroutine write_map_rendering_ctl_c(id_ctl, blk_ptr, c_buf)
 !
       use ctl_data_map_rendering_IO
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(map_ctl), pointer :: map_c
 !
       call c_f_pointer(blk_ptr, map_c)
-      call write_map_control_data(id_control, map_c, c_buf%level)
+      call write_map_control_data(id_ctl, map_c, c_buf%level)
 !
       end subroutine write_map_rendering_ctl_c
 !

@@ -16,15 +16,6 @@
 !!        type(psf_ctl), intent(inout), target :: psf_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine read_ctl_file_section(id_ctl, file_name,         &
-!!     &                                 hd_block, psf_c)
-!!      subroutine read_ctl_data_sectioning(id_ctl, hd_block,           &
-!!     &                                    psf_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_ctl
-!!        character(len=kchara), intent(in) :: hd_block
-!!        character(len=kchara), intent(in) :: file_name
-!!        type(psf_ctl), intent(inout) :: psf_c
-!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine sel_write_ctl_sectioning(icount, id_ctl, hd_block,   &
 !!     &                                    file_name, psf_c, c_buf)
@@ -84,6 +75,10 @@
 !
       implicit  none
 !
+      private :: read_ctl_file_sectioning_c
+      private :: read_ctl_data_section_w_def
+      private :: read_ctl_data_sectioning_c
+!
       private :: set_section_ctl_flag_c
       private :: exit_section_ctl_flag_c
       private :: read_section_control_c
@@ -125,6 +120,30 @@
 !
 !  ---------------------------------------------------------------------
 !
+      subroutine sel_write_ctl_sectioning(icount, id_ctl, hd_block,     &
+     &                                    file_name, psf_c, c_buf)
+!
+      use select_control_block_IO
+!
+      integer(kind = kint), intent(in) :: icount
+      integer(kind = kint), intent(in) :: id_ctl
+      character(len=kchara), intent(in) :: hd_block
+      character(len=kchara), intent(in) :: file_name
+      type(psf_ctl), intent(in), target :: psf_c
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call select_write_control_block(icount, id_ctl, hd_block,         &
+     &                                file_name, c_loc(psf_c), c_buf,   &
+     &                                write_section_control_c,          &
+     &                                exit_section_ctl_flag_c)
+!
+      end subroutine sel_write_ctl_sectioning
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
       subroutine read_ctl_file_sectioning_c(id_ctl, file_name,          &
      &                                      hd_block, blk_ptr, c_buf)
 !
@@ -160,7 +179,6 @@
       type(c_ptr) :: blk_ptr
 !
 !
-      write(*,*) 'read_ctl_data_section_w_def'
       call read_control_block_loop(id_ctl, hd_block, blk_ptr, c_buf,    &
      &                             read_section_control_c,              &
      &                             set_section_ctl_flag_c,              &
@@ -196,7 +214,6 @@
       type(c_ptr) :: blk_ptr
 !
 !
-      write(*,*) 'read_control_block_loop'
       call read_control_block_loop(id_ctl, hd_block, blk_ptr, c_buf,    &
      &                             read_section_control_c,              &
      &                             set_section_ctl_flag_c,              &
@@ -205,29 +222,6 @@
       end subroutine read_ctl_data_sectioning_c
 !
 !  ---------------------------------------------------------------------
-!  ---------------------------------------------------------------------
-!
-      subroutine sel_write_ctl_sectioning(icount, id_ctl, hd_block,     &
-     &                                    file_name, psf_c, c_buf)
-!
-      use select_control_block_IO
-!
-      integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: hd_block
-      character(len=kchara), intent(in) :: file_name
-      type(psf_ctl), intent(in), target :: psf_c
-!
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-     call select_write_control_block(icount, id_ctl, hd_block,          &
-    &                                file_name, c_loc(psf_c), c_buf,    &
-    &                                write_section_control_c,           &
-    &                                exit_section_ctl_flag_c)
-!
-      end subroutine sel_write_ctl_sectioning
-!
 !  ---------------------------------------------------------------------
 !
       subroutine write_ctl_file_sectioning(id_ctl, file_name, psf_c)
