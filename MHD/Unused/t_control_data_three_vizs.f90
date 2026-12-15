@@ -139,13 +139,14 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      call init_buffer_for_control(viz_ctl_file_code, izero, c_buf1)
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      call init_buffer_for_control(viz_ctl_file_code, file_name,        &
+     &                             izero, c_buf1)
+      if(check_file_exist(c_buf1%file_name)) then
+        write(*,*) 'File ', trim(c_buf1%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      open(c_buf1%id_file, file=file_name)
+      open(c_buf1%id_file, file=c_buf1%file_name)
       call write_three_vizs_control_data                                &
      &   (c_buf1%id_file, hd_viz_only_file, viz3_c, c_buf1)
       close(c_buf1%id_file)

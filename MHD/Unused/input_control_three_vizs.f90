@@ -64,10 +64,12 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      call init_buffer_for_control(viz_ctl_file_code, izero, c_buf1)
+      call init_buffer_for_control(viz_ctl_file_code, file_name,        &
+     &                             izero, c_buf1)
 !
       if(my_rank .eq. 0) then
-        call read_control_file_four_vizs(file_name, viz3_c, c_buf1)
+        call read_control_file_four_vizs(c_buf1%file_name,              &
+     &                                   viz3_c, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
         if(c_buf1%iend .gt. 0) then

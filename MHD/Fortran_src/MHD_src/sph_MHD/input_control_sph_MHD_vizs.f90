@@ -47,6 +47,8 @@
 !
       implicit none
 !
+      integer(kind = kint), parameter, private :: id_control_file = 11
+!
 ! ----------------------------------------------------------------------
 !
       contains
@@ -71,11 +73,11 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control_file, file_name,          &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_sph_MHD_w_vizs                              &
-     &     (file_name, MHD_ctl, add_VMHD_ctl, c_buf1)
+        call read_control_4_sph_MHD_w_vizs(MHD_ctl, add_VMHD_ctl,       &
+     &                                     c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if

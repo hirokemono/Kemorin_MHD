@@ -11,11 +11,10 @@
 !!@n        Modified by H. Matsui on Oct., 2012
 !!
 !!@verbatim
-!!      subroutine read_control_4_sph_SGS_MHD(file_name, MHD_ctl,       &
-!!     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
-!!      subroutine read_control_file_sph_SGS_MHD(file_name, MHD_ctl,    &
-!!     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
-!!        character(len=kchara), intent(in) :: file_name
+!!      subroutine read_control_4_sph_SGS_MHD(MHD_ctl, sgs_ctl,         &
+!!     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
+!!      subroutine read_control_file_sph_SGS_MHD(MHD_ctl, sgs_ctl,      &
+!!     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_simulation_control), intent(inout) :: MHD_ctl
@@ -24,16 +23,14 @@
 !!        type(visualization_controls), intent(inout) ::  viz_ctls
 !!        type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_control_file_sph_SGS_MHD(file_name, MHD_ctl,   &
-!!     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
-!!        character(len=kchara), intent(in) :: file_name
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_control_file_sph_SGS_MHD(MHD_ctl, sgs_ctl,     &
+!!     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !!        type(mhd_simulation_control), intent(in) ::  MHD_ctl
 !!        type(SGS_model_control), intent(in) ::       sgs_ctl
 !!        type(tracers_control), intent(in) ::         tracer_ctls
 !!        type(visualization_controls), intent(in) ::  viz_ctls
 !!        type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !! ----------------------------------------------------------------------
 !!
 !!  begin MHD_control
@@ -99,21 +96,18 @@
       character(len=kchara), parameter, private                         &
      &                                 :: hd_mhd_ctl = 'MHD_control'
 !
-      integer(kind=kint), parameter, private :: id_control_file = 11
-!
 ! ----------------------------------------------------------------------
 !
       contains
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_control_4_sph_SGS_MHD(file_name, MHD_ctl,         &
-     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
+      subroutine read_control_4_sph_SGS_MHD(MHD_ctl, sgs_ctl,           &
+     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !
       use t_ctl_data_SPH_MHD_control
       use viz_step_ctls_to_time_ctl
 !
-      character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
       type(SGS_model_control), intent(inout) ::       sgs_ctl
       type(tracers_control), intent(inout) ::         tracer_ctls
@@ -122,8 +116,8 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      call read_control_file_sph_SGS_MHD(file_name, MHD_ctl,            &
-     &    sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
+      call read_control_file_sph_SGS_MHD(MHD_ctl, sgs_ctl, tracer_ctls, &
+     &                                   viz_ctls, zm_ctls, c_buf)
       if(c_buf%error_file) return
       if(c_buf%iend .gt. 0) return
 !
@@ -141,14 +135,13 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_control_file_sph_SGS_MHD(file_name, MHD_ctl,      &
-     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
+      subroutine read_control_file_sph_SGS_MHD(MHD_ctl, sgs_ctl,        &
+     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !
       use t_ctl_data_SPH_MHD_control
       use viz_step_ctls_to_time_ctl
       use ctl_data_SGS_SPH_MHD_IO
 !
-      character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
       type(SGS_model_control), intent(inout) ::       sgs_ctl
       type(tracers_control), intent(inout) ::         tracer_ctls
@@ -160,52 +153,49 @@
       c_buf%level = c_buf%level + 1
       call init_sph_sgs_mhd_ctl_label(hd_mhd_ctl, MHD_ctl,              &
      &    sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
-      open(id_control_file, file = file_name, status='old' )
+      open(c_buf%id_file, file = c_buf%file_name, status='old' )
 !
       do
-        call load_one_line_from_control(id_control_file,                &
+        call load_one_line_from_control(c_buf%id_file,                  &
      &                                  hd_mhd_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_sph_mhd_control_data(id_control_file, hd_mhd_ctl,     &
+        call read_sph_mhd_control_data(c_buf%id_file, hd_mhd_ctl,       &
      &      MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
         if(c_buf%error_file) return
         if(MHD_ctl%i_mhd_ctl .gt. 0) exit
       end do
-      close(id_control_file)
+      close(c_buf%id_file)
       c_buf%level = c_buf%level - 1
 !
       end subroutine read_control_file_sph_SGS_MHD
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine write_control_file_sph_SGS_MHD(file_name, MHD_ctl,     &
-     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
+      subroutine write_control_file_sph_SGS_MHD(MHD_ctl, sgs_ctl,       &
+     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
 !
       use ctl_data_SGS_SPH_MHD_IO
       use delete_data_files
 !
-      character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(in) :: MHD_ctl
       type(SGS_model_control), intent(inout) ::       sgs_ctl
       type(tracers_control), intent(inout) ::         tracer_ctls
       type(visualization_controls), intent(inout) ::  viz_ctls
       type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
+      type(buffer_for_control), intent(inout) :: c_buf
 !
-      type(buffer_for_control) :: c_buf1
 !
-!
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write MHD control file: ', trim(file_name)
-      c_buf1%level = 0
-      open(id_control_file, file = file_name)
-      call write_sph_mhd_control_data(id_control_file,                  &
-     &    MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf1)
-      close(id_control_file)
+      write(*,*) 'Write MHD control file: ', trim(c_buf%file_name)
+      open(c_buf%id_file, file = c_buf%file_name)
+      call write_sph_mhd_control_data(c_buf%id_file, MHD_ctl, sgs_ctl,  &
+     &    tracer_ctls, viz_ctls, zm_ctls, c_buf)
+      close(c_buf%id_file)
 !
       end subroutine write_control_file_sph_SGS_MHD
 !

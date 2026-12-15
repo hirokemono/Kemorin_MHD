@@ -632,9 +632,8 @@
       call c_f_pointer(names_c, name_f, [kchara+1])
       MHD_ctl_name = load_chara_from_cc(name_f)
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
-      call read_control_file_sph_SGS_MHD(MHD_ctl_name, MHD_ctl_C,       &
+      call init_buffer_for_control(id_ctl, MHD_ctl_name, izero, c_buf1)
+      call read_control_file_sph_SGS_MHD(MHD_ctl_C,                     &
      &    add_SSMHD_ctl_C%sgs_ctl, add_SSMHD_ctl_C%tracer_ctls,         &
      &    add_SSMHD_ctl_C%viz_ctls,  add_SSMHD_ctl_C%zm_ctls, c_buf1)
       if(c_buf1%error_file) stop 'Missing control file'
@@ -686,13 +685,18 @@
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
 !
+      integer(kind=kint), parameter, private :: id_control_file = 11
       character(len=kchara), parameter                                  &
      &                      :: MHD_ctl_name = 'control_MHD_dup'
 !
+      type(buffer_for_control) :: c_buf1
 !
-      call write_control_file_sph_SGS_MHD(MHD_ctl_name, MHD_ctl_C,      &
+!
+      call init_buffer_for_control(id_control_file, MHD_ctl_name,       &
+     &                             izero, c_buf1)
+      call write_control_file_sph_SGS_MHD(MHD_ctl_C,                    &
      &    add_SSMHD_ctl_C%sgs_ctl, add_SSMHD_ctl_C%tracer_ctls,         &
-     &    add_SSMHD_ctl_C%viz_ctls,  add_SSMHD_ctl_C%zm_ctls)
+     &    add_SSMHD_ctl_C%viz_ctls,  add_SSMHD_ctl_C%zm_ctls, c_buf1)
 !
       end subroutine c_write_control_sph_SGS_MHD
 !
@@ -701,13 +705,14 @@
       subroutine c_read_control_sph_MHD()                               &
      &          bind(C, NAME = 'c_read_control_sph_MHD')
 !
+      integer(kind = kint), parameter, private :: id_control_file = 11
       character(len=kchara), parameter :: MHD_ctl_name = 'control_MHD'
       type(buffer_for_control) :: c_buf1
 !
-      c_buf1%level = 0
-      c_buf1%error_file = .FALSE.
-      call read_control_4_sph_MHD_w_psf(MHD_ctl_name, MHD_ctl_C,        &
-     &    add_SMHD_ctl_C, c_buf1)
+      call init_buffer_for_control(id_control_file, MHD_ctl_name,       &
+     &                             izero, c_buf1)
+      call read_control_4_sph_MHD_w_psf(MHD_ctl_C, add_SMHD_ctl_C,      &
+     &                                  c_buf1)
       if(c_buf1%error_file) stop 'Missing control file'
 !
       end subroutine c_read_control_sph_MHD

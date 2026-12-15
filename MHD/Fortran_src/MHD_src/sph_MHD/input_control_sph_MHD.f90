@@ -47,6 +47,8 @@
 !
       implicit none
 !
+      integer(kind = kint), parameter, private :: id_control_file = 11
+!
 ! ----------------------------------------------------------------------
 !
       contains
@@ -71,17 +73,18 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control_file, file_name,          &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_sph_MHD_w_psf(file_name, MHD_ctl,           &
-     &                                    add_SMHD_ctl, c_buf1)
+        call read_control_4_sph_MHD_w_psf(MHD_ctl, add_SMHD_ctl,        &
+     &                                    c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
-      end if
 !
-      if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(MHD_ctl%i_mhd_ctl, trim(file_name))
+        if(c_buf1%iend .gt. 0) then
+          write(e_message,'(2a)') 'Broken ', trim(c_buf1%file_name)
+          call calypso_MPI_abort(MHD_ctl%i_mhd_ctl, e_message)
+        end if
       end if
 !
       call bcast_sph_mhd_control_data(MHD_ctl)
@@ -104,8 +107,8 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control, file_name,         &
+     &                                   level, c_buf)
       if(my_rank .eq. 0) then
         call read_control_4_sph_MHD_noviz(file_name, MHD_ctl, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &

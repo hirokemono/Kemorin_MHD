@@ -7,8 +7,8 @@
 !>@brief  Load mesh and filtering data for MHD simulation
 !!
 !!@verbatim
-!!      subroutine load_control_sph_SGS_MHD(file_name, MHD_ctl,         &
-!!     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
+!!      subroutine load_control_sph_SGS_MHD(file_name, MHD_ctl, sgs_ctl,&
+!!     &          tracer_ctls, viz_ctls, zm_ctls)
 !!      subroutine input_control_SPH_SGS_dynamo                         &
 !!     &         (ctl_file_name, MHD_files, MHD_ctl, tracer_ctls,       &
 !!     &          viz_ctls, zm_ctls, MHD_step, SPH_model,               &
@@ -59,6 +59,7 @@
       type(SGS_model_control), save, private :: SPH_MHD_sgs_ctl
 !
       private :: load_control_sph_SGS_MHD
+      integer(kind=kint), parameter, private :: id_control_MHD = 11
 !
 ! ----------------------------------------------------------------------
 !
@@ -66,8 +67,8 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine load_control_sph_SGS_MHD(file_name, MHD_ctl,           &
-     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
+      subroutine load_control_sph_SGS_MHD(file_name, MHD_ctl, sgs_ctl,  &
+     &          tracer_ctls, viz_ctls, zm_ctls)
 !
       use m_error_IDs
       use bcast_ctl_SGS_MHD_model
@@ -86,17 +87,18 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control_MHD, file_name,           &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_sph_SGS_MHD(file_name, MHD_ctl, sgs_ctl,    &
-     &      tracer_ctls, viz_ctls, zm_ctls, c_buf1)
+        call read_control_4_sph_SGS_MHD(MHD_ctl, sgs_ctl, tracer_ctls,  &
+     &                                  viz_ctls, zm_ctls, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
-      end if
 !
-      if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(MHD_ctl%i_mhd_ctl, trim(file_name))
+        if(c_buf1%iend .gt. 0) then
+          write(e_message,'(2a)') 'Broken ', trim(c_buf1%file_name)
+          call calypso_MPI_abort(ierr_file, e_message)
+        end if
       end if
 !
       call bcast_sph_mhd_control_data(MHD_ctl)

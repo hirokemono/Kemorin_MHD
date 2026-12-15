@@ -118,8 +118,9 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      call init_buffer_for_control(prod_ctl_file_code, izero, c_buf1)
-      open(c_buf1%id_file, file=file_name, status='old')
+      call init_buffer_for_control(prod_ctl_file_code, file_name,       &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name, status='old')
       do
         call load_one_line_from_control(c_buf1%id_file,                 &
      &                                  hd_prod_control, c_buf1)

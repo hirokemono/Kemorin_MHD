@@ -18,6 +18,8 @@
 !
       implicit none
 !
+      integer(kind = kint), parameter :: id_control_MHD = 11
+!
 !>      File name for control file
       character(len=kchara) :: MHD_ctl_name
 !
@@ -32,10 +34,10 @@
       end if
       call get_command_argument(1, MHD_ctl_name)
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
-      call read_control_4_sph_MHD_w_vizs(MHD_ctl_name, MHD_ctl1,        &
-     &    add_VMHD_ctl1, c_buf1)
+      call init_buffer_for_control(id_control_MHD, MHD_ctl_name,        &
+     &                             izero, c_buf1)
+      call read_control_4_sph_MHD_w_vizs(MHD_ctl1, add_VMHD_ctl1,       &
+     &                                   c_buf1)
       if(c_buf1%error_file) stop 'No control file'
       if(c_buf1%iend .gt. 0) stop 'Error in control file'
 !

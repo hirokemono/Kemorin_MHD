@@ -11,6 +11,7 @@
       program kemorin_control_SGS_MHD_check
 !
       use m_precision
+      use m_constants
 !
       use t_ctl_data_MHD
       use t_ctl_data_SGS_MHD
@@ -35,6 +36,7 @@
       type(sph_dynamo_viz_controls) :: zm_ctls3
 !
       type(buffer_for_control) :: c_buf1
+      integer(kind=kint), parameter :: id_control_MHD = 11
 !
 !
       if(command_argument_count() .le. 0) then
@@ -43,10 +45,10 @@
       end if
       call get_command_argument(1, MHD_ctl_name)
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
-      call read_control_4_sph_SGS_MHD(MHD_ctl_name, MHD_ctl3, sgs_ctl3, &
-     &    tracer_ctls3, viz_ctls3, zm_ctls3, c_buf1)
+      call init_buffer_for_control(id_control_MHD, MHD_ctl_name,        &
+     &                             izero, c_buf1)
+      call read_control_4_sph_SGS_MHD(MHD_ctl3, sgs_ctl3, tracer_ctls3, &
+     &                                viz_ctls3, zm_ctls3, c_buf1)
       if(c_buf1%error_file) stop 'Missing control file'
       if(c_buf1%iend .gt. 0) stop 'Error in control file'
 !

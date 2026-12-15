@@ -212,7 +212,8 @@
 !
       integer(kind = kint), intent(in) ::    id_ctl
       character(len = kchara), intent(in) :: file_name
-      type(c_ptr) ::                         ctl_item_c
+      type(buffer_for_control) :: c_buf
+      type(c_ptr) ::              ctl_item_c
 !
 ! Define the signature of the passed subroutine
       interface
@@ -226,7 +227,7 @@
         end subroutine write_control_block
       end interface
 !
-      type(buffer_for_control) :: c_buf
+      type(buffer_for_control) :: new_buf
 !
 !
       if(check_file_exist(file_name)) then
@@ -234,9 +235,9 @@
         read(*,*)
       end if
 !
-      c_buf%level = 0
+      new_buf%level = 0
       open(id_ctl, file = file_name)
-      call write_control_block(id_ctl, ctl_item_c, c_buf)
+      call write_control_block(id_ctl, ctl_item_c, new_buf)
       close(id_ctl)
 !
       end subroutine write_control_file
