@@ -18,17 +18,23 @@
 !!        type(gen_sph_file_IO_params), intent(inout)  ::  sph_files
 !!        type(sph_grid_maker_in_sim), intent(inout) :: sph_maker
 !!        type(volume_partioning_param), intent(inout) :: repart_p
+!!      subroutine save_ctl_gen_sph_w_repart(file_name, gen_SPH_wP_c)
+!!        character(len=kchara), intent(in) :: file_name
+!!        type(ctl_data_gen_sph_w_repart), intent(in) :: gen_SPH_wP_c
 !!@endverbatim
 !
       module input_ctl_gen_sph_w_repart
 !
       use m_precision
+      use m_constants
 !
       use m_machine_parameter
       use calypso_mpi
       use t_ctl_data_gen_sph_w_repart
 !
       implicit none
+!
+      integer(kind=kint), parameter, private :: control_file_code = 11
 !
       private :: bcast_ctl_data_gen_sph_w_repart
 !
@@ -57,11 +63,10 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(control_file_code, file_name,        &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_ctl_file_gen_sph_w_repart(file_name,                  &
-     &                                      gen_SPH_wP_c, c_buf1)
+        call read_ctl_file_gen_sph_w_repart(gen_SPH_wP_c, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
@@ -80,6 +85,30 @@
       if(ierr .gt. 0) call calypso_mpi_abort(ierr, e_message)
 !
       end subroutine s_input_ctl_gen_sph_w_repart
+!
+! ----------------------------------------------------------------------
+!
+      subroutine save_ctl_gen_sph_w_repart(file_name, gen_SPH_wP_c)
+!
+      use t_ctl_params_gen_sph_shell
+      use t_read_control_elements
+      use m_error_IDs
+!
+      character(len=kchara), intent(in) :: file_name
+      type(ctl_data_gen_sph_w_repart), intent(in) :: gen_SPH_wP_c
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(control_file_code, file_name,        &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_ctl_file_gen_sph_w_repart(gen_SPH_wP_c, c_buf1)
+        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
+     &                                        "Missing control file")
+      end if
+!
+      end subroutine save_ctl_gen_sph_w_repart
 !
 ! ----------------------------------------------------------------------
 !

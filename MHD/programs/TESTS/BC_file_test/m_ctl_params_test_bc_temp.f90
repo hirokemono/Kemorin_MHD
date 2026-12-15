@@ -13,6 +13,9 @@
 !
       implicit none
 !
+      integer(kind = kint), parameter, private                          &
+     &                     :: id_test_mest_ctl_file = 11
+!
       integer(kind = kint) :: l_sph_bc =  1
       integer(kind = kint) :: m_sph_bc = 0
       integer(kind = kint) :: igrp_nod_bc
@@ -40,10 +43,10 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_test_mest_ctl_file,               &
+     &                             ctl_file_name, izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_bc_temp(ctl_file_name,                      &
-     &                              bc_temp_test_ctl, c_buf1)
+        call read_control_4_bc_temp(bc_temp_test_ctl, c_buf1)
       end if
 !
       call bcast_test_mesh_ctl_data(bc_temp_test_ctl)

@@ -12,6 +12,8 @@
 !!@verbatim
 !!      subroutine s_input_ctl_filter_newdomain                         &
 !!     &         (ctl_file_name, nprocs_2nd, newfil_p)
+!!      subroutine save_ctl_filter_newdomain(ctl_file_name,             &
+!!     &                                     newd_fil_ctl)
 !!        character(len = kchara), intent(in) :: ctl_file_name
 !!        integer(kind = kint), intent(inout) :: nprocs_2nd
 !!        type(ctl_param_newdom_filter), intent(inout) :: newfil_p
@@ -26,6 +28,9 @@
       use t_ctl_param_newdom_filter
 !
       implicit  none
+!
+      integer(kind = kint), parameter, private                          &
+     &                     :: id_filter_ctl_file = 11
 !
       private :: bcast_ctl_filter_newdomain_data
 !
@@ -50,10 +55,10 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_filter_ctl_file, ctl_file_name,   &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_filter_newdomain(ctl_file_name,               &
-     &                                     newd_fil_ctl, c_buf1)
+        call read_control_filter_newdomain(newd_fil_ctl, c_buf1)
       end if
       call bcast_ctl_filter_newdomain_data(newd_fil_ctl)
 !
@@ -71,6 +76,28 @@
      &                    'Failed s_input_ctl_filter_newdomain')
 !
       end subroutine s_input_ctl_filter_newdomain
+!
+!   --------------------------------------------------------------------
+!
+      subroutine save_ctl_filter_newdomain(ctl_file_name,               &
+     &                                     newd_fil_ctl)
+!
+      use t_read_control_elements
+      use skip_comment_f
+!
+      character(len = kchara), intent(in) :: ctl_file_name
+!
+      type(ctl_data_newdomain_filter), intent(inout) :: newd_fil_ctl
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(id_filter_ctl_file, ctl_file_name,   &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_control_filter_newdomain(newd_fil_ctl, c_buf1)
+      end if
+!
+      end subroutine save_ctl_filter_newdomain
 !
 !   --------------------------------------------------------------------
 !

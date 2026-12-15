@@ -10,6 +10,7 @@
       module t_control_data_add_ele_grp
 !
       use m_precision
+      use m_constants
 !
       use t_read_control_elements
       use t_ctl_data_4_platforms
@@ -19,7 +20,7 @@
 !
       implicit    none
 !
-      integer (kind = kint), parameter :: control_file_code = 13
+      integer (kind = kint), parameter :: id_control = 13
 !
       type control_data_add_ele_grp
         type(platform_data_control) :: source_plt
@@ -107,18 +108,19 @@
 !
       type(buffer_for_control) :: c_buf1
 !
-      c_buf1%level = 0
-      open(control_file_code, file = file_name)
+      call init_buffer_for_control(id_control, file_name,               &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file = c_buf1%file_name)
       do
         call load_one_line_from_control                                 &
-     &     (control_file_code, hd_add_ele_grp_ctl, c_buf1)
+     &     (c_buf1%id_file, hd_add_ele_grp_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
         call read_control_4_add_egrp_data                               &
-     &     (control_file_code, hd_add_ele_grp_ctl, addgrp_c, c_buf1)
+     &     (c_buf1%id_file, hd_add_ele_grp_ctl, addgrp_c, c_buf1)
         if(addgrp_c%i_add_ele_grp_ctl .gt. 0) exit
       end do
-      close(control_file_code)
+      close(c_buf1%id_file)
 !
       if(c_buf1%iend .gt. 0)                                            &
      &              addgrp_c%i_add_ele_grp_ctl = c_buf1%iend
@@ -231,6 +233,24 @@
       addgrp_c%i_add_ele_grp_para = 0
 !
       end subroutine dealloc_ctl_data_4_add_2d_egrp
+!
+! -----------------------------------------------------------------------! -----------------------------------------------------------------------
+!
+      subroutine init_ctl_data_4_add_2d_egrp(addgrp_c)
+!
+      type(control_data_add_ele_grp), intent(inout) :: addgrp_c
+!
+!
+      addgrp_c%r_ele_grouping_ctl%num = 0
+      addgrp_c%s_ele_grouping_ctl%num = 0
+      addgrp_c%t_ele_grouping_ctl%num = 0
+      addgrp_c%z_ele_grouping_ctl%num = 0
+!
+      addgrp_c%sph_grp_direction_ctl%iflag = 0
+!
+      addgrp_c%i_add_ele_grp_para = 0
+!
+      end subroutine init_ctl_data_4_add_2d_egrp
 !
 ! -----------------------------------------------------------------------!
       end module t_control_data_add_ele_grp

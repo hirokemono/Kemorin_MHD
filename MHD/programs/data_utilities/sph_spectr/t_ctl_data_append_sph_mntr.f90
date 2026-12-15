@@ -31,12 +31,15 @@
       module t_ctl_data_append_sph_mntr
 !
       use m_precision
+      use m_constants
 !
       use t_ctl_data_sph_monitor_list
       use t_control_array_character
       use t_control_array_real
 !
       implicit none
+!
+      integer(kind=kint), parameter, private :: ctl_file_code = 11
 !
       type ctl_data_add_sph_monitor
 !>        directory of time series to be read
@@ -81,23 +84,22 @@
       character(len=kchara), intent(in) :: file_name
       type(ctl_data_add_sph_monitor), intent(inout) :: add_mtr_ctl
 !
-      integer(kind=kint), parameter :: ctl_file_code = 11
-!
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open(ctl_file_code, file = file_name, status='old' )
+      call init_buffer_for_control(ctl_file_code, file_name,            &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file = c_buf1%file_name, status='old')
       do
         call load_one_line_from_control                                 &
-     &     (ctl_file_code, hd_monitor_data_connect, c_buf1)
+     &     (c_buf1%id_file, hd_monitor_data_connect, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_ctl_data_add_sph_mntr(ctl_file_code,                  &
+        call read_ctl_data_add_sph_mntr(c_buf1%id_file,                 &
      &      hd_monitor_data_connect, add_mtr_ctl, c_buf1)
         if(add_mtr_ctl%i_add_sph_monitor .gt. 0) exit
       end do
-      close(ctl_file_code)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0) stop 'control file is broken'
 !
       end subroutine read_ctl_file_add_sph_mntr

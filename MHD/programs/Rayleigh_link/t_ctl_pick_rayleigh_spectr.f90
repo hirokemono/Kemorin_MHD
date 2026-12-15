@@ -9,8 +9,9 @@
 !!
 !!@verbatim
 !!      subroutine dealloc_pick_rayleigh_spectr(g_pwr)
-!!      subroutine read_rayleigh_pick_mode_ctl                          &
-!!     &         (id_control, control_name, pick_ctl, c_buf)
+!!      subroutine read_rayleigh_pick_mode_ctl(pick_ctl, c_buf)
+!!        type(pick_rayleigh_spectr_control), intent(inout) :: pick_ctl
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !! -----------------------------------------------------------------
 !!
@@ -110,11 +111,7 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_rayleigh_pick_mode_ctl                            &
-     &         (id_control, control_name, pick_ctl, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: control_name
+      subroutine read_rayleigh_pick_mode_ctl(pick_ctl, c_buf)
 !
       type(pick_rayleigh_spectr_control), intent(inout) :: pick_ctl
       type(buffer_for_control), intent(inout) :: c_buf
@@ -122,17 +119,17 @@
 !
       c_buf%level = c_buf%level + 1
       if(c_buf%iend .gt. 0) return
-      open(id_control, file = control_name)
+      open(c_buf%id_file, file=c_buf%file_name)
       do
         call load_one_line_from_control                                 &
-     &     (id_control, hd_pick_sph_ctl, c_buf)
+     &     (c_buf%id_file, hd_pick_sph_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_pick_rayleigh_ctl(id_control, hd_pick_sph_ctl,        &
-     &                            pick_ctl, c_buf)
+        call read_pick_rayleigh_ctl(c_buf%id_file, hd_pick_sph_ctl,     &
+     &                              pick_ctl, c_buf)
         if(pick_ctl%i_pick_rayleigh_spectr .gt. 0) exit
       end do
-      close(id_control)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return

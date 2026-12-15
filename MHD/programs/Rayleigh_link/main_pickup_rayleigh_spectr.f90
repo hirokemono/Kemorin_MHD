@@ -39,10 +39,10 @@
 !
       call calypso_MPI_init
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control, control_name,            &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_rayleigh_pick_mode_ctl                                &
-     &     (id_control, control_name, pick_ctl_s, c_buf1)
+        call read_rayleigh_pick_mode_ctl(pick_ctl_s, c_buf1)
       end if
       call bcast_pick_rayleigh_ctl(pick_ctl_s)
 !

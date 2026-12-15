@@ -168,17 +168,17 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
       do i_lic = 1, lic_ctls%num_lic_ctl
         if(.not. no_file_flag(lic_ctls%fname_lic_ctl(i_lic))) then
+          call init_buffer_for_control(id_control,                      &
+     &        lic_ctls%fname_lic_ctl(i_lic), izero, c_buf1)
           call init_lic_pvr_ctl_label(hd_lic_ctl,                       &
      &                                lic_ctls%pvr_ctl_type(i_lic),     &
      &                                lic_ctls%lic_ctl_type(i_lic))
-          call read_control_lic_pvr_file                                &
-     &     (id_control, lic_ctls%fname_lic_ctl(i_lic), hd_lic_ctl,      &
-     &      lic_ctls%pvr_ctl_type(i_lic), lic_ctls%lic_ctl_type(i_lic), &
-     &      c_buf1)
+          call read_control_lic_pvr_file(c_buf1%id_file,                &
+     &        lic_ctls%fname_lic_ctl(i_lic), hd_lic_ctl,                &
+     &        lic_ctls%pvr_ctl_type(i_lic),                             &
+     &        lic_ctls%lic_ctl_type(i_lic), c_buf1)
           if(c_buf1%error_file) exit
           if(lic_ctls%pvr_ctl_type(i_lic)%i_pvr_ctl .ne. 1) exit
         end if

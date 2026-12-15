@@ -24,7 +24,8 @@
       implicit  none
 !
 !
-      integer(kind = kint), parameter :: filter_ctl_file_code = 11
+      integer(kind = kint), parameter, private                          &
+     &                     :: id_filter_ctl_file = 11
 !
       type ctl_data_gen_z_filter
 !>        File  prefix for filter file
@@ -76,20 +77,21 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-        c_buf1%level = 0
-        open(filter_ctl_file_code, file=file_name, status='old')
+      call init_buffer_for_control(id_filter_ctl_file, file_name,       &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name, status='old')
 !
-        do
-          call load_one_line_from_control(filter_ctl_file_code,         &
+      do
+        call load_one_line_from_control(c_buf1%id_file,                 &
      &                                    hd_filter_control, c_buf1)
-          if(c_buf1%iend .gt. 0) exit
+        if(c_buf1%iend .gt. 0) exit
 !
-          call read_ctl_z_filter_ctl_data(filter_ctl_file_code,         &
-     &        hd_filter_control, z_filter_ctl, c_buf1)
-          if(z_filter_ctl%flag_zfil_control) exit
-        end do
-        close(filter_ctl_file_code)
-        if(c_buf1%iend .gt. 0)                                            &
+        call read_ctl_z_filter_ctl_data(c_buf1%id_file,                 &
+     &      hd_filter_control, z_filter_ctl, c_buf1)
+        if(z_filter_ctl%flag_zfil_control) exit
+      end do
+      close(c_buf1%id_file)
+      if(c_buf1%iend .gt. 0)                                            &
      &     z_filter_ctl%flag_zfil_control = .TRUE.
 !
       end subroutine read_control_4_z_filter

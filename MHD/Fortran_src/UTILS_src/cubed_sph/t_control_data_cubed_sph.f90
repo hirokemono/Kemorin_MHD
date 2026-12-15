@@ -10,6 +10,8 @@
       module t_control_data_cubed_sph
 !
       use m_precision
+      use m_constants
+!
       use skip_comment_f
       use t_read_control_elements
       use t_control_array_character
@@ -207,20 +209,21 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open(ctl_file_code, file=name_ctl_shell)
+      call init_buffer_for_control(ctl_file_code, name_ctl_shell,       &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name)
 !
       do
         call load_one_line_from_control                                 &
-     &     (ctl_file_code, hd_shell_ctl, c_buf1)
+     &     (c_buf1%id_file, hd_shell_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
         call read_control_data_4_shell                                  &
-     &     (ctl_file_code, hd_shell_ctl, cubed_sph_c, c_buf1)
+     &     (c_buf1%id_file, hd_shell_ctl, cubed_sph_c, c_buf1)
         if(cubed_sph_c%i_shell_ctl .gt. 0) exit
       end do
 !
-      close(ctl_file_code)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0) stop 'read control file error'
 !
       end subroutine read_control_4_shell

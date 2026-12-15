@@ -7,11 +7,8 @@
 !>@brief Control inputs for PVR projection and streo parameter
 !!
 !!@verbatim
-!!      subroutine read_control_filter_newdomain(file_name,             &
-!!     &                                         newd_fil_ctl, c_buf)
-!!      subroutine write_control_filter_newdomain(file_name,            &
-!!     &                                          newd_fil_ctl)
-!!        character(len = kchara), intent(in) :: file_name
+!!      subroutine read_control_filter_newdomain(newd_fil_ctl, c_buf)
+!!      subroutine write_control_filter_newdomain(newd_fil_ctl, c_buf)
 !!        type(ctl_data_newdomain_filter), intent(inout) :: newd_fil_ctl
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!@endverbatim
@@ -27,8 +24,6 @@
       use t_ctl_data_org_filter_fname
 !
       implicit  none
-!
-      integer(kind = kint), parameter :: id_filter_ctl_file = 11
 !
       type ctl_data_newdomain_filter
         type(platform_data_control) :: org_filter_plt
@@ -57,7 +52,6 @@
       character(len=kchara), parameter , private                        &
      &         :: hd_org_filter_fnames =  'orginal_filter_files_ctl'
 !
-      private :: id_filter_ctl_file
       private :: read_ctl_filter_newdomain_data
       private :: write_ctl_filter_newdomain_data
 !
@@ -67,29 +61,27 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_filter_newdomain(file_name,               &
-     &                                         newd_fil_ctl, c_buf)
+      subroutine read_control_filter_newdomain(newd_fil_ctl, c_buf)
 !
       use skip_comment_f
 !
-      character(len = kchara), intent(in) :: file_name
       type(ctl_data_newdomain_filter), intent(inout) :: newd_fil_ctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       c_buf%level = c_buf%level + 1
-      open(id_filter_ctl_file, file=file_name, status='old')
+      open(c_buf%id_file, file=c_buf%file_name, status='old')
 !
       do
         call load_one_line_from_control                                 &
-     &     (id_filter_ctl_file, hd_filter_newdomain_ctl, c_buf)
+     &     (c_buf%id_file, hd_filter_newdomain_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_ctl_filter_newdomain_data(id_filter_ctl_file,         &
+        call read_ctl_filter_newdomain_data(c_buf%id_file,              &
      &      hd_filter_newdomain_ctl, newd_fil_ctl, c_buf)
         if(newd_fil_ctl%i_filter_newdomain_ctl .gt. 0) exit
       end do
-      close(id_filter_ctl_file)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
 !
@@ -97,26 +89,25 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_control_filter_newdomain(file_name,             &
-     &                                          newd_fil_ctl)
+      subroutine write_control_filter_newdomain(newd_fil_ctl, c_buf)
 !
       use delete_data_files
 !
-      character(len = kchara), intent(in) :: file_name
       type(ctl_data_newdomain_filter), intent(in) :: newd_fil_ctl
 !
-      integer(kind = kint) :: level1
+      type(buffer_for_control), intent(inout) :: c_buf
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      open(id_filter_ctl_file, file=file_name)
-      level1 = 0
-      call write_ctl_filter_newdomain_data(id_filter_ctl_file,          &
-     &    hd_filter_newdomain_ctl, newd_fil_ctl, level1)
-      close(id_filter_ctl_file)
+      c_buf%level = c_buf%level + 1
+      open(c_buf%id_file, file=c_buf%file_name)
+      call write_ctl_filter_newdomain_data(c_buf%id_file,               &
+     &    hd_filter_newdomain_ctl, newd_fil_ctl, c_buf%level)
+      close(c_buf%id_file)
+      c_buf%level = c_buf%level - 1
 !
       end subroutine write_control_filter_newdomain
 !

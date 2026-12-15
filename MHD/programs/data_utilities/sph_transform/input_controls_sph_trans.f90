@@ -8,7 +8,11 @@
 !!
 !!@verbatim
 !!      subroutine load_control_data_sph_trans(spt_ctl)
+!!        character(len = kchara), intent(in) :: ctl_file_name
 !!        type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
+!!      subroutine save_control_data_sph_trans(ctl_file_name, spt_ctl)
+!!        character(len = kchara), intent(in) :: ctl_file_name
+!!        type(spherical_transform_util_ctl), intent(in) :: spt_ctl
 !!
 !!      subroutine input_control_sph_fwd_trans(ctl_file_name,           &
 !!     &          spt_ctl, time_STR, SPH_TRNS, FEM_STR, SPH_STR)
@@ -28,12 +32,16 @@
       module input_controls_sph_trans
 !
       use m_precision
+      use m_constants
       use calypso_mpi
 !
       use t_ctl_params_sph_trans
       use t_ctl_data_4_sph_trans
 !
       implicit  none
+!
+      integer(kind = kint), parameter, private                          &
+     &                     :: id_control_file = 13
 !
 ! -----------------------------------------------------------------------
 !
@@ -53,11 +61,10 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control_file, ctl_file_name,      &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_data_sph_trans(ctl_file_name,                 &
-     &                                   spt_ctl, c_buf1)
+        call read_control_data_sph_trans(spt_ctl, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
@@ -69,6 +76,29 @@
       call bcast_sph_trans_control_data(spt_ctl)
 !
       end subroutine load_control_data_sph_trans
+!
+! -----------------------------------------------------------------------
+!
+      subroutine save_control_data_sph_trans(ctl_file_name, spt_ctl)
+!
+      use m_error_IDs
+      use ctl_data_sph_trans_IO
+!
+      character(len = kchara), intent(in) :: ctl_file_name
+      type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(id_control_file, ctl_file_name,      &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_control_data_sph_trans(spt_ctl, c_buf1)
+        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
+     &                                        "Missing control file")
+      end if
+!
+      end subroutine save_control_data_sph_trans
 !
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------

@@ -11,11 +11,8 @@
 !!@n        Modified by H. Matsui on Oct., 2012
 !!
 !!@verbatim
-!!      subroutine read_ctl_file_gen_sph_w_repart                       &
-!!     &         (file_name, gen_SPH_wP_c, c_buf)
-!!      subroutine write_ctl_file_gen_sph_w_repart(file_name,           &
-!!     &                                           gen_SPH_wP_c)
-!!        character(len=kchara), intent(in) :: file_name
+!!      subroutine read_ctl_file_gen_sph_w_repart(gen_SPH_wP_c, c_buf)
+!!      subroutine write_ctl_file_gen_sph_w_repart(gen_SPH_wP_c, c_buf)
 !!        type(ctl_data_gen_sph_w_repart), intent(inout) :: gen_SPH_wP_c
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!@endverbatim
@@ -34,8 +31,6 @@
 !
       implicit none
 !
-!
-      integer(kind=kint), parameter, private :: control_file_code = 11
 !
       type ctl_data_gen_sph_w_repart
 !>        Block name
@@ -84,30 +79,27 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_ctl_file_gen_sph_w_repart                         &
-     &         (file_name, gen_SPH_wP_c, c_buf)
-!
-      character(len=kchara), intent(in) :: file_name
+      subroutine read_ctl_file_gen_sph_w_repart(gen_SPH_wP_c, c_buf)
 !
       type(ctl_data_gen_sph_w_repart), intent(inout) :: gen_SPH_wP_c
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       c_buf%level = c_buf%level + 1
-      open(control_file_code, file = file_name, status='old' )
+      open(c_buf%id_file, file = c_buf%file_name, status='old' )
 !
       do
-        call load_one_line_from_control(control_file_code,              &
+        call load_one_line_from_control(c_buf%id_file,                  &
      &      gen_SPH_wP_c%hd_gen_sph_w_repart, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
         call read_ctl_data_gen_sph_w_repart                             &
-     &     (control_file_code, gen_SPH_wP_c%hd_gen_sph_w_repart,        &
+     &     (c_buf%id_file, gen_SPH_wP_c%hd_gen_sph_w_repart,            &
      &      gen_SPH_wP_c, c_buf)
         if(c_buf%error_file) return
         if(gen_SPH_wP_c%i_sph_mesh_ctl .gt. 0) exit
       end do
-      close(control_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return
@@ -116,29 +108,27 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine write_ctl_file_gen_sph_w_repart(file_name,             &
-     &                                           gen_SPH_wP_c)
+      subroutine write_ctl_file_gen_sph_w_repart(gen_SPH_wP_c, c_buf)
 !
       use delete_data_files
 !
-      character(len=kchara), intent(in) :: file_name
       type(ctl_data_gen_sph_w_repart), intent(in) :: gen_SPH_wP_c
 !
-      type(buffer_for_control) :: c_buf1
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write control file: ', trim(file_name)
-      c_buf1%level = 0
-      open(control_file_code, file = file_name, status='old' )
+      write(*,*) 'Write control file: ', trim(c_buf%file_name)
+      c_buf%level = 0
+      open(c_buf%id_file, file = c_buf%file_name, status='old' )
       call write_ctl_data_gen_sph_w_repart                              &
-     &   (control_file_code, gen_SPH_wP_c%hd_gen_sph_w_repart,          &
-     &    gen_SPH_wP_c, c_buf1)
-      close(control_file_code)
+     &   (c_buf%id_file, gen_SPH_wP_c%hd_gen_sph_w_repart,              &
+     &    gen_SPH_wP_c, c_buf)
+      close(c_buf%id_file)
 !
       end subroutine write_ctl_file_gen_sph_w_repart
 !

@@ -36,6 +36,8 @@
       type(control_data_add_ele_grp) :: addgrp_c
 !
 !
+      call init_ctl_data_4_add_2d_egrp(addgrp_c)
+!
       if(my_rank .eq. 0) then
         call read_control_add_elegrp(control_file_name, addgrp_c)
       end if

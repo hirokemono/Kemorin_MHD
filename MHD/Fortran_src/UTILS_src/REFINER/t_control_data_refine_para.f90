@@ -9,6 +9,7 @@
       module t_control_data_refine_para
 !
       use m_precision
+      use m_constants
 !
       use t_control_array_character
       use t_control_array_integer
@@ -93,20 +94,21 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open (ctl_refine_code, file = ctl_refine_file_name)
+      call init_buffer_for_control(ctl_refine_code,                     &
+     &                             ctl_refine_file_name, izero, c_buf1)
+      open(c_buf1%id_file, file = c_buf1%file_name)
 !
       do
-        call load_one_line_from_control(ctl_refine_code,                &
+        call load_one_line_from_control(c_buf1%id_file,                 &
      &                                  hd_para_refine_tbl_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
         call read_ref_para_itp_ctl_data                                 &
-     &     (ctl_refine_code, hd_para_refine_tbl_ctl,                    &
+     &     (c_buf1%id_file, hd_para_refine_tbl_ctl,                     &
      &      para__refine_c, c_buf1)
         if(para__refine_c%i_para_refine_tbl_ctl .gt. 0) exit
       end do
-      close(ctl_refine_code)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0) stop 'control file is broken'
 !
       end subroutine read_control_data_ref_para_itp

@@ -4,10 +4,10 @@
 !      Written by H. Matsui on July, 2006
 !      Mmodified by H. Matsui on June, 2007
 !
-!!      subroutine read_control_4_bc_temp(file_name,                    &
-!!     &                                  bc_temp_test_ctl, c_buf)
+!!      subroutine read_control_4_bc_temp(bc_temp_test_ctl, c_buf)
 !!      subroutine reset_test_mesh_ctl_data(bc_temp_test_ctl)
 !!        type(ctl_data_bc_temp_test), intent(inout) :: bc_temp_test_ctl
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !!   --------------------------------------------------------------------
 !!    Example of control block
@@ -41,9 +41,6 @@
 !
       implicit  none
 !
-!
-      integer(kind = kint), parameter :: test_mest_ctl_file_code = 11
-!
       type ctl_data_bc_temp_test
 !>      Structure for file settings
         type(platform_data_control) :: bc_test_plt
@@ -76,8 +73,6 @@
       character(len=kchara), parameter                                  &
      &                      :: hd_sph_order =  'harmonics_order_ctl'
 !
-      private :: test_mest_ctl_file_code
-!
       private :: hd_platform, hd_bc_def
       private :: hd_nod_grp_t, hd_sph_degree, hd_sph_order
       private :: read_test_mesh_ctl_data
@@ -91,28 +86,26 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_control_4_bc_temp(file_name,                      &
-     &                                  bc_temp_test_ctl, c_buf)
+      subroutine read_control_4_bc_temp(bc_temp_test_ctl, c_buf)
 !
       use skip_comment_f
 !
-      character(len=kchara), intent(in) :: file_name
       type(ctl_data_bc_temp_test), intent(inout) :: bc_temp_test_ctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       c_buf%level = c_buf%level + 1
-      open(test_mest_ctl_file_code, file = file_name, status='old')
+      open(c_buf%id_file, file = c_buf%file_name, status='old')
       do
-        call load_one_line_from_control                                 &
-     &     (test_mest_ctl_file_code, hd_mesh_test_ctl, c_buf)
+        call load_one_line_from_control(c_buf%id_file,                  &
+     &                                  hd_mesh_test_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_test_mesh_ctl_data(test_mest_ctl_file_code,           &
+        call read_test_mesh_ctl_data(c_buf%id_file,                     &
      &      hd_mesh_test_ctl, bc_temp_test_ctl, c_buf)
         if(bc_temp_test_ctl%i_mesh_test_ctl .gt. 0) exit
       end do
-      close(test_mest_ctl_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return

@@ -232,16 +232,16 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      iflag_failed = 0
       if(my_rank .ne. 0) return
 !
-      c_buf1%level = 0
       do i_pvr = 1, pvr_ctls%num_pvr_ctl
         if(.not. no_file_flag(pvr_ctls%fname_pvr_ctl(i_pvr))) then
-          call read_control_pvr_file                                    &
-     &     (id_control, pvr_ctls%fname_pvr_ctl(i_pvr), hd_pvr_ctl,      &
-     &      pvr_ctls%pvr_ctl_type(i_pvr), c_buf1)
+          call init_buffer_for_control(id_control,                      &
+     &        pvr_ctls%fname_pvr_ctl(i_pvr), izero, c_buf1)
+!
+          call read_control_pvr_file(c_buf1%id_file,                    &
+     &        pvr_ctls%fname_pvr_ctl(i_pvr), hd_pvr_ctl,                &
+     &        pvr_ctls%pvr_ctl_type(i_pvr), c_buf1)
           if(c_buf1%error_file) exit
           iflag_failed = pvr_ctls%pvr_ctl_type(i_pvr)%i_pvr_ctl
         end if

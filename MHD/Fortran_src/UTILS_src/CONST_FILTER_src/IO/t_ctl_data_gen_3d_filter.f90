@@ -29,7 +29,8 @@
       implicit  none
 !
 !
-      integer(kind = kint), parameter :: filter_ctl_file_code = 11
+      integer(kind = kint), parameter, private                          &
+     &                     :: id_filter_ctl_file = 11
 !
 !
       type ctl_data_gen_3d_filter
@@ -86,19 +87,20 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open(filter_ctl_file_code, file=file_name, status='old')
+      call init_buffer_for_control(id_filter_ctl_file, file_name,   &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name, status='old')
 !
       do
-        call load_one_line_from_control(filter_ctl_file_code,           &
-     &      hd_filter_control, c_buf1)
+        call load_one_line_from_control(c_buf1%id_file,                 &
+     &                                  hd_filter_control, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_const_filter_ctl_data(filter_ctl_file_code,           &
+        call read_const_filter_ctl_data(c_buf1%id_file,                 &
      &      hd_filter_control, filter3d_ctl, c_buf1)
         if(filter3d_ctl%flag_filter_control) exit
       end do
-      close(filter_ctl_file_code)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0)                                            &
      &     filter3d_ctl%flag_filter_control = .TRUE.
 !
@@ -114,19 +116,20 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open(filter_ctl_file_code, file=file_name, status='old')
+      call init_buffer_for_control(id_filter_ctl_file, file_name,   &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name, status='old')
 !
       do
-        call load_one_line_from_control(filter_ctl_file_code,           &
+        call load_one_line_from_control(c_buf1%id_file,                 &
      &                                  hd_filter_control, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_const_filter_ctl_data(filter_ctl_file_code,           &
+        call read_const_filter_ctl_data(c_buf1%id_file,                 &
      &      hd_filter_control, filter3d_ctl, c_buf1)
         if(filter3d_ctl%flag_filter_control) exit
       end do
-      close(filter_ctl_file_code)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0)                                            &
      &     filter3d_ctl%flag_filter_control = .TRUE.
 !

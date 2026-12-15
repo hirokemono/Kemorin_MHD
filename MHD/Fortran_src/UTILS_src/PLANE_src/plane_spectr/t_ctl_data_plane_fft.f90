@@ -9,6 +9,7 @@
 !
       use m_precision
 !
+      use m_constants
       use m_machine_parameter
       use t_read_control_elements
       use t_ctl_data_4_platforms
@@ -115,18 +116,19 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open (control_file_code, file = control_file_name)
+      call init_buffer_for_control(control_file_code,                   &
+     &                             control_file_name, izero, c_buf1)
+      open(c_buf1%id_file, file = c_buf1%file_name)
       do
-        call load_one_line_from_control(control_file_code,              &
+        call load_one_line_from_control(c_buf1%id_file,                 &
      &                                  hd_fft_plane_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
         call read_fft_plane_control_data                                &
-     &     (control_file_code, hd_fft_plane_ctl, pfft_c, c_buf1)
+     &     (c_buf1%id_file, hd_fft_plane_ctl, pfft_c, c_buf1)
         if (pfft_c%i_fft_plane_ctl .gt. 0) exit
       end do
-      close(control_file_code)
+      close(c_buf1%id_file)
 !
        if(c_buf1%iend .gt. 0) pfft_c%i_fft_plane_ctl = c_buf1%iend
 !

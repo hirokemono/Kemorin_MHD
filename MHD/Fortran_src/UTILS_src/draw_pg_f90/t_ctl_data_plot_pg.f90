@@ -17,6 +17,7 @@
       module t_ctl_data_plot_pg
 !
       use m_precision
+      use m_constants
       use m_machine_parameter
 !
       use t_read_control_elements
@@ -220,19 +221,20 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open(pg_ctl_file_code, file=fname_pgplot_ctl)
+      call init_buffer_for_control(pg_ctl_file_code, fname_pgplot_ctl,  &
+     &                             izero, c_buf1)
 !
+      open(c_buf1%id_file, file=c_buf1%file_name)
       do
-        call load_one_line_from_control(pg_ctl_file_code,               &
+        call load_one_line_from_control(c_buf1%id_file,                 &
      &                                  hd_draw_pgplot, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
         call read_ctl_data_draw_pgplot                                  &
-     &     (pg_ctl_file_code, hd_draw_pgplot, pg_ctl, c_buf1)
+     &     (c_buf1%id_file, hd_draw_pgplot, pg_ctl, c_buf1)
         if(pg_ctl%i_draw_pgplot .gt. 0) exit
       end do
-      close(pg_ctl_file_code)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0) stop 'read control file error'
 !
       end subroutine read_control_draw_pg
@@ -246,19 +248,20 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open(pg_ctl_file_code, file=fname_drmed_grp_ctl)
+      call init_buffer_for_control(pg_ctl_file_code,                    &
+     &                             fname_drmed_grp_ctl, izero, c_buf1)
 !
+      open(c_buf1%id_file, file=c_buf1%file_name)
       do
-        call load_one_line_from_control(pg_ctl_file_code,               &
+        call load_one_line_from_control(c_buf1%id_file,                 &
      &                                  hd_drmed_grp, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
         call read_ctl_data_draw_grped_pg                                &
-     &     (pg_ctl_file_code, hd_drmed_grp, pg_ctl, c_buf1)
+     &     (c_buf1%id_file, hd_drmed_grp, pg_ctl, c_buf1)
         if(pg_ctl%i_drmed_grp .gt. 0) exit
       end do
-      close(pg_ctl_file_code)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0) stop 'read control file error'
 !
       end subroutine read_control_drmed_grp_pg

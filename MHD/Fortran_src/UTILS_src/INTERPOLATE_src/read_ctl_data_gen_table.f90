@@ -15,6 +15,7 @@
       module read_ctl_data_gen_table
 !
       use m_precision
+      use m_constants
 !
       use calypso_mpi
       use m_machine_parameter
@@ -24,7 +25,7 @@
       implicit  none
 !
 !
-      integer(kind = kint), parameter :: table_ctl_file_code = 11
+      integer(kind = kint), parameter :: id_table_ctl = 11
 !
       character(len = kchara), parameter                                &
      &                 :: fname_table_ctl = "ctl_gen_table"
@@ -56,25 +57,26 @@
 !
       if(my_rank .eq. 0) then
 !
-        c_buf1%level = 0
-        open(table_ctl_file_code, file=fname_table_ctl, status='old')
+        call init_buffer_for_control(id_table_ctl, fname_table_ctl,     &
+     &                               izero, c_buf1)
+        open(c_buf1%id_file, file=c_buf1%file_name, status='old')
         do
-          call load_one_line_from_control(table_ctl_file_code,          &
+          call load_one_line_from_control(c_buf1%id_file,               &
      &                                    hd_table_control, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
           call read_const_itp_tbl_ctl_data                              &
-     &       (table_ctl_file_code, hd_table_control, gtbl_ctl, c_buf1)
+     &       (c_buf1%id_file, hd_table_control, gtbl_ctl, c_buf1)
           if(gtbl_ctl%i_table_control .gt. 0) exit
         end do
-        close(table_ctl_file_code)
+        close(c_buf1%id_file)
       end if
 !
       call bcast_const_itp_tbl_ctl_data(gtbl_ctl)
 !
       if(c_buf1%iend .gt. 0) then
         call calypso_MPI_abort(gtbl_ctl%i_table_control,                &
-     &                         trim(fname_table_ctl))
+     &                         trim(c_buf1%file_name))
       end if
 !
       end subroutine read_control_4_gen_itp_table
@@ -90,25 +92,26 @@
 !
       if(my_rank .eq. 0) then
 !
-        c_buf1%level = 0
-        open(table_ctl_file_code, file=fname_itp_ctl, status='old')
+        call init_buffer_for_control(id_table_ctl, fname_itp_ctl,       &
+     &                               izero, c_buf1)
+        open(c_buf1%id_file, file=c_buf1%file_name, status='old')
         do
-          call load_one_line_from_control(table_ctl_file_code,          &
+          call load_one_line_from_control(c_buf1%id_file,               &
      &                                    hd_table_control, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
           call read_const_itp_tbl_ctl_data                              &
-     &       (table_ctl_file_code, hd_table_control, gtbl_ctl, c_buf1)
+     &       (c_buf1%id_file, hd_table_control, gtbl_ctl, c_buf1)
           if(gtbl_ctl%i_table_control .gt. 0) exit
         end do
-        close(table_ctl_file_code)
+        close(c_buf1%id_file)
       end if
 !
       call bcast_const_itp_tbl_ctl_data(gtbl_ctl)
 !
       if(c_buf1%iend .gt. 0) then
         call calypso_MPI_abort(gtbl_ctl%i_table_control,                &
-     &                         trim(fname_table_ctl))
+     &                         trim(c_buf1%file_name))
       end if
 !
       end subroutine read_control_4_interpolate

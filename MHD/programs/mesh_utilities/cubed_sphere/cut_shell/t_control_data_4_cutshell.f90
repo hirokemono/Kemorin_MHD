@@ -9,6 +9,7 @@
       module t_control_data_4_cutshell
 !
       use m_precision
+      use m_constants
 !
       use t_control_array_character
       use t_read_control_elements
@@ -16,7 +17,7 @@
 !
       implicit    none
 !
-      integer (kind = kint), parameter :: control_file_code = 13
+      integer (kind = kint), parameter, private :: id_control = 13
       character (len = kchara), parameter                               &
      &         :: control_file_name = 'ctl_cutshell'
 !
@@ -96,18 +97,19 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open (control_file_code, file = control_file_name)
+      call init_buffer_for_control(id_control, control_file_name,       &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file = c_buf1%file_name)
       do
         call load_one_line_from_control                                 &
-     &     (control_file_code, hd_cutshell_ctl, c_buf1)
+     &     (c_buf1%id_file, hd_cutshell_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
         call read_cutshell_control_data                                 &
-     &     (control_file_code, hd_cutshell_ctl, cutshell_ctl, c_buf1)
+     &     (c_buf1%id_file, hd_cutshell_ctl, cutshell_ctl, c_buf1)
         if(cutshell_ctl%i_cutshell_ctl .gt. 0) exit
       end do
-      close(control_file_code)
+      close(c_buf1%id_file)
 !
       if(c_buf1%iend .gt. 0)                                            &
      &              cutshell_ctl%i_cutshell_ctl = c_buf1%iend

@@ -36,6 +36,7 @@
       module t_ctl_data_tave_stable_rev
 !
       use m_precision
+      use m_constants
 !
       use t_read_control_elements
       use t_control_array_character
@@ -108,19 +109,20 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control, fname_ctl_tave_s_vs_r,   &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        open(id_control, file = fname_ctl_tave_s_vs_r, status='old')
+        open(c_buf1%id_file, file = c_buf1%file_name, status='old')
         do
           call load_one_line_from_control                               &
-     &       (id_control, hd_tave_stable_rev, c_buf1)
+     &       (c_buf1%id_file, hd_tave_stable_rev, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
-          call read_ctl_tave_stable_rev                                 &
-     &       (id_control, hd_tave_stable_rev, tave_svsr_ctl, c_buf1)
+          call read_ctl_tave_stable_rev(c_buf1%id_file,                 &
+     &        hd_tave_stable_rev, tave_svsr_ctl, c_buf1)
           if(tave_svsr_ctl%i_tave_stable_reverse .gt. 0) exit
         end do
-        close(id_control)
+        close(c_buf1%id_file)
       end if
 !
       if(c_buf1%iend .gt. 0)                                            &

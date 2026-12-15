@@ -57,6 +57,7 @@
       module t_ctl_data_get_dyn_elsasser
 !
       use m_precision
+      use m_constants
 !
       use t_read_control_elements
       use t_control_array_character
@@ -148,19 +149,20 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control, fname_ctl_sph_elsasser,  &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        open(id_control, file = fname_ctl_sph_elsasser, status='old')
+        open(c_buf1%id_file, file=c_buf1%file_name, status='old')
         do
           call load_one_line_from_control                               &
-     &       (id_control, hd_gen_elsasser, c_buf1)
+     &       (c_buf1%id_file, hd_gen_elsasser, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
           call read_ctl_get_dyn_elsasser                                &
-     &       (id_control, hd_gen_elsasser, elsasser_ctl, c_buf1)
+     &       (c_buf1%id_file, hd_gen_elsasser, elsasser_ctl, c_buf1)
           if(elsasser_ctl%i_gen_dyn_elsasser .gt. 0) exit
         end do
-        close(id_control)
+        close(c_buf1%id_file)
       end if
       if(c_buf1%iend .gt. 0) stop 'control file is broken'
 !
