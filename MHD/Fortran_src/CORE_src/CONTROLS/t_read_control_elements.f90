@@ -48,7 +48,7 @@
 !>     character for read label
          character(len = kchara) :: header_chara
 !>     temporal character for reading line
-         character(len = 255) :: ctl_buffer
+         character(len = 512) :: ctl_buffer
 !>     nesting level of control blocks
          integer(kind = kint) :: level = 0
 !>     flag for end of file

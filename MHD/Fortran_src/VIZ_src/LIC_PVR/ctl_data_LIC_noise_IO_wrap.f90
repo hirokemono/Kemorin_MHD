@@ -9,19 +9,12 @@
 !!@verbatim
 !!      subroutine sel_read_ctl_block_lic_noise(id_control, hd_block,   &
 !!     &                                    file_name, noise_ctl, c_buf)
+!!      subroutine read_ctl_file_lic_noise(id_control, file_name,       &
+!!     &                                   hd_block, noise_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(cube_noise_ctl), intent(inout), target :: noise_ctl
-!!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine read_ctl_file_lic_noise(id_control, file_name,       &
-!!     &                                   hd_block, noise_ctl, c_buf)
-!!      subroutine read_ctl_block_lic_noise(id_control, hd_block,       &
-!!     &                                    noise_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
-!!        character(len=kchara), intent(in) :: file_name
-!!        type(cube_noise_ctl), intent(inout) :: noise_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine sel_write_ctl_block_lic_noise(id_control, hd_block,  &
@@ -66,6 +59,9 @@
 !
       implicit  none
 !
+      private :: read_ctl_file_lic_noise_c
+      private :: read_ctl_block_lic_noise_c
+!
       private :: set_lic_noise_ctl_flag_c
       private :: exit_lic_noise_ctl_flag_c
       private :: read_lic_noise_control_items_c
@@ -91,12 +87,10 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block_o(iminus, id_control, hd_block,      &
+      call select_read_control_block(iminus, id_control, hd_block,      &
      &                              file_name, c_loc(noise_ctl), c_buf, &
-     &                              read_lic_noise_control_items_c,     &
-     &                              init_lic_noise_control_label_c,     &
-     &                              set_lic_noise_ctl_flag_c,           &
-     &                              exit_lic_noise_ctl_flag_c)
+     &                              read_ctl_file_lic_noise_c,          &
+     &                              read_ctl_block_lic_noise_c)
 !
       end subroutine sel_read_ctl_block_lic_noise
 !
@@ -105,46 +99,18 @@
       subroutine read_ctl_file_lic_noise(id_control, file_name,         &
      &                                   hd_block, noise_ctl, c_buf)
 !
-      use control_file_IO_wrapper
-!
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
 !
-      type(cube_noise_ctl), intent(inout), target :: noise_ctl
       type(buffer_for_control), intent(inout) :: c_buf
+      type(cube_noise_ctl), intent(inout), target :: noise_ctl
 !
 !
-      call read_control_file_o(id_control, file_name,                     &
-     &                       hd_block, c_loc(noise_ctl), c_buf,         &
-     &                       read_lic_noise_control_items_c,            &
-     &                       init_lic_noise_control_label_c,            &
-     &                       set_lic_noise_ctl_flag_c,                  &
-     &                       exit_lic_noise_ctl_flag_c)
+      call read_ctl_file_lic_noise_c(id_control, file_name,             &
+     &                               hd_block, c_loc(noise_ctl), c_buf)
 !
       end subroutine read_ctl_file_lic_noise
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_ctl_block_lic_noise(id_control, hd_block,         &
-     &                                    noise_ctl, c_buf)
-!
-      use control_block_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(cube_noise_ctl), intent(inout), target :: noise_ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      call read_control_block_loop(id_control, hd_block,                &
-     &                             c_loc(noise_ctl), c_buf,             &
-     &                             read_lic_noise_control_items_c,      &
-     &                             set_lic_noise_ctl_flag_c,            &
-     &                             exit_lic_noise_ctl_flag_c)
-!
-      end subroutine read_ctl_block_lic_noise
 !
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
@@ -186,6 +152,52 @@
      &                        write_lic_noise_control_data_c)
 !
       end subroutine write_ctl_file_lic_noise
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_file_lic_noise_c(id_control, file_name,       &
+     &                                     hd_block, blk_ptr, c_buf)
+!
+      use control_file_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: file_name
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout) :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_control_file(id_control, file_name,                     &
+     &                       hd_block, blk_ptr, c_buf,                  &
+     &                       read_ctl_block_lic_noise_c,                &
+     &                       init_lic_noise_control_label_c,            &
+     &                       exit_lic_noise_ctl_flag_c)
+!
+      end subroutine read_ctl_file_lic_noise_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_block_lic_noise_c(id_control, hd_block,       &
+     &                                      blk_ptr, c_buf)
+!
+      use control_block_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_control_block_loop(id_control, hd_block,                &
+     &                             blk_ptr, c_buf,                      &
+     &                             read_lic_noise_control_items_c,      &
+     &                             set_lic_noise_ctl_flag_c,            &
+     &                             exit_lic_noise_ctl_flag_c)
+!
+      end subroutine read_ctl_block_lic_noise_c
 !
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
