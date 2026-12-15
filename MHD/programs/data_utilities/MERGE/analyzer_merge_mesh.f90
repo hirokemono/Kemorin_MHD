@@ -70,13 +70,7 @@
 !
 !   read control data
 !
-      call read_control_4_merge(ctl_file_name, mgd_ctl_m)
-      call bcast_merge_control_data(mgd_ctl_m)
-!
-      if(mgd_ctl_m%i_assemble .ne. 1) then
-        call calypso_MPI_abort(mgd_ctl_m%i_assemble,                    &
-     &                         trim(ctl_file_name))
-      end if
+      call read_control_assemble_sph(ctl_file_name, mgd_ctl_m)
 !
       call set_control_4_merge(mgd_ctl_m, asbl_param_m, ndomain_org)
       call set_ctl_parallel_file_w_def(def_new_mesh_head,               &

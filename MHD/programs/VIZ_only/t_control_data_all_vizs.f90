@@ -7,12 +7,12 @@
 !> @brief Control input routine for all visualizations
 !!
 !!@verbatim
-!!      subroutine read_control_file_vizs(file_name, vizs_ctl, c_buf)
-!!      subroutine write_control_file_vizs(file_name, vizs_ctl)
+!!      subroutine read_control_file_vizs(vizs_ctl, c_buf)
+!!      subroutine write_control_file_vizs(vizs_ctl, c_buf)
 !!      subroutine init_vizs_control_label(hd_block, vizs_ctl)
 !!      subroutine dealloc_vizs_control_data(vizs_ctl)
-!!        character(len = kchara), intent(in) :: file_name
 !!        type(control_data_vizs), intent(inout) :: vizs_ctl
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !!   --------------------------------------------------------------------
 !!    Example of control block
@@ -53,8 +53,6 @@
       implicit  none
 !
 !
-      integer(kind = kint), parameter :: viz_ctl_file_code = 11
-!
 !>      Structure for visulization program
       type control_data_vizs
 !>        Block name
@@ -90,7 +88,6 @@
       character(len=kchara), parameter, private                         &
      &                    :: hd_viz_control = 'visual_control'
 !
-      private :: viz_ctl_file_code
       private :: read_vizs_control_data, write_vizs_control_data
 !
 !   --------------------------------------------------------------------
@@ -99,29 +96,28 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_file_vizs(file_name, vizs_ctl, c_buf)
+      subroutine read_control_file_vizs(vizs_ctl, c_buf)
 !
       use skip_comment_f
       use viz_step_ctls_to_time_ctl
 !
-      character(len = kchara), intent(in) :: file_name
       type(control_data_vizs), intent(inout) :: vizs_ctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       c_buf%level = c_buf%level + 1
-      open (viz_ctl_file_code, file=file_name, status='old' )
+      open (c_buf%id_file, file=c_buf%file_name, status='old' )
       do
-        call load_one_line_from_control(viz_ctl_file_code,              &
+        call load_one_line_from_control(c_buf%id_file,                  &
      &                                  hd_viz_only_file, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_vizs_control_data                                     &
-     &     (viz_ctl_file_code, hd_viz_only_file, vizs_ctl, c_buf)
+        call read_vizs_control_data(c_buf%id_file, hd_viz_only_file,    &
+     &                              vizs_ctl, c_buf)
         if(c_buf%error_file) return
         if(vizs_ctl%i_viz_only_file .gt. 0) exit
       end do
-      close(viz_ctl_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return
@@ -138,26 +134,24 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_control_file_vizs(file_name, vizs_ctl)
+      subroutine write_control_file_vizs(vizs_ctl, c_buf)
 !
       use delete_data_files
 !
-      character(len = kchara), intent(in) :: file_name
       type(control_data_vizs), intent(inout) :: vizs_ctl
 !
-      type(buffer_for_control) :: c_buf1
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      open (viz_ctl_file_code, file=file_name)
-      c_buf1%level = 0
-      call write_vizs_control_data(viz_ctl_file_code, hd_viz_only_file, &
-     &                             vizs_ctl, c_buf1)
-      close(viz_ctl_file_code)
+      open(c_buf%id_file, file=c_buf%file_name)
+      call write_vizs_control_data(c_buf%id_file, hd_viz_only_file,     &
+     &                             vizs_ctl, c_buf)
+      close(c_buf%id_file)
 !
       end subroutine write_control_file_vizs
 !

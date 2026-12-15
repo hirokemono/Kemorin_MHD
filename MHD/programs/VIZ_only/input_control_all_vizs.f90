@@ -20,6 +20,10 @@
 !!        type(control_data_vizs), intent(in) :: vizs_ctl
 !!        type(FEM_mesh_field_for_viz), intent(inout) :: FEM_viz
 !!        type(time_step_param_w_viz), intent(inout) :: t_viz_param
+!!
+!!      subroutine save_control_data_all_vizs(ctl_file_name, vizs_ctl)
+!!        character(len = kchara), intent(in) :: ctl_file_name
+!!        type(control_data_vizs), intent(inout) :: vizs_ctl
 !!@endverbatim
 !
 !
@@ -34,6 +38,8 @@
       use calypso_mpi
 !
       implicit  none
+!
+      integer(kind = kint), parameter :: viz_ctl_file_code = 11
 !
       private :: bcast_vizs_control_data, set_control_params_4_viz
 !
@@ -56,14 +62,36 @@
       type(time_step_param_w_viz), intent(inout) :: t_viz_param
 !
       integer(kind = kint) :: ierr = 0
+!
+!
+      call load_control_data_all_vizs(ctl_file_name, vizs_ctl)
+!
+!       set control data
+      call set_control_params_4_viz(vizs_ctl,                           &
+     &                              FEM_viz, t_viz_param, ierr)
+      if(ierr .gt. 0) call calypso_MPI_abort(ierr, e_message)
+!
+      end subroutine s_input_control_all_vizs
+!
+!   --------------------------------------------------------------------
+!   --------------------------------------------------------------------
+!
+      subroutine load_control_data_all_vizs(ctl_file_name, vizs_ctl)
+!
+      use m_error_IDs
+      use skip_comment_f
+      use viz_step_ctls_to_time_ctl
+!
+      character(len = kchara), intent(in) :: ctl_file_name
+      type(control_data_vizs), intent(inout) :: vizs_ctl
+!
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(viz_ctl_file_code, ctl_file_name,    &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_file_vizs(ctl_file_name, vizs_ctl,            &
-     &                              c_buf1)
+        call read_control_file_vizs(vizs_ctl, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
@@ -74,12 +102,29 @@
      &                             'control file is broken')
       end if
 !
-!       set control data
-      call set_control_params_4_viz                                     &
-     &   (vizs_ctl, FEM_viz, t_viz_param, ierr)
-      if(ierr .gt. 0) call calypso_MPI_abort(ierr, e_message)
+      end subroutine load_control_data_all_vizs
 !
-      end subroutine s_input_control_all_vizs
+!   --------------------------------------------------------------------
+!
+      subroutine save_control_data_all_vizs(ctl_file_name, vizs_ctl)
+!
+      use m_error_IDs
+      use skip_comment_f
+      use viz_step_ctls_to_time_ctl
+!
+      character(len = kchara), intent(in) :: ctl_file_name
+      type(control_data_vizs), intent(inout) :: vizs_ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(viz_ctl_file_code, ctl_file_name,    &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_control_file_vizs(vizs_ctl, c_buf1)
+      end if
+!
+      end subroutine save_control_data_all_vizs
 !
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------

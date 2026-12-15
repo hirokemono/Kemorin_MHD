@@ -123,21 +123,24 @@
 !
       type(buffer_for_control) :: c_buf1
 !
-      if(no_file_flag(fname_pvr_ctl)) return
+      call init_buffer_for_control(id_control, fname_pvr_ctl,           &
+     &                             izero, c_buf1)
+      if(no_file_flag(c_buf1%file_name)) return
 !
       c_buf1%level = 0
-      open(id_control, file=fname_pvr_ctl, status='old')
+      open(c_buf1%id_file, file=c_buf1%file_name, status='old')
       pvr_ctl_type%i_pvr_ctl = 0
 !
       do
-        call load_one_line_from_control(id_control, hd_pvr_ctl, c_buf1)
+        call load_one_line_from_control(c_buf1%id_file,                 &
+     &                                  hd_pvr_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_pvr_update_flag                                       &
-     &     (id_control, hd_pvr_ctl, pvr_ctl_type, c_buf1)
+        call read_pvr_update_flag(c_buf1%id_file, hd_pvr_ctl,           &
+     &                            pvr_ctl_type, c_buf1)
         if(pvr_ctl_type%i_pvr_ctl .gt. 0) exit
       end do
-      close(id_control)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0) pvr_ctl_type%i_pvr_ctl = - c_buf1%iend
 !
       end subroutine read_control_pvr_update
@@ -191,10 +194,12 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open(id_control, file=fname_pvr_ctl)
-      call write_pvr_ctl(id_control, hd_pvr_ctl, pvr_ctl_type, c_buf1)
-      close(id_control)
+      call init_buffer_for_control(id_control, fname_pvr_ctl,           &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name)
+      call write_pvr_ctl(c_buf1%id_file, hd_pvr_ctl,                    &
+     &                   pvr_ctl_type, c_buf1)
+      close(c_buf1%id_file)
 !
       end subroutine write_control_pvr_file
 !

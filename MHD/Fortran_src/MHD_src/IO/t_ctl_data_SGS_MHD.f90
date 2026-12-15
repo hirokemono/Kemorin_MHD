@@ -178,12 +178,13 @@
       use ctl_data_SGS_SPH_MHD_IO
       use delete_data_files
 !
-      type(mhd_simulation_control), intent(in) :: MHD_ctl
-      type(SGS_model_control), intent(inout) ::       sgs_ctl
-      type(tracers_control), intent(inout) ::         tracer_ctls
-      type(visualization_controls), intent(inout) ::  viz_ctls
-      type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
-      type(buffer_for_control), intent(inout) :: c_buf
+      type(mhd_simulation_control), intent(in) ::  MHD_ctl
+      type(SGS_model_control), intent(in) ::       sgs_ctl
+      type(tracers_control), intent(in) ::         tracer_ctls
+      type(visualization_controls), intent(in) ::  viz_ctls
+      type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
+!
+      type(buffer_for_control), intent(inout) ::   c_buf
 !
 !
       if(check_file_exist(c_buf%file_name)) then

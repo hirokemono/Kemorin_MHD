@@ -25,6 +25,15 @@
 !!        type(SPH_SGS_structure), intent(inout) :: SPH_SGS
 !!        type(SPH_mesh_field_data), intent(inout) :: SPH_MHD
 !!        type(FEM_mesh_field_data), intent(inout) :: FEM_dat
+!!
+!!      subroutine save_control_sph_SGS_MHD(MHD_ctl_name,               &
+!!     &          MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
+!!        character(len=kchara), intent(in) :: MHD_ctl_name
+!!        type(mhd_simulation_control), intent(in) :: MHD_ctl
+!!        type(SGS_model_control), intent(in) ::       sgs_ctl
+!!        type(tracers_control), intent(in) ::         tracer_ctls
+!!        type(visualization_controls), intent(in) ::  viz_ctls
+!!        type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
 !!@endverbatim
 !
 !
@@ -180,5 +189,31 @@
       end subroutine input_control_SPH_SGS_dynamo
 !
 ! ----------------------------------------------------------------------
+!
+      subroutine save_control_sph_SGS_MHD(MHD_ctl_name,                 &
+     &          MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
+!
+      use calypso_mpi
+      use ctl_data_platforms_IO
+      use ctl_data_4_time_steps_IO
+!
+      character(len=kchara), intent(in) :: MHD_ctl_name
+      type(mhd_simulation_control), intent(in) :: MHD_ctl
+      type(SGS_model_control), intent(in) ::       sgs_ctl
+      type(tracers_control), intent(in) ::         tracer_ctls
+      type(visualization_controls), intent(in) ::  viz_ctls
+      type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(id_control_MHD, MHD_ctl_name,        &
+     &                             izero, c_buf1)
+      call write_control_file_sph_SGS_MHD(MHD_ctl, sgs_ctl,             &
+     &                          tracer_ctls, viz_ctls, zm_ctls, c_buf1)
+!
+      end subroutine save_control_sph_SGS_MHD
+!
+!  ---------------------------------------------------------------------
 !
       end module input_control_sph_SGS_MHD

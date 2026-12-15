@@ -82,14 +82,7 @@
 !
 !   read control data
 !
-      call read_control_4_merge(ctl_file_name, mgd_ctl_u)
-      call bcast_merge_control_data(mgd_ctl_u)
-!
-      call bcast_merge_control_data(mgd_ctl_u)
-      if(mgd_ctl_u%i_assemble .ne. 1) then
-        call calypso_MPI_abort(mgd_ctl_u%i_assemble,                    &
-     &                         trim(ctl_file_name))
-      end if
+      call read_control_assemble_sph(ctl_file_name, mgd_ctl_u)
 !
       call set_control_4_merge(mgd_ctl_u, asbl_param_u, ndomain_org)
       call set_assemble_ucd_file_param                                  &

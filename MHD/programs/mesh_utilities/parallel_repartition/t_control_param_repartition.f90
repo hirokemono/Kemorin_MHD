@@ -9,6 +9,8 @@
 !!@verbatim
 !!      subroutine input_control_new_partition(ctl_file_name,           &
 !!     &                                       part_prog_p)
+!!      subroutine output_control_new_partition(ctl_file_name,          &
+!!     &                                        part_tctl)
 !!      subroutine input_control_field_to_repart(ctl_file_name,         &
 !!     &                                       part_prog_p, t_viz_param)
 !!        type(vol_partion_prog_param), intent(inout) :: part_prog_p
@@ -18,6 +20,7 @@
       module t_control_param_repartition
 !
       use m_precision
+      use m_constants
       use calypso_mpi
       use t_file_IO_parameter
       use t_control_param_vol_grping
@@ -25,6 +28,9 @@
       use t_read_control_elements
 !
       implicit none
+!
+      integer(kind = kint), parameter, private                          &
+     &                     :: part_ctl_file_code = 11
 !
       type vol_partion_prog_param
 !>        Structure of mesh file IO paramters
@@ -35,6 +41,8 @@
 !>        Structure for volume repartitiong paramteres
         type(volume_partioning_param) :: repart_p
       end type vol_partion_prog_param
+!
+      private :: load_control_new_partition
 !
 !   --------------------------------------------------------------------
 !
@@ -51,24 +59,11 @@
       type(vol_partion_prog_param), intent(inout) :: part_prog_p
 !
       type(new_patition_test_control) :: part_tctl
-      type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      c_buf1%error_file = .FALSE.
-      if(my_rank .eq. 0) then
-        call read_ctl_file_new_partition(ctl_file_name,                 &
-     &                                   part_tctl, c_buf1)
-        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
-     &                                        "Missing control file")
-      end if
+      call load_control_new_partition(ctl_file_name, part_tctl)
       call bcast_control_new_partition(part_tctl)
-!
-      if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(part_tctl%i_mesh_test_ctl,               &
-     &                             'control file is broken')
-      end if
-!
+
       call set_control_param_repartition(part_tctl, part_prog_p)
       call dealloc_control_new_partition(part_tctl)
 !
@@ -88,24 +83,9 @@
 !
       type(new_patition_test_control) :: part_tctl
       integer(kind = kint) :: ierr
-      type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      c_buf1%error_file = .FALSE.
-      if(my_rank .eq. 0) then
-        call read_ctl_file_new_partition(ctl_file_name,                 &
-     &                                   part_tctl, c_buf1)
-        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
-     &                                        "Missing control file")
-      end if
-      call bcast_control_new_partition(part_tctl)
-!
-      if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(part_tctl%i_mesh_test_ctl,               &
-     &                             'control file is broken')
-      end if
-!
+      call load_control_new_partition(ctl_file_name, part_tctl)
       call set_control_param_repartition(part_tctl, part_prog_p)
 !
       call set_fixed_t_step_params_w_viz                                &
@@ -114,6 +94,55 @@
       call dealloc_control_new_partition(part_tctl)
 !
       end subroutine input_control_field_to_repart
+!
+!   --------------------------------------------------------------------
+!   --------------------------------------------------------------------
+!
+      subroutine load_control_new_partition(ctl_file_name, part_tctl)
+!
+      use m_error_IDs
+!
+      character(len = kchara), intent(in) :: ctl_file_name
+      type(new_patition_test_control), intent(inout) :: part_tctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(part_ctl_file_code, ctl_file_name,   &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call read_ctl_file_new_partition(part_tctl, c_buf1)
+        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
+     &                                        "Missing control file")
+!
+        if(c_buf1%iend .gt. 0) then
+          call calypso_MPI_abort(part_tctl%i_mesh_test_ctl,             &
+     &                             'control file is broken')
+        end if
+      end if
+      call bcast_control_new_partition(part_tctl)
+!
+      end subroutine load_control_new_partition
+!
+!   --------------------------------------------------------------------
+!
+      subroutine save_control_new_partition(ctl_file_name, part_tctl)
+!
+      use m_error_IDs
+!
+      character(len = kchara), intent(in) :: ctl_file_name
+!
+      type(new_patition_test_control), intent(in) :: part_tctl
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(part_ctl_file_code, ctl_file_name,   &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_ctl_file_new_partition(part_tctl, c_buf1)
+      end if
+!
+      end subroutine save_control_new_partition
 !
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------

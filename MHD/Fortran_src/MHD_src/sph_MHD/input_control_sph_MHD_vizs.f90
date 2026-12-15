@@ -21,6 +21,9 @@
 !!        type(work_SPH_MHD), intent(inout) :: SPH_WK
 !!        type(SPH_mesh_field_data), intent(inout) :: SPH_MHD
 !!        type(FEM_mesh_field_data), intent(inout) :: FEM_dat
+!!
+!!      subroutine save_control_4_sph_MHD_w_vizs(file_name, MHD_ctl,    &
+!!     &                                         add_VMHD_ctl)
 !!@endverbatim
 !
 !
@@ -91,6 +94,32 @@
       call s_bcast_dynamo_viz_control(add_VMHD_ctl%zm_ctls)
 !
       end subroutine load_control_4_sph_MHD_w_vizs
+!
+! ----------------------------------------------------------------------
+!
+      subroutine save_control_4_sph_MHD_w_vizs(file_name, MHD_ctl,      &
+     &                                         add_VMHD_ctl)
+!
+      use m_error_IDs
+      use t_ctl_data_MHD
+      use t_ctl_data_sph_MHD_w_vizs
+      use t_read_control_elements
+!
+      character(len=kchara), intent(in) :: file_name
+      type(mhd_simulation_control), intent(inout) :: MHD_ctl
+      type(add_vizs_sph_mhd_ctl), intent(inout) :: add_VMHD_ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(id_control_file, file_name,          &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_control_4_sph_MHD_w_vizs(MHD_ctl, add_VMHD_ctl,      &
+     &                                      c_buf1)
+      end if
+!
+      end subroutine save_control_4_sph_MHD_w_vizs
 !
 ! ----------------------------------------------------------------------
 ! ----------------------------------------------------------------------

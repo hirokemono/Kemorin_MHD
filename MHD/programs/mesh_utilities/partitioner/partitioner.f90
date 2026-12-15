@@ -53,6 +53,7 @@
 !
       implicit none
 !
+      integer(kind = kint), parameter :: control_file_code = 13
 !
       character (len = kchara), parameter                               &
      &         :: control_file_name = 'ctl_part'
@@ -112,7 +113,9 @@
 !
 !  read control file
 !
-      call read_control_data_4_part(control_file_name, part_ctl1)
+      call init_buffer_for_control(control_file_code,                   &
+     &                             control_file_name, izero, c_buf1)
+      call read_control_data_4_part(part_ctl1, c_buf1)
       if(part_ctl1%i_part_ctl .ne. 1) stop 'Control file is broken.'
 !
       call s_set_control_data_4_part(part_ctl1, comm_part1, part_p1)
@@ -135,9 +138,9 @@
      &    org_fem%mesh%ele, org_fem%mesh%surf, org_fem%mesh%edge)
 !
 !  ========= Read global field data for load balance partition =======
-      c_buf1%error_file = .FALSE.
-      call sgl_read_control_4_merge(merge_ctl_file_name,                &
-     &                              mgd_ctl_p, c_buf1)
+      call init_buffer_for_control(control_file_code,                   &
+     &                             merge_ctl_file_name, izero, c_buf1)
+      call sgl_read_control_4_merge(mgd_ctl_p, c_buf1)
       if(c_buf1%error_file) stop 'Missing control file'
       if(mgd_ctl_p%i_assemble .ne. 1) stop 'Wrong control file reading'
 !

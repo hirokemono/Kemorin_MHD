@@ -37,6 +37,8 @@
 !
       implicit none
 !
+      integer(kind = kint), parameter :: control_file_code = 13
+!
       character (len = kchara), parameter, private                      &
      &         :: control_file_name = 'ctl_part'
 !
@@ -70,8 +72,10 @@
       use t_file_IO_parameter
       use t_mesh_data
       use t_read_mesh_data
+      use t_read_control_elements
       use set_control_4_extend_sleeve
 !
+      type(buffer_for_control) :: c_buf1
 !
       call init_elapse_time_by_TOTAL
       call elpsed_label_4_sleeve_ext
@@ -79,8 +83,10 @@
 !
 !     ----- read control data
 !
-      if(my_rank .eq. 0) call read_control_data_4_part                  &
-     &                      (control_file_name, part_ctl1)
+      call init_buffer_for_control(control_file_code,                   &
+     &                             control_file_name, izero, c_buf1)
+      if(my_rank .eq. 0) call read_control_data_4_part(part_ctl1,       &
+     &                                                 c_buf1)
       call bcast_part_control_data(part_ctl1)
 !
       if(part_ctl1%i_part_ctl .ne. 1) then

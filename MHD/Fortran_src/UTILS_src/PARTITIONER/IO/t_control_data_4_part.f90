@@ -8,7 +8,9 @@
 !!
 !!@verbatim
 !!      subroutine dealloc_ctl_data_4_part(part_ctl)
-!!      subroutine read_control_data_4_part(ctl_file_name, part_ctl)
+!!      subroutine read_control_data_4_part(part_ctl, c_buf)
+!!        type(control_data_4_partitioner), intent(inout) :: part_ctl
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!@endverbatim
 !
       module t_control_data_4_part
@@ -25,8 +27,6 @@
       use skip_comment_f
 !
       implicit    none
-!
-      integer (kind = kint), parameter :: control_file_code = 11
 !
 !
       type control_data_4_partitioner
@@ -209,28 +209,26 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_control_data_4_part(ctl_file_name, part_ctl)
+      subroutine read_control_data_4_part(part_ctl, c_buf)
 !
-      character (len = kchara), intent(in) :: ctl_file_name
       type(control_data_4_partitioner), intent(inout) :: part_ctl
+      type(buffer_for_control), intent(inout) :: c_buf
 !
-      type(buffer_for_control)  :: c_buf1
 !
-!
-      open(control_file_code, file = ctl_file_name)
+      open(c_buf%id_file, file=c_buf%file_name)
 !
       do
-        call load_one_line_from_control(control_file_code,              &
-     &                                  hd_part_ctl, c_buf1)
-        if(c_buf1%iend .gt. 0) exit
+        call load_one_line_from_control(c_buf%id_file,                  &
+     &                                  hd_part_ctl, c_buf)
+        if(c_buf%iend .gt. 0) exit
 !
-        call read_part_control_data(control_file_code, hd_part_ctl,     &
-     &      part_ctl, c_buf1)
+        call read_part_control_data(c_buf%id_file, hd_part_ctl,         &
+     &                              part_ctl, c_buf)
         if(part_ctl%i_part_ctl .gt. 0) exit
       end do
 !
-      close(control_file_code)
-      if(c_buf1%iend .gt. 0) part_ctl%i_part_ctl = c_buf1%iend
+      close(c_buf%id_file)
+      if(c_buf%iend .gt. 0) part_ctl%i_part_ctl = c_buf%iend
 !
       end subroutine read_control_data_4_part
 !

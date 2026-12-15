@@ -4,8 +4,10 @@
 !      Written by H. Matsui on July, 2006
 !      Mmodified by H. Matsui on June, 2007
 !
-!      subroutine read_control_4_mesh_test
-!
+!!      subroutine read_control_4_mesh_test(ctl_file_name, mesh_tctl)
+!!        character(len = kchara), intent(in) :: ctl_file_name
+!!        type(mesh_test_control), intent(inout) :: mesh_tctl
+!!
 !!   --------------------------------------------------------------------
 !!    Example of control block
 !!
@@ -31,9 +33,7 @@
 !
       implicit  none
 !
-      integer(kind = kint), parameter :: mest_ctl_file_code = 11
-      character(len = kchara), parameter                                &
-     &                        :: fname_test_mesh_ctl = "ctl_mesh"
+      integer(kind = kint), parameter :: mtest_ctl_file_code = 11
 !
       type mesh_test_control
 !>        Block name
@@ -65,13 +65,15 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_control_4_mesh_test(mesh_tctl)
+      subroutine read_control_4_mesh_test(ctl_file_name, mesh_tctl)
 !
       use calypso_mpi
       use skip_comment_f
       use bcast_4_platform_ctl
       use t_read_control_elements
+      use m_error_IDs
 !
+      character(len = kchara), intent(in) :: ctl_file_name
       type(mesh_test_control), intent(inout) :: mesh_tctl
 !
       type(buffer_for_control) :: c_buf1
@@ -79,27 +81,30 @@
 !
       if(my_rank .eq. 0) then
 !
-        c_buf1%level = 0
-        open(mest_ctl_file_code,file=fname_test_mesh_ctl,status='old')
+        call init_buffer_for_control                                    &
+     &     (mtest_ctl_file_code, ctl_file_name, izero, c_buf1)
+        open(c_buf1%id_file, file=c_buf1%file_name, status='old')
 !
         do
-          call load_one_line_from_control(mest_ctl_file_code,           &
-     &        hd_mesh_test_ctl, c_buf1)
+          call load_one_line_from_control(c_buf1%id_file,               &
+     &                                    hd_mesh_test_ctl, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
           call read_test_mesh_ctl_data                                  &
-     &       (mest_ctl_file_code, hd_mesh_test_ctl, mesh_tctl, c_buf1)
+     &       (c_buf1%id_file, hd_mesh_test_ctl, mesh_tctl, c_buf1)
           if(mesh_tctl%i_mesh_test_ctl .gt. 0) exit
         end do
-        close(mest_ctl_file_code)
+        close(c_buf1%id_file)
+!
+        if(c_buf1%iend .gt. 0) then
+          write(e_message, '(2a)') 'Broken ', trim(c_buf1%file_name)
+          call calypso_MPI_abort(ierr_file, e_message)
+        end if
       end if
 !
       call bcast_ctl_data_4_platform(mesh_tctl%plt)
       call bcast_FEM_mesh_control(mesh_tctl%Fmesh_ctl)
 !
-      if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(c_buf1%iend, trim(fname_test_mesh_ctl))
-      end if
 !
       end subroutine read_control_4_mesh_test
 !

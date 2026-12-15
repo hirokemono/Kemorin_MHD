@@ -7,17 +7,15 @@
 !>@brief  Main loop of visualization of Rayleigh data
 !!
 !!@verbatim
-!!      subroutine read_ctl_file_rayleigh_viz                           &
-!!     &         (file_name, rayleigh_vizs_ctl, viz4_ctls, c_buf)
-!!        character(len = kchara), intent(in) :: file_name
+!!      subroutine read_ctl_file_rayleigh_viz(rayleigh_vizs_ctl,        &
+!!     &                                      viz4_ctls, c_buf)
 !!        type(control_data_rayleigh_vizs), intent(inout)               &
 !!     &                         :: rayleigh_vizs_ctl
 !!        type(vis4_controls), intent(inout) :: viz4_ctls
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_ctl_file_rayleigh_viz                          &
-!!     &         (file_name, rayleigh_vizs_ctl, viz4_ctls)
+!!      subroutine write_ctl_file_rayleigh_viz(rayleigh_vizs_ctl,       &
+!!     &                                       viz4_ctls)
 !!      subroutine dealloc_rayleigh_vizs_ctl_data(rayleigh_vizs_ctl)
-!!        character(len = kchara), intent(in) :: file_name
 !!        type(control_data_rayleigh_vizs), intent(inout)               &
 !!     &                     :: vizs_ctlrayleigh_vizs_ctl
 !!        type(vis4_controls), intent(in) :: viz4_ctls
@@ -66,8 +64,6 @@
       implicit  none
 !
 !
-      integer(kind = kint), parameter :: viz_ctl_file_code = 11
-!
 !>        Structures of Rayleigh convert control data
       type control_data_rayleigh_vizs
 !>      Structure for file settings
@@ -100,7 +96,6 @@
       character(len=kchara), parameter, private                         &
      &                    :: hd_viz_control = 'visual_control'
 !
-      private :: viz_ctl_file_code
       private :: read_rayleigh_vizs_ctl_data
       private :: write_rayleigh_vizs_ctl_data
 !
@@ -110,13 +105,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_file_rayleigh_viz                             &
-     &         (file_name, rayleigh_vizs_ctl, viz4_ctls, c_buf)
+      subroutine read_ctl_file_rayleigh_viz(rayleigh_vizs_ctl,          &
+     &                                      viz4_ctls, c_buf)
 !
       use skip_comment_f
       use viz4_step_ctls_to_time_ctl
 !
-      character(len = kchara), intent(in) :: file_name
       type(control_data_rayleigh_vizs), intent(inout)                   &
      &                         :: rayleigh_vizs_ctl
       type(vis4_controls), intent(inout) :: viz4_ctls
@@ -124,19 +118,19 @@
 !
 !
       c_buf%level = c_buf%level + 1
-      open (viz_ctl_file_code, file=file_name, status='old')
+      open(c_buf%id_file, file=c_buf%file_name, status='old')
       do
         call load_one_line_from_control                                 &
-     &     (viz_ctl_file_code, hd_rayleigh_viz, c_buf)
+     &     (c_buf%id_file, hd_rayleigh_viz, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
         call read_rayleigh_vizs_ctl_data                                &
-     &     (viz_ctl_file_code, hd_rayleigh_viz,                         &
+     &     (c_buf%id_file, hd_rayleigh_viz,                             &
      &      rayleigh_vizs_ctl, viz4_ctls, c_buf)
         if(c_buf%error_file) return
         if(rayleigh_vizs_ctl%i_viz_only_file .gt. 0) exit
       end do
-      close(viz_ctl_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return
@@ -150,28 +144,26 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_ctl_file_rayleigh_viz                            &
-     &         (file_name, rayleigh_vizs_ctl, viz4_ctls)
+      subroutine write_ctl_file_rayleigh_viz(rayleigh_vizs_ctl,         &
+     &                                       viz4_ctls, c_buf)
 !
       use delete_data_files
 !
-      character(len = kchara), intent(in) :: file_name
       type(control_data_rayleigh_vizs), intent(in)                      &
      &                         :: rayleigh_vizs_ctl
       type(vis4_controls), intent(in) :: viz4_ctls
 !
-      type(buffer_for_control) :: c_buf1
+      type(buffer_for_control), intent(inout) :: c_buf
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      open (viz_ctl_file_code, file=file_name, status='old')
-      c_buf1%level = 0
-      call write_rayleigh_vizs_ctl_data(viz_ctl_file_code,              &
-     &    hd_rayleigh_viz, rayleigh_vizs_ctl, viz4_ctls, c_buf1)
-      close(viz_ctl_file_code)
+      open (c_buf%id_file, file=c_buf%file_name, status='old')
+      call write_rayleigh_vizs_ctl_data(c_buf%id_file,                  &
+     &    hd_rayleigh_viz, rayleigh_vizs_ctl, viz4_ctls, c_buf)
+      close(c_buf%id_file)
 !
       end subroutine write_ctl_file_rayleigh_viz
 !

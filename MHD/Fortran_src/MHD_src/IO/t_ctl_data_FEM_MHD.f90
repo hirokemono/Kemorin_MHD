@@ -11,19 +11,19 @@
 !!@n        Modified by H. Matsui on Oct., 2012
 !!
 !!@verbatim
-!!      subroutine read_control_4_FEM_MHD(file_name, FEM_MHD_ctl,       &
-!!     &          sgs_ctl, tracer_ctls, viz_ctls, c_buf)
-!!        character(len=kchara), intent(in) :: file_name
+!!      subroutine read_control_4_FEM_MHD(FEM_MHD_ctl, sgs_ctl,         &
+!!     &                                  tracer_ctls, viz_ctls, c_buf)
 !!        type(fem_mhd_control), intent(inout) :: FEM_MHD_ctl
 !!        type(SGS_model_control), intent(inout) :: sgs_ctl
 !!        type(visualization_controls), intent(inout) :: viz_ctls
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_control_4_fem_MHD                              &
-!!     &         (file_name, FEM_MHD_ctl, sgs_ctl, viz_ctls)
-!!        character(len=kchara), intent(in) :: file_name
-!!        type(fem_mhd_control), intent(inout) :: FEM_MHD_ctl
+!!      subroutine write_control_4_fem_MHD(FEM_MHD_ctl, sgs_ctl,        &
+!!     &                                   tracer_ctls, viz_ctls, c_buf)
+!!        type(fem_mhd_control), intent(in) :: FEM_MHD_ctl
 !!        type(SGS_model_control), intent(in) :: sgs_ctl
-!!        type(visualization_controls), intent(inout) :: viz_ctls
+!!        type(tracers_control), intent(in) :: tracer_ctls
+!!        type(visualization_controls), intent(in) :: viz_ctls
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !!      subroutine dealloc_fem_mhd_ctl_data(FEM_MHD_ctl, sgs_ctl)
 !!        type(fem_mhd_control), intent(inout) :: FEM_MHD_ctl
@@ -46,8 +46,6 @@
 !
       implicit none
 !
-!
-      integer(kind=kint), parameter :: ctl_file_code = 11
 !
       type fem_mhd_control
 !>        Block name
@@ -107,13 +105,12 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_control_4_FEM_MHD(file_name, FEM_MHD_ctl,         &
-     &          sgs_ctl, tracer_ctls, viz_ctls, c_buf)
+      subroutine read_control_4_FEM_MHD(FEM_MHD_ctl, sgs_ctl,           &
+     &                                  tracer_ctls, viz_ctls, c_buf)
 !
       use t_ctl_data_SGS_model
       use viz_step_ctls_to_time_ctl
 !
-      character(len=kchara), intent(in) :: file_name
       type(fem_mhd_control), intent(inout) :: FEM_MHD_ctl
       type(SGS_model_control), intent(inout) :: sgs_ctl
       type(tracers_control), intent(inout) :: tracer_ctls
@@ -124,18 +121,18 @@
       c_buf%level = c_buf%level + 1
       call init_fem_mhd_control_label(hd_Fmhd_ctl, FEM_MHD_ctl,         &
      &                                sgs_ctl, viz_ctls)
-      open(ctl_file_code, file = file_name, status='old' )
+      open(c_buf%id_file, file=c_buf%file_name, status='old' )
 !
       do
-        call load_one_line_from_control(ctl_file_code,                  &
+        call load_one_line_from_control(c_buf%id_file,                  &
      &                                  hd_Fmhd_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_fem_mhd_control_data(ctl_file_code, hd_Fmhd_ctl,      &
+        call read_fem_mhd_control_data(c_buf%id_file, hd_Fmhd_ctl,      &
      &      FEM_MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, c_buf)
         if(FEM_MHD_ctl%i_mhd_ctl .gt. 0) exit
       end do
-      close(ctl_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return
@@ -152,32 +149,31 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine write_control_4_fem_MHD                                &
-     &         (file_name, FEM_MHD_ctl, sgs_ctl, viz_ctls)
+      subroutine write_control_4_fem_MHD(FEM_MHD_ctl, sgs_ctl,          &
+     &                                   tracer_ctls, viz_ctls, c_buf)
 !
       use t_ctl_data_SGS_model
       use delete_data_files
 !
-      character(len=kchara), intent(in) :: file_name
       type(fem_mhd_control), intent(in) :: FEM_MHD_ctl
       type(SGS_model_control), intent(in) :: sgs_ctl
+      type(tracers_control), intent(in) :: tracer_ctls
       type(visualization_controls), intent(in) :: viz_ctls
 !
-      type(buffer_for_control) :: c_buf1
+     type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write MHD control file: ', trim(file_name)
-      c_buf1%level = 0
-      open(ctl_file_code, file = file_name)
+      write(*,*) 'Write MHD control file: ', trim(c_buf%file_name)
+      open(c_buf%id_file, file=c_buf%file_name)
       call write_fem_mhd_control_data                                   &
-     &   (ctl_file_code, FEM_MHD_ctl%block_name,                        &
-     &    FEM_MHD_ctl, sgs_ctl, viz_ctls, c_buf1)
-      close(ctl_file_code)
+     &   (c_buf%id_file, FEM_MHD_ctl%block_name,                        &
+     &    FEM_MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, c_buf)
+      close(c_buf%id_file)
 !
       end subroutine write_control_4_fem_MHD
 !
@@ -238,7 +234,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine write_fem_mhd_control_data(id_control, hd_block,       &
-     &          FEM_MHD_ctl, sgs_ctl, viz_ctls, c_buf)
+     &          FEM_MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, c_buf)
 !
       use t_ctl_data_SGS_model
 !
@@ -252,6 +248,7 @@
 !
       type(fem_mhd_control), intent(in) :: FEM_MHD_ctl
       type(SGS_model_control), intent(in) :: sgs_ctl
+      type(tracers_control), intent(in) :: tracer_ctls
       type(visualization_controls), intent(in) :: viz_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
 !
@@ -273,6 +270,8 @@
       call write_monitor_data_ctl(id_control,                           &
      &                            FEM_MHD_ctl%nmtr_ctl, c_buf%level)
       call write_viz_controls(id_control, viz_ctls, c_buf)
+!
+      call write_tracer_controls(id_control, tracer_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      hd_block)
 !

@@ -36,6 +36,14 @@
 !!        type(tracers_control), intent(inout) :: tracer_ctls
 !!        type(visualization_controls), intent(inout) :: viz_ctls
 !!        type(viz_repartition_ctl), intent(inout) :: repart_ctl
+!!
+!!      subroutine save_control_4_fem_MHD(file_name, FEM_MHD_ctl,       &
+!!     &                                 sgs_ctl, tracer_ctls, viz_ctls)
+!!        character(len=kchara), intent(in) :: file_name
+!!        type(fem_mhd_control), intent(in) :: FEM_MHD_ctl
+!!        type(SGS_model_control), intent(in) :: sgs_ctl
+!!        type(tracers_control), intent(in) :: tracer_ctls
+!!        type(visualization_controls), intent(in) :: viz_ctls
 !!@endverbatim
 !
 !
@@ -71,6 +79,7 @@
       character(len=kchara), parameter :: MHD_ctl_name =  'control_MHD'
       character(len=kchara), parameter                                  &
      &                      :: snap_ctl_name = 'control_snapshot'
+      integer(kind=kint), parameter, private :: ctl_file_code = 11
 !
 !>      Control struture for MHD simulation
       type(fem_mhd_control), save, private :: FEM_MHD_ctl1
@@ -107,17 +116,17 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(ctl_file_code, file_name,            &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_FEM_MHD(file_name, FEM_MHD_ctl, sgs_ctl,    &
-     &                              tracer_ctls, viz_ctls, c_buf1)
+        call read_control_4_FEM_MHD(FEM_MHD_ctl, sgs_ctl, tracer_ctls,  &
+     &                              viz_ctls, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
-      end if
-!
-      if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(FEM_MHD_ctl%i_mhd_ctl, trim(file_name))
+        if(c_buf1%iend .gt. 0) then
+          write(e_message,'(2a)') 'Broken ', trim(c_buf1%file_name)
+          call calypso_MPI_abort(ierr_file, e_message)
+        end if
       end if
 !
       call bcast_fem_mhd_ctl_data(FEM_MHD_ctl)
@@ -126,6 +135,35 @@
       call bcast_tracer_controls(tracer_ctls)
 !
       end subroutine load_control_4_fem_MHD
+!
+! ----------------------------------------------------------------------
+!
+      subroutine save_control_4_fem_MHD(file_name, FEM_MHD_ctl,         &
+     &                                 sgs_ctl, tracer_ctls, viz_ctls)
+!
+      use m_error_IDs
+      use t_ctl_data_FEM_MHD
+      use t_ctl_data_SGS_model
+      use t_control_data_vizs
+      use t_read_control_elements
+!
+      character(len=kchara), intent(in) :: file_name
+      type(fem_mhd_control), intent(in) :: FEM_MHD_ctl
+      type(SGS_model_control), intent(in) :: sgs_ctl
+      type(tracers_control), intent(in) :: tracer_ctls
+      type(visualization_controls), intent(in) :: viz_ctls
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(ctl_file_code, file_name,            &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_control_4_fem_MHD(FEM_MHD_ctl, sgs_ctl,              &
+     &                               tracer_ctls, viz_ctls, c_buf1)
+      end if
+!
+      end subroutine save_control_4_fem_MHD
 !
 ! ----------------------------------------------------------------------
 ! ----------------------------------------------------------------------

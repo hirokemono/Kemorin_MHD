@@ -37,6 +37,8 @@
 !
       type(mesh_data), save :: fem_T
       type(mesh_SR), save :: m_SR_T
+      character(len = kchara), parameter                                &
+     &                        :: fname_test_mesh_ctl = "ctl_mesh"
 !
 ! ----------------------------------------------------------------------
 !
@@ -99,7 +101,7 @@
 !
 !     ----- read control data
 !
-      call read_control_4_mesh_test(mesh_tctl1)
+      call read_control_4_mesh_test(fname_test_mesh_ctl, mesh_tctl1)
 !
       call set_minimum_fem_platform                                     &
      &   (mesh_tctl1%plt, mesh_tctl1%Fmesh_ctl,                         &

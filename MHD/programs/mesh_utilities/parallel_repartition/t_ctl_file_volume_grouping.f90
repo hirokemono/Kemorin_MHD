@@ -47,8 +47,6 @@
 !
       implicit  none
 !
-      integer(kind = kint), parameter :: part_ctl_file_code = 11
-!
       type new_patition_test_control
 !>        Control block name
         character(len = kchara) :: block_name = 'viz_repartition_ctl'
@@ -88,34 +86,31 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_file_new_partition(file_name,                 &
-     &                                       part_tctl, c_buf)
+      subroutine read_ctl_file_new_partition(part_tctl, c_buf)
 !
       use skip_comment_f
       use bcast_4_platform_ctl
       use t_read_control_elements
-!
-      character(len=kchara), intent(in) :: file_name
 !
       type(new_patition_test_control), intent(inout) :: part_tctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       c_buf%level = c_buf%level + 1
-      open(part_ctl_file_code, file=file_name,status='old')
+      open(c_buf%id_file, file=c_buf%file_name, status='old')
 !
       do
         call load_one_line_from_control                                 &
-     &     (part_ctl_file_code, hd_repartition_test_ctl, c_buf)
+     &     (c_buf%id_file, hd_repartition_test_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
         call read_control_new_partition                                 &
-     &     (part_ctl_file_code, hd_repartition_test_ctl,                &
+     &     (c_buf%id_file, hd_repartition_test_ctl,                     &
      &      part_tctl, c_buf)
         if(c_buf%error_file) return
         if(part_tctl%i_mesh_test_ctl .gt. 0) exit
       end do
-      close(part_ctl_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
 !
@@ -123,27 +118,24 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_ctl_file_new_partition(file_name, part_tctl)
+      subroutine write_ctl_file_new_partition(part_tctl, c_buf)
 !
       use delete_data_files
 !
-      character(len=kchara), intent(in) :: file_name
       type(new_patition_test_control), intent(in) :: part_tctl
+      type(buffer_for_control), intent(inout) :: c_buf
 !
-      type(buffer_for_control) :: c_buf1
 !
-!
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write control file: ', trim(file_name)
-      c_buf1%level = 0
-      open(part_ctl_file_code, file=file_name)
-      call write_control_new_partition(part_ctl_file_code,              &
-     &    hd_repartition_test_ctl, part_tctl, c_buf1)
-      close(part_ctl_file_code)
+      write(*,*) 'Write control file: ', trim(c_buf%file_name)
+      open(c_buf%id_file, file=c_buf%file_name)
+      call write_control_new_partition(c_buf%id_file,                   &
+     &    hd_repartition_test_ctl, part_tctl, c_buf)
+      close(c_buf%id_file)
 !
       end subroutine write_ctl_file_new_partition
 !

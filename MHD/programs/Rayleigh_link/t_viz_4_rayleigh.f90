@@ -16,6 +16,13 @@
 !!     &                                 :: FEM_Rayleigh
 !!        type(vis4_controls), intent(inout) :: viz4_ctls
 !!        type(time_step_param_w_viz), intent(inout) :: t_viz_param
+!!
+!!      subroutine save_conrol_rayleigh_viz(ctl_file_name,              &
+!!     &                                    rayleigh_vctl, viz4_ctls)
+!!        character(len = kchara), intent(in) :: ctl_file_name
+!!        type(control_data_rayleigh_vizs), intent(in)                  &
+!!     &                                 :: rayleigh_vctl
+!!        type(vis4_controls), intent(in) :: viz4_ctls
 !!@endverbatim
 !
       module t_viz_4_rayleigh
@@ -49,6 +56,8 @@
         type(rayleigh_field_address) :: iphys_ftb
       end type FEM_mesh_field_rayleigh_viz
 !
+      integer(kind = kint), parameter :: viz_ctl_file_code = 11
+!
       private :: bcast_rayleigh_vizs_ctl_data
 !
 ! ----------------------------------------------------------------------
@@ -76,11 +85,11 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(viz_ctl_file_code, ctl_file_name,    &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_ctl_file_rayleigh_viz(ctl_file_name, rayleigh_vctl,   &
-     &                                  viz4_ctls, c_buf1)
+        call read_ctl_file_rayleigh_viz(rayleigh_vctl, viz4_ctls,       &
+     &                                  c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
@@ -96,6 +105,32 @@
      &    t_viz_param, FEM_Rayleigh, ierr)
 !
       end subroutine input_conrol_rayleigh_viz
+!
+!   --------------------------------------------------------------------
+!
+      subroutine save_conrol_rayleigh_viz(ctl_file_name,                &
+     &                                    rayleigh_vctl, viz4_ctls)
+!
+      use m_error_IDs
+      use t_read_control_elements
+      use bcast_ctl_data_viz4
+!
+      character(len = kchara), intent(in) :: ctl_file_name
+      type(control_data_rayleigh_vizs), intent(in)                      &
+     &                                 :: rayleigh_vctl
+      type(vis4_controls), intent(in) :: viz4_ctls
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(viz_ctl_file_code, ctl_file_name,    &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_ctl_file_rayleigh_viz(rayleigh_vctl,                 &
+     &                                   viz4_ctls, c_buf1)
+      end if
+!
+      end subroutine save_conrol_rayleigh_viz
 !
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
