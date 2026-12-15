@@ -114,22 +114,28 @@
         end function exit_block_flag
       end interface
 !
+      type(buffer_for_control) :: new_buf
+!
 !
       call init_control_block_label(hd_block, ctl_item_c)
 !
-      c_buf%level = c_buf%level + 1
-      open(id_ctl, file=file_name, status='old')
-      do
-        call load_one_line_from_control(id_ctl, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call init_buffer_for_control(id_ctl, file_name,                   &
+     &                             c_buf%level, new_buf)
 !
-        call read_control_block_loop_c(id_ctl, hd_block,                &
-     &                                 ctl_item_c, c_buf)
+      new_buf%level = new_buf%level + 1
+      open(new_buf%id_file, file=new_buf%file_name, status='old')
+      do
+        call load_one_line_from_control(new_buf%id_file,                &
+     &                                  hd_block, new_buf)
+        if(new_buf%iend .gt. 0) exit
+        if(check_end_flag(new_buf, hd_block)) exit
+!
+        call read_control_block_loop_c(new_buf%id_file, hd_block,       &
+     &                                 ctl_item_c, new_buf)
         if(exit_block_flag(ctl_item_c)) exit
       end do
-      close(id_ctl)
-      c_buf%level = c_buf%level - 1
+      close(new_buf%id_file)
+      new_buf%level = new_buf%level - 1
 !
       end subroutine read_control_file
 !
