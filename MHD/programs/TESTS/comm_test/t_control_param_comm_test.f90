@@ -10,9 +10,13 @@
       module t_control_param_comm_test
 !
       use m_precision
+      use m_constants
       use t_file_IO_parameter
 !
       implicit none
+!
+      integer(kind = kint), parameter, private                          &
+     &                        :: id_test_mest_ctl_file  = 11
 !
       character(len = kchara), parameter, private                       &
      &                        :: fname_test_mesh_ctl = "ctl_mesh"
@@ -49,11 +53,11 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_test_mest_ctl_file,               &
+     &    fname_test_mesh_ctl, izero, c_buf1)
       if (iflag_debug.eq.1) write(*,*) 'read_control_4_comm_test'
       if(my_rank .eq. 0) then
-        call read_control_4_comm_test(fname_test_mesh_ctl,              &
-     &                                comm_tctl, c_buf1)
+        call read_control_4_comm_test(comm_tctl, c_buf1)
       end if
       call bcast_test_comm_ctl_data(comm_tctl)
 !

@@ -13,6 +13,7 @@
       module ctl_file_sph_utils_IO
 !
       use m_precision
+      use m_constants
       use m_machine_parameter
       use t_ctl_data_4_sph_utils
       use t_read_control_elements
@@ -70,19 +71,20 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open (control_file_code, file = file_name)
+      call init_buffer_for_control(control_file_code,                   &
+     &                             file_name, izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name)
 !
       do
-        call load_one_line_from_control(control_file_code,              &
+        call load_one_line_from_control(c_buf1%id_file,                 &
      &                                  hd_sph_trans_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
         call read_sph_utils_control_data                                &
-     &     (control_file_code, hd_sph_trans_ctl, spu_ctl, c_buf1)
+     &     (c_buf1%id_file, hd_sph_trans_ctl, spu_ctl, c_buf1)
         if(spu_ctl%i_sph_trans_ctl .gt. 0) exit
       end do
-      close(control_file_code)
+      close(c_buf1%id_file)
 !
       if(c_buf1%iend .gt. 0)                                            &
      &              spu_ctl%i_sph_trans_ctl = c_buf1%iend
@@ -98,20 +100,21 @@
       character(len=kchara), intent(in) :: file_name
       type(spherical_spectr_data_util_ctl), intent(in) :: spu_ctl
 !
-      integer(kind = kint) :: level1
+      type(buffer_for_control) :: c_buf1
 !
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      call init_buffer_for_control(control_file_code,                   &
+     &                             file_name, izero, c_buf1)
+      if(check_file_exist(c_buf1%file_name)) then
+        write(*,*) 'File ', trim(c_buf1%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write control file: ', trim(file_name)
-      level1 = 0
-      open (control_file_code, file = file_name)
-      call write_sph_utils_control_data                                &
-     &   (control_file_code, hd_sph_trans_ctl, spu_ctl, level1)
-      close(control_file_code)
+      write(*,*) 'Write control file: ', trim(c_buf1%file_name)
+      open (c_buf1%id_file, file = c_buf1%file_name)
+      call write_sph_utils_control_data                                 &
+     &   (c_buf1%id_file, hd_sph_trans_ctl, spu_ctl, c_buf1%level)
+      close(c_buf1%id_file)
 !
       end subroutine write_control_data_sph_utils
 !

@@ -8,7 +8,10 @@
 !!
 !!@verbatim
 !!      subroutine read_control_file_sph_util(file_name, ctl, c_buf)
+!!        type(spectr_data_util_ctl), intent(inout) :: ctl
 !!      subroutine write_control_file_sph_util(file_name, ctl)
+!!        type(spectr_data_util_ctl), intent(in) :: ctl
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !!  begin spectr_dat_util_ctl
 !!    begin data_files_def
@@ -37,6 +40,7 @@
       module ctl_file_sph_data_utils_IO
 !
       use m_precision
+      use m_constants
 !
       use t_read_control_elements
       use t_ctl_data_4_platforms
@@ -65,27 +69,25 @@
 !
 ! -------------------------------------------------------------------
 !
-      subroutine read_control_file_sph_util(file_name, ctl, c_buf)
+      subroutine read_control_file_sph_util(ctl, c_buf)
 !
-      character(len=kchara), intent(in) :: file_name
       type(spectr_data_util_ctl), intent(inout) :: ctl
 !
       type(buffer_for_control), intent(inout) :: c_buf
-      integer(kind = kint), parameter :: control_file_code = 11
 !
 !
       c_buf%level = c_buf%level + 1
-        open (control_file_code, file = file_name)
+        open(c_buf%id_file, file = c_buf%file_name)
         do
           call load_one_line_from_control                               &
-     &       (control_file_code, hd_control_d_sph, c_buf)
+     &       (c_buf%id_file, hd_control_d_sph, c_buf)
           if(c_buf%iend .gt. 0) exit
 !
           call read_spectr_util_control                                 &
-     &       (control_file_code, hd_control_d_sph, ctl, c_buf)
+     &       (c_buf%id_file, hd_control_d_sph, ctl, c_buf)
           if(ctl%iflag .gt. 0) exit
         end do
-        close(control_file_code)
+        close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
 !
@@ -93,29 +95,27 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_control_file_sph_util(file_name, ctl)
+      subroutine write_control_file_sph_util(ctl, c_buf)
 !
       use delete_data_files
 !
-      character(len=kchara), intent(in) :: file_name
       type(spectr_data_util_ctl), intent(in) :: ctl
 !
-      integer(kind = kint), parameter :: control_file_code = 11
-!
-      integer(kind = kint) :: level1
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write control file: ', trim(file_name)
-      level1 = 0
-      open (control_file_code, file = file_name)
+      c_buf%level = c_buf%level + 1
+      write(*,*) 'Write control file: ', trim(c_buf%file_name)
+      open(c_buf%id_file, file = c_buf%file_name)
       call write_spectr_util_control                                    &
-     &   (control_file_code, hd_control_d_sph, ctl, level1)
-      close(control_file_code)
+     &   (c_buf%id_file, hd_control_d_sph, ctl, c_buf%level)
+      close(c_buf%id_file)
+      c_buf%level = c_buf%level - 1
 !
       end subroutine write_control_file_sph_util
 !

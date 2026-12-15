@@ -17,6 +17,7 @@
       module input_control_solver_test
 !
       use m_precision
+      use m_constants
       use m_machine_parameter
       use t_ctl_data_solver_test
       use t_crs_matrix
@@ -25,6 +26,9 @@
       use calypso_mpi
 !
       implicit  none
+!
+      integer(kind = kint), parameter, private                          &
+     &                     :: id_stest_ctl_file = 11
 !
 !
       private :: bcast_ctl_data_test, set_ctl_params_4_solver_test
@@ -51,10 +55,10 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_stest_ctl_file, ctl_file_name,    &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_solver_test(ctl_file_name,                  &
-     &                                  solvertest_c, c_buf1)
+        call read_control_4_solver_test(solvertest_c, c_buf1)
       end if
       call bcast_ctl_data_test(solvertest_c)
 !

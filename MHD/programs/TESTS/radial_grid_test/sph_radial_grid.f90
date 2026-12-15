@@ -61,6 +61,7 @@
       use iso_c_binding
 !
       use m_precision
+      use m_constants
       use t_spheric_parameter
       use t_const_spherical_grid
       use t_read_control_elements
@@ -88,16 +89,16 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
-!
-      call write_read_ctl_file_message(hd_sph_def, iminus, c_buf%level, &
-     &                                 control_file, c_buf%error_file)
+      call init_buffer_for_control(id_ctl, control_file,                &
+     &                             izero, c_buf1)
+      call write_read_ctl_file_message                                  &
+     &                           (hd_sph_def, iminus, c_buf1%level,     &
+     &                            c_buf1%file_name, c_buf1%error_file)
       if(c_buf1%error_file) stop "Missing control file"
 !
-      call read_ctl_file_shell_define(id_ctl, control_file,             &
+      call read_ctl_file_shell_define(c_buf1%id_file, control_file,     &
      &                                hd_sph_def, spctl1)
-      call write_control_shell_define(id_ctl, new_file, spctl1)
+      call write_control_shell_define(c_buf1%id_file, new_file, spctl1)
 !
       call set_ctl_radius_4_shell                                       &
      &   (spctl1, sph1%sph_params, sph1%sph_rtp, sph1%sph_rj,           &

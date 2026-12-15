@@ -2,6 +2,7 @@
       module read_mhd_control_4_c
 !
       use iso_c_binding
+      use m_constants
       use t_ctl_data_MHD
       use t_ctl_data_SGS_MHD
       use t_ctl_data_sph_MHD_w_psf
@@ -669,7 +670,8 @@
 !
       type(buffer_for_control) :: c_buf1
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_monitor, MHD_ctl_name,            &
+     &                             izero, c_buf1)
       call write_sph_mhd_control_data(id_monitor, MHD_ctl_C,            &
     &     add_SSMHD_ctl_C%sgs_ctl, add_SSMHD_ctl_C%tracer_ctls,         &
     &     add_SSMHD_ctl_C%viz_ctls,  add_SSMHD_ctl_C%zm_ctls, c_buf1)

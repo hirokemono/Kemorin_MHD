@@ -16,8 +16,10 @@
 !
       implicit none
 !
+      integer(kind = kint), parameter, private                          &
+     &                :: id_comm_test_ctl = 11
       character(len = kchara), parameter, private                       &
-     &               :: fname_test_mesh_ctl = "ctl_filter_comm_test"
+     &                :: fname_test_mesh_ctl = "ctl_filter_comm_test"
 !
       private :: set_ctl_param_filter_comm_test
 !
@@ -52,11 +54,11 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_comm_test_ctl,                    &
+     &                             fname_test_mesh_ctl, izero, c_buf1)
       if (iflag_debug.eq.1) write(*,*) 'read_control_filter_comm_test'
       if(my_rank .eq. 0) then
-        call read_control_filter_comm_test(fname_test_mesh_ctl,         &
-     &                                     fc_test_ctl, c_buf1)
+        call read_control_filter_comm_test(fc_test_ctl, c_buf1)
       end if
       call bcast_filter_comm_test_data(fc_test_ctl)
 !

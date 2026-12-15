@@ -7,13 +7,15 @@
 !>@brief  Structure for reading parameters for MGCG
 !!
 !!@verbatim
-!!      subroutine read_control_4_solver_test(file_name,                &
-!!     &                                      solvertest_c, c_buf)
+!!      subroutine read_control_4_solver_test(solvertest_c, c_buf)
+!!        type(ctl_data_solver_test), intent(inout) :: solvertest_c
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!@endverbatim
 !
       module t_ctl_data_solver_test
 !
       use m_precision
+!
       use calypso_mpi
       use m_machine_parameter
       use t_read_control_elements
@@ -23,8 +25,6 @@
 !
       implicit  none
 !
-!
-      integer(kind = kint), parameter :: stest_ctl_file_code = 11
 !
       type ctl_data_solver_test
 !>        File prefix for matrix data
@@ -71,30 +71,27 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_4_solver_test(file_name,                  &
-     &                                      solvertest_c, c_buf)
+      subroutine read_control_4_solver_test(solvertest_c, c_buf)
 !
       use skip_comment_f
 !
-      character(len=kchara), intent(in) :: file_name
       type(ctl_data_solver_test), intent(inout) :: solvertest_c
-!
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       c_buf%level = c_buf%level + 1
-      open(stest_ctl_file_code, file=file_name, status='old')
+      open(c_buf%id_file, file=c_buf%file_name, status='old')
 !
       do
         call load_one_line_from_control                                 &
-     &     (stest_ctl_file_code, hd_solver_test_ctl, c_buf)
+     &     (c_buf%id_file, hd_solver_test_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_ctl_data_test(stest_ctl_file_code,                    &
-     &      hd_solver_test_ctl, solvertest_c, c_buf)
+        call read_ctl_data_test(c_buf%id_file, hd_solver_test_ctl,      &
+     &                          solvertest_c, c_buf)
         if(solvertest_c%i_solver_test_ctl .gt. 0) exit
       end do
-      close(stest_ctl_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return

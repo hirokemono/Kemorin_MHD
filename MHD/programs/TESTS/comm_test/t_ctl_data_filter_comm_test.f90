@@ -5,8 +5,9 @@
 !
 !
 !
-!!      subroutine read_control_filter_comm_test(file_name,             &
-!!     &                                         fc_test_ctl, c_buf)
+!!      subroutine read_control_filter_comm_test(fc_test_ctl, c_buf)
+!!        type(ctl_data_filter_comm_test), intent(inout) :: fc_test_ctl
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!   --------------------------------------------------------------------
 !!    Example of control block
 !!
@@ -36,9 +37,6 @@
 !
       implicit  none
 !
-!
-      integer(kind = kint), parameter :: test_mest_ctl_file_code = 11
-!
       type ctl_data_filter_comm_test
         type(platform_data_control) :: f_comm_plt
 !>        Structure for filtering files
@@ -60,7 +58,6 @@
 !
       private :: hd_filter_test_ctl, hd_platform, hd_filter_fnames
 !
-      private :: test_mest_ctl_file_code
       private :: read_filter_comm_test_data
 !
 !   --------------------------------------------------------------------
@@ -69,28 +66,25 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_control_filter_comm_test(file_name,               &
-     &                                         fc_test_ctl, c_buf)
+      subroutine read_control_filter_comm_test(fc_test_ctl, c_buf)
 !
-      character(len=kchara), intent(in) :: file_name
       type(ctl_data_filter_comm_test), intent(inout) :: fc_test_ctl
-!
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       c_buf%level = c_buf%level + 1
-      open(test_mest_ctl_file_code, file = file_name, status='old')
+      open(c_buf%id_file, file=c_buf%file_name, status='old')
 !
       do
         call load_one_line_from_control                                 &
-     &     (test_mest_ctl_file_code, hd_filter_test_ctl, c_buf)
+     &     (c_buf%id_file, hd_filter_test_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_filter_comm_test_data(test_mest_ctl_file_code,        &
+        call read_filter_comm_test_data(c_buf%id_file,                  &
      &      hd_filter_test_ctl, fc_test_ctl, c_buf)
         if(fc_test_ctl%i_filter_test_ctl.gt.0) exit
       end do
-      close(test_mest_ctl_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return

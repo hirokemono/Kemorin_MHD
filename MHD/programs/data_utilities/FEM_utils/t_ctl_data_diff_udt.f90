@@ -12,6 +12,7 @@
       module t_ctl_data_diff_udt
 !
       use m_precision
+      use m_constants
       use m_machine_parameter
       use t_read_control_elements
       use t_ctl_data_4_platforms
@@ -138,18 +139,19 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open(diff_ctl_file_code, file=file_name, status='old')
+      call init_buffer_for_control(diff_ctl_file_code, file_name,       &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name, status='old')
       do
-        call load_one_line_from_control(diff_ctl_file_code, hd_block,   &
+        call load_one_line_from_control(c_buf1%id_file, hd_block,       &
      &                                  c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_diff_control_data(diff_ctl_file_code,                 &
-     &      hd_block, diff_udt_c, c_buf1)
+        call read_diff_control_data(c_buf1%id_file, hd_block,           &
+     &      diff_udt_c, c_buf1)
         if(diff_udt_c%i_diff_control .gt. 0) exit
       end do
-      close(diff_ctl_file_code)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0) diff_udt_c%i_diff_control = c_buf1%iend
 !
       end subroutine read_control_4_diff_udt

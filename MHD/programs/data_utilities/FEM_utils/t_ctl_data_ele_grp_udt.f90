@@ -9,6 +9,7 @@
       module t_ctl_data_ele_grp_udt
 !
       use m_precision
+      use m_constants
       use m_machine_parameter
       use t_read_control_elements
       use t_ctl_data_4_time_steps
@@ -97,18 +98,19 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open ( grp_ctl_file_code, file=fname_grp_data_ctl)
+      call init_buffer_for_control(grp_ctl_file_code,                   &
+     &    fname_grp_data_ctl, izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name)
       do
-        call load_one_line_from_control                                 &
-     &     (grp_ctl_file_code, hd_udt_ele_grp, c_buf1)
+        call load_one_line_from_control(c_buf1%id_file,                 &
+     &                                  hd_udt_ele_grp, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
         call read_ctl_data_ele_grp_udt                                  &
-     &     (grp_ctl_file_code, hd_udt_ele_grp, egrp_udt_ctl, c_buf1)
+     &     (c_buf1%id_file, hd_udt_ele_grp, egrp_udt_ctl, c_buf1)
         if(egrp_udt_ctl%i_ele_grp_udt .gt. 0) exit
       end do
-      close(grp_ctl_file_code)
+      close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0) egrp_udt_ctl%i_ele_grp_udt = c_buf1%iend
 !
       end subroutine read_control_ele_grp_udt

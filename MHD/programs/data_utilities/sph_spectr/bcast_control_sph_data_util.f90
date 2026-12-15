@@ -8,7 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine read_control_file_sph_util(control_file_name, ctl)
+!!        character(len=kchara), intent(in) :: control_file_name
+!!        type(spectr_data_util_ctl), intent(inout) :: ctl
+!!      subroutine save_control_file_sph_util(control_file_name, ctl)
+!!        character(len=kchara), intent(in) :: control_file_name
+!!        type(spectr_data_util_ctl), intent(in) :: ctl
 !!      subroutine dealloc_spectr_util_control(ctl)
+!!        type(spectr_data_util_ctl), intent(inout) :: ctl
 !!
 !!  begin spectr_dat_util_ctl
 !!    begin data_files_def
@@ -37,8 +43,12 @@
       module bcast_control_sph_data_util
 !
       use m_precision
+      use m_constants
       use calypso_mpi
       use t_ctl_data_sph_data_utils
+!
+      integer(kind = kint), parameter, private                          &
+     &                     :: control_file_code = 11
 !
       private :: bcast_spectr_util_control
       private :: bcast_diff_spectr_file_control
@@ -60,9 +70,10 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(control_file_code,                   &
+     &                             control_file_name, izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_file_sph_util(control_file_name, ctl, c_buf1)
+        call read_control_file_sph_util(ctl, c_buf1)
       end if
 !
       call bcast_spectr_util_control(ctl)
@@ -72,6 +83,26 @@
       end if
 !
       end subroutine load_control_file_sph_util
+!
+! -----------------------------------------------------------------------
+!
+      subroutine save_control_file_sph_util(control_file_name, ctl)
+!
+      use ctl_file_sph_data_utils_IO
+!
+      character(len=kchara), intent(in) :: control_file_name
+      type(spectr_data_util_ctl), intent(in) :: ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(control_file_code,                   &
+     &                             control_file_name, izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_control_file_sph_util(ctl, c_buf1)
+      end if
+!
+      end subroutine save_control_file_sph_util
 !
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
