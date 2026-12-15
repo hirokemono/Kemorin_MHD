@@ -45,6 +45,8 @@
        character(len=kchara), parameter  :: hd_file = 'File'
 !
       type buffer_for_control
+!>     File ID
+         integer(kind = kint) :: id_file = 11
 !>     character for read label
          character(len = kchara) :: header_chara
 !>     temporal character for reading line
@@ -61,6 +63,24 @@
 !
       contains
 !
+!   --------------------------------------------------------------------
+!
+      subroutine init_buffer_for_control(id_control, level, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: level
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+      c_buf%id_file =     id_control
+      c_buf%level =       level
+!
+      c_buf%error_file = .FALSE.
+      c_buf%iend =       0
+!
+      end subroutine init_buffer_for_control
+!
+!   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
       subroutine load_one_line_from_control(id_control, label, c_buf)

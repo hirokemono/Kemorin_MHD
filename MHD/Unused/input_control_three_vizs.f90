@@ -64,20 +64,18 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(viz_ctl_file_code, izero, c_buf1)
 !
-!       load control file
       if(my_rank .eq. 0) then
         call read_control_file_four_vizs(file_name, viz3_c, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
+        if(c_buf1%iend .gt. 0) then
+          call calypso_MPI_abort(c_buf1%iend, 'control file is broken')
+        end if
       end if
       call bcast_three_vizs_control_data(viz3_c)
 !
-      if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(c_buf1%iend, 'control file is broken')
-      end if
 !
 !       set control data
       call set_ctl_params_three_vizs(viz3_c, FEM_viz,                   &

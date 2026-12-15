@@ -35,6 +35,9 @@
 !
       implicit  none
 !
+      integer(kind = kint), parameter, private                          &
+     &                                :: viz_ctl_file_code = 11
+!
       private :: bcast_four_vizs_control_data, set_ctl_params_four_vizs
 !
 !   --------------------------------------------------------------------
@@ -58,8 +61,7 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(viz_ctl_file_code, izero, c_buf1)
       if(my_rank .eq. 0) then
         call read_control_file_four_vizs(ctl_file_name,                 &
      &                                   viz4_ctl, c_buf1)

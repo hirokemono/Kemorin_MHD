@@ -99,18 +99,18 @@
 !
 !
       c_buf%level = c_buf%level + 1
-      open (viz_ctl_file_code, file=file_name, status='old')
+      open(c_buf%id_file, file=file_name, status='old')
       do
-        call load_one_line_from_control(viz_ctl_file_code,              &
+        call load_one_line_from_control(c_buf%id_file,                  &
      &                                  hd_viz_only_file, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
         call read_four_vizs_control_data                                &
-     &     (viz_ctl_file_code, hd_viz_only_file, viz4_c, c_buf)
+     &     (c_buf%id_file, hd_viz_only_file, viz4_c, c_buf)
         if(c_buf%error_file) return
         if(viz4_c%i_viz_only_file .gt. 0) exit
       end do
-      close(viz_ctl_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return
@@ -137,16 +137,16 @@
       type(buffer_for_control) :: c_buf1
 !
 !
+      call init_buffer_for_control(viz_ctl_file_code, izero, c_buf1)
       if(check_file_exist(file_name)) then
         write(*,*) 'File ', trim(file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      open (viz_ctl_file_code, file=file_name)
-      c_buf1%level = 0
+      open(c_buf1%id_file, file=file_name)
       call write_four_vizs_control_data                                 &
-     &   (viz_ctl_file_code, hd_viz_only_file, viz4_c, c_buf1)
-      close(viz_ctl_file_code)
+     &   (c_buf1%id_file, hd_viz_only_file, viz4_c, c_buf1)
+      close(c_buf1%id_file)
 !
       end subroutine write_control_file_four_vizs
 !

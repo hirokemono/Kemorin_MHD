@@ -35,6 +35,7 @@
       use t_FEM_utils
       use t_step_parameter
       use m_ctl_params_4_prod_udt
+      use m_error_IDs
 !
       character(len = kchara), intent(in) ::  ctl_file_name
       type(product_udt_ctl), intent(inout) :: prod_udt_c
@@ -51,9 +52,8 @@
 !
       call bcast_prod_control_data(prod_udt_c)
 !
-      if(prod_udt_c%i_prod_control .ne. 1) then
-        call calypso_MPI_abort(prod_udt_c%i_prod_control,               &
-     &                             'control file is broken')
+      if(prod_udt_c%flag_prod_ctl .eqv. .FALSE.) then
+        call calypso_MPI_abort(ierr_file, 'control file is broken')
       end if
 !
 !  Set control data
@@ -71,7 +71,7 @@
 !
       subroutine bcast_prod_control_data(prod_udt_c)
 !
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_4_platform_ctl
 !
       type(product_udt_ctl), intent(inout) :: prod_udt_c
@@ -83,7 +83,7 @@
       call bcast_ctl_data_4_platform(prod_udt_c%pu_plt)
       call bcast_ctl_data_4_platform(prod_udt_c%org_pu_plt)
 !
-      call calypso_mpi_bcast_one_int(prod_udt_c%i_prod_control, 0)
+      call calypso_mpi_bcast_one_logical(prod_udt_c%flag_prod_ctl, 0)
 !
       end subroutine bcast_prod_control_data
 !

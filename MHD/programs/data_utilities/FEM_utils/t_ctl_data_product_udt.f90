@@ -50,7 +50,7 @@
 !
         type(product_model_ctl) :: prod_ctl
 !
-        integer (kind=kint) :: i_prod_control = 0
+        logical :: flag_prod_ctl = .FALSE.
       end type product_udt_ctl
 !
 !
@@ -118,19 +118,19 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
-      open(prod_ctl_file_code, file=file_name, status='old')
+      call init_buffer_for_control(prod_ctl_file_code, izero, c_buf1)
+      open(c_buf1%id_file, file=file_name, status='old')
       do
-        call load_one_line_from_control                                 &
-     &     (prod_ctl_file_code, hd_prod_control, c_buf1)
+        call load_one_line_from_control(c_buf1%id_file,                 &
+     &                                  hd_prod_control, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_prod_control_data                                     &
-     &     (prod_ctl_file_code, hd_prod_control, prod_udt_c, c_buf1)
-        if(prod_udt_c%i_prod_control .gt. 0) exit
+        call read_prod_control_data(c_buf1%id_file, hd_prod_control,    &
+     &                              prod_udt_c, c_buf1)
+        if(prod_udt_c%flag_prod_ctl) exit
       end do
-      close(prod_ctl_file_code)
-      if(c_buf1%iend .gt. 0) prod_udt_c%i_prod_control = c_buf1%iend
+      close(c_buf1%id_file)
+      if(c_buf1%iend .gt. 0) prod_udt_c%flag_prod_ctl = .TRUE.
 !
       end subroutine read_control_4_prod_udt
 !
@@ -149,7 +149,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(prod_udt_c%i_prod_control .gt. 0) return
+      if(prod_udt_c%flag_prod_ctl) return
       call init_platforms_labels(hd_platform, prod_udt_c%pu_plt)
       call init_platforms_labels(hd_org_data, prod_udt_c%org_pu_plt)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
@@ -168,7 +168,7 @@
         call read_product_model_ctl                                     &
      &     (id_control, hd_prod_model, prod_udt_c%prod_ctl, c_buf)
       end do
-      prod_udt_c%i_prod_control = 1
+      prod_udt_c%flag_prod_ctl = .TRUE.
 !
       end subroutine read_prod_control_data
 !
@@ -185,7 +185,7 @@
       call reset_control_platforms(prod_udt_c%pu_plt)
       call reset_control_platforms(prod_udt_c%org_pu_plt)
 !
-      prod_udt_c%i_prod_control = 0
+      prod_udt_c%flag_prod_ctl = .FALSE.
 !
       end subroutine reset_prod_control_data
 !
