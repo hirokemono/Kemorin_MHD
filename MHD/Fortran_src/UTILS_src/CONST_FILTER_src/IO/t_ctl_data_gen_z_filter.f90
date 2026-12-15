@@ -35,7 +35,7 @@
         type(ctl_data_gen_filter) :: gen_f_ctl
         type(ctl_data_4_plane_model) :: cube_c
 !
-        integer (kind=kint) :: i_filter_control = 0
+        logical :: flag_zfil_control = .FALSE.
       end type ctl_data_gen_z_filter
 !
 !
@@ -86,11 +86,11 @@
 !
           call read_ctl_z_filter_ctl_data(filter_ctl_file_code,         &
      &        hd_filter_control, z_filter_ctl, c_buf1)
-          if(z_filter_ctl%i_filter_control .gt. 0) exit
+          if(z_filter_ctl%flag_zfil_control) exit
         end do
         close(filter_ctl_file_code)
         if(c_buf1%iend .gt. 0)                                            &
-     &     z_filter_ctl%i_filter_control = c_buf1%iend
+     &     z_filter_ctl%flag_zfil_control = .TRUE.
 !
       end subroutine read_control_4_z_filter
 !
@@ -111,7 +111,7 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(z_filter_ctl%i_filter_control .gt. 0) return
+      if(z_filter_ctl%flag_zfil_control) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
@@ -130,7 +130,7 @@
         call read_integer_ctl_type                                      &
      &     (c_buf, hd_ip_smp_z_ctl, z_filter_ctl%ip_smp_z_ctl)
       end do
-      z_filter_ctl%i_filter_control = 1
+      z_filter_ctl%flag_zfil_control = .TRUE.
 !
       end subroutine read_ctl_z_filter_ctl_data
 !
@@ -147,7 +147,7 @@
       z_filter_ctl%z_filter_head_ctl%iflag = 0
       z_filter_ctl%ip_smp_z_ctl%iflag = 0
 !
-      z_filter_ctl%i_filter_control = 0
+      z_filter_ctl%flag_zfil_control = .FALSE.
 !
       end subroutine dealloc_ctl_data_gen_z_filter
 !

@@ -44,7 +44,7 @@
 !>        Structure for filtering files
         type(org_filter_prefix_ctls) :: org_fil_files_ctl
 !
-        integer (kind=kint) :: i_filter_control = 0
+        logical :: flag_filter_control = .FALSE.
       end type ctl_data_gen_3d_filter
 !
 !     Top level
@@ -96,11 +96,11 @@
 !
         call read_const_filter_ctl_data(filter_ctl_file_code,           &
      &      hd_filter_control, filter3d_ctl, c_buf1)
-        if(filter3d_ctl%i_filter_control .gt. 0) exit
+        if(filter3d_ctl%flag_filter_control) exit
       end do
       close(filter_ctl_file_code)
       if(c_buf1%iend .gt. 0)                                            &
-     &     filter3d_ctl%i_filter_control = c_buf1%iend
+     &     filter3d_ctl%flag_filter_control = .TRUE.
 !
       end subroutine read_control_4_gen_filter
 !
@@ -124,11 +124,11 @@
 !
         call read_const_filter_ctl_data(filter_ctl_file_code,           &
      &      hd_filter_control, filter3d_ctl, c_buf1)
-        if(filter3d_ctl%i_filter_control .gt. 0) exit
+        if(filter3d_ctl%flag_filter_control) exit
       end do
       close(filter_ctl_file_code)
       if(c_buf1%iend .gt. 0)                                            &
-     &     filter3d_ctl%i_filter_control = c_buf1%iend
+     &     filter3d_ctl%flag_filter_control = .TRUE.
 !
       end subroutine read_control_4_sort_filter
 !
@@ -149,7 +149,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(filter3d_ctl%i_filter_control .gt. 0) return
+      if(filter3d_ctl%flag_filter_control) return
       filter3d_ctl%block_name = hd_block
       call init_platforms_labels(hd_platform,                           &
      &                           filter3d_ctl%gen_filter_plt)
@@ -179,7 +179,7 @@
      &     (id_control, hd_org_filter_fnames,                           &
      &      filter3d_ctl%org_fil_files_ctl, c_buf)
       end do
-      filter3d_ctl%i_filter_control = 1
+      filter3d_ctl%flag_filter_control = .TRUE.
 !
       end subroutine read_const_filter_ctl_data
 !
@@ -198,7 +198,7 @@
       integer(kind = kint), intent(inout) :: level
 !
 !
-      if(filter3d_ctl%i_filter_control .le. 0) return
+      if(filter3d_ctl%flag_filter_control .eqv. .FALSE.) return
 !
       level = write_begin_flag_for_ctl(id_control, level,               &
      &                                 filter3d_ctl%block_name)
@@ -238,7 +238,7 @@
       call reset_element_size_ctl(filter3d_ctl%fil3_ctl)
       call reset_org_filter_fnames_ctl(filter3d_ctl%org_fil_files_ctl)
 !
-      filter3d_ctl%i_filter_control = 0
+      filter3d_ctl%flag_filter_control = .FALSE.
 !
       end subroutine dealloc_const_filter_ctl_data
 !

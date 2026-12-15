@@ -38,6 +38,7 @@
 !
       subroutine sort_3dfilter_init
 !
+      use m_error_IDs
       use bcast_ctl_data_gen_3d_filter
       use set_ctl_gen_filter
 !
@@ -56,9 +57,8 @@
       end if
       call bcast_const_filter_ctl_data(filter3d_ctl1)
 !
-      if(filter3d_ctl1%i_filter_control .ne. 1) then
-        call calypso_MPI_abort(filter3d_ctl1%i_filter_control,          &
-     &                             'control file is broken')
+      if(filter3d_ctl1%flag_filter_control .eqv. .FALSE.) then
+        call calypso_MPI_abort(ierr_file, 'control file is broken')
       end if
 !
       if (iflag_debug.eq.1) write(*,*) 'set_controls_sort_3dfilter'

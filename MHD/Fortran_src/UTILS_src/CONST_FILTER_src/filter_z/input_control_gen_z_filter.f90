@@ -54,6 +54,7 @@
      &          z_commute, mat_crs, CG_param, DJDS_param)
 !
       use m_machine_parameter
+      use m_error_IDs
       use calypso_mpi
 !
       use t_vert_commute_filter_param
@@ -79,9 +80,8 @@
       end if
       call bcast_ctl_data_gen_z_filter(z_filter_ctl1)
 !
-      if(z_filter_ctl1%i_filter_control .ne. 1) then
-        call calypso_MPI_abort(z_filter_ctl1%i_filter_control,          &
-     &                             'control file is broken')
+      if(z_filter_ctl1%flag_zfil_control .eqv. .FALSE.) then
+        call calypso_MPI_abort(ierr_file, 'control file is broken')
       end if
 !
       call set_ctl_params_4_gen_z_filter(z_filter_ctl1, zfil_param,     &
@@ -101,7 +101,7 @@
 !
       subroutine bcast_ctl_data_gen_z_filter(z_filter_ctl)
 !
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
       use bcast_ctl_data_gen_filter
 !
@@ -114,7 +114,8 @@
       call bcast_ctl_type_c1(z_filter_ctl%z_filter_head_ctl)
       call bcast_ctl_type_i1(z_filter_ctl%ip_smp_z_ctl)
 !
-      call calypso_mpi_bcast_one_int(z_filter_ctl%i_filter_control, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (z_filter_ctl%flag_zfil_control, 0)
 !
       end subroutine bcast_ctl_data_gen_z_filter
 !

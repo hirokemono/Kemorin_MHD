@@ -76,6 +76,7 @@
 !
       subroutine generate_filter_init
 !
+      use m_error_IDs
       use m_filter_file_names
 !
       use const_mesh_information
@@ -117,9 +118,8 @@
       end if
       call bcast_const_filter_ctl_data(filter3d_ctl1)
 !
-      if(filter3d_ctl1%i_filter_control .ne. 1) then
-        call calypso_MPI_abort(filter3d_ctl1%i_filter_control,          &
-     &                             'control file is broken')
+      if(filter3d_ctl1%flag_filter_control .eqv. .FALSE.) then
+        call calypso_MPI_abort(ierr_file, 'control file is broken')
       end if
 !
       if (iflag_debug.eq.1) write(*,*) 'set_controls_gen_3dfilter'

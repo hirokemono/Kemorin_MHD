@@ -25,7 +25,7 @@
       subroutine bcast_const_filter_ctl_data(filter3d_ctl)
 !
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
       use bcast_4_platform_ctl
       use bcast_4_filter_files_ctl
@@ -47,7 +47,8 @@
 !
       call calypso_mpi_bcast_character(filter3d_ctl%block_name,         &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(filter3d_ctl%i_filter_control, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (filter3d_ctl%flag_filter_control, 0)
 !
       end subroutine bcast_const_filter_ctl_data
 !
