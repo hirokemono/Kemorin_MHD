@@ -166,7 +166,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(cbar_ctl%flag_pvr_colorbar .eqv. .TRUE.) return
+      if(cbar_ctl%flag_pvr_colorbar .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_colorbar_switch)
       maxlen = max(maxlen, len_trim(hd_pvr_font_size))
