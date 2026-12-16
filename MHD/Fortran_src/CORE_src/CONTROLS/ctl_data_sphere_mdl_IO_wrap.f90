@@ -205,8 +205,10 @@
       character(len=kchara), intent(in) :: file_name
       type(sphere_data_control), intent(in), target :: spctl
 !
+      type(buffer_for_control) :: new_cbuf
 !
-      call write_control_file(id_control, file_name, c_loc(spctl),      &
+      call init_buffer_for_control(id_control, file_name, izero, new_cbuf)
+      call write_control_file(c_loc(spctl), new_cbuf,                   &
      &                        write_control_shell_define_c)
 !
       end subroutine write_ctl_file_shell_define

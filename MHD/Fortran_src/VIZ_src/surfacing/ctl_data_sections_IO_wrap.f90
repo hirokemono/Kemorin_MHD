@@ -230,8 +230,10 @@
       character(len=kchara), intent(in) :: file_name
       type(psf_ctl), intent(in), target :: psf_c
 !
+      type(buffer_for_control) :: new_cbuf
 !
-      call write_control_file(id_ctl, file_name, c_loc(psf_c),          &
+      call init_buffer_for_control(id_ctl, file_name, izero, new_cbuf)
+      call write_control_file(c_loc(psf_c), new_cbuf,                   &
      &                        write_section_control_c)
 !
       end subroutine write_ctl_file_sectioning

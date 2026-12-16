@@ -127,8 +127,10 @@
       character(len=kchara), intent(in) :: file_name
       type(lic_kernel_ctl), intent(in), target :: kernel_ctl
 !
+      type(buffer_for_control) :: new_cbuf
 !
-      call write_control_file(id_ctl, file_name, c_loc(kernel_ctl),     &
+      call init_buffer_for_control(id_ctl, file_name, izero, new_cbuf)
+      call write_control_file(c_loc(kernel_ctl), new_cbuf,              &
      &                        write_kernel_control_data_c)
 !
       end subroutine write_ctl_file_lic_kernel

@@ -147,8 +147,10 @@
       character(len=kchara), intent(in) :: file_name
       type(cube_noise_ctl), intent(in), target :: noise_ctl
 !
+      type(buffer_for_control) :: new_cbuf
 !
-      call write_control_file(id_control, file_name, c_loc(noise_ctl),  &
+      call init_buffer_for_control(id_control, file_name, izero, new_cbuf)
+      call write_control_file(c_loc(noise_ctl), new_cbuf,               &
      &                        write_lic_noise_control_data_c)
 !
       end subroutine write_ctl_file_lic_noise

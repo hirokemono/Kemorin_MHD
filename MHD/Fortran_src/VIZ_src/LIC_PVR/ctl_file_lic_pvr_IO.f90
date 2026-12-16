@@ -223,13 +223,14 @@
       type(pvr_parameter_ctl), intent(in) :: pvr_ctl_type
       type(lic_parameter_ctl), intent(in) :: lic_ctl_type
 !
-      type(buffer_for_control)  :: c_buf
+      type(buffer_for_control) :: c_buf1
 !
-      c_buf%level = 0
-      open(id_control, file=fname_lic_ctl, status='old')
-      call write_lic_pvr_ctl(id_control, hd_lic_ctl,                    &
-     &                       pvr_ctl_type, lic_ctl_type, c_buf)
-      close(id_control)
+      call init_buffer_for_control(id_control, fname_lic_ctl,           &
+     &                             izero, c_buf1)
+      open(c_buf1%id_file, file=c_buf1%file_name, status='old')
+      call write_lic_pvr_ctl(c_buf1%id_file, hd_lic_ctl,                &
+     &                       pvr_ctl_type, lic_ctl_type, c_buf1)
+      close(c_buf1%id_file)
 !
       end subroutine write_control_lic_pvr_file
 !

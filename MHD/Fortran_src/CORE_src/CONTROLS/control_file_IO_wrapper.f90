@@ -41,11 +41,9 @@
 !!          end function exit_block_flag
 !!        end interface
 !!
-!!      subroutine write_control_file(id_ctl, file_name, ctl_item_c,    &
+!!      subroutine write_control_file(ctl_item_c, c_buf,                &
 !!     &                              write_control_block)
-!!        integer(kind = kint), intent(in) ::    id_ctl
-!!        character(len = kchara), intent(in) :: file_name
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!        type(c_ptr) :: ctl_item_c
 !!        interface
 !!          subroutine write_control_block(id_ctl, ctl_item_c, c_buf)
@@ -141,13 +139,12 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_control_file(id_ctl, file_name, ctl_item_c,      &
+      subroutine write_control_file(ctl_item_c, c_buf,                  &
      &                              write_control_block)
 !
       use delete_data_files
 !
-      integer(kind = kint), intent(in) ::    id_ctl
-      character(len = kchara), intent(in) :: file_name
+      type(buffer_for_control), intent(inout) :: c_buf
       type(c_ptr) :: ctl_item_c
 !
 ! Define the signature of the passed subroutine
@@ -162,18 +159,15 @@
         end subroutine write_control_block
       end interface
 !
-      type(buffer_for_control) :: new_buf
 !
-!
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      call init_buffer_for_control(id_ctl, file_name, izero, new_buf)
-      open(new_buf%id_file, file = file_name)
-      call write_control_block(new_buf%id_file, ctl_item_c, new_buf)
-      close(new_buf%id_file)
+      open(c_buf%id_file, file = c_buf%file_name)
+      call write_control_block(c_buf%id_file, ctl_item_c, c_buf)
+      close(c_buf%id_file)
 !
       end subroutine write_control_file
 !

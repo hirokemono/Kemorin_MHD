@@ -184,6 +184,8 @@
         end function exit_block_flag
       end interface
 !
+      type(buffer_for_control) :: new_buf
+!
 !
       if(exit_block_flag(ctl_item_c) .eqv. .FALSE.) return
       call write_multi_ctl_file_message(hd_block, icount, izero)
@@ -198,7 +200,10 @@
         write(*,'(2a)') ' is written to file ... ', trim(file_name)
         call write_file_name_for_ctl_line(id_ctl, c_buf%level,          &
      &                                    hd_block, file_name)
-        call write_control_file((id_ctl+2), file_name, ctl_item_c,      &
+!
+        call init_buffer_for_control((id_ctl+2), file_name,             &
+     &                               izero, new_buf)
+        call write_control_file(ctl_item_c, new_buf,                    &
      &                          write_control_block)
       end if
 !

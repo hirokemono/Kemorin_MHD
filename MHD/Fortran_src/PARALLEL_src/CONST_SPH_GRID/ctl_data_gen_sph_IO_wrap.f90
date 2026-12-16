@@ -139,8 +139,10 @@
       type(parallel_sph_shell_control),                                 &
      &                         intent(in), target :: psph_ctl
 !
+      type(buffer_for_control) :: new_cbuf
 !
-      call write_control_file(id_control, file_name, c_loc(psph_ctl),   &
+      call init_buffer_for_control(id_control, file_name, izero, new_cbuf)
+      call write_control_file(c_loc(psph_ctl), new_cbuf,                &
      &                        write_gen_sph_grids_ctl_items_c)
 !
       end subroutine write_ctl_file_gen_sph_grids

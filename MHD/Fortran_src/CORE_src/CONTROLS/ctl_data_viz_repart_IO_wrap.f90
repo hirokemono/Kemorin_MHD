@@ -7,10 +7,10 @@
 !>@brief  control block IO for repartition for visuzlization
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_file_repart(id_control, hd_block,       &
+!!      subroutine sel_read_ctl_file_repart(id_ctl, hd_block,           &
 !!     &                                    file_name, viz_repart_c,    &
 !!     &                                    c_buf, error_file)
-!!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(viz_repartition_ctl), intent(inout), target              &
@@ -18,12 +18,12 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!
-!!      subroutine sel_write_ctl_file_repart(id_control, hd_block,      &
+!!      subroutine sel_write_ctl_file_repart(id_ctl, hd_block,          &
 !!     &                                     file_name, viz_repart_c,   &
 !!     &                                     c_buf)
-!!      subroutine write_ctl_file_viz_repartition(id_control, file_name,&
+!!      subroutine write_ctl_file_viz_repartition(id_ctl, file_name,    &
 !!     &                                          viz_repart_c)
-!!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(viz_repartition_ctl), intent(in), target :: viz_repart_c
@@ -73,21 +73,21 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_file_repart(id_control, hd_block,         &
+      subroutine sel_read_ctl_file_repart(id_ctl, hd_block,             &
      &                                 file_name, viz_repart_c, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
-      type(viz_repartition_ctl), intent(inout), target              &
+      type(viz_repartition_ctl), intent(inout), target                  &
                                            :: viz_repart_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, id_control,                &
+      call select_read_control_block(iminus, id_ctl,                    &
      &                               hd_block, file_name,               &
      &                               c_loc(viz_repart_c), c_buf,        &
      &                               read_ctl_file_viz_repart_c,        &
@@ -97,13 +97,13 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_file_repart(id_control, hd_block,        &
+      subroutine sel_write_ctl_file_repart(id_ctl, hd_block,            &
      &                                     file_name, viz_repart_c,     &
      &                                     c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(viz_repartition_ctl), intent(in), target :: viz_repart_c
@@ -111,7 +111,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(iminus, id_control, hd_block,      &
+     call select_write_control_block(iminus, id_ctl, hd_block,          &
     &                            file_name, c_loc(viz_repart_c), c_buf, &
     &                            write_ctl_viz_repart_items_c,          &
     &                            exit_viz_repart_ctl_flag_c)
@@ -120,30 +120,32 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_ctl_file_viz_repartition(id_control, file_name,  &
+      subroutine write_ctl_file_viz_repartition(id_ctl, file_name,      &
      &                                          viz_repart_c)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: file_name
       type(viz_repartition_ctl), intent(in), target :: viz_repart_c
 !
+      type(buffer_for_control) :: new_cbuf
 !
-      call write_control_file(id_control, file_name,                    &
-     &    c_loc(viz_repart_c), write_ctl_viz_repart_items_c)
+      call init_buffer_for_control(id_ctl, file_name, izero, new_cbuf)
+      call write_control_file(c_loc(viz_repart_c), new_cbuf,            &
+     &                              write_ctl_viz_repart_items_c)
 !
       end subroutine write_ctl_file_viz_repartition
 !
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_file_viz_repart_c(id_control, file_name,     &
+      subroutine read_ctl_file_viz_repart_c(id_ctl, file_name,          &
      &                                      hd_block, blk_ptr, c_buf)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
 !
@@ -151,7 +153,7 @@
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_file(id_control, file_name,                     &
+      call read_control_file(id_ctl, file_name,                         &
      &                       hd_block, blk_ptr, c_buf,                  &
      &                       read_ctl_data_viz_repart_c,                &
      &                       init_viz_repart_ctl_c,                     &
@@ -161,19 +163,19 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_data_viz_repart_c(id_control, hd_block,       &
+      subroutine read_ctl_data_viz_repart_c(id_ctl, hd_block,           &
      &                                      blk_ptr, c_buf)
 !
       use control_block_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_block_loop(id_control, hd_block,                &
+      call read_control_block_loop(id_ctl, hd_block,                    &
      &                             blk_ptr, c_buf,                      &
      &                             read_ctl_viz_repart_items_c,         &
      &                             set_viz_repart_ctl_flag_c,           &
@@ -211,35 +213,31 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_viz_repart_items_c(id_control,                &
-     &                                       blk_ptr, c_buf)
+      subroutine read_ctl_viz_repart_items_c(id_ctl, blk_ptr, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(viz_repartition_ctl), pointer :: viz_repart_c
 !
       call c_f_pointer(blk_ptr, viz_repart_c)
-      call read_control_vol_repart_item(id_control,                     &
-     &                                  viz_repart_c, c_buf)
+      call read_control_vol_repart_item(id_ctl, viz_repart_c, c_buf)
 !
       end subroutine read_ctl_viz_repart_items_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_ctl_viz_repart_items_c(id_control,               &
-     &                                        blk_ptr, c_buf)
+      subroutine write_ctl_viz_repart_items_c(id_ctl, blk_ptr, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(viz_repartition_ctl), pointer :: viz_repart_c
 !
       call c_f_pointer(blk_ptr, viz_repart_c)
-      call write_control_vol_repart(id_control,                         &
-     &                              viz_repart_c, c_buf%level)
+      call write_control_vol_repart(id_ctl, viz_repart_c, c_buf%level)
 !
       end subroutine write_ctl_viz_repart_items_c
 !
