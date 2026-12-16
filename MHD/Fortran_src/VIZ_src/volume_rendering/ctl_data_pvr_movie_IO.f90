@@ -107,6 +107,7 @@
 !
       use write_control_elements
       use ctl_data_view_trans_IO_wrap
+      use ctl_array_viewtrans_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -146,8 +147,8 @@
         call read_real2_ctl_type(c_buf, hd_LIC_kernel_peak,             &
      &                           movie%LIC_kernel_peak_range_ctl)
 !
-        call read_mul_view_transfer_ctl(id_control, hd_mview_transform, &
-     &                                  movie%mul_mmats_c, c_buf)
+        call sel_read_view_trans_ctl_array                              &
+     &     (id_control, hd_mview_transform, movie%mul_mmats_c, c_buf)
         if(c_buf%error_file) return
       end do
       movie%i_pvr_rotation = 1
@@ -160,6 +161,7 @@
      &                                  movie, c_buf)
 !
       use ctl_data_view_trans_IO_wrap
+      use ctl_array_viewtrans_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
@@ -197,8 +199,8 @@
      &   (iminus, id_control, hd_end_view_control,                      &
      &    movie%fname_view_end_ctl, movie%view_end_ctl, c_buf)
 !
-      call write_mul_view_transfer_ctl(id_control, hd_mview_transform,  &
-     &                                 movie%mul_mmats_c, c_buf)
+      call sel_write_view_trans_ctl_array                               &
+     &   (id_control, hd_mview_transform, movie%mul_mmats_c, c_buf)
 !
       call write_real2_ctl_type(id_control, c_buf%level, maxlen,        &
      &                          movie%angle_range_ctl)

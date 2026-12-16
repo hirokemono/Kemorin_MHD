@@ -3,7 +3,7 @@
 !!
 !!@date  Programmed by H.Matsui in Dec. 2026
 !
-!>@brief control array IO for cross sections
+!>@brief control array IO for map rendering
 !!
 !!@verbatim
 !!      subroutine sel_read_maps_ctl_array(id_control, hd_block,        &

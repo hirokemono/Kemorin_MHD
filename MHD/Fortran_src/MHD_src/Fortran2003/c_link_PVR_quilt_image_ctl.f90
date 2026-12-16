@@ -151,6 +151,7 @@
      &                  (idx, c_name, c_ctl)                            &
      &                  bind(C, NAME = 'c_append_mul_mdlvw_mat_ctl')
       use ctl_array_chara_to_c
+      use ctl_array_viewtrans_IO_wrap
 !
       integer(c_int), value, intent(in) :: idx
       character(C_char), intent(in) :: c_name(*)
@@ -169,6 +170,8 @@
 !
       type(c_ptr) function c_delete_mul_mdlvw_mat_ctl(idx, c_ctl)       &
      &                  bind(C, NAME = 'c_delete_mul_mdlvw_mat_ctl')
+      use ctl_array_viewtrans_IO_wrap
+!
       integer(c_int), value, intent(in) :: idx
       type(c_ptr), value, intent(in) :: c_ctl
       type(multi_modelview_ctl), pointer :: f_ctl

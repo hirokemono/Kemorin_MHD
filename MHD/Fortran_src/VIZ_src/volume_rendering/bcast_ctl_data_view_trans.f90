@@ -114,7 +114,7 @@
 !
       type(multi_modelview_ctl), intent(inout) :: mul_mats_c
 !
-      integer(kind = kint) :: i, num
+      integer(kind = kint) :: i, nitem
 !
 !
       call calypso_mpi_bcast_one_int(mul_mats_c%num_modelviews_c, 0)
@@ -122,8 +122,8 @@
      &                                 cast_long(kchara), 0)
 !
       if(mul_mats_c%num_modelviews_c .gt. 0 .and. my_rank .gt. 0) then
-        num = mul_mats_c%num_modelviews_c
-        call alloc_multi_modeview_ctl(mul_mats_c)
+        nitem = mul_mats_c%num_modelviews_c
+        call alloc_multi_modeview_ctl(nitem, mul_mats_c)
       end if
 !
       call calypso_mpi_bcast_character(mul_mats_c%fname_mat_ctl,        &
