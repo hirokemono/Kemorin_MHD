@@ -18,8 +18,6 @@
 !!      subroutine sel_write_ctl_block_fld_on_psf(id_ctl, hd_block,     &
 !!     &                                       file_name, fld_on_psf_c, &
 !!     &                                       c_buf)
-!!      subroutine write_ctl_file_fld_on_psf(id_ctl, file_name,         &
-!!     &                                     fld_on_psf_c)
 !!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
@@ -94,29 +92,6 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_file_fld_on_psf_c(id_ctl, file_name,          &
-     &                                  hd_block, blk_ptr, c_buf)
-!
-      use control_file_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(buffer_for_control), intent(inout) :: c_buf
-      type(c_ptr) :: blk_ptr
-!
-!
-      call read_control_file(id_ctl, file_name,                         &
-     &                       hd_block, blk_ptr, c_buf,                  &
-     &                       read_ctl_block_fld_on_psf_c,               &
-     &                       init_field_on_psf_ctl_label_c,             &
-     &                       exit_field_on_psf_ctl_flag_c)
-!
-      end subroutine read_ctl_file_fld_on_psf_c
-!
-!  ---------------------------------------------------------------------
-!
       subroutine sel_write_ctl_block_fld_on_psf(id_ctl, hd_block,       &
      &                                        file_name, fld_on_psf_c,  &
      &                                        c_buf)
@@ -139,25 +114,25 @@
       end subroutine sel_write_ctl_block_fld_on_psf
 !
 !  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
 !
-      subroutine write_ctl_file_fld_on_psf(id_ctl, file_name,           &
-     &                                     fld_on_psf_c)
+      subroutine read_ctl_file_fld_on_psf_c(hd_block, blk_ptr, c_buf)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
-      type(field_on_psf_ctl), intent(in), target :: fld_on_psf_c
+      character(len=kchara), intent(in) :: hd_block
 !
-      type(buffer_for_control) :: new_cbuf
+      type(buffer_for_control), intent(inout) :: c_buf
+      type(c_ptr) :: blk_ptr
 !
-      call init_buffer_for_control(id_ctl, file_name, izero, new_cbuf)
-      call write_control_file(c_loc(fld_on_psf_c), new_cbuf,            &
-     &                        write_field_on_psf_ctl_items_c)
 !
-      end subroutine write_ctl_file_fld_on_psf
+      call read_control_file(hd_block, blk_ptr, c_buf,                  &
+     &                       read_ctl_block_fld_on_psf_c,               &
+     &                       init_field_on_psf_ctl_label_c,             &
+     &                       exit_field_on_psf_ctl_flag_c)
 !
-!  ---------------------------------------------------------------------
+      end subroutine read_ctl_file_fld_on_psf_c
+!
 !  ---------------------------------------------------------------------
 !
       subroutine read_ctl_block_fld_on_psf_c(id_ctl, hd_block,          &

@@ -96,9 +96,10 @@
      &                            c_buf1%file_name, c_buf1%error_file)
       if(c_buf1%error_file) stop "Missing control file"
 !
-      call read_ctl_file_shell_define(c_buf1%id_file, control_file,     &
-     &                                hd_sph_def, spctl1)
-      call write_control_shell_define(c_buf1%id_file, new_file, spctl1)
+      call read_ctl_file_shell_define(hd_sph_def, spctl1)
+
+      call init_buffer_for_control(id_ctl, new_file, izero, c_buf1)
+      call write_ctl_file_shell_define(spctl1, c_buf1)
 !
       call set_ctl_radius_4_shell                                       &
      &   (spctl1, sph1%sph_params, sph1%sph_rtp, sph1%sph_rj,           &

@@ -55,8 +55,7 @@
 !
       call init_buffer_for_control(id_control, ctl_file_name,           &
      &                             izero, c_buf1)
-      call read_ctl_file_lic_noise(c_buf1%id_file, c_buf1%file_name,    &
-     &                             hd_cube_noise, noise_c1, c_buf1)
+      call read_ctl_file_lic_noise(hd_cube_noise, noise_c1, c_buf1)
 !
       call set_control_3d_cube_noise(noise_c1, noise_t1)
       call sel_const_3d_cube_noise(noise_t1)

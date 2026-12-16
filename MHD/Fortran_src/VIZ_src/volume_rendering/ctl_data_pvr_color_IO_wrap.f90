@@ -130,21 +130,17 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_file_pvr_cmap_cbar_c(id_ctl, file_name,       &
-     &                                        hd_block, blk_ptr, c_buf)
+      subroutine read_ctl_file_pvr_cmap_cbar_c(hd_block,                &
+     &                                         blk_ptr, c_buf)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout) :: c_buf
       type(c_ptr) :: blk_ptr
 !
-!
-      call read_control_file(id_ctl, file_name,                         &
-     &                       hd_block, blk_ptr, c_buf,                  &
+      call read_control_file(hd_block, blk_ptr, c_buf,                  &
      &                       read_ctl_data_pvr_cmap_cbar_c,             &
      &                       init_pvr_cmap_cbar_label_c,                &
      &                       exit_pvr_cmap_cbar_ctl_flag_c)

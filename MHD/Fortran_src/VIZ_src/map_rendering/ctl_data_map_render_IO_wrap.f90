@@ -20,8 +20,6 @@
 !!      subroutine sel_write_ctl_map_rendering(icount, id_ctl,          &
 !!     &                                       hd_block, file_name,     &
 !!     &                                       map_c, c_buf)
-!!      subroutine write_ctl_file_map_rendering(id_ctl, file_name,      &
-!!     &                                        map_c)
 !!        integer(kind = kint), intent(in) :: icount
 !!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
@@ -219,41 +217,19 @@
       end subroutine sel_write_ctl_map_rendering
 !
 !  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
 !
-      subroutine write_ctl_file_map_rendering(id_ctl, file_name, map_c)
+      subroutine read_ctl_file_map_rendering_c(hd_block,                &
+     &                                         blk_ptr, c_buf)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
-      type(map_ctl), intent(in), target :: map_c
-!
-      type(buffer_for_control) :: new_cbuf
-!
-      call init_buffer_for_control(id_ctl, file_name, izero, new_cbuf)
-      call write_control_file(c_loc(map_c), new_cbuf,                   &
-     &                        write_map_rendering_ctl_c)
-!
-      end subroutine write_ctl_file_map_rendering
-!
-!  ---------------------------------------------------------------------
-!  ---------------------------------------------------------------------
-!
-      subroutine read_ctl_file_map_rendering_c(id_ctl, file_name,       &
-     &                                       hd_block, blk_ptr, c_buf)
-!
-      use control_file_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout) :: c_buf
       type(c_ptr) :: blk_ptr
 !
-!
-      call read_control_file(id_ctl, file_name,                         &
-     &                       hd_block, blk_ptr, c_buf,                  &
+      call read_control_file(hd_block, blk_ptr, c_buf,                  &
      &                       read_ctl_data_map_render_w_def,            &
      &                       init_map_rendering_ctl_label_c,            &
      &                       exit_map_rendering_ctl_flag_c)

@@ -144,21 +144,16 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_file_sectioning_c(id_ctl, file_name,          &
-     &                                      hd_block, blk_ptr, c_buf)
+      subroutine read_ctl_file_sectioning_c(hd_block, blk_ptr, c_buf)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
-!
-      call read_control_file(id_ctl, file_name,                         &
-     &                       hd_block, blk_ptr, c_buf,                  &
+      call read_control_file(hd_block, blk_ptr, c_buf,                  &
      &                       read_ctl_data_section_w_def,               &
      &                       init_section_ctl_label_c,                  &
      &                       exit_section_ctl_flag_c)

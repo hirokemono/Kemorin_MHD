@@ -19,13 +19,10 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        type(c_ptr) ::                              ctl_item_c
 !!        interface
-!!          subroutine read_control_file_c(id_ctl, file_name,           &
-!!       &                                 hd_block, ctl_item_c, c_buf)
+!!          subroutine read_control_file_c(hd_block, ctl_item_c, c_buf)
 !!            use iso_c_binding
 !!            use m_precision
 !!            use t_read_control_elements
-!!            integer(kind = kint), intent(in) ::    id_ctl
-!!            character(len = kchara), intent(in) :: hd_block
 !!            character(len = kchara), intent(in) :: file_name
 !!            type(buffer_for_control), intent(inout)  :: c_buf
 !!            type(c_ptr) ::                         ctl_item_c
@@ -100,14 +97,11 @@
 !
 ! Define the signature of the passed subroutine
       interface
-        subroutine read_control_file_c(id_ctl, file_name,               &
-     &                                 hd_block, ctl_item_c, c_buf)
+        subroutine read_control_file_c(hd_block, ctl_item_c, c_buf)
           use iso_c_binding
           use m_precision
           use t_read_control_elements
-          integer(kind = kint), intent(in) ::    id_ctl
           character(len = kchara), intent(in) :: hd_block
-          character(len = kchara), intent(in) :: file_name
           type(buffer_for_control), intent(inout)  :: c_buf
           type(c_ptr) ::                         ctl_item_c
         end subroutine read_control_file_c
@@ -124,7 +118,7 @@
         end subroutine read_control_block_loop_c
       end interface
 !
-      integer(kind = kint) :: id_new
+      type(buffer_for_control) :: new_buf
 !
 !
       if(check_file_flag(c_buf, hd_block)) then
@@ -133,9 +127,9 @@
      &                                   file_name, c_buf%error_file)
         if(c_buf%error_file) return
 !
-        id_new = id_ctl + 2
-        call read_control_file_c(id_new, file_name,                     &
-     &                           hd_block, ctl_item_c, c_buf)
+        call init_buffer_for_control((id_ctl+2), file_name,             &
+     &                               c_buf%level, new_buf)
+        call read_control_file_c(hd_block, ctl_item_c, new_buf)
         if(c_buf%error_file) return
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'

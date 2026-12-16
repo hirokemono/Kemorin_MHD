@@ -72,16 +72,13 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_control_file(id_ctl, file_name,                   &
-     &                             hd_block, ctl_item_c, c_buf,         &
+      subroutine read_control_file(hd_block, ctl_item_c, c_buf,         &
      &                             read_control_block_loop_c,           &
      &                             init_control_block_label,            &
      &                             exit_block_flag)
 !
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) ::        id_ctl
-      character(len=kchara), intent(in) ::       file_name
       character(len=kchara), intent(in) ::       hd_block
       type(c_ptr) ::                             ctl_item_c
       type(buffer_for_control), intent(inout) :: c_buf
@@ -112,28 +109,22 @@
         end function exit_block_flag
       end interface
 !
-      type(buffer_for_control) :: new_buf
-!
 !
       call init_control_block_label(hd_block, ctl_item_c)
 !
-      call init_buffer_for_control(id_ctl, file_name,                   &
-     &                             c_buf%level, new_buf)
-!
-      new_buf%level = new_buf%level + 1
-      open(new_buf%id_file, file=new_buf%file_name, status='old')
+      c_buf%level = c_buf%level + 1
+      open(c_buf%id_file, file=c_buf%file_name, status='old')
       do
-        call load_one_line_from_control(new_buf%id_file,                &
-     &                                  hd_block, new_buf)
-        if(new_buf%iend .gt. 0) exit
-        if(check_end_flag(new_buf, hd_block)) exit
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
+        if(c_buf%iend .gt. 0) exit
+        if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_block_loop_c(new_buf%id_file, hd_block,       &
-     &                                 ctl_item_c, new_buf)
+        call read_control_block_loop_c(c_buf%id_file, hd_block,         &
+     &                                 ctl_item_c, c_buf)
         if(exit_block_flag(ctl_item_c)) exit
       end do
-      close(new_buf%id_file)
-      new_buf%level = new_buf%level - 1
+      close(c_buf%id_file)
+      c_buf%level = c_buf%level - 1
 !
       end subroutine read_control_file
 !

@@ -19,9 +19,6 @@
 !!
 !!      subroutine sel_write_ctl_view_transfer(icount, id_ctl, hd_block,&
 !!     &                                       file_name, mat_c, c_buf)
-!!      subroutine write_ctl_file_view_transfer(id_ctl, file_name,      &
-!!     &                                        mat_c)
-!!        integer(kind = kint), intent(in) :: id_ctl
 !!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
@@ -186,42 +183,20 @@
       end subroutine sel_write_ctl_view_transfer
 !
 !  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
 !
-      subroutine write_ctl_file_view_transfer(id_ctl, file_name,        &
-     &                                        mat_c)
+      subroutine read_ctl_file_view_transfer_c(hd_block,                &
+     &                                         blk_ptr, c_buf)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
-      type(modeview_ctl), intent(in), target :: mat_c
-!
-      type(buffer_for_control) :: new_cbuf
-!
-      call init_buffer_for_control(id_ctl, file_name, izero, new_cbuf)
-      call write_control_file(c_loc(mat_c), new_cbuf,                   &
-     &                        write_view_transfer_ctl_c)
-!
-      end subroutine write_ctl_file_view_transfer
-!
-!  ---------------------------------------------------------------------
-!  ---------------------------------------------------------------------
-!
-      subroutine read_ctl_file_view_transfer_c(id_ctl, file_name,       &
-     &                                        hd_block, blk_ptr, c_buf)
-!
-      use control_file_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout) :: c_buf
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_file(id_ctl, file_name,                         &
-     &                       hd_block, blk_ptr, c_buf,                  &
+      call read_control_file(hd_block, blk_ptr, c_buf,                  &
      &                       read_ctl_block_view_transfer_c,            &
      &                       init_view_trans_ctl_label_c,               &
      &                       exit_view_transfer_ctl_flag_c)

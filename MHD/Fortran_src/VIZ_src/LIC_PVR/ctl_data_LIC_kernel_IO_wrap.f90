@@ -18,8 +18,6 @@
 !!      subroutine sel_write_ctl_block_lic_kernel(id_ctl, hd_block,     &
 !!     &                                          file_name, kernel_ctl,&
 !!     &                                          c_buf)
-!!      subroutine write_ctl_file_lic_kernel(id_ctl, file_name,         &
-!!     &                                     kernel_ctl)
 !!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
@@ -117,42 +115,19 @@
       end subroutine sel_write_ctl_block_lic_kernel
 !
 !  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
 !
-      subroutine write_ctl_file_lic_kernel(id_ctl, file_name,           &
-     &                                     kernel_ctl)
+      subroutine read_ctl_file_lic_kernel_c(hd_block, blk_ptr, c_buf)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
-      type(lic_kernel_ctl), intent(in), target :: kernel_ctl
-!
-      type(buffer_for_control) :: new_cbuf
-!
-      call init_buffer_for_control(id_ctl, file_name, izero, new_cbuf)
-      call write_control_file(c_loc(kernel_ctl), new_cbuf,              &
-     &                        write_kernel_control_data_c)
-!
-      end subroutine write_ctl_file_lic_kernel
-!
-!  ---------------------------------------------------------------------
-!  ---------------------------------------------------------------------
-!
-      subroutine read_ctl_file_lic_kernel_c(id_ctl, file_name,          &
-     &                                     hd_block, blk_ptr, c_buf)
-!
-      use control_file_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout) :: c_buf
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_file(id_ctl, file_name,                         &
-     &                       hd_block, blk_ptr, c_buf,                  &
+      call read_control_file(hd_block, blk_ptr, c_buf,                  &
      &                       read_ctl_block_lic_kernel_c,               &
      &                       init_kernel_control_label_c,               &
      &                       exit_lic_kernel_ctl_flag_c)
