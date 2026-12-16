@@ -6,15 +6,17 @@
 !>@brief control data for cross sections
 !!
 !!@verbatim
-!!      subroutine alloc_psf_ctl_stract(psf_ctls)
+!!      subroutine alloc_psf_ctl_stract(num, psf_ctls)
 !!      subroutine dealloc_psf_ctl_stract(psf_ctls)
 !!      subroutine init_psf_ctls_labels(hd_block, psf_ctls)
+!!        integer(kind = kint), intent(in) :: num
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(section_controls), intent(inout) :: psf_ctls
-!!
-!!      subroutine append_section_control(idx_in, hd_block, psf_ctls)
-!!      subroutine delete_section_control(idx_in, psf_ctls)
-!!        type(section_controls), intent(inout) :: psf_ctls
+!!      subroutine dup_psf_ctls_list(ist_org, ist_new, nitem,           &
+!!     &                             org_psf_ctls, new_psf_ctls)
+!!        integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
+!!        type(section_controls), intent(in) ::    org_psf_ctls
+!!        type(section_controls), intent(inout) :: new_psf_ctls
 !!
 !!      subroutine add_fields_4_psfs_to_fld_ctl(psf_ctls, field_ctl)
 !!        type(section_controls), intent(in) :: psf_ctls
@@ -53,11 +55,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine alloc_psf_ctl_stract(psf_ctls)
+      subroutine alloc_psf_ctl_stract(num, psf_ctls)
 !
+      integer(kind = kint), intent(in) :: num
       type(section_controls), intent(inout) :: psf_ctls
 !
-!
+      psf_ctls%num_psf_ctl = num
       allocate(psf_ctls%psf_ctl_struct(psf_ctls%num_psf_ctl))
       allocate(psf_ctls%fname_psf_ctl(psf_ctls%num_psf_ctl))
 !
@@ -95,6 +98,26 @@
       end subroutine init_psf_ctls_labels
 !
 !  ---------------------------------------------------------------------
+!
+      subroutine dup_psf_ctls_list(ist_org, ist_new, nitem,             &
+     &                             org_psf_ctls, new_psf_ctls)
+!
+      integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
+      type(section_controls), intent(in) ::    org_psf_ctls
+      type(section_controls), intent(inout) :: new_psf_ctls
+!
+      integer(kind = kint) :: i
+!
+      do i = 1, nitem
+        call dup_control_4_psf(org_psf_ctls%psf_ctl_struct(ist_org+i),  &
+                               new_psf_ctls%psf_ctl_struct(ist_new+i))
+        new_psf_ctls%fname_psf_ctl(ist_new+i)                           &
+     &                        = org_psf_ctls%fname_psf_ctl(ist_org+i)
+      end do
+!
+      end subroutine dup_psf_ctls_list
+!
+!  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
       subroutine add_fields_4_psfs_to_fld_ctl(psf_ctls, field_ctl)
@@ -117,7 +140,7 @@
 !  ---------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine append_section_control(idx_in, hd_block, psf_ctls)
+      subroutine append_section_control_o(idx_in, hd_block, psf_ctls)
 !
       use ctl_data_section_IO
 !
@@ -131,8 +154,7 @@
 !
       if(idx_in.lt.0 .or. idx_in.gt.psf_ctls%num_psf_ctl) return
 !
-      tmp_psf_c%num_psf_ctl = psf_ctls%num_psf_ctl
-      call alloc_psf_ctl_stract(tmp_psf_c)
+      call alloc_psf_ctl_stract(psf_ctls%num_psf_ctl, tmp_psf_c)
       do i = 1, tmp_psf_c%num_psf_ctl
         call dup_control_4_psf(psf_ctls%psf_ctl_struct(i),              &
                                tmp_psf_c%psf_ctl_struct(i))
@@ -140,8 +162,7 @@
       end do
 !
       call dealloc_psf_ctl_stract(psf_ctls)
-      psf_ctls%num_psf_ctl = tmp_psf_c%num_psf_ctl + 1
-      call alloc_psf_ctl_stract(psf_ctls)
+      call alloc_psf_ctl_stract((tmp_psf_c%num_psf_ctl+1), psf_ctls)
 !
       do i = 1, idx_in
         call dup_control_4_psf(tmp_psf_c%psf_ctl_struct(i),             &
@@ -159,11 +180,11 @@
 !
       call dealloc_psf_ctl_stract(tmp_psf_c)
 !
-      end subroutine append_section_control
+      end subroutine append_section_control_o
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine delete_section_control(idx_in, psf_ctls)
+      subroutine delete_section_control_o(idx_in, psf_ctls)
 !
       integer(kind = kint), intent(in) :: idx_in
       type(section_controls), intent(inout) :: psf_ctls
@@ -174,8 +195,7 @@
 !
       if(idx_in.le.0 .or. idx_in.gt.psf_ctls%num_psf_ctl) return
 !
-      tmp_psf_c%num_psf_ctl = psf_ctls%num_psf_ctl
-      call alloc_psf_ctl_stract(tmp_psf_c)
+      call alloc_psf_ctl_stract(psf_ctls%num_psf_ctl, tmp_psf_c)
       do i = 1, tmp_psf_c%num_psf_ctl
         call dup_control_4_psf(psf_ctls%psf_ctl_struct(i),              &
                                tmp_psf_c%psf_ctl_struct(i))
@@ -183,8 +203,7 @@
       end do
 !
       call dealloc_psf_ctl_stract(psf_ctls)
-      psf_ctls%num_psf_ctl = tmp_psf_c%num_psf_ctl - 1
-      call alloc_psf_ctl_stract(psf_ctls)
+      call alloc_psf_ctl_stract((tmp_psf_c%num_psf_ctl-1), psf_ctls)
 !
       do i = 1, idx_in-1
         call dup_control_4_psf(tmp_psf_c%psf_ctl_struct(i),             &
@@ -199,7 +218,7 @@
 !
       call dealloc_psf_ctl_stract(tmp_psf_c)
 !
-      end subroutine delete_section_control
+      end subroutine delete_section_control_o
 !
 ! -----------------------------------------------------------------------
 !

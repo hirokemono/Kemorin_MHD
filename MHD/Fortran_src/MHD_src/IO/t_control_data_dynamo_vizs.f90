@@ -249,8 +249,7 @@
 !
       if(check_file_flag(c_buf, hd_section)                             &
      &     .or.  check_begin_flag(c_buf, hd_section)) then
-        psf_ctls%num_psf_ctl = 1
-        call alloc_psf_ctl_stract(psf_ctls)
+        call alloc_psf_ctl_stract(ione, psf_ctls)
         call init_psf_ctl_stract(hd_section,                            &
      &                           psf_ctls%psf_ctl_struct(1))
         psf_ctls%fname_psf_ctl(1) = 'NO_FILE'

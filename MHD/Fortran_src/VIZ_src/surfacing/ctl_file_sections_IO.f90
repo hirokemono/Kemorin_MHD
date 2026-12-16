@@ -37,6 +37,7 @@
       module ctl_file_sections_IO
 !
       use m_precision
+      use m_constants
 !
       use m_machine_parameter
       use t_control_data_4_psf
@@ -58,6 +59,7 @@
       use t_read_control_elements
       use ctl_data_section_IO
       use write_control_elements
+      use ctl_array_sections_IO_wrap
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control
@@ -70,8 +72,7 @@
 !
       if(check_array_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(allocated(psf_ctls%psf_ctl_struct)) return
-      psf_ctls%num_psf_ctl = 0
-      call alloc_psf_ctl_stract(psf_ctls)
+      call alloc_psf_ctl_stract(izero, psf_ctls)
 !
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)

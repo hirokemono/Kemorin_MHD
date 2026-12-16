@@ -102,11 +102,13 @@
       type(section_controls), save :: psf_ctls_md
       type(sectioning_module), save :: psf_md
 !
+      integer(kind = kint) :: num
+!
 !
       if (iflag_debug.eq.1) write(*,*) 'set_med_patch_ele_grp',         &
      &             trim(grouping_mesh_head)
-      psf_ctls_md%num_psf_ctl = FUTIL1%geofem%group%ele_grp%num_grp
-      call alloc_psf_ctl_stract(psf_ctls_md)
+      num = FUTIL1%geofem%group%ele_grp%num_grp
+      call alloc_psf_ctl_stract(num, psf_ctls_md)
 !
       if(my_rank .eq. 0) then
         grouping_mesh_list = add_dat_extension(grouping_mesh_head)
