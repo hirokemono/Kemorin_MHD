@@ -6,15 +6,17 @@
 !>@brief control data for cross sections
 !!
 !!@verbatim
-!!      subroutine alloc_map_ctl_stract(map_ctls)
+!!      subroutine alloc_map_ctl_stract(num, map_ctls)
 !!      subroutine dealloc_map_ctl_stract(map_ctls)
 !!      subroutine init_map_ctls_labels(hd_block, map_ctls)
+!!        integer(kind = kint), intent(in) :: num
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(map_rendering_controls), intent(inout) :: map_ctls
-!!
-!!      subroutine append_map_render_control(idx_in, hd_block, map_ctls)
-!!      subroutine delete_map_render_control(idx_in, map_ctls)
-!!        type(map_rendering_controls), intent(inout) :: map_ctls
+!!      subroutine dup_map_ctls_list(ist_org, ist_new, nitem,           &
+!!     &                             org_map_ctls, new_map_ctls)
+!!        integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
+!!        type(map_rendering_controls), intent(in) ::    org_map_ctls
+!!        type(map_rendering_controls), intent(inout) :: new_map_ctls
 !!
 !!      subroutine add_fields_4_maps_to_fld_ctl(map_ctls, field_ctl)
 !!        type(map_rendering_controls), intent(in) :: map_ctls
@@ -53,14 +55,15 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine alloc_map_ctl_stract(map_ctls)
+      subroutine alloc_map_ctl_stract(num, map_ctls)
 !
       use ctl_data_map_rendering_IO
 !
+      integer(kind = kint), intent(in) :: num
       type(map_rendering_controls), intent(inout) :: map_ctls
-      integer(kind = kint) :: i
 !
 !
+      map_ctls%num_map_ctl = num
       allocate(map_ctls%map_ctl_struct(map_ctls%num_map_ctl))
       allocate(map_ctls%fname_map_ctl(map_ctls%num_map_ctl))
 !
@@ -98,6 +101,26 @@
       end subroutine init_map_ctls_labels
 !
 !  ---------------------------------------------------------------------
+!
+      subroutine dup_map_ctls_list(ist_org, ist_new, nitem,             &
+     &                             org_map_ctls, new_map_ctls)
+!
+      integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
+      type(map_rendering_controls), intent(in) ::    org_map_ctls
+      type(map_rendering_controls), intent(inout) :: new_map_ctls
+!
+      integer(kind = kint) :: i
+!
+      do i = 1, nitem
+        call dup_control_4_map(org_map_ctls%map_ctl_struct(ist_org+i),  &
+                               new_map_ctls%map_ctl_struct(ist_new+i))
+        new_map_ctls%fname_map_ctl(ist_new+i)                           &
+     &                        = org_map_ctls%fname_map_ctl(ist_org+i)
+      end do
+!
+      end subroutine dup_map_ctls_list
+!
+!  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
       subroutine add_fields_4_maps_to_fld_ctl(map_ctls, field_ctl)
@@ -118,94 +141,5 @@
       end subroutine add_fields_4_maps_to_fld_ctl
 !
 !  ---------------------------------------------------------------------
-!   --------------------------------------------------------------------
-!
-      subroutine append_map_render_control(idx_in, hd_block, map_ctls)
-!
-      use ctl_data_map_rendering_IO
-!
-      integer(kind = kint), intent(in) :: idx_in
-      character(len=kchara), intent(in) :: hd_block
-      type(map_rendering_controls), intent(inout) :: map_ctls
-!
-      type(map_rendering_controls) :: tmp_map_c
-      integer(kind = kint) :: i
-!
-!
-      if(idx_in.lt.0 .or. idx_in.gt.map_ctls%num_map_ctl) return
-!
-      tmp_map_c%num_map_ctl = map_ctls%num_map_ctl
-      call alloc_map_ctl_stract(tmp_map_c)
-      do i = 1, tmp_map_c%num_map_ctl
-        call dup_control_4_map(map_ctls%map_ctl_struct(i),              &
-     &                         tmp_map_c%map_ctl_struct(i))
-        tmp_map_c%fname_map_ctl(i) = map_ctls%fname_map_ctl(i)
-      end do
-!
-      call dealloc_map_ctl_stract(map_ctls)
-      map_ctls%num_map_ctl = tmp_map_c%num_map_ctl + 1
-      call alloc_map_ctl_stract(map_ctls)
-!
-      do i = 1, idx_in
-        call dup_control_4_map(tmp_map_c%map_ctl_struct(i),             &
-     &                         map_ctls%map_ctl_struct(i))
-        map_ctls%fname_map_ctl(i) = tmp_map_c%fname_map_ctl(i)
-      end do
-      call init_map_control_label(hd_block,                             &
-     &                            map_ctls%map_ctl_struct(idx_in+1))
-      map_ctls%fname_map_ctl(idx_in+1) = 'NO_FILE'
-      do i = idx_in+1, tmp_map_c%num_map_ctl
-        call dup_control_4_map(tmp_map_c%map_ctl_struct(i),             &
-     &                         map_ctls%map_ctl_struct(i+1))
-        map_ctls%fname_map_ctl(i+1) = tmp_map_c%fname_map_ctl(i)
-      end do
-!
-      call dealloc_map_ctl_stract(tmp_map_c)
-!
-      end subroutine append_map_render_control
-!
-! -----------------------------------------------------------------------
-!
-      subroutine delete_map_render_control(idx_in, map_ctls)
-!
-      use ctl_data_map_rendering_IO
-!
-      integer(kind = kint), intent(in) :: idx_in
-      type(map_rendering_controls), intent(inout) :: map_ctls
-!
-      type(map_rendering_controls) :: tmp_map_c
-      integer(kind = kint) :: i
-!
-!
-      if(idx_in.le.0 .or. idx_in.gt.map_ctls%num_map_ctl) return
-!
-      tmp_map_c%num_map_ctl = map_ctls%num_map_ctl
-      call alloc_map_ctl_stract(tmp_map_c)
-      do i = 1, tmp_map_c%num_map_ctl
-        call dup_control_4_map(map_ctls%map_ctl_struct(i),              &
-     &                         tmp_map_c%map_ctl_struct(i))
-        tmp_map_c%fname_map_ctl(i) = map_ctls%fname_map_ctl(i)
-      end do
-!
-      call dealloc_map_ctl_stract(map_ctls)
-      map_ctls%num_map_ctl = tmp_map_c%num_map_ctl + 1
-      call alloc_map_ctl_stract(map_ctls)
-!
-      do i = 1, idx_in-1
-        call dup_control_4_map(tmp_map_c%map_ctl_struct(i),             &
-     &                         map_ctls%map_ctl_struct(i))
-        map_ctls%fname_map_ctl(i) = tmp_map_c%fname_map_ctl(i)
-      end do
-      do i = idx_in, map_ctls%num_map_ctl
-        call dup_control_4_map(tmp_map_c%map_ctl_struct(i+1),           &
-     &                         map_ctls%map_ctl_struct(i))
-        map_ctls%fname_map_ctl(i) = tmp_map_c%fname_map_ctl(i+1)
-      end do
-!
-      call dealloc_map_ctl_stract(tmp_map_c)
-!
-      end subroutine delete_map_render_control
-!
-! -----------------------------------------------------------------------
 !
       end module t_control_data_maps

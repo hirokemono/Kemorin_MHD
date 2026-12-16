@@ -33,7 +33,9 @@
 !
       private :: sel_read_each_isosurf_ctl_c
       private :: sel_write_each_isosurf_ctl_c
+      private :: append_isosurf_control_c
       private :: num_iso_ctl_c
+      private :: check_iso_ctl_stract_c
       private :: alloc_iso_ctl_stract_c
       private :: dealloc_iso_ctl_stract_c
       private :: init_one_iso_ctl_c

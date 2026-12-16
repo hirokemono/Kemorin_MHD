@@ -38,15 +38,16 @@
       use transfer_to_long_integers
 !
       type(map_rendering_controls), intent(inout) :: map_ctls
-      integer (kind=kint) :: i_map
+      integer (kind=kint) :: i_map, nitem
 !
 !
       call calypso_mpi_bcast_character(map_ctls%block_name,             &
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_one_int(map_ctls%num_map_ctl, 0)
+      nitem = map_ctls%num_map_ctl
       if(map_ctls%num_map_ctl .le. 0) return
 !
-      if(my_rank .gt. 0) call alloc_map_ctl_stract(map_ctls)
+      if(my_rank .gt. 0) call alloc_map_ctl_stract(nitem, map_ctls)
 !
       do i_map = 1, map_ctls%num_map_ctl
         call bcast_map_control_data(map_ctls%map_ctl_struct(i_map))

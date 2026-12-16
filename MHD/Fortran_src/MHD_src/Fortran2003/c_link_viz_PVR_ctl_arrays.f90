@@ -146,6 +146,7 @@
       type(c_ptr) function c_append_viz_map_render_ctls                 &
      &                  (idx, c_name, c_ctl)                            &
      &                  bind(C, NAME = 'c_append_viz_map_render_ctls')
+      use ctl_array_maps_IO_wrap
 !
       integer(c_int), value, intent(in) :: idx
       character(C_char), intent(in) :: c_name(*)
@@ -164,7 +165,7 @@
 !
       type(c_ptr) function c_delete_viz_map_render_ctls(idx, c_ctl)     &
      &                  bind(C, NAME = 'c_delete_viz_map_render_ctls')
-      use ctl_data_volume_spectr_IO
+      use ctl_array_maps_IO_wrap
 !
       integer(c_int), value, intent(in) :: idx
       type(c_ptr), value, intent(in) :: c_ctl

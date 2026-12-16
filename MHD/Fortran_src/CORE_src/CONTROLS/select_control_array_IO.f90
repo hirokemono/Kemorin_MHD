@@ -68,6 +68,10 @@
 !!     &                                   check_multi_ctl_block_c,     &
 !!     &                                   num_control_array_c,         &
 !!     &                                   sel_write_each_control_array)
+!!      subroutine sel_write_ctl_blk_single_array(id_control, hd_block, &
+!!     &                                   ctl_array_c, c_buf,          &
+!!     &                                   check_multi_ctl_block_c,     &
+!!     &                                   sel_write_each_control_array)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -253,8 +257,6 @@
       c_buf%level = write_array_flag_for_ctl(id_control, c_buf%level,   &
      &                                       hd_block)
       do i = 1, num_control_array_c(ctl_array_c)
-        write(*,'(3a,i4)', ADVANCE='NO') '!  ', trim(hd_block),         &
-     &                                   ' No. ', i
         call sel_write_each_control_array(i, id_control, hd_block,      &
      &                                    ctl_array_c, c_buf)
       end do
@@ -333,5 +335,46 @@
       end subroutine sel_read_ctl_blk_single_array
 !
 !  ---------------------------------------------------------------------
+!
+      subroutine sel_write_ctl_blk_single_array(id_control, hd_block,   &
+     &                                   ctl_array_c, c_buf,            &
+     &                                   check_multi_ctl_block_c,       &
+     &                                   sel_write_each_control_array)
+!
+      use write_control_elements
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: ctl_array_c
+!
+      interface
+        logical function check_multi_ctl_block_c(ctl_array_c)
+          use iso_c_binding
+          type(c_ptr) :: ctl_array_c
+        end function check_multi_ctl_block_c
+!
+        subroutine sel_write_each_control_array                         &
+     &                                    (index, id_control, hd_block, &
+     &                                     ctl_array_c, c_buf)
+          use iso_c_binding
+          use m_precision
+          use t_read_control_elements
+          integer(kind = kint), intent(in) ::  index
+          integer(kind = kint), intent(in) ::  id_control
+          character(len=kchara), intent(in) :: hd_block
+          type(buffer_for_control), intent(inout)  :: c_buf
+          type(c_ptr) :: ctl_array_c
+        end subroutine sel_write_each_control_array
+      end interface
+!
+!
+      if(check_multi_ctl_block_c(ctl_array_c) .eqv. .FALSE.) return
+      call sel_write_each_control_array(ione, id_control, hd_block,     &
+     &                                  ctl_array_c, c_buf)
+!
+      end subroutine sel_write_ctl_blk_single_array
+!
+!   --------------------------------------------------------------------
 !
       end module select_control_array_IO

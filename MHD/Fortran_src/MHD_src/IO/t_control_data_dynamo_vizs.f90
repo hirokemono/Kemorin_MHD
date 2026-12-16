@@ -112,8 +112,8 @@
 !
       use t_read_control_elements
       use skip_comment_f
-      use ctl_file_map_renderings_IO
       use ctl_array_sections_IO_wrap
+      use ctl_array_maps_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -140,11 +140,11 @@
      &                                   zm_ctls%zRMS_psf_ctls, c_buf)
         if(c_buf%error_file) return
 !
-        call read_files_4_map_ctl(id_control, hd_zm_rendering,          &
-     &      zm_ctls%zm_map_ctls, c_buf)
+        call sel_read_maps_ctl_array(id_control, hd_zm_rendering,       &
+     &                               zm_ctls%zm_map_ctls, c_buf)
         if(c_buf%error_file) return
-        call read_files_4_map_ctl(id_control, hd_zRMS_rendering,        &
-     &      zm_ctls%zRMS_map_ctls, c_buf)
+        call sel_read_maps_ctl_array(id_control, hd_zRMS_rendering,     &
+     &                               zm_ctls%zRMS_map_ctls, c_buf)
         if(c_buf%error_file) return
       end do
       zm_ctls%i_viz_ctl = 1
@@ -159,7 +159,7 @@
       use write_control_elements
       use skip_comment_f
       use ctl_array_sections_IO_wrap
-      use ctl_file_map_renderings_IO
+      use ctl_array_maps_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
@@ -173,15 +173,15 @@
       call write_crustal_filtering_ctl(id_control,                      &
      &    zm_ctls%crust_filter_ctl, c_buf%level)
 !
-      call sel_write_section_ctl_array(id_control, hd_zm_section,       &
-     &                                 zm_ctls%zm_psf_ctls, c_buf)
-      call sel_write_section_ctl_array(id_control, hd_zRMS_section,     &
-     &                                 zm_ctls%zRMS_psf_ctls, c_buf)
+      call sel_write_single_section_ctl(id_control, hd_zm_section,      &
+     &                                  zm_ctls%zm_psf_ctls, c_buf)
+      call sel_write_single_section_ctl(id_control, hd_zRMS_section,    &
+     &                                  zm_ctls%zRMS_psf_ctls, c_buf)
 !
-      call write_files_4_map_ctl(id_control, hd_zm_rendering,           &
-     &                           zm_ctls%zm_map_ctls, c_buf)
-      call write_files_4_map_ctl(id_control, hd_zRMS_rendering,         &
-     &                           zm_ctls%zRMS_map_ctls, c_buf)
+      call sel_write_maps_ctl_array(id_control, hd_zm_rendering,        &
+     &                              zm_ctls%zm_map_ctls, c_buf)
+      call sel_write_maps_ctl_array(id_control, hd_zRMS_rendering,      &
+     &                              zm_ctls%zRMS_map_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      zm_ctls%block_name)
 !
@@ -190,8 +190,6 @@
 !   --------------------------------------------------------------------
 !
       subroutine init_dynamo_viz_control(hd_block, zm_ctls)
-!
-      use ctl_file_map_renderings_IO
 !
       character(len=kchara), intent(in) :: hd_block
       type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls

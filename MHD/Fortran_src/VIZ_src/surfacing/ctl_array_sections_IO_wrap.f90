@@ -12,6 +12,8 @@
 !!     &                                       psf_ctls, c_buf)
 !!      subroutine sel_write_section_ctl_array(id_control, hd_block,    &
 !!     &                                       psf_ctls, c_buf)
+!!      subroutine sel_write_single_section_ctl(id_control, hd_block,   &
+!!     &                                         psf_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(section_controls), intent(inout), target :: psf_ctls
@@ -35,7 +37,9 @@
 !
       private :: sel_read_each_section_ctl_c
       private :: sel_write_each_section_ctl_c
+      private :: append_section_control_c
       private :: num_psf_ctl_c
+      private :: check_psf_ctl_stract_c
       private :: alloc_psf_ctl_stract_c
       private :: dealloc_psf_ctl_stract_c
       private :: init_one_psf_ctl_c
@@ -116,6 +120,27 @@
       end subroutine sel_write_section_ctl_array
 !
 ! -----------------------------------------------------------------------
+!
+      subroutine sel_write_single_section_ctl(id_control, hd_block,     &
+     &                                        psf_ctls, c_buf)
+!
+      use select_control_array_IO
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len = kchara), intent(in) :: hd_block
+      type(section_controls), intent(in), target :: psf_ctls
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call sel_write_ctl_blk_single_array(id_control, hd_block,         &
+     &                                    c_loc(psf_ctls), c_buf,       &
+     &                                    check_psf_ctl_stract_c,       &
+     &                                    sel_write_each_section_ctl_c)
+!
+      end subroutine sel_write_single_section_ctl
+!
+! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
       subroutine append_section_control(idx_in, hd_block, psf_ctls)
@@ -167,7 +192,7 @@
       type(section_controls), pointer :: psf_ctls
 !
       call c_f_pointer(blk_ptr, psf_ctls)
-      call sel_read_ctl_sectioninig(idx, id_ctl, hd_block,              &
+      call sel_read_ctl_sectioninig(abs(idx), id_ctl, hd_block,         &
      &                              psf_ctls%fname_psf_ctl(idx),        &
      &                              psf_ctls%psf_ctl_struct(idx),       &
      &                              c_buf)
@@ -190,7 +215,7 @@
       type(section_controls), pointer :: psf_ctls
 !
       call c_f_pointer(blk_ptr, psf_ctls)
-      call sel_write_ctl_sectioning(idx, id_ctl, hd_block,              &
+      call sel_write_ctl_sectioning(abs(idx), id_ctl, hd_block,         &
      &                              psf_ctls%fname_psf_ctl(idx),        &
      &                              psf_ctls%psf_ctl_struct(idx),       &
      &                              c_buf)

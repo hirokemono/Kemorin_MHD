@@ -144,10 +144,10 @@
       call write_crustal_filtering_ctl(id_control,                      &
      &    zm_sects%crust_filter_ctl, c_buf%level)
 !
-      call sel_write_section_ctl_array(id_control, hd_zm_section,       &
-     &                                 zm_sects%zm_psf_ctls, c_buf)
-      call sel_write_section_ctl_array(id_control, hd_zRMS_section,     &
-     &                                 zm_sects%zRMS_psf_ctls, c_buf)
+      call sel_write_single_section_ctl(id_control, hd_zm_section,      &
+     &                                  zm_sects%zm_psf_ctls, c_buf)
+      call sel_write_single_section_ctl(id_control, hd_zRMS_section,    &
+     &                                  zm_sects%zRMS_psf_ctls, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      hd_block)
