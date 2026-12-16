@@ -64,7 +64,7 @@
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
-      type(section_controls), intent(inout) :: psf_ctls
+      type(section_controls), intent(inout), target :: psf_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: n_append
@@ -82,7 +82,8 @@
         if(check_file_flag(c_buf, hd_block)                             &
      &      .or. check_begin_flag(c_buf, hd_block)) then
           n_append = psf_ctls%num_psf_ctl
-          call append_section_control(n_append, hd_block, psf_ctls)
+          call append_section_control_c(n_append, hd_block,   &
+     &        c_loc(psf_ctls))
 !
           call sel_reads_ctl_sectioninig                                &
      &       (psf_ctls%num_psf_ctl, id_control, hd_block,               &

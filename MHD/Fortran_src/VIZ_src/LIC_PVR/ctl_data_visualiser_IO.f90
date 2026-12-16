@@ -157,7 +157,7 @@
 !
       use t_read_control_elements
       use t_control_data_LIC_pvrs
-      use ctl_file_sections_IO
+      use ctl_array_sections_IO_wrap
       use ctl_file_isosurfaces_IO
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
@@ -194,11 +194,11 @@
      &      viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf)
         if(c_buf%error_file) return
 !
-        call read_files_4_psf_ctl(id_control, hd_psf_ctl,               &
-     &                            viz_ctls%psf_ctls, c_buf)
+        call sel_read_section_ctl_array(id_control, hd_psf_ctl,         &
+     &                                  viz_ctls%psf_ctls, c_buf)
         if(c_buf%error_file) return
-        call read_files_4_psf_ctl(id_control, hd_section_ctl,           &
-     &                            viz_ctls%psf_ctls, c_buf)
+        call sel_read_section_ctl_array(id_control, hd_section_ctl,     &
+     &                                  viz_ctls%psf_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_files_4_iso_ctl(id_control, hd_iso_ctl,               &

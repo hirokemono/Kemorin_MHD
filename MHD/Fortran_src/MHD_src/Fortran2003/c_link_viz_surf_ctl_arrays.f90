@@ -113,7 +113,8 @@
       type(section_controls), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call append_section_control(idx, copy_char_from_c(c_name), f_ctl)
+      call append_section_control_c(idx,                                &
+     &                              copy_char_from_c(c_name), c_ctl)
       c_append_viz_section_ctls = C_loc(f_ctl%psf_ctl_struct)
       f_ctl%psf_ctl_struct(idx+1)%flag_psf_ctl = .TRUE.
 !

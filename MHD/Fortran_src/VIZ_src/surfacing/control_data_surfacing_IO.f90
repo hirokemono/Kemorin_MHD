@@ -88,7 +88,7 @@
      &                                     surfacing_ctls, c_buf)
 !
       use t_read_control_elements
-      use ctl_file_sections_IO
+      use ctl_array_sections_IO_wrap
       use ctl_file_isosurfaces_IO
       use skip_comment_f
 !
@@ -111,8 +111,8 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_files_4_psf_ctl(id_control, hd_section_ctl,           &
-     &                            surfacing_ctls%psf_s_ctls, c_buf)
+        call sel_read_section_ctl_array(id_control, hd_section_ctl,     &
+     &                                surfacing_ctls%psf_s_ctls, c_buf)
         if(c_buf%error_file) return
         call read_files_4_iso_ctl(id_control, hd_isosurf_ctl,           &
      &                            surfacing_ctls%iso_s_ctls, c_buf)

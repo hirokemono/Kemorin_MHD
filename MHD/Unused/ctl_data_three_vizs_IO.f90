@@ -118,7 +118,7 @@
      &                                viz3_ctls, c_buf)
 !
       use t_read_control_elements
-      use ctl_file_sections_IO
+      use ctl_array_sections_IO_wrap
       use ctl_file_isosurfaces_IO
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
@@ -142,8 +142,8 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_files_4_psf_ctl(id_control, hd_section_ctl,           &
-     &                            viz3_ctls%psf_ctls, c_buf)
+        call sel_read_section_ctl_array(id_control, hd_section_ctl,     &
+     &                                  viz3_ctls%psf_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_files_4_iso_ctl(id_control, hd_isosurf_ctl,           &
