@@ -91,8 +91,8 @@
 !
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
+      type(section_controls), intent(in), target :: psf_ctls
 !
-      type(section_controls), intent(inout), target :: psf_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !

@@ -266,7 +266,7 @@
       subroutine write_viz_controls(id_control, viz_ctls, c_buf)
 !
       use t_read_control_elements
-      use ctl_file_sections_IO
+      use ctl_array_sections_IO_wrap
       use ctl_file_isosurfaces_IO
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
@@ -309,8 +309,8 @@
      &                         viz_ctls%delta_t_psf_v_ctl)
       call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &                            viz_ctls%i_step_psf_v_ctl)
-      call write_files_4_psf_ctl(id_control, hd_section_ctl,            &
-     &                           viz_ctls%psf_ctls, c_buf)
+      call sel_write_section_ctl_array(id_control, hd_section_ctl,      &
+     &                                 viz_ctls%psf_ctls, c_buf)
 !
       call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &                         viz_ctls%delta_t_iso_v_ctl)
@@ -363,7 +363,6 @@
 !
       subroutine init_viz_ctl_label(hd_block, viz_ctls)
 !
-      use ctl_file_sections_IO
       use ctl_file_isosurfaces_IO
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
