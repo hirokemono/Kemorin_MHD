@@ -3,9 +3,99 @@
 !!
 !!@date  Programmed by H.Matsui in May, 2006
 !
-!>@brief control data for cross sections
+!>@brief control block array IO routines
 !!
 !!@verbatim
+!!      subroutine sel_read_control_block_array(id_control, hd_block,   &
+!!     &                                   ctl_array_c, c_buf,          &
+!!     &                                   check_multi_ctl_block_c,     &
+!!     &                                   num_control_array_c,         &
+!!     &                                   alloc_multi_ctl_block_c,     &
+!!     &                                   append_control_item_in_array,&
+!!     &                                   sel_read_each_control_array)
+!!      subroutine sel_read_control_block_array(id_control, hd_block,   &
+!!     &                                   ctl_array_c, c_buf,          &
+!!     &                                   check_multi_ctl_block_c,     &
+!!     &                                   num_control_array_c,         &
+!!     &                                   alloc_multi_ctl_block_c,     &
+!!     &                                   append_control_item_in_array,&
+!!     &                                   sel_read_each_control_array)
+!!        integer(kind = kint), intent(in) :: id_control
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!        type(c_ptr) :: ctl_array_c
+!!        interface
+!!          logical function check_multi_ctl_block_c(ctl_array_c)
+!!            use iso_c_binding
+!!            type(c_ptr) :: ctl_array_c
+!!          end function check_multi_ctl_block_c
+!!          function num_control_array_c(ctl_array_c)
+!!            use iso_c_binding
+!!            use m_precision
+!!            integer(kind = kint) :: num_control_array_c
+!!            type(c_ptr) :: ctl_array_c
+!!          end function num_control_array_c
+!!          subroutine alloc_multi_ctl_block_c(nitem, ctl_array_c)
+!!            use iso_c_binding
+!!            use m_precision
+!!            integer(kind = kint), intent(in) :: nitem
+!!            type(c_ptr) :: ctl_array_c
+!!          end subroutine alloc_multi_ctl_block_c
+!!          subroutine append_control_item_in_array(idx_in, hd_block,   &
+!!       &                                          ctl_array_c)
+!!            use iso_c_binding
+!!            use m_precision
+!!            integer(kind = kint), intent(in) :: idx_in
+!!            character(len=kchara), intent(in) :: hd_block
+!!            type(c_ptr) :: ctl_array_c
+!!          end subroutine append_control_item_in_array
+!!          subroutine sel_read_each_control_array                      &
+!!       &                                (index, id_control, hd_block, &
+!!       &                                     ctl_array_c, c_buf)
+!!            use iso_c_binding
+!!            use m_precision
+!!            use t_read_control_elements
+!!            integer(kind = kint), intent(in) ::  index
+!!            integer(kind = kint), intent(in) ::  id_control
+!!            character(len=kchara), intent(in) :: hd_block
+!!            type(buffer_for_control), intent(inout)  :: c_buf
+!!            type(c_ptr) :: ctl_array_c
+!!          end subroutine sel_read_each_control_array
+!!        end interface
+!!
+!!      subroutine sel_write_control_block_array(id_control, hd_block,  &
+!!     &                                   ctl_array_c, c_buf,          &
+!!     &                                   check_multi_ctl_block_c,     &
+!!     &                                   num_control_array_c,         &
+!!     &                                   sel_write_each_control_array)
+!!        integer(kind = kint), intent(in) :: id_control
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!        type(c_ptr) :: ctl_array_c
+!!        interface
+!!          logical function check_multi_ctl_block_c(ctl_array_c)
+!!            use iso_c_binding
+!!            type(c_ptr) :: ctl_array_c
+!!          end function check_multi_ctl_block_c
+!!          function num_control_array_c(ctl_array_c)
+!!            use iso_c_binding
+!!            use m_precision
+!!            integer(kind = kint) :: num_control_array_c
+!!            type(c_ptr) :: ctl_array_c
+!!          end function num_control_array_c
+!!          subroutine sel_write_each_control_array                     &
+!!       &                                (index, id_control, hd_block, &
+!!       &                                     ctl_array_c, c_buf)
+!!            use iso_c_binding
+!!            use m_precision
+!!            use t_read_control_elements
+!!            integer(kind = kint), intent(in) ::  index
+!!            integer(kind = kint), intent(in) ::  id_control
+!!            character(len=kchara), intent(in) :: hd_block
+!!            type(buffer_for_control), intent(inout)  :: c_buf
+!!            type(c_ptr) :: ctl_array_c
+!!          end subroutine sel_write_each_control_array
+!!        end interface
 !!@endverbatim
 !
       module select_control_array_IO
@@ -86,13 +176,11 @@
       end interface
 !
       integer(kind = kint) :: nitem_org, nitem_new
-      type(c_ptr) :: fname_ptr, item_ptr
 !
 !
       if(check_array_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(check_multi_ctl_block_c(ctl_array_c)) return
       call alloc_multi_ctl_block_c(izero, ctl_array_c)
-       write(*,*) 'sel_read_control_block_array'
 !
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
@@ -156,10 +244,8 @@
         end subroutine sel_write_each_control_array
       end interface
 !
-      type(c_ptr) :: fname_ptr, item_ptr
       integer(kind = kint) :: i
 !
-       write(*,*) 'sel_write_control_block_array'
 !
       if(check_multi_ctl_block_c(ctl_array_c) .eqv. .FALSE.) return
       if(num_control_array_c(ctl_array_c) .le. 0) return
@@ -230,8 +316,6 @@
           type(c_ptr) :: ctl_array_c
         end subroutine sel_read_each_control_array
       end interface
-!
-      type(c_ptr) :: fname_ptr, item_ptr
 !
 !
       if(check_file_flag(c_buf, hd_block)                               &

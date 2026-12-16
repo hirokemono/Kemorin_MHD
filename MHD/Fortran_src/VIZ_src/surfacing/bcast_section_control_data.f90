@@ -74,15 +74,16 @@
       use transfer_to_long_integers
 !
       type(isosurf_controls), intent(inout) :: iso_ctls
-      integer (kind=kint) :: i_iso
+      integer(kind = kint) :: i_iso, nitem
 !
 !
       call calypso_mpi_bcast_character(iso_ctls%block_name,             &
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_one_int(iso_ctls%num_iso_ctl, 0)
+      nitem = iso_ctls%num_iso_ctl
       if(iso_ctls%num_iso_ctl .le. 0) return
 !
-      if(my_rank .gt. 0) call alloc_iso_ctl_stract(iso_ctls)
+      if(my_rank .gt. 0) call alloc_iso_ctl_stract(nitem, iso_ctls)
 !
       call calypso_mpi_bcast_character(iso_ctls%fname_iso_ctl,          &
      &    cast_long(iso_ctls%num_iso_ctl*kchara), 0)

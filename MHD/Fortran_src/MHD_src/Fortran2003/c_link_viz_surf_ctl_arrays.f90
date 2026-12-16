@@ -113,8 +113,7 @@
       type(section_controls), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call append_section_control_c(idx,                                &
-     &                              copy_char_from_c(c_name), c_ctl)
+      call append_section_control(idx, copy_char_from_c(c_name), f_ctl)
       c_append_viz_section_ctls = C_loc(f_ctl%psf_ctl_struct)
       f_ctl%psf_ctl_struct(idx+1)%flag_psf_ctl = .TRUE.
 !
@@ -189,6 +188,7 @@
       type(c_ptr) function c_append_viz_isosurf_ctls                    &
      &                   (idx, c_name, c_ctl)                           &
      &                   bind(C, NAME = 'c_append_viz_isosurf_ctls')
+      use ctl_array_isosurfs_IO_wrap
 !
       integer(c_int), value, intent(in) :: idx
       character(C_char), intent(in) :: c_name(*)
@@ -196,8 +196,7 @@
       type(isosurf_controls), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call append_isosurface_control(idx, copy_char_from_c(c_name),     &
-     &                               f_ctl)
+      call append_isosurf_control(idx, copy_char_from_c(c_name), f_ctl)
       c_append_viz_isosurf_ctls = C_loc(f_ctl%iso_ctl_struct)
       f_ctl%iso_ctl_struct(idx+1)%flag_iso_ctl = .TRUE.
 !
@@ -207,14 +206,14 @@
 !
       type(c_ptr) function c_delete_viz_isosurf_ctls(idx, c_ctl)        &
      &                   bind(C, NAME = 'c_delete_viz_isosurf_ctls')
-      use ctl_data_volume_spectr_IO
+      use ctl_array_isosurfs_IO_wrap
 !
       integer(c_int), value, intent(in) :: idx
       type(c_ptr), value, intent(in) :: c_ctl
       type(isosurf_controls), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call delete_isosurface_control((idx+1), f_ctl)
+      call delete_isosurf_control((idx+1), f_ctl)
       c_delete_viz_isosurf_ctls = C_loc(f_ctl%iso_ctl_struct)
 !
       end function c_delete_viz_isosurf_ctls

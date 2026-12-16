@@ -3,9 +3,20 @@
 !!
 !!@date  Programmed by H.Matsui in Dec. 2026
 !
-!>@brief control data for cross sections
+!>@brief control array IO for cross sections
 !!
 !!@verbatim
+!!      subroutine sel_read_section_ctl_array(id_control, hd_block,     &
+!!     &                                      psf_ctls, c_buf)
+!!      subroutine sel_read_single_section_ctl(id_control, hd_block,    &
+!!     &                                       psf_ctls, c_buf)
+!!      subroutine sel_write_section_ctl_array(id_control, hd_block,    &
+!!     &                                       psf_ctls, c_buf)
+!!        integer(kind = kint), intent(in) :: id_control
+!!        character(len = kchara), intent(in) :: hd_block
+!!        type(section_controls), intent(inout), target :: psf_ctls
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!
 !!      subroutine append_section_control(idx_in, hd_block, psf_ctls)
 !!      subroutine delete_section_control(idx_in, psf_ctls)
 !!        integer(kind = kint), intent(in) :: idx_in
@@ -22,6 +33,8 @@
 !
       implicit  none
 !
+      private :: sel_read_each_section_ctl_c
+      private :: sel_write_each_section_ctl_c
       private :: num_psf_ctl_c
       private :: alloc_psf_ctl_stract_c
       private :: dealloc_psf_ctl_stract_c
@@ -38,7 +51,6 @@
      &                                      psf_ctls, c_buf)
 !
       use select_control_array_IO
-      use ctl_data_sections_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
@@ -63,7 +75,6 @@
      &                                       psf_ctls, c_buf)
 !
       use select_control_array_IO
-      use ctl_data_sections_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
@@ -107,6 +118,40 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
+      subroutine append_section_control(idx_in, hd_block, psf_ctls)
+!
+      integer(kind = kint), intent(in) :: idx_in
+      character(len=kchara), intent(in) :: hd_block
+      type(section_controls), intent(inout), target :: psf_ctls
+!
+!
+      call append_section_control_c(idx_in, hd_block, c_loc(psf_ctls))
+!
+      end subroutine append_section_control
+!
+! -----------------------------------------------------------------------
+!
+      subroutine delete_section_control(idx_in, psf_ctls)
+!
+      use control_array_updates
+!
+      integer(kind = kint), intent(in) :: idx_in
+      type(section_controls), intent(inout), target :: psf_ctls
+!
+      type(section_controls), target :: tmp_psfs
+!
+      call delete_control_item_in_array(idx_in, c_loc(psf_ctls),        &
+     &                                  c_loc(tmp_psfs),                &
+     &                                  num_psf_ctl_c,                  &
+     &                                  alloc_psf_ctl_stract_c,         &
+     &                                  dealloc_psf_ctl_stract_c,       &
+     &                                  dup_ctls_4_psf_c)
+!
+      end subroutine delete_section_control
+!
+! -----------------------------------------------------------------------
+! -----------------------------------------------------------------------
+!
       subroutine sel_read_each_section_ctl_c(idx, id_ctl, hd_block,     &
      &                                       blk_ptr, c_buf)
 !
@@ -122,10 +167,10 @@
       type(section_controls), pointer :: psf_ctls
 !
       call c_f_pointer(blk_ptr, psf_ctls)
-      call sel_reads_ctl_sectioninig_c(idx, id_ctl, hd_block,           &
-     &                                 psf_ctls%fname_psf_ctl(idx),     &
-     &                           c_loc(psf_ctls%psf_ctl_struct(idx)),   &
-     &                           c_buf)
+      call sel_read_ctl_sectioninig(idx, id_ctl, hd_block,              &
+     &                              psf_ctls%fname_psf_ctl(idx),        &
+     &                              psf_ctls%psf_ctl_struct(idx),       &
+     &                              c_buf)
 !
       end subroutine sel_read_each_section_ctl_c
 !
@@ -145,10 +190,10 @@
       type(section_controls), pointer :: psf_ctls
 !
       call c_f_pointer(blk_ptr, psf_ctls)
-      call sel_write_ctl_sectioning_c(idx, id_ctl, hd_block,            &
-     &                                psf_ctls%fname_psf_ctl(idx),      &
-     &                          c_loc(psf_ctls%psf_ctl_struct(idx)),    &
-     &                                c_buf)
+      call sel_write_ctl_sectioning(idx, id_ctl, hd_block,              &
+     &                              psf_ctls%fname_psf_ctl(idx),        &
+     &                              psf_ctls%psf_ctl_struct(idx),       &
+     &                              c_buf)
 !
       end subroutine sel_write_each_section_ctl_c
 !
@@ -174,26 +219,6 @@
      &                                  dup_ctls_4_psf_c)
 !
       end subroutine append_section_control_c
-!
-! -----------------------------------------------------------------------
-!
-      subroutine delete_section_control(idx_in, psf_ctls)
-!
-      use control_array_updates
-!
-      integer(kind = kint), intent(in) :: idx_in
-      type(section_controls), intent(inout), target :: psf_ctls
-!
-      type(section_controls), target :: tmp_psfs
-!
-      call delete_control_item_in_array(idx_in, c_loc(psf_ctls),        &
-     &                                  c_loc(tmp_psfs),                &
-     &                                  num_psf_ctl_c,                  &
-     &                                  alloc_psf_ctl_stract_c,         &
-     &                                  dealloc_psf_ctl_stract_c,       &
-     &                                  dup_ctls_4_psf_c)
-!
-      end subroutine delete_section_control
 !
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
@@ -266,25 +291,6 @@
       psf_ctls%fname_psf_ctl(idx) = 'NO_FILE'
 !
       end subroutine init_one_psf_ctl_c
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine pick_one_psf_ctl_c(idx, blk_ptr, fname_ptr, item_ptr)
-!
-      use ctl_data_section_IO
-!
-      integer(kind = kint), intent(in) :: idx
-      type(c_ptr) :: blk_ptr
-!
-      type(c_ptr) :: fname_ptr, item_ptr
-!
-      type(section_controls), pointer :: psf_ctls
-!
-      call c_f_pointer(blk_ptr, psf_ctls)
-      fname_ptr = C_loc(psf_ctls%fname_psf_ctl(idx))
-      item_ptr =  C_loc(psf_ctls%psf_ctl_struct(idx))
-!
-      end subroutine pick_one_psf_ctl_c
 !
 !  ---------------------------------------------------------------------
 !

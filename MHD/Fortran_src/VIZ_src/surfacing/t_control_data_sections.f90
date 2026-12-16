@@ -22,7 +22,7 @@
 !!        type(section_controls), intent(in) :: psf_ctls
 !!        type(ctl_array_c3), intent(inout) :: field_ctl
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!!    array cross_section_ctl  1
+!!    array cross_section_ctl
 !!      file   cross_section_ctl   'ctl_psf_eq'
 !!    end array cross_section_ctl
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

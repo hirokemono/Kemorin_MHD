@@ -134,7 +134,7 @@
 !
       use t_read_control_elements
       use ctl_array_sections_IO_wrap
-      use ctl_file_isosurfaces_IO
+      use ctl_array_isosurfs_IO_wrap
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
       use skip_comment_f
@@ -162,8 +162,8 @@
      &                                  viz4_ctls%psf_ctls, c_buf)
         if(c_buf%error_file) return
 !
-        call read_files_4_iso_ctl(id_control, hd_isosurf_ctl,           &
-     &                            viz4_ctls%iso_ctls, c_buf)
+        call sel_read_isosurfs_ctl_array(id_control, hd_isosurf_ctl,    &
+     &                                   viz4_ctls%iso_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_files_4_map_ctl(id_control, hd_map_rendering,         &
@@ -218,7 +218,7 @@
 !
       use t_read_control_elements
       use ctl_array_sections_IO_wrap
-      use ctl_file_isosurfaces_IO
+      use ctl_array_isosurfs_IO_wrap
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
       use write_control_elements
@@ -260,8 +260,8 @@
      &                         viz4_ctls%delta_t_iso_v_ctl)
       call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &                            viz4_ctls%i_step_iso_v_ctl)
-      call write_files_4_iso_ctl(id_control, hd_isosurf_ctl,            &
-     &                           viz4_ctls%iso_ctls, c_buf)
+      call sel_write_isosurfs_ctl_array(id_control, hd_isosurf_ctl,     &
+     &                                  viz4_ctls%iso_ctls, c_buf)
 !
       call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &                         viz4_ctls%delta_t_map_v_ctl)
@@ -299,7 +299,6 @@
 !
       subroutine init_viz4_ctl_label(hd_block, viz4_ctls)
 !
-      use ctl_file_isosurfaces_IO
       use ctl_file_map_renderings_IO
       use ctl_file_fieldlines_IO
 !
