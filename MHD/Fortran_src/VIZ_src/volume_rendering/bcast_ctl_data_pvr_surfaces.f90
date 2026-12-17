@@ -57,6 +57,8 @@
       do i = 1, pvr_scts_c%num_pvr_sect_ctl
         call bcast_pvr_section_ctl(pvr_scts_c%pvr_sect_ctl(i))
       end do
+      call calypso_mpi_bcast_character(pvr_scts_c%fname_pvr_sect,       &
+     &    cast_long(pvr_scts_c%num_pvr_sect_ctl*kchara), 0)
 !
       end subroutine bcast_pvr_sections_ctl
 !

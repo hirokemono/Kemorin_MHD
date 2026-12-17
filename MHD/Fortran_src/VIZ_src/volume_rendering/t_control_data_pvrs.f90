@@ -10,31 +10,18 @@
 !!      subroutine alloc_pvr_ctl_struct(pvr_ctls)
 !!      subroutine dealloc_pvr_ctl_struct(pvr_ctls)
 !!      subroutine init_pvr_ctls_labels(hd_pvr_ctl, pvr_ctls)
+!!        integer(kind = kint), intent(in) :: num
 !!        character(len = kchara), intent(in) :: hd_pvr_ctl
 !!        type(volume_rendering_controls), intent(inout) :: pvr_ctls
-!!
-!!      subroutine read_files_4_pvr_ctl(id_control, hd_pvr_ctl,         &
-!!     &                                pvr_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len = kchara), intent(in) :: hd_pvr_ctl
-!!        type(volume_rendering_controls), intent(inout) :: pvr_ctls
-!!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_files_4_pvr_ctl(id_control, hd_pvr_ctl,        &
-!!     &                                 pvr_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len = kchara), intent(in) :: hd_pvr_ctl
-!!        type(volume_rendering_controls), intent(in) :: pvr_ctls
-!!        type(buffer_for_control), intent(inout) :: c_buf
+!!      subroutine dup_pvr_controls_list(ist_org, ist_new, nitem,       &
+!!     &                                 org_pvrs_c, new_pvrs_c)
+!!        integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
+!!        type(volume_rendering_controls), intent(in) ::    org_pvrs_c
+!!        type(volume_rendering_controls), intent(inout) :: new_pvrs_c
 !!
 !!      subroutine add_fields_4_pvrs_to_fld_ctl(pvr_ctl, field_ctl)
 !!        type(volume_rendering_controls), intent(in) :: pvr_ctls
 !!        type(ctl_array_c3), intent(inout) :: field_ctl
-!!
-!!      subroutine append_pvr_ctl_struct(idx_in, hd_block, pvr_ctls)
-!!      subroutine delete_pvr_ctl_struct(idx_in, hd_block, pvr_ctls)
-!!        integer(kind = kint), intent(in) :: idx_in
-!!        character(len=kchara), intent(in) :: hd_block
-!!        type(volume_rendering_controls), intent(inout) :: pvr_ctls
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!    array  volume_rendering  1
 !!      file  volume_rendering  'ctl_pvr_temp'
@@ -51,12 +38,16 @@
 !
       implicit  none
 !
+!>      Structure of PVR control array
       type volume_rendering_controls
 !>        Control block name
         character(len = kchara) :: block_name = 'volume_rendering'
 !
+!>        Number of PVR controls
         integer(kind = kint) :: num_pvr_ctl = 0
+!>        PVR control structures
         character(len = kchara), allocatable :: fname_pvr_ctl(:)
+!>        PVR control file name
         type(pvr_parameter_ctl), allocatable :: pvr_ctl_type(:)
       end type volume_rendering_controls
 !
@@ -66,11 +57,13 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine alloc_pvr_ctl_struct(pvr_ctls)
+      subroutine alloc_pvr_ctl_struct(num, pvr_ctls)
 !
+      integer(kind = kint), intent(in) :: num
       type(volume_rendering_controls), intent(inout) :: pvr_ctls
 !
 !
+      pvr_ctls%num_pvr_ctl = num
       allocate(pvr_ctls%fname_pvr_ctl(pvr_ctls%num_pvr_ctl))
       allocate(pvr_ctls%pvr_ctl_type(pvr_ctls%num_pvr_ctl))
 !
@@ -110,96 +103,27 @@
       end subroutine init_pvr_ctls_labels
 !
 !  ---------------------------------------------------------------------
+!
+      subroutine dup_pvr_controls_list(ist_org, ist_new, nitem,         &
+     &                                 org_pvrs_c, new_pvrs_c)
+!
+      integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
+      type(volume_rendering_controls), intent(in) ::    org_pvrs_c
+      type(volume_rendering_controls), intent(inout) :: new_pvrs_c
+!
+      integer(kind = kint) :: i
+!
+      do i = 1, nitem
+        call dup_pvr_ctl(org_pvrs_c%pvr_ctl_type(ist_org+i),            &
+                         new_pvrs_c%pvr_ctl_type(ist_new+i))
+        new_pvrs_c%fname_pvr_ctl(ist_new+i)                             &
+     &                  = org_pvrs_c%fname_pvr_ctl(ist_org+i)
+      end do
+!
+      end subroutine dup_pvr_controls_list
+!
 !  ---------------------------------------------------------------------
-!
-      subroutine read_files_4_pvr_ctl(id_control, hd_pvr_ctl,           &
-     &                                pvr_ctls, c_buf)
-!
-      use t_read_control_elements
-      use skip_comment_f
-      use write_control_elements
-      use ctl_data_each_pvr_IO_wrap
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: hd_pvr_ctl
-!
-      type(volume_rendering_controls), intent(inout) :: pvr_ctls
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-      integer(kind = kint) :: n_append
-      integer(kind = kint) :: i
-!
-!
-      if(check_array_flag(c_buf, hd_pvr_ctl) .eqv. .FALSE.) return
-      if(allocated(pvr_ctls%fname_pvr_ctl)) return
-      call alloc_pvr_ctl_struct(pvr_ctls)
-!
-      do
-        call load_one_line_from_control(id_control, hd_pvr_ctl, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_array_flag(c_buf, hd_pvr_ctl)) exit
-!
-        if(check_file_flag(c_buf, hd_pvr_ctl)                           &
-     &     .or. check_begin_flag(c_buf, hd_pvr_ctl)) then
-          n_append = pvr_ctls%num_pvr_ctl
-          call append_pvr_ctl_struct(n_append, hd_pvr_ctl, pvr_ctls)
-!
-          call sel_read_ctl_block_each_pvr                              &
-     &       (pvr_ctls%num_pvr_ctl, id_control, hd_pvr_ctl,             &
-     &        pvr_ctls%fname_pvr_ctl(pvr_ctls%num_pvr_ctl),             &
-     &        pvr_ctls%pvr_ctl_type(pvr_ctls%num_pvr_ctl), c_buf)
-          if(c_buf%error_file) return
-        end if
-!
-        do i = 1, pvr_ctls%num_pvr_ctl
-        if(pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%num_pvr_sect_ctl .gt. 0) &
-     &   write(*,*) 'sel_read_ctl_block_each_pvr in reading ', i, &
-     &    pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%fname_pvr_sect(1)
-        end do
-      end do
-!
-      do i = 1, pvr_ctls%num_pvr_ctl
-        if(pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%num_pvr_sect_ctl .gt. 0) &
-     &   write(*,*) 'sel_read_ctl_block_each_pvr ', i, &
-     &    pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%fname_pvr_sect(1)
-      end do
-!
-      end subroutine read_files_4_pvr_ctl
-!
-!   --------------------------------------------------------------------
-!
-      subroutine write_files_4_pvr_ctl(id_control, hd_pvr_ctl,          &
-     &                                 pvr_ctls, c_buf)
-!
-      use t_read_control_elements
-      use skip_comment_f
-      use ctl_data_each_pvr_IO_wrap
-      use write_control_elements
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: hd_pvr_ctl
-!
-      type(volume_rendering_controls), intent(in) :: pvr_ctls
-      type(buffer_for_control), intent(inout) :: c_buf
-!
-      integer(kind = kint) :: i
-!
-      if(pvr_ctls%num_pvr_ctl .le. 0) return
-!
-      c_buf%level = write_array_flag_for_ctl(id_control, c_buf%level,   &
-     &                                       hd_pvr_ctl)
-      do i = 1, pvr_ctls%num_pvr_ctl
-        write(*,'(3a,i4,a)', ADVANCE='NO') '!  ', trim(hd_pvr_ctl),     &
-     &                                     ' No. ', i
-        call sel_write_ctl_block_each_pvr(i, id_control, hd_pvr_ctl,    &
-     &      pvr_ctls%fname_pvr_ctl(i), pvr_ctls%pvr_ctl_type(i), c_buf)
-      end do
-      c_buf%level = write_end_array_flag_for_ctl(id_control,            &
-     &                                         c_buf%level, hd_pvr_ctl)
-!
-      end subroutine write_files_4_pvr_ctl
-!
-!   --------------------------------------------------------------------
+!  ---------------------------------------------------------------------
 !
       subroutine add_fields_4_pvrs_to_fld_ctl(pvr_ctls, field_ctl)
 !
@@ -217,95 +141,6 @@
       end do
 !
       end subroutine add_fields_4_pvrs_to_fld_ctl
-!
-!  ---------------------------------------------------------------------
-!   --------------------------------------------------------------------
-!
-      subroutine append_pvr_ctl_struct(idx_in, hd_block, pvr_ctls)
-!
-      use ctl_data_each_pvr_IO
-!
-      integer(kind = kint), intent(in) :: idx_in
-      character(len=kchara), intent(in) :: hd_block
-      type(volume_rendering_controls), intent(inout) :: pvr_ctls
-!
-      type(volume_rendering_controls) :: tmp_pvrs_c
-      integer(kind = kint) :: i
-!
-!
-      if(idx_in.lt.0 .or. idx_in.gt.pvr_ctls%num_pvr_ctl) return
-!
-      tmp_pvrs_c%num_pvr_ctl = pvr_ctls%num_pvr_ctl
-      call alloc_pvr_ctl_struct(tmp_pvrs_c)
-      do i = 1, pvr_ctls%num_pvr_ctl
-        call dup_pvr_ctl(pvr_ctls%pvr_ctl_type(i),                      &
-     &                   tmp_pvrs_c%pvr_ctl_type(i))
-        tmp_pvrs_c%fname_pvr_ctl(i) = pvr_ctls%fname_pvr_ctl(i)
-      end do
-!
-      call dealloc_pvr_ctl_struct(pvr_ctls)
-      pvr_ctls%num_pvr_ctl = tmp_pvrs_c%num_pvr_ctl + 1
-      call alloc_pvr_ctl_struct(pvr_ctls)
-!
-      do i = 1, idx_in
-        call dup_pvr_ctl(tmp_pvrs_c%pvr_ctl_type(i),                    &
-     &                   pvr_ctls%pvr_ctl_type(i))
-        pvr_ctls%fname_pvr_ctl(i) = tmp_pvrs_c%fname_pvr_ctl(i)
-      end do
-!
-      call init_pvr_ctl_label(hd_block,                                 &
-     &                        pvr_ctls%pvr_ctl_type(idx_in+1))
-      pvr_ctls%fname_pvr_ctl(idx_in+1) = 'NO_FILE'
-!
-      do i = idx_in+1, tmp_pvrs_c%num_pvr_ctl
-        call dup_pvr_ctl(tmp_pvrs_c%pvr_ctl_type(i),                    &
-     &                   pvr_ctls%pvr_ctl_type(i+1))
-        pvr_ctls%fname_pvr_ctl(i+1) = tmp_pvrs_c%fname_pvr_ctl(i)
-      end do
-!
-      call dealloc_pvr_ctl_struct(tmp_pvrs_c)
-!
-      end subroutine append_pvr_ctl_struct
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine delete_pvr_ctl_struct(idx_in, pvr_ctls)
-!
-      integer(kind = kint), intent(in) :: idx_in
-      type(volume_rendering_controls), intent(inout) :: pvr_ctls
-!
-      type(volume_rendering_controls) :: tmp_pvrs_c
-      integer(kind = kint) :: i
-!
-!
-      if(idx_in.le.0 .or. idx_in.gt.pvr_ctls%num_pvr_ctl) return
-!
-      tmp_pvrs_c%num_pvr_ctl = pvr_ctls%num_pvr_ctl
-      call alloc_pvr_ctl_struct(tmp_pvrs_c)
-      do i = 1, pvr_ctls%num_pvr_ctl
-        call dup_pvr_ctl(pvr_ctls%pvr_ctl_type(i),                      &
-     &                   tmp_pvrs_c%pvr_ctl_type(i))
-        tmp_pvrs_c%fname_pvr_ctl(i) = pvr_ctls%fname_pvr_ctl(i)
-      end do
-!
-      call dealloc_pvr_ctl_struct(pvr_ctls)
-      pvr_ctls%num_pvr_ctl = tmp_pvrs_c%num_pvr_ctl + 1
-      call alloc_pvr_ctl_struct(pvr_ctls)
-!
-      do i = 1, idx_in-1
-        call dup_pvr_ctl(tmp_pvrs_c%pvr_ctl_type(i),                    &
-     &                   pvr_ctls%pvr_ctl_type(i))
-        pvr_ctls%fname_pvr_ctl(i) = tmp_pvrs_c%fname_pvr_ctl(i)
-      end do
-      do i = idx_in, pvr_ctls%num_pvr_ctl
-        call dup_pvr_ctl(tmp_pvrs_c%pvr_ctl_type(i+1),                  &
-     &                   pvr_ctls%pvr_ctl_type(i))
-        pvr_ctls%fname_pvr_ctl(i) = tmp_pvrs_c%fname_pvr_ctl(i+1)
-      end do
-!
-      call dealloc_pvr_ctl_struct(tmp_pvrs_c)
-!
-      end subroutine delete_pvr_ctl_struct
 !
 !  ---------------------------------------------------------------------
 !

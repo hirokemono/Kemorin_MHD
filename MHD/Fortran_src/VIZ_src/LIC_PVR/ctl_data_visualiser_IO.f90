@@ -160,6 +160,7 @@
       use ctl_array_sections_IO_wrap
       use ctl_array_isosurfs_IO_wrap
       use ctl_array_maps_IO_wrap
+      use ctl_array_pvr_IO_wrap
       use ctl_file_fieldlines_IO
       use ctl_data_viz_repart_IO_wrap
       use skip_comment_f
@@ -212,8 +213,8 @@
      &                               viz_ctls%map_ctls, c_buf)
         if(c_buf%error_file) return
 !
-        call read_files_4_pvr_ctl(id_control, hd_pvr_ctl,               &
-     &                            viz_ctls%pvr_ctls, c_buf)
+        call sel_read_pvr_ctl_array(id_control, hd_pvr_ctl,             &
+     &                              viz_ctls%pvr_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_files_4_fline_ctl(id_control, hd_fline_ctl,           &
@@ -269,6 +270,7 @@
       use ctl_array_sections_IO_wrap
       use ctl_array_isosurfs_IO_wrap
       use ctl_array_maps_IO_wrap
+      use ctl_array_pvr_IO_wrap
       use ctl_file_fieldlines_IO
       use ctl_data_viz_repart_IO_wrap
       use write_control_elements
@@ -330,8 +332,8 @@
      &                         viz_ctls%delta_t_pvr_v_ctl)
       call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &                            viz_ctls%i_step_pvr_v_ctl)
-      call write_files_4_pvr_ctl(id_control, hd_pvr_ctl,                &
-     &                           viz_ctls%pvr_ctls, c_buf)
+      call sel_write_pvr_ctl_array(id_control, hd_pvr_ctl,              &
+     &                             viz_ctls%pvr_ctls, c_buf)
 !
       call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &                         viz_ctls%delta_t_lic_v_ctl)

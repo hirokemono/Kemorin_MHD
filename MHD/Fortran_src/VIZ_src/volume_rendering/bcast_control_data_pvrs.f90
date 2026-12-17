@@ -36,13 +36,15 @@
 !
       type(volume_rendering_controls), intent(inout) :: pvr_ctls
 !
+      integer(kind = kint) :: nitem
 !
       call calypso_mpi_bcast_character(pvr_ctls%block_name,             &
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_one_int(pvr_ctls%num_pvr_ctl, 0)
       if(pvr_ctls%num_pvr_ctl .le. 0) return
 !
-      if(my_rank .gt. 0)  call alloc_pvr_ctl_struct(pvr_ctls)
+      nitem = pvr_ctls%num_pvr_ctl
+      if(my_rank .gt. 0)  call alloc_pvr_ctl_struct(nitem, pvr_ctls)
 !
       call calypso_mpi_bcast_character(pvr_ctls%fname_pvr_ctl,          &
      &    cast_long(kchara*pvr_ctls%num_pvr_ctl), 0)

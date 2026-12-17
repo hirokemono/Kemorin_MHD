@@ -220,8 +220,9 @@
 !
       integer(kind = kint) :: nitem_org, nitem_new, nitem_rest
 !
-      if(idx_in .lt. 0) return
+      if(idx_in .le. 0) return
       if(idx_in .gt. num_control_array_c(ctl_item_c)) return
+      if(num_control_array_c(ctl_item_c) .le. 1) return
 !
       nitem_org =  num_control_array_c(ctl_item_c)
       nitem_new =  nitem_org - 1

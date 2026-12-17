@@ -404,33 +404,32 @@
       call init_pvr_rotation_ctl_label(hd_snapshot_movie,               &
      &                                 pvr_ctl%movie)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_updated, pvr_ctl%updated_ctl)
+      call init_chara_ctl_item_label(hd_pvr_updated,                    &
+     &                               pvr_ctl%updated_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_file_prefix, pvr_ctl%file_head_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_file_head, pvr_ctl%file_head_ctl)
+      call init_chara_ctl_item_label(hd_pvr_file_prefix,                &
+     &                               pvr_ctl%file_head_ctl)
+      call init_chara_ctl_item_label(hd_pvr_file_head,                  &
+     &                               pvr_ctl%file_head_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_out_format, pvr_ctl%file_fmt_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_out_type, pvr_ctl%file_fmt_ctl)
+      call init_chara_ctl_item_label(hd_pvr_out_format,                 &
+     &                               pvr_ctl%file_fmt_ctl)
+      call init_chara_ctl_item_label(hd_pvr_out_type,                   &
+     &                              pvr_ctl%file_fmt_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_monitor, pvr_ctl%monitoring_ctl)
+      call init_chara_ctl_item_label(hd_pvr_monitor,                    &
+     &                               pvr_ctl%monitoring_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_stereo, pvr_ctl%streo_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_anaglyph_switch, pvr_ctl%anaglyph_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_pvr_quilt_3d, pvr_ctl%quilt_ctl)
+      call init_chara_ctl_item_label(hd_pvr_stereo, pvr_ctl%streo_ctl)
+      call init_chara_ctl_item_label(hd_anaglyph_switch,                &
+     &                               pvr_ctl%anaglyph_ctl)
+      call init_chara_ctl_item_label(hd_pvr_quilt_3d,                   &
+     &                               pvr_ctl%quilt_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_output_field_def, pvr_ctl%pvr_field_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_output_comp_def, pvr_ctl%pvr_comp_ctl)
+      call init_chara_ctl_item_label(hd_output_field_def,               &
+     &                               pvr_ctl%pvr_field_ctl)
+      call init_chara_ctl_item_label(hd_output_comp_def,                &
+     &                               pvr_ctl%pvr_comp_ctl)
 !
       end subroutine init_pvr_ctl_label
 !

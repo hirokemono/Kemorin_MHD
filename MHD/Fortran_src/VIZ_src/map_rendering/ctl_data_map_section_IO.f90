@@ -107,14 +107,11 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        if(check_file_flag(c_buf, hd_surface_define)                    &
-     &        .or. check_begin_flag(c_buf, hd_surface_define)) then
-          call sel_read_ctl_block_section_def                           &
+        call sel_read_ctl_block_section_def                             &
      &                                 (id_control, hd_surface_define,  &
      &                                  map_sect_ctl%fname_sect_ctl,    &
      &                                  map_sect_ctl%psf_def_c, c_buf)
-          if(c_buf%error_file) return
-        end if
+        if(c_buf%error_file) return
 !
         call read_chara_ctl_type(c_buf, hd_pvr_sec_zeroline,            &
      &      map_sect_ctl%zeroline_switch_ctl)

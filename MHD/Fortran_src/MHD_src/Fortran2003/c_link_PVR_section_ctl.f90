@@ -10,6 +10,11 @@
 !!     &          bind(C, NAME = 'c_VIZ_PVR_sects_block_name')
 !!      integer(c_int) function c_VIZ_PVR_num_pvr_sect_ctl(c_ctl)       &
 !!     &          bind(C, NAME = 'c_VIZ_PVR_num_pvr_sect_ctl')
+!!      type(c_ptr) function c_VIZ_PVR_sect_ctl_fname(idx_in, c_ctl)    &
+!!     &          bind(C, NAME = 'c_VIZ_PVR_sect_ctl_fname')
+!!        integer(c_int), value :: idx_in
+!!        type(c_ptr), value, intent(in) :: c_ctl
+!!        type(pvr_sections_ctl), pointer :: f_ctl
 !!      type(c_ptr) function c_VIZ_PVR_section_ctl(idx_in, c_ctl)       &
 !!     &          bind(C, NAME = 'c_VIZ_PVR_section_ctl')
 !!        integer(c_int), value :: idx_in
@@ -134,6 +139,17 @@
       call c_f_pointer(c_ctl, f_ctl)
       c_VIZ_PVR_num_pvr_sect_ctl = f_ctl%num_pvr_sect_ctl
       end function c_VIZ_PVR_num_pvr_sect_ctl
+!
+!  ---------------------------------------------------------------------
+!
+      type(c_ptr) function c_VIZ_PVR_sect_ctl_fname(idx_in, c_ctl)      &
+     &          bind(C, NAME = 'c_VIZ_PVR_sect_ctl_fname')
+      integer(c_int), value :: idx_in
+      type(c_ptr), value, intent(in) :: c_ctl
+      type(pvr_sections_ctl), pointer :: f_ctl
+      call c_f_pointer(c_ctl, f_ctl)
+      c_VIZ_PVR_sect_ctl_fname = C_loc(f_ctl%fname_pvr_sect(idx_in+1))
+      end function c_VIZ_PVR_sect_ctl_fname
 !
 !  ---------------------------------------------------------------------
 !

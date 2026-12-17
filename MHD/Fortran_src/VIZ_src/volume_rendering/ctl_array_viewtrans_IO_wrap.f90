@@ -122,10 +122,10 @@
       integer(kind = kint), intent(in) :: idx_in
       type(multi_modelview_ctl), intent(inout), target :: mul_mats_c
 !
-      type(multi_modelview_ctl), target :: tmp_psfs
+      type(multi_modelview_ctl), target :: tmp_mats
 !
       call delete_control_item_in_array(idx_in, c_loc(mul_mats_c),      &
-     &                                  c_loc(tmp_psfs),                &
+     &                                  c_loc(tmp_mats),                &
      &                                  num_view_transfer_ctl_c,        &
      &                                  alloc_viewtrans_ctl_stract_c,   &
      &                                  dealloc_viewtrans_ctl_stract_c, &
@@ -192,10 +192,10 @@
       character(len=kchara), intent(in) :: hd_block
       type(c_ptr) :: blk_ptr
 !
-      type(multi_modelview_ctl), target :: tmp_psfs
+      type(multi_modelview_ctl), target :: tmp_mats
 !
       call append_control_item_in_array(idx_in, hd_block,               &
-     &                                  blk_ptr, c_loc(tmp_psfs),       &
+     &                                  blk_ptr, c_loc(tmp_mats),       &
      &                                  num_view_transfer_ctl_c,        &
      &                                  alloc_viewtrans_ctl_stract_c,   &
      &                                  dealloc_viewtrans_ctl_stract_c, &

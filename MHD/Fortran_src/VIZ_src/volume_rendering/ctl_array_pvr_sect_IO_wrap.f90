@@ -35,7 +35,7 @@
       private :: sel_write_each_pvr_sect_ctl_c
       private :: append_pvr_section_ctl_c
       private :: num_pvr_section_ctl_c
-      private :: check_pcr_sections_ctl_c
+      private :: check_pvr_sections_ctl_c
       private :: alloc_pvr_sections_ctl_c
       private :: dealloc_pvr_sections_ctl_c
       private :: init_one_pvr_section_ctl_c
@@ -61,13 +61,11 @@
 !
       call sel_read_control_block_array(id_control, hd_block,           &
      &                                   c_loc(pvr_scts_c), c_buf,      &
-     &                                   check_pcr_sections_ctl_c,      &
+     &                                   check_pvr_sections_ctl_c,      &
      &                                   num_pvr_section_ctl_c,         &
      &                                   alloc_pvr_sections_ctl_c,      &
      &                                   append_pvr_section_ctl_c,      &
      &                                   sel_read_each_pvr_sect_ctl_c)
-      if(pvr_scts_c%num_pvr_sect_ctl .gt. 0) &
-     &   write(*,*) 'sel_read_pvr_section_ctl_array ', pvr_scts_c%fname_pvr_sect(1)
 !
       end subroutine sel_read_pvr_section_ctl_array
 !
@@ -84,12 +82,10 @@
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-      if(pvr_scts_c%num_pvr_sect_ctl .gt. 0) &
-     &   write(*,*) 'sel_write_pvr_section_ctl_array ', pvr_scts_c%fname_pvr_sect(1)
 !
       call sel_write_control_block_array(id_control, hd_block,          &
      &                                   c_loc(pvr_scts_c), c_buf,      &
-     &                                   check_pcr_sections_ctl_c,      &
+     &                                   check_pvr_sections_ctl_c,      &
      &                                   num_pvr_section_ctl_c,         &
      &                                   sel_write_each_pvr_sect_ctl_c)
 !
@@ -155,6 +151,8 @@
      &                              pvr_scts_c%fname_pvr_sect(icount),  &
      &                              pvr_scts_c%pvr_sect_ctl(icount),    &
      &                              c_buf)
+      write(*,*) icount, idx, 'icount, idx  ', &
+     &   trim(pvr_scts_c%fname_pvr_sect(icount))
 !
       end subroutine sel_read_each_pvr_sect_ctl_c
 !
@@ -177,6 +175,7 @@
       icount = idx
       if(icount .le. 0) icount = 1
       call c_f_pointer(blk_ptr, pvr_scts_c)
+      write(*,*) 'icount, idx', icount, idx
       call sel_write_pvr_section_ctl(idx, id_ctl, hd_block,             &
      &                              pvr_scts_c%fname_pvr_sect(icount),  &
      &                              pvr_scts_c%pvr_sect_ctl(icount),    &
@@ -223,16 +222,16 @@
 !
 !  ---------------------------------------------------------------------
 !
-      logical function check_pcr_sections_ctl_c(blk_ptr)
+      logical function check_pvr_sections_ctl_c(blk_ptr)
 !
       type(c_ptr) :: blk_ptr
 !
       type(pvr_sections_ctl), pointer :: pvr_scts_c
 !
       call c_f_pointer(blk_ptr, pvr_scts_c)
-      check_pcr_sections_ctl_c = allocated(pvr_scts_c%pvr_sect_ctl)
+      check_pvr_sections_ctl_c = allocated(pvr_scts_c%pvr_sect_ctl)
 !
-      end function check_pcr_sections_ctl_c
+      end function check_pvr_sections_ctl_c
 !
 !  ---------------------------------------------------------------------
 !
