@@ -239,7 +239,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(sgs_ctl%i_sgs_ctl .gt. 0) return
+      if(sgs_ctl%flag_sgs_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
@@ -327,7 +327,7 @@
         call read_integer_ctl_type(c_buf, hd_med_ave_area_ctl,          &
      &      sgs_ctl%ngrp_med_ave_ctl)
       end do
-      sgs_ctl%i_sgs_ctl = 1
+      sgs_ctl%flag_sgs_ctl = .TRUE.
 !
       end subroutine read_sgs_ctl
 !
@@ -347,7 +347,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(sgs_ctl%i_sgs_ctl .le. 0) return
+      if(sgs_ctl%flag_sgs_ctl .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_SGS_model)
       maxlen = max(maxlen, len_trim(hd_SGS_filter))

@@ -37,6 +37,7 @@
       use transfer_to_long_integers
       use calypso_mpi_char
       use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_4_filter_files_ctl
       use bcast_control_arrays
 !
@@ -104,7 +105,7 @@
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_character(sgs_ctl%block_name,              &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(sgs_ctl%i_sgs_ctl, 0)
+      call calypso_mpi_bcast_one_logical(sgs_ctl%flag_sgs_ctl, 0)
 !
       end subroutine bcast_sgs_ctl
 !

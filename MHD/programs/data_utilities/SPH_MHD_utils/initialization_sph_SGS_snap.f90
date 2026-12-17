@@ -32,7 +32,6 @@
       use t_control_data_dynamo_vizs
       use t_elapsed_labels_4_VIZ
       use t_elapsed_labels_4_VIZ
-      use input_control_sph_SGS_MHD
 !
       implicit none
 !
@@ -54,6 +53,7 @@
       use FEM_analyzer_sph_SGS_MHD
       use FEM_to_VIZ_bridge
       use init_sph_MHD_elapsed_label
+      use input_control_sph_SGS_MHD
 !
       character(len=kchara), intent(in) :: control_file_name
       type(elapsed_labels_4_VIZ), intent(in) :: elps_VIZ

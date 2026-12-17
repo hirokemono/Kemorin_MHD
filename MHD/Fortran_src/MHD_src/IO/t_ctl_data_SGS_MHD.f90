@@ -92,6 +92,20 @@
 !
       implicit none
 !
+!>      Structure of the all data of program
+      type SGS_SPH_MHD_control
+!>        Control data of MHD dynamo model
+        type(mhd_simulation_control) ::  MHD_ctl
+!>        Control data of SGS model for MHD dynamo
+        type(SGS_model_control) ::       SMHD_SGS_ctl
+!>        Control data of tracers in MHD dynamo
+        type(tracers_control) ::         tracer_ctls
+!>        Control data of visualizations
+        type(visualization_controls) ::  viz_ctls
+!>        Control data of visualizations for MHD dynamo model
+        type(sph_dynamo_viz_controls) :: zm_ctls
+      end type SGS_SPH_MHD_control
+!
 !>      Control file name
       character(len=kchara), parameter, private                         &
      &                                 :: hd_mhd_ctl = 'MHD_control'

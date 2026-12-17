@@ -124,7 +124,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(SGS_model_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_SGS_model_ctl_iflag = C_loc(f_ctl%i_sgs_ctl)
+      c_SGS_model_ctl_iflag = C_loc(f_ctl%flag_sgs_ctl)
       end function c_SGS_model_ctl_iflag
 !
 !  ---------------------------------------------------------------------

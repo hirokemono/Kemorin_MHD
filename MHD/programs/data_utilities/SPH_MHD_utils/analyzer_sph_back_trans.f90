@@ -25,9 +25,9 @@
       use t_spherical_MHD
       use t_sph_SGS_MHD
       use t_ctl_data_MHD
+      use t_ctl_data_SGS_MHD
       use t_control_data_tracers
       use t_control_data_dynamo_vizs
-      use input_control_sph_SGS_MHD
 !
       implicit none
 !
@@ -50,6 +50,7 @@
 !
       subroutine initialize_sph_back_trans(control_file_name)
 !
+      use input_control_sph_SGS_MHD
       use init_sph_MHD_elapsed_label
       use SPH_analyzer_back_trans
       use FEM_analyzer_sph_SGS_MHD

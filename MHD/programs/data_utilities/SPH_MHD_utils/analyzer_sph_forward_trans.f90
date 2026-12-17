@@ -26,12 +26,12 @@
       use t_spherical_MHD
       use t_sph_SGS_MHD
       use t_ctl_data_MHD
+      use t_ctl_data_SGS_MHD
       use t_control_data_tracers
       use t_control_data_dynamo_vizs
 !
       use FEM_analyzer_sph_SGS_MHD
       use SPH_analyzer_SGS_snap
-      use input_control_sph_SGS_MHD
 !
       implicit none
 !
@@ -52,6 +52,7 @@
       subroutine initialize_sph_forward_trans(control_file_name)
 !
       use init_sph_MHD_elapsed_label
+      use input_control_sph_SGS_MHD
 !
       character(len=kchara), intent(in) :: control_file_name
 !

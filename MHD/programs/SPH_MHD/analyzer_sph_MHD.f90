@@ -29,7 +29,6 @@
       use t_control_data_tracers
       use t_control_data_vizs
       use t_control_data_dynamo_vizs
-      use input_control_sph_SGS_MHD
 !
       implicit none
 !
@@ -56,6 +55,7 @@
       use SPH_analyzer_SGS_MHD
       use FEM_to_VIZ_bridge
       use init_sph_MHD_elapsed_label
+      use input_control_sph_SGS_MHD
 !
       character(len=kchara), intent(in) :: control_file_name
 !      integer :: inod, i
