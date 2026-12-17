@@ -164,7 +164,7 @@
         call read_lic_pvr_ctl(id_control, hd_lic_ctl,                   &
      &      pvr_ctl_type, lic_ctl_type, c_buf)
         if(c_buf%error_file) return
-        if(pvr_ctl_type%i_pvr_ctl .gt. 0) exit
+        if(pvr_ctl_type%flag_pvr_ctl) exit
       end do
       close(id_control)
 !

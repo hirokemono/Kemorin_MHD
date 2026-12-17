@@ -118,7 +118,7 @@
       use t_read_control_elements
       use skip_comment_f
       use write_control_elements
-      use ctl_file_each_pvr_IO
+      use ctl_data_each_pvr_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_pvr_ctl
@@ -127,6 +127,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: n_append
+      integer(kind = kint) :: i
 !
 !
       if(check_array_flag(c_buf, hd_pvr_ctl) .eqv. .FALSE.) return
@@ -143,12 +144,24 @@
           n_append = pvr_ctls%num_pvr_ctl
           call append_pvr_ctl_struct(n_append, hd_pvr_ctl, pvr_ctls)
 !
-          call sel_read_control_pvr                                     &
-     &       (id_control, hd_pvr_ctl, pvr_ctls%num_pvr_ctl,             &
+          call sel_read_ctl_block_each_pvr                              &
+     &       (pvr_ctls%num_pvr_ctl, id_control, hd_pvr_ctl,             &
      &        pvr_ctls%fname_pvr_ctl(pvr_ctls%num_pvr_ctl),             &
      &        pvr_ctls%pvr_ctl_type(pvr_ctls%num_pvr_ctl), c_buf)
           if(c_buf%error_file) return
         end if
+!
+        do i = 1, pvr_ctls%num_pvr_ctl
+        if(pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%num_pvr_sect_ctl .gt. 0) &
+     &   write(*,*) 'sel_read_ctl_block_each_pvr in reading ', i, &
+     &    pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%fname_pvr_sect(1)
+        end do
+      end do
+!
+      do i = 1, pvr_ctls%num_pvr_ctl
+        if(pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%num_pvr_sect_ctl .gt. 0) &
+     &   write(*,*) 'sel_read_ctl_block_each_pvr ', i, &
+     &    pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%fname_pvr_sect(1)
       end do
 !
       end subroutine read_files_4_pvr_ctl
@@ -160,7 +173,7 @@
 !
       use t_read_control_elements
       use skip_comment_f
-      use ctl_file_each_pvr_IO
+      use ctl_data_each_pvr_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
@@ -178,7 +191,7 @@
       do i = 1, pvr_ctls%num_pvr_ctl
         write(*,'(3a,i4,a)', ADVANCE='NO') '!  ', trim(hd_pvr_ctl),     &
      &                                     ' No. ', i
-        call sel_write_control_pvr(id_control, hd_pvr_ctl,              &
+        call sel_write_ctl_block_each_pvr(i, id_control, hd_pvr_ctl,    &
      &      pvr_ctls%fname_pvr_ctl(i), pvr_ctls%pvr_ctl_type(i), c_buf)
       end do
       c_buf%level = write_end_array_flag_for_ctl(id_control,            &

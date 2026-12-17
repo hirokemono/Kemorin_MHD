@@ -152,6 +152,7 @@
      &                  (idx, c_name, c_ctl)                            &
      &                  bind(C, NAME = 'c_append_PVR_sections_ctls')
       use ctl_array_chara_to_c
+      use ctl_array_pvr_sect_IO_wrap
 !
       integer(c_int), value, intent(in) :: idx
       character(C_char), intent(in) :: c_name(*)
@@ -161,7 +162,7 @@
       call c_f_pointer(c_ctl, f_ctl)
       call append_pvr_section_ctl(idx, copy_char_from_c(c_name), f_ctl)
       c_append_PVR_sections_ctls = C_loc(f_ctl%pvr_sect_ctl)
-      f_ctl%pvr_sect_ctl(idx+1)%i_pvr_sect_ctl = 1
+      f_ctl%pvr_sect_ctl(idx+1)%flag_pvr_sect_ctl = .TRUE.
 !
       end function c_append_PVR_sections_ctls
 !
@@ -169,6 +170,8 @@
 !
       type(c_ptr) function c_delete_PVR_sections_ctls(idx, c_ctl)       &
      &                  bind(C, NAME = 'c_delete_PVR_sections_ctls')
+      use ctl_array_pvr_sect_IO_wrap
+!
       integer(c_int), value, intent(in) :: idx
       type(c_ptr), value, intent(in) :: c_ctl
       type(pvr_sections_ctl), pointer :: f_ctl
@@ -263,7 +266,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(pvr_section_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_PVR_section_ctl_iflag = C_loc(f_ctl%i_pvr_sect_ctl)
+      c_PVR_section_ctl_iflag = C_loc(f_ctl%flag_pvr_sect_ctl)
       end function c_PVR_section_ctl_iflag
 !
 !  ---------------------------------------------------------------------

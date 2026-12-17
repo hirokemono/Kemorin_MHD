@@ -102,7 +102,6 @@
      &                                       psf_ctls, c_buf)
 !
       use select_control_array_IO
-      use ctl_data_sections_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block

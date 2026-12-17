@@ -172,6 +172,7 @@
       subroutine check_PVR_update                                       &
      &         (id_control, pvr_ctls, pvr, iflag_redraw)
 !
+      use m_error_IDs
       use calypso_mpi_int
       use bcast_control_data_4_pvr
       use ctl_file_each_pvr_IO
@@ -204,9 +205,8 @@
       end if
 !
       call bcast_pvr_update_flag(pvr_ctls%pvr_ctl_type(1))
-      if(pvr_ctls%pvr_ctl_type(1)%i_pvr_ctl .lt. 0) then
-        call calypso_MPI_abort(pvr_ctls%pvr_ctl_type(1)%i_pvr_ctl,      &
-     &                           'control file is broken')
+      if(pvr_ctls%pvr_ctl_type(1)%flag_pvr_ctl .eqv. .FALSE.) then
+        call calypso_MPI_abort(ierr_file, 'control file is broken')
       end if
 !
       call calypso_mpi_bcast_one_int(iflag_redraw, 0)
@@ -221,8 +221,8 @@
 !
       use m_error_IDs
       use t_read_control_elements
+      use ctl_data_each_pvr_IO_wrap
       use skip_comment_f
-      use ctl_file_each_pvr_IO
 !
       integer(kind = kint), intent(in) :: id_control
       type(volume_rendering_controls), intent(inout) :: pvr_ctls
@@ -238,12 +238,10 @@
         if(.not. no_file_flag(pvr_ctls%fname_pvr_ctl(i_pvr))) then
           call init_buffer_for_control(id_control,                      &
      &        pvr_ctls%fname_pvr_ctl(i_pvr), izero, c_buf1)
-!
-          call read_control_pvr_file(c_buf1%id_file,                    &
-     &        pvr_ctls%fname_pvr_ctl(i_pvr), hd_pvr_ctl,                &
+          call read_ctl_file_each_pvr(hd_pvr_ctl,                       &
      &        pvr_ctls%pvr_ctl_type(i_pvr), c_buf1)
           if(c_buf1%error_file) exit
-          iflag_failed = pvr_ctls%pvr_ctl_type(i_pvr)%i_pvr_ctl
+          iflag_failed = -c_buf1%iend
         end if
       end do
 !

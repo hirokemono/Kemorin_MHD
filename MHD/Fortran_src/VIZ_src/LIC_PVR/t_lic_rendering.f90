@@ -108,6 +108,7 @@
       subroutine check_LIC_update                                       &
      &         (id_control, lic_ctls, lic, iflag_update)
 !
+      use m_error_IDs
       use calypso_mpi_int
       use bcast_control_data_4_pvr
       use ctl_file_each_pvr_IO
@@ -142,9 +143,8 @@
       end if
 !
       call bcast_pvr_update_flag(lic_ctls%pvr_ctl_type(1))
-      if(lic_ctls%pvr_ctl_type(1)%i_pvr_ctl .lt. 0) then
-        call calypso_MPI_abort(lic_ctls%pvr_ctl_type(1)%i_pvr_ctl,      &
-     &                           'control file is broken')
+      if(lic_ctls%pvr_ctl_type(1)%flag_pvr_ctl .eqv. .FALSE.) then
+        call calypso_MPI_abort(ierr_file, 'control file is broken')
       end if
 !
       call calypso_mpi_bcast_one_int(iflag_update, 0)
@@ -180,7 +180,8 @@
      &        lic_ctls%pvr_ctl_type(i_lic),                             &
      &        lic_ctls%lic_ctl_type(i_lic), c_buf1)
           if(c_buf1%error_file) exit
-          if(lic_ctls%pvr_ctl_type(i_lic)%i_pvr_ctl .ne. 1) exit
+          if(lic_ctls%pvr_ctl_type(i_lic)%flag_pvr_ctl                  &
+     &                                   .eqv. .FALSE.) exit
         end if
       end do
 !

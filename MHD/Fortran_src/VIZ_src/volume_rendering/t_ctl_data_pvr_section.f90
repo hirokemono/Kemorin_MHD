@@ -14,13 +14,13 @@
 !!        type(pvr_section_ctl), intent(inout) :: pvr_sect_ctl
 !!
 !!      subroutine init_pvr_section_ctl_label(hd_block, pvr_sect_ctl)
-!!      subroutine read_pvr_section_ctl(id_control, hd_block,           &
-!!     &                                pvr_sect_ctl, c_buf)
+!!      subroutine read_pvr_section_ctl_items(id_control,               &
+!!     &                                      pvr_sect_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_section_ctl), intent(inout) :: pvr_sect_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_pvr_section_ctl(id_control, hd_block,          &
+!!      subroutine write_pvr_section_ctl(id_control,                    &
 !!     &                                 pvr_sect_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
@@ -78,7 +78,8 @@
         type(read_real_item) :: opacity_ctl
 !>        Structure of zero line switch
         type(read_character_item) :: zeroline_switch_ctl
-        integer(kind = kint) :: i_pvr_sect_ctl = 0
+!>        Used flag
+        logical :: flag_pvr_sect_ctl = .FALSE.
       end type pvr_section_ctl
 !
       character(len=kchara), parameter, private                         &
@@ -102,7 +103,9 @@
 !
 !
       new_pvr_sect_c%block_name =     org_pvr_sect_c%block_name
-      new_pvr_sect_c%i_pvr_sect_ctl = org_pvr_sect_c%i_pvr_sect_ctl
+      new_pvr_sect_c%flag_pvr_sect_ctl                                  &
+     &                          = org_pvr_sect_c%flag_pvr_sect_ctl
+!
       new_pvr_sect_c%fname_sect_ctl = org_pvr_sect_c%fname_sect_ctl
       call dup_control_4_psf_def                                        &
      &   (org_pvr_sect_c%psf_def_c, new_pvr_sect_c%psf_def_c)
@@ -125,73 +128,59 @@
       pvr_sect_ctl%opacity_ctl%iflag = 0
       pvr_sect_ctl%zeroline_switch_ctl%iflag = 0
 !
-      pvr_sect_ctl%i_pvr_sect_ctl =    0
+      pvr_sect_ctl%flag_pvr_sect_ctl = .FALSE.
 !
       end subroutine dealloc_pvr_section_ctl
 !
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_pvr_section_ctl(id_control, hd_block,             &
-     &                                pvr_sect_ctl, c_buf)
+      subroutine read_pvr_section_ctl_items(id_control,                 &
+     &                                      pvr_sect_ctl, c_buf)
 !
       use ctl_data_psf_def_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
 !
       type(pvr_section_ctl), intent(inout) :: pvr_sect_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(pvr_sect_ctl%i_pvr_sect_ctl .gt. 0) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        if(check_file_flag(c_buf, hd_surface_define)                    &
-     &        .or. check_begin_flag(c_buf, hd_surface_define)) then
-          call sel_read_ctl_block_section_def                           &
-     &                                  (id_control, hd_surface_define, &
+      call sel_read_ctl_block_section_def(id_control,                   &
+     &                                   hd_surface_define,             &
      &                                   pvr_sect_ctl%fname_sect_ctl,   &
      &                                   pvr_sect_ctl%psf_def_c, c_buf)
-          if(c_buf%error_file) return
-        end if
+      if(c_buf%error_file) return
 !
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_pvr_opacity, pvr_sect_ctl%opacity_ctl)
-        call read_chara_ctl_type(c_buf, hd_pvr_sec_zeroline,            &
-     &      pvr_sect_ctl%zeroline_switch_ctl)
-      end do
-      pvr_sect_ctl%i_pvr_sect_ctl = 1
+      call read_real_ctl_type(c_buf, hd_pvr_opacity,                    &
+     &                        pvr_sect_ctl%opacity_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_sec_zeroline,              &
+     &                         pvr_sect_ctl%zeroline_switch_ctl)
 !
-      end subroutine read_pvr_section_ctl
+      end subroutine read_pvr_section_ctl_items
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_pvr_section_ctl(id_control, hd_block,            &
+      subroutine write_pvr_section_ctl(id_control,                      &
      &                                 pvr_sect_ctl, c_buf)
 !
       use ctl_data_psf_def_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(pvr_section_ctl), intent(in) :: pvr_sect_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(pvr_sect_ctl%i_pvr_sect_ctl .le. 0) return
+      if(pvr_sect_ctl%flag_pvr_sect_ctl .eqv. .FALSE.) return
       maxlen = len_trim(hd_pvr_opacity)
       maxlen = max(maxlen,len_trim(hd_pvr_sec_zeroline))
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control,                &
-     &                                       c_buf%level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       pvr_sect_ctl%block_name)
       call sel_write_ctl_block_section_def                              &
      &                              (id_control, hd_surface_define,     &
      &                               pvr_sect_ctl%fname_sect_ctl,       &
@@ -201,8 +190,8 @@
      &    pvr_sect_ctl%opacity_ctl)
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    pvr_sect_ctl%zeroline_switch_ctl)
-      c_buf%level = write_end_flag_for_ctl(id_control,                  &
-     &                                     c_buf%level, hd_block)
+      c_buf%level = write_end_flag_for_ctl(id_control, c_buf%level,     &
+     &                                     pvr_sect_ctl%block_name)
 !
       end subroutine write_pvr_section_ctl
 !

@@ -239,7 +239,7 @@
       call c_f_pointer(c_ctl, f_ctl)
       call append_pvr_ctl_struct(idx, copy_char_from_c(c_name), f_ctl)
       c_append_viz_pvr_render_ctls = C_loc(f_ctl%pvr_ctl_type)
-      f_ctl%pvr_ctl_type(idx+1)%i_pvr_ctl = 1
+      f_ctl%pvr_ctl_type(idx+1)%flag_pvr_ctl = .TRUE.
 !
       end function c_append_viz_pvr_render_ctls
 !
@@ -334,7 +334,7 @@
       call append_lic_ctl_struct(idx, copy_char_from_c(c_name), f_ctl)
       c_append_viz_lic_render_ctls = C_loc(f_ctl%lic_ctl_type)
       f_ctl%lic_ctl_type(idx+1)%i_lic_control = 1
-      f_ctl%pvr_ctl_type(idx+1)%i_pvr_ctl =     1
+      f_ctl%pvr_ctl_type(idx+1)%flag_pvr_ctl = .TRUE.
 !
       end function c_append_viz_lic_render_ctls
 !

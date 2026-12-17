@@ -143,7 +143,7 @@
       subroutine bcast_pvr_section_ctl(pvr_sct_c)
 !
       use t_ctl_data_pvr_section
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
       use bcast_control_arrays
@@ -152,11 +152,12 @@
       type(pvr_section_ctl), intent(inout) :: pvr_sct_c
 !
 !
-      call calypso_mpi_bcast_one_int(pvr_sct_c%i_pvr_sect_ctl, 0)
-      call calypso_mpi_bcast_character                                  &
-     &   (pvr_sct_c%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_character                                  &
-     &   (pvr_sct_c%fname_sect_ctl, cast_long(kchara), 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &                     (pvr_sct_c%flag_pvr_sect_ctl, 0)
+      call calypso_mpi_bcast_character(pvr_sct_c%block_name,            &
+     &                                 cast_long(kchara), 0)
+      call calypso_mpi_bcast_character(pvr_sct_c%fname_sect_ctl,        &
+     &                                 cast_long(kchara), 0)
 !
       call bcast_section_def_control(pvr_sct_c%psf_def_c)
       call bcast_ctl_type_r1(pvr_sct_c%opacity_ctl)

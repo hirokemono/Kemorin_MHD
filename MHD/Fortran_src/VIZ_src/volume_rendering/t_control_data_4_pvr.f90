@@ -162,7 +162,7 @@
         type(pvr_tracers_ctl) :: pvr_tracers_c
 !
 !     Top level flag
-        integer(kind = kint) :: i_pvr_ctl = 0
+        logical :: flag_pvr_ctl = .FALSE.
       end type pvr_parameter_ctl
 !
 !  ---------------------------------------------------------------------
@@ -203,7 +203,7 @@
       pvr_ctl%fname_pvr_light_c = 'NO_FILE'
       pvr_ctl%fname_cmap_cbar_c = 'NO_FILE'
 !
-      pvr_ctl%i_pvr_ctl = 0
+      pvr_ctl%flag_pvr_ctl = .FALSE.
 !
       end subroutine deallocate_cont_dat_pvr
 !
@@ -213,8 +213,8 @@
 !
       type(pvr_parameter_ctl), intent(inout) :: pvr_ctl
 !
-      pvr_ctl%i_pvr_ctl = 0
-      pvr_ctl%updated_ctl%iflag =     0
+      pvr_ctl%flag_pvr_ctl =      .FALSE.
+      pvr_ctl%updated_ctl%iflag = 0
 !
       end subroutine reset_pvr_update_flags
 !
@@ -250,7 +250,7 @@
 !
 !
       new_pvr%block_name =        org_pvr%block_name
-      new_pvr%i_pvr_ctl =         org_pvr%i_pvr_ctl
+      new_pvr%flag_pvr_ctl =      org_pvr%flag_pvr_ctl
       new_pvr%fname_mat_ctl =     org_pvr%fname_mat_ctl
       new_pvr%fname_cmap_cbar_c = org_pvr%fname_cmap_cbar_c
       new_pvr%fname_pvr_light_c = org_pvr%fname_pvr_light_c
@@ -258,7 +258,8 @@
       call dup_view_transfer_ctl(org_pvr%mat, new_pvr%mat)
 !
       call dup_pvr_isosurfs_ctl(org_pvr%pvr_isos_c, new_pvr%pvr_isos_c)
-      call dup_pvr_sections_ctl(org_pvr%pvr_scts_c, new_pvr%pvr_scts_c)
+      call dup_all_pvr_sections_ctl(org_pvr%pvr_scts_c,                 &
+     &                              new_pvr%pvr_scts_c)
 !
       call dup_pvr_tracers_ctl(org_pvr%pvr_flines_c,                    &
      &                         new_pvr%pvr_flines_c)

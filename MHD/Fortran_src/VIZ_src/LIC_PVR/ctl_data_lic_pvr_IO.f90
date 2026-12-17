@@ -165,6 +165,7 @@
       use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_color_IO_wrap
       use ctl_data_pvr_light_IO_wrap
+      use ctl_array_pvr_sect_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -174,7 +175,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(pvr%i_pvr_ctl .gt. 0) return
+      if(pvr%flag_pvr_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
 !
       do
@@ -196,8 +197,9 @@
      &                                   pvr%cmap_cbar_c, c_buf)
         if(c_buf%error_file) return
 !
-        call read_pvr_sections_ctl(id_control, hd_pvr_sections,         &
-     &                             pvr%pvr_scts_c, c_buf)
+        call sel_read_pvr_section_ctl_array(id_control,                 &
+     &                                      hd_pvr_sections,            &
+     &                                      pvr%pvr_scts_c, c_buf)
         if(c_buf%error_file) return
 !
         call read_pvr_isosurfs_ctl(id_control, hd_pvr_isosurf,          &
@@ -246,7 +248,7 @@
         call read_chara_ctl_type                                        &
      &     (c_buf, hd_pvr_quilt_3d, pvr%quilt_ctl)
       end do
-      pvr%i_pvr_ctl = 1
+      pvr%flag_pvr_ctl = .TRUE.
 !
       end subroutine read_lic_pvr_ctl
 !
@@ -261,6 +263,7 @@
       use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_color_IO_wrap
+      use ctl_array_pvr_sect_IO_wrap
       use ctl_data_pvr_movie_IO
       use write_control_elements
 !
@@ -274,7 +277,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(pvr%i_pvr_ctl .le. 0) return
+      if(pvr%flag_pvr_ctl .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_pvr_updated)
       maxlen = max(maxlen, len_trim(hd_lic_file_head))
@@ -318,8 +321,8 @@
      &                                  pvr%fname_pvr_light_c,          &
      &                                  pvr%light, c_buf)
 !
-      call write_pvr_sections_ctl(id_control, hd_pvr_sections,          &
-     &                            pvr%pvr_scts_c, c_buf)
+      call sel_write_pvr_section_ctl_array(id_control, hd_pvr_sections, &
+     &                                     pvr%pvr_scts_c, c_buf)
       call write_pvr_isosurfs_ctl(id_control, hd_pvr_isosurf,           &
      &                            pvr%pvr_isos_c, c_buf%level)
 !

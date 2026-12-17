@@ -9,19 +9,18 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_pvr_ctl_label(hd_block, pvr_ctl)
-!!      subroutine read_pvr_ctl(id_control, hd_block, pvr_ctl, c_buf)
+!!      subroutine read_pvr_ctl_items(id_control, pvr_ctl, c_buf)
 !!      subroutine read_pvr_update_flag                                 &
 !!     &         (id_control, hd_block, pvr_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_parameter_ctl), intent(inout) :: pvr_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_pvr_ctl(id_control, hd_block, pvr_ctl, c_buf)
+!!      subroutine write_pvr_ctl(id_control, pvr_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_parameter_ctl), intent(in) :: pvr_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!     example of control for Kemo's volume rendering
 !!
 !!begin volume_rendering   (BMP or PNG)
@@ -178,102 +177,92 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_pvr_ctl(id_control, hd_block, pvr_ctl, c_buf)
+      subroutine read_pvr_ctl_items(id_control, pvr_ctl, c_buf)
 !
       use ctl_data_pvr_movie_IO
       use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_color_IO_wrap
       use ctl_data_pvr_light_IO_wrap
+      use ctl_array_pvr_sect_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
 !
       type(pvr_parameter_ctl), intent(inout) :: pvr_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(pvr_ctl%i_pvr_ctl .gt. 0) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
+      call sel_read_ctl_view_transfer                                   &
+     &   (iminus, id_control, hd_view_transform,                        &
+     &    pvr_ctl%fname_mat_ctl, pvr_ctl%mat, c_buf)
+      if(c_buf%error_file) return
 !
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call sel_read_ctl_file_pvr_light(id_control, hd_pvr_lighting,     &
+     &    pvr_ctl%fname_pvr_light_c, pvr_ctl%light, c_buf)
+      if(c_buf%error_file) return
 !
+      call sel_read_ctl_pvr_color_file(id_control, hd_colormap_file,    &
+     &    pvr_ctl%fname_cmap_cbar_c, pvr_ctl%cmap_cbar_c, c_buf)
+      if(c_buf%error_file) return
 !
-        call sel_read_ctl_view_transfer                                 &
-     &     (iminus, id_control, hd_view_transform,                      &
-     &      pvr_ctl%fname_mat_ctl, pvr_ctl%mat, c_buf)
-        if(c_buf%error_file) return
+      call sel_read_pvr_section_ctl_array(id_control,                   &
+     &                                    hd_pvr_sections,              &
+     &                                    pvr_ctl%pvr_scts_c, c_buf)
+      if(c_buf%error_file) return
 !
-        call sel_read_ctl_file_pvr_light(id_control, hd_pvr_lighting,   &
-     &      pvr_ctl%fname_pvr_light_c, pvr_ctl%light, c_buf)
-        if(c_buf%error_file) return
+      call read_pvr_isosurfs_ctl(id_control, hd_pvr_isosurf,            &
+     &                           pvr_ctl%pvr_isos_c, c_buf)
 !
-        call sel_read_ctl_pvr_color_file(id_control, hd_colormap_file,  &
-     &      pvr_ctl%fname_cmap_cbar_c, pvr_ctl%cmap_cbar_c, c_buf)
-        if(c_buf%error_file) return
+      call read_pvr_tracers_ctl(id_control, hd_pvr_flines,              &
+     &                          pvr_ctl%pvr_flines_c, c_buf)
+      call read_pvr_tracers_ctl(id_control, hd_pvr_tracers,             &
+     &                          pvr_ctl%pvr_tracers_c, c_buf)
 !
-        call read_pvr_sections_ctl(id_control, hd_pvr_sections,         &
-     &                             pvr_ctl%pvr_scts_c, c_buf)
-        if(c_buf%error_file) return
+      call read_pvr_render_area_ctl(id_control, hd_plot_area,           &
+     &                              pvr_ctl%render_area_c, c_buf)
+      call read_quilt_image_ctl(id_control, hd_quilt_image,             &
+     &                          pvr_ctl%quilt_c, c_buf)
+      if(c_buf%error_file) return
 !
-        call read_pvr_isosurfs_ctl(id_control, hd_pvr_isosurf,          &
-     &                             pvr_ctl%pvr_isos_c, c_buf)
-!
-        call read_pvr_tracers_ctl(id_control, hd_pvr_flines,            &
-     &                            pvr_ctl%pvr_flines_c, c_buf)
-        call read_pvr_tracers_ctl(id_control, hd_pvr_tracers,           &
-     &                            pvr_ctl%pvr_tracers_c, c_buf)
-!
-        call read_pvr_render_area_ctl(id_control, hd_plot_area,         &
-     &                                pvr_ctl%render_area_c, c_buf)
-        call read_quilt_image_ctl(id_control, hd_quilt_image,           &
-     &                            pvr_ctl%quilt_c, c_buf)
-        if(c_buf%error_file) return
-!
-        call read_pvr_rotation_ctl(id_control, hd_snapshot_movie,       &
-     &                             pvr_ctl%movie, c_buf)
-        if(c_buf%error_file) return
-        call read_pvr_rotation_ctl(id_control, hd_pvr_rotation,         &
-     &                             pvr_ctl%movie, c_buf)
-        if(c_buf%error_file) return
+      call read_pvr_rotation_ctl(id_control, hd_snapshot_movie,         &
+     &                           pvr_ctl%movie, c_buf)
+      if(c_buf%error_file) return
+      call read_pvr_rotation_ctl(id_control, hd_pvr_rotation,           &
+     &                           pvr_ctl%movie, c_buf)
+      if(c_buf%error_file) return
 !
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_pvr_updated, pvr_ctl%updated_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_updated,                   &
+     &                         pvr_ctl%updated_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_pvr_file_prefix, pvr_ctl%file_head_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_pvr_file_head, pvr_ctl%file_head_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_file_prefix,               &
+     &                         pvr_ctl%file_head_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_file_head,                 &
+     &                         pvr_ctl%file_head_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_pvr_out_format, pvr_ctl%file_fmt_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_pvr_out_type, pvr_ctl%file_fmt_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_out_format,                &
+     &                         pvr_ctl%file_fmt_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_out_type,                  &
+     &                         pvr_ctl%file_fmt_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_pvr_monitor, pvr_ctl%monitoring_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_monitor,                   &
+     &                         pvr_ctl%monitoring_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_pvr_stereo, pvr_ctl%streo_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_pvr_streo, pvr_ctl%streo_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_stereo,                    &
+     &                         pvr_ctl%streo_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_streo,                     &
+     &                         pvr_ctl%streo_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_anaglyph_switch, pvr_ctl%anaglyph_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_pvr_quilt_3d, pvr_ctl%quilt_ctl)
+      call read_chara_ctl_type(c_buf, hd_anaglyph_switch,               &
+     &                         pvr_ctl%anaglyph_ctl)
+      call read_chara_ctl_type(c_buf, hd_pvr_quilt_3d,                  &
+     &                         pvr_ctl%quilt_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_output_field_def, pvr_ctl%pvr_field_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_output_comp_def, pvr_ctl%pvr_comp_ctl)
-      end do
-      pvr_ctl%i_pvr_ctl = 1
+      call read_chara_ctl_type(c_buf, hd_output_field_def,              &
+     &                         pvr_ctl%pvr_field_ctl)
+      call read_chara_ctl_type(c_buf, hd_output_comp_def,               &
+     &                         pvr_ctl%pvr_comp_ctl)
 !
-      end subroutine read_pvr_ctl
+      end subroutine read_pvr_ctl_items
 !
 !  ---------------------------------------------------------------------
 !
@@ -288,7 +277,7 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(pvr_ctl%i_pvr_ctl .gt. 0) return
+      if(pvr_ctl%flag_pvr_ctl) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
@@ -297,22 +286,22 @@
         call read_chara_ctl_type                                        &
      &     (c_buf, hd_pvr_updated, pvr_ctl%updated_ctl)
       end do
-      pvr_ctl%i_pvr_ctl = 1
+      pvr_ctl%flag_pvr_ctl = .TRUE.
 !
       end subroutine read_pvr_update_flag
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_pvr_ctl(id_control, hd_block, pvr_ctl, c_buf)
+      subroutine write_pvr_ctl(id_control, pvr_ctl, c_buf)
 !
       use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_color_IO_wrap
+      use ctl_array_pvr_sect_IO_wrap
       use ctl_data_pvr_movie_IO
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(pvr_parameter_ctl), intent(in) :: pvr_ctl
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -320,7 +309,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(pvr_ctl%i_pvr_ctl .le. 0) return
+      if(pvr_ctl%flag_pvr_ctl .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_pvr_updated)
       maxlen = max(maxlen, len_trim(hd_pvr_file_prefix))
@@ -333,7 +322,7 @@
       maxlen = max(maxlen, len_trim(hd_output_comp_def))
 !
       c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
-     &                                       hd_block)
+     &                                       pvr_ctl%block_name)
 !
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &                          pvr_ctl%updated_ctl)
@@ -371,8 +360,8 @@
      &                                  pvr_ctl%fname_pvr_light_c,      &
      &                                  pvr_ctl%light, c_buf)
 !
-      call write_pvr_sections_ctl(id_control, hd_pvr_sections,          &
-     &                            pvr_ctl%pvr_scts_c, c_buf)
+      call sel_write_pvr_section_ctl_array(id_control, hd_pvr_sections, &
+     &                                     pvr_ctl%pvr_scts_c, c_buf)
       call write_pvr_isosurfs_ctl(id_control, hd_pvr_isosurf,           &
      &                            pvr_ctl%pvr_isos_c, c_buf%level)
 !
@@ -386,7 +375,7 @@
       call write_pvr_rotation_ctl(id_control, hd_snapshot_movie,        &
      &                            pvr_ctl%movie, c_buf)
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
-     &                                      hd_block)
+     &                                      pvr_ctl%block_name)
 !
       end subroutine write_pvr_ctl
 !

@@ -29,7 +29,7 @@
 !
       subroutine bcast_vr_psf_ctl(pvr)
 !
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_control_arrays
       use bcast_pvr_color_ctl
@@ -40,7 +40,7 @@
       type(pvr_parameter_ctl), intent(inout) :: pvr
 !
 !
-      call calypso_mpi_bcast_one_int(pvr%i_pvr_ctl, 0)
+      call calypso_mpi_bcast_one_logical(pvr%flag_pvr_ctl, 0)
       call calypso_mpi_bcast_character(pvr%block_name,                  &
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_character(pvr%fname_mat_ctl,               &
