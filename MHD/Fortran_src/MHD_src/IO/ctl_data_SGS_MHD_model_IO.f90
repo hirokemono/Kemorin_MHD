@@ -19,13 +19,13 @@
 !!        type(mhd_model_control), intent(inout) :: model_ctl
 !!        type(SGS_model_control), intent(inout) :: sgs_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_sph_sgs_mhd_model                              &
-!!     &         (id_control, hd_block, model_ctl, sgs_ctl, level)
+!!      subroutine write_sph_sgs_mhd_model(id_control, hd_block,        &
+!!     &                                   model_ctl, sgs_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_model_control), intent(in) :: model_ctl
 !!        type(SGS_model_control), intent(in) :: sgs_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!@endverbatim
 !
       module ctl_data_SGS_MHD_model_IO
@@ -43,6 +43,8 @@
 !
 !    label for entry of group
 !
+      character(len=kchara), private :: sgs_ctl_file_name = 'NO_FILE'
+!
       character(len=kchara), parameter, private                         &
      &      :: hd_sgs_ctl = 'SGS_control'
 !
@@ -56,7 +58,7 @@
      &         (id_control, hd_block, model_ctl, sgs_ctl, c_buf)
 !
       use ctl_data_MHD_model_IO
-      use ctl_data_SGS_model_IO
+      use ctl_data_SGS_model_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -67,8 +69,6 @@
 !
 !
       if(model_ctl%i_model .gt. 0) return
-      call init_sph_mhd_model_label(hd_block, model_ctl)
-      call init_sgs_ctl_label(hd_sgs_ctl, sgs_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
@@ -76,8 +76,9 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_sph_mhd_model_items(id_control, model_ctl, c_buf)
-        call read_sgs_ctl                                               &
-     &     (id_control, hd_sgs_ctl, sgs_ctl, c_buf)
+!
+        call sel_read_SGS_model_ctl(id_ctl, hd_sgs_ctl,                 &
+     &                              sgs_ctl_file_name, sgs_ctl, c_buf)
       end do
       model_ctl%i_model = 1
 !
@@ -85,11 +86,11 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_sph_sgs_mhd_model                                &
-     &         (id_control, hd_block, model_ctl, sgs_ctl, level)
+      subroutine write_sph_sgs_mhd_model(id_control, hd_block,          &
+     &                                   model_ctl, sgs_ctl, c_buf)
 !
       use ctl_data_MHD_model_IO
-      use ctl_data_SGS_model_IO
+      use ctl_data_SGS_model_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
@@ -97,15 +98,18 @@
       type(mhd_model_control), intent(in) :: model_ctl
       type(SGS_model_control), intent(in) :: sgs_ctl
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(model_ctl%i_model .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_sph_mhd_model_items(id_control, model_ctl, level)
-      call write_sgs_ctl(id_control, sgs_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
+      call write_sph_mhd_model_items(id_control, model_ctl, c_buf%level)
+      call sel_write_SGS_model_ctl(id_control, hd_sgs_ctl,              &
+     &                             sgs_ctl_file_name, sgs_ctl, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_sph_sgs_mhd_model
 !

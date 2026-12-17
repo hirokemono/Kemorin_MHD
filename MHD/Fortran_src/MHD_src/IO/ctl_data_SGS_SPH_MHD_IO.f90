@@ -198,6 +198,9 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
+      call init_sph_mhd_model_label(hd_block, MHD_ctl%model_ctl)
+      call init_sgs_ctl_label(hd_sgs_ctl, sgs_ctl)
+!
       if(MHD_ctl%i_mhd_ctl .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
@@ -287,7 +290,7 @@
      &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
 !
       call write_sph_sgs_mhd_model(id_control, hd_model,                &
-     &    MHD_ctl%model_ctl, sgs_ctl, c_buf%level)
+     &                             MHD_ctl%model_ctl, sgs_ctl, c_buf)
       call write_sph_mhd_control(id_control, MHD_ctl%smctl_ctl,         &
      &                           c_buf%level)
 !

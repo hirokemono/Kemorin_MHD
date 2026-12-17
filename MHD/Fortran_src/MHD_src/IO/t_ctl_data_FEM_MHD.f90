@@ -83,7 +83,7 @@
       character(len=kchara), parameter, private                         &
      &                    :: hd_new_data = 'new_data_files_def'
       character(len=kchara), parameter, private                         &
-     &      :: hd_sph_shell = 'spherical_shell_ctl'
+     &                    :: hd_sph_shell = 'spherical_shell_ctl'
       character(len=kchara), parameter, private                         &
      &                    :: hd_model =   'model'
       character(len=kchara), parameter, private                         &
@@ -198,6 +198,8 @@
       type(visualization_controls), intent(inout) :: viz_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
 !
+      call init_sph_mhd_model_label(hd_block, FEM_MHD_ctl%model_ctl)
+      call init_sgs_ctl_label(hd_sgs_ctl, sgs_ctl)
 !
       if(FEM_MHD_ctl%i_mhd_ctl .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
@@ -263,7 +265,7 @@
      &                             FEM_MHD_ctl%org_plt, c_buf%level)
 !
       call write_sph_sgs_mhd_model(id_control, hd_model,                &
-     &    FEM_MHD_ctl%model_ctl, sgs_ctl, c_buf%level)
+     &                          FEM_MHD_ctl%model_ctl, sgs_ctl, c_buf)
       call write_fem_mhd_control(id_control, hd_control,                &
      &                           FEM_MHD_ctl%fmctl_ctl, c_buf%level)
 !
