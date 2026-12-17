@@ -7,22 +7,11 @@
 !>@brief Set control data for spherical transform MHD dynamo simulation
 !!
 !!@verbatim
-!!      subroutine set_control_4_SPH_SGS_MHD(plt, org_plt,              &
-!!     &          model_ctl, smctl_ctl, psph_ctl, sgs_ctl,              &
+!!      subroutine set_control_4_SPH_SGS_MHD(MHD_ctl, sgs_ctl,          &
 !!     &          MHD_files, bc_IO, refs, SGS_par, dynamic_SPH,         &
 !!     &          MHD_step, MHD_prop, MHD_BC, trans_p, WK, sph_maker)
-!!        type(platform_data_control), intent(in) :: plt
-!!        type(platform_data_control), intent(in) :: org_plt
-!!        type(mhd_model_control), intent(in) :: model_ctl
-!!        type(sph_mhd_control_control), intent(in) :: smctl_ctl
-!!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
-!!        type(node_monitor_control), intent(in) :: nmtr_ctl
-!!        type(parallel_sph_shell_control), intent(in) :: psph_ctl
-!!        type(clust_filtering_ctl), intent(in) :: crust_filter_ctl
+!!        type(mhd_simulation_control), intent(in) :: MHD_ctl
 !!        type(SGS_model_control), intent(in) :: sgs_ctl
-!!        type(node_monitor_control), intent(in) :: nmtr_ctl
-!!        type(phys_data), intent(inout) :: rj_fld
-!!        type(phys_data), intent(inout) :: nod_fld
 !!        type(MHD_file_IO_params), intent(inout) :: MHD_files
 !!        type(boundary_spectra), intent(inout) :: bc_IO
 !!        type(radial_reference_field), intent(inout) :: refs
@@ -34,8 +23,6 @@
 !!        type(parameters_4_sph_trans), intent(inout) :: trans_p
 !!        type(works_4_sph_trans_MHD), intent(inout) :: WK
 !!        type(sph_grid_maker_in_sim), intent(inout) :: sph_maker
-!!        type(sph_mhd_monitor_data), intent(inout) :: monitor
-!!        type(node_monitor_IO), intent(inout) :: nod_mntr
 !!@endverbatim
 !
       module set_control_sph_SGS_MHD
@@ -46,6 +33,7 @@
       use calypso_mpi
 !
       use t_control_parameter
+      use t_ctl_data_MHD
       use t_MHD_step_parameter
       use t_MHD_file_parameter
       use t_field_data_IO
@@ -73,8 +61,7 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine set_control_4_SPH_SGS_MHD(plt, org_plt,                &
-     &          model_ctl, smctl_ctl, psph_ctl, sgs_ctl,                &
+      subroutine set_control_4_SPH_SGS_MHD(MHD_ctl, sgs_ctl,            &
      &          MHD_files, bc_IO, refs, SGS_par, dynamic_SPH,           &
      &          MHD_step, MHD_prop, MHD_BC, trans_p, WK, sph_maker)
 !
@@ -96,12 +83,7 @@
       use set_control_sph_filter
       use set_field_data_w_SGS
 !
-      type(platform_data_control), intent(in) :: plt
-      type(platform_data_control), intent(in) :: org_plt
-!
-      type(mhd_model_control), intent(in) :: model_ctl
-      type(sph_mhd_control_control), intent(in) :: smctl_ctl
-      type(parallel_sph_shell_control), intent(in) :: psph_ctl
+      type(mhd_simulation_control), intent(in) :: MHD_ctl
       type(SGS_model_control), intent(in) :: sgs_ctl
 !
       type(MHD_file_IO_params), intent(inout) :: MHD_files
@@ -131,9 +113,11 @@
 !
 !   set parameters for data files
 !
-      call set_control_4_SPH_MHD(plt, org_plt,                          &
-     &    model_ctl, smctl_ctl, psph_ctl, MHD_files, bc_IO,             &
-     &    refs, MHD_step, MHD_prop, MHD_BC, trans_p, WK, sph_maker)
+      call set_control_4_SPH_MHD(MHD_ctl%plt, MHD_ctl%org_plt,          &
+     &                           MHD_ctl%model_ctl, MHD_ctl%smctl_ctl,  &
+     &                           MHD_ctl%psph_ctl, MHD_files, bc_IO,    &
+     &                           refs, MHD_step, MHD_prop, MHD_BC,      &
+     &                           trans_p, WK, sph_maker)
 !
       end subroutine set_control_4_SPH_SGS_MHD
 !

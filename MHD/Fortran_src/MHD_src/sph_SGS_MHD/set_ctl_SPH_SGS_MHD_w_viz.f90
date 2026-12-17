@@ -7,21 +7,20 @@
 !>@brief Set control data for spherical transform MHD dynamo simulation
 !!
 !!@verbatim
-!!      subroutine s_set_ctl_SPH_SGS_MHD_w_viz(model_ctl, psph_ctl,     &
-!!     &          smonitor_ctl, crust_filter_ctl, nmtr_ctl,             &
-!!     &          SGS_par, MHD_prop, MHD_BC, sph, rj_fld,               &
-!!     &          nod_fld, monitor, nod_mntr)
+!!      subroutine set_fields_SPH_SGS_MHD_w_viz                         &
+!!     &         (model_ctl, SGS_par, MHD_prop, rj_fld, nod_fld)
 !!        type(MHD_evolution_param), intent(in) :: MHD_prop
 !!        type(SGS_paremeters), intent(inout) :: SGS_par
 !!        type(mhd_model_control), intent(inout) :: model_ctl
-!!        type(sph_monitor_control), intent(in) :: smonitor_ctl
-!!        type(clust_filtering_ctl), intent(in) :: crust_filter_ctl
-!!        type(parallel_sph_shell_control), intent(in) :: psph_ctl
-!!        type(node_monitor_control), intent(in) :: nmtr_ctl
+!!        type(phys_data), intent(inout) :: rj_fld
+!!        type(phys_data), intent(inout) :: nod_fld
+!!      subroutine s_set_ctl_SPH_SGS_MHD_w_viz(MHD_ctl, zm_ctls, MHD_BC,&
+!!     &                                 sph, rj_fld, monitor, nod_mntr)
+!!        type(mhd_simulation_control), intent(in) :: MHD_ctl
+!!        type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
 !!        type(MHD_BC_lists), intent(in) :: MHD_BC
 !!        type(sph_grids), intent(inout) :: sph
 !!        type(phys_data), intent(inout) :: rj_fld
-!!        type(phys_data), intent(inout) :: nod_fld
 !!        type(sph_mhd_monitor_data), intent(inout) :: monitor
 !!        type(node_monitor_IO), intent(inout) :: nod_mntr
 !!@endverbatim
@@ -38,6 +37,7 @@
       use t_MHD_file_parameter
       use t_field_data_IO
       use t_node_monitor_IO
+      use t_ctl_data_MHD
       use t_ctl_data_4_platforms
       use t_ctl_data_4_FEM_mesh
       use t_ctl_data_MHD_model
@@ -46,7 +46,7 @@
       use t_ctl_data_node_monitor
       use t_ctl_data_gen_sph_shell
       use t_ctl_data_SGS_model
-      use t_ctl_data_crust_filter
+      use t_control_data_dynamo_vizs
       use t_sph_grid_maker_in_sim
       use t_bc_data_list
       use t_flex_delta_t_data
@@ -63,35 +63,20 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine s_set_ctl_SPH_SGS_MHD_w_viz(model_ctl, psph_ctl,       &
-     &          smonitor_ctl, crust_filter_ctl, nmtr_ctl,               &
-     &          SGS_par, MHD_prop, MHD_BC, sph, rj_fld,                 &
-     &          nod_fld, monitor, nod_mntr)
+      subroutine set_fields_SPH_SGS_MHD_w_viz                           &
+     &         (model_ctl, SGS_par, MHD_prop, rj_fld, nod_fld)
 !
       use t_SGS_control_parameter
       use t_phys_data
-      use t_sph_mhd_monitor_data_IO
 !
-      use set_control_SPH_MHD_w_viz
-      use set_control_sph_data_MHD
-      use set_control_sph_mhd
-      use set_controls_4_sph_shell
       use set_field_data_w_SGS
-      use set_nodal_field_name
 !
       type(MHD_evolution_param), intent(in) :: MHD_prop
+!
       type(SGS_paremeters), intent(inout) :: SGS_par
       type(mhd_model_control), intent(inout) :: model_ctl
-      type(sph_monitor_control), intent(in) :: smonitor_ctl
-      type(clust_filtering_ctl), intent(in) :: crust_filter_ctl
-      type(parallel_sph_shell_control), intent(in) :: psph_ctl
-      type(node_monitor_control), intent(in) :: nmtr_ctl
-      type(MHD_BC_lists), intent(in) :: MHD_BC
-      type(sph_grids), intent(inout) :: sph
       type(phys_data), intent(inout) :: rj_fld
       type(phys_data), intent(inout) :: nod_fld
-      type(sph_mhd_monitor_data), intent(inout) :: monitor
-      type(node_monitor_IO), intent(inout) :: nod_mntr
 !
       integer(kind = kint) :: ierr
 !
@@ -106,15 +91,42 @@
       call set_control_sph_sgs_mhd_fields(SGS_par%model_p, MHD_prop,    &
      &    model_ctl%fld_ctl%field_ctl, rj_fld)
 !
+      end subroutine set_fields_SPH_SGS_MHD_w_viz
+!
+! ----------------------------------------------------------------------
+!
+      subroutine s_set_ctl_SPH_SGS_MHD_w_viz(MHD_ctl, zm_ctls, MHD_BC,  &
+     &                                 sph, rj_fld, monitor, nod_mntr)
+!
+      use t_SGS_control_parameter
+      use t_phys_data
+      use t_sph_mhd_monitor_data_IO
+!
+      use set_control_SPH_MHD_w_viz
+      use set_control_sph_data_MHD
+      use set_control_sph_mhd
+      use set_controls_4_sph_shell
+      use set_nodal_field_name
+!
+      type(mhd_simulation_control), intent(in) :: MHD_ctl
+      type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
+      type(MHD_BC_lists), intent(in) :: MHD_BC
+      type(sph_grids), intent(inout) :: sph
+      type(phys_data), intent(inout) :: rj_fld
+      type(sph_mhd_monitor_data), intent(inout) :: monitor
+      type(node_monitor_IO), intent(inout) :: nod_mntr
+!
 !   set_pickup modes
-      call set_ctl_SPH_SGS_MHD_monitors(smonitor_ctl, MHD_BC,           &
+      call set_ctl_SPH_SGS_MHD_monitors(MHD_ctl%smonitor_ctl, MHD_BC,   &
      &                                  rj_fld, monitor)
 !
-      call set_crustal_filtering_control(crust_filter_ctl, monitor)
+      call set_crustal_filtering_control(zm_ctls%crust_filter_ctl,      &
+     &                                   monitor)
 !
-      call set_FEM_mesh_mode_4_SPH(psph_ctl%spctl, sph%sph_params)
+      call set_FEM_mesh_mode_4_SPH(MHD_ctl%psph_ctl%spctl,              &
+     &                             sph%sph_params)
 !
-      call set_control_node_grp_monitor(nmtr_ctl, nod_mntr)
+      call set_control_node_grp_monitor(MHD_ctl%nmtr_ctl, nod_mntr)
       call count_field_4_monitor(rj_fld, nod_mntr)
 !
       end subroutine s_set_ctl_SPH_SGS_MHD_w_viz
