@@ -14,11 +14,11 @@
 !!        integer(kind = kint), intent(in) :: num
 !!        type(pvr_sections_ctl), intent(inout) :: pvr_scts_c
 !!      subroutine dup_pvr_section_ctls_list(ist_org, ist_new, nitem,   &
-!!     &                                     org_pscts_ctls,            &
-!!     &                                     new_pscts_ctls)
+!!     &                                     org_pvr_sect_c,            &
+!!     &                                     new_pvr_sect_c)
 !!        integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
-!!        type(pvr_sections_ctl), intent(in) ::    org_pscts_ctls
-!!        type(pvr_sections_ctl), intent(inout) :: new_pscts_ctls
+!!        type(pvr_sections_ctl), intent(in) ::    org_pvr_sect_c
+!!        type(pvr_sections_ctl), intent(inout) :: new_pvr_sect_c
 !!
 !!      subroutine dup_all_pvr_sections_ctl(org_pvr_scts_c,             &
 !!     &                                    new_pvr_scts_c)
@@ -124,22 +124,22 @@
 ! -----------------------------------------------------------------------
 !
       subroutine dup_pvr_section_ctls_list(ist_org, ist_new, nitem,     &
-     &                                     org_pscts_ctls,              &
-     &                                     new_pscts_ctls)
+     &                                     org_pvr_scts_c,              &
+     &                                     new_pvr_scts_c)
 !
       integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
-      type(pvr_sections_ctl), intent(in) ::    org_pscts_ctls
-      type(pvr_sections_ctl), intent(inout) :: new_pscts_ctls
+      type(pvr_sections_ctl), intent(in) ::    org_pvr_scts_c
+      type(pvr_sections_ctl), intent(inout) :: new_pvr_scts_c
 !
       integer(kind = kint) :: i, i_org, i_new
 !
       do i = 1, nitem
         i_org = ist_org + i
         i_new = ist_new + i
-        call dup_pvr_section_ctl(org_pscts_ctls%pvr_sect_ctl(i_org),    &
-                                 new_pscts_ctls%pvr_sect_ctl(i_new))
-        new_pscts_ctls%fname_pvr_sect(i_new)                            &
-     &                         = org_pscts_ctls%fname_pvr_sect(i_org)
+        call dup_pvr_section_ctl(org_pvr_scts_c%pvr_sect_ctl(i_org),    &
+                                 new_pvr_scts_c%pvr_sect_ctl(i_new))
+        new_pvr_scts_c%fname_pvr_sect(i_new)                            &
+     &                         = org_pvr_scts_c%fname_pvr_sect(i_org)
       end do
 !
       end subroutine dup_pvr_section_ctls_list
@@ -162,6 +162,8 @@
       do i = 1, org_pvr_scts_c%num_pvr_sect_ctl
         call dup_pvr_section_ctl(org_pvr_scts_c%pvr_sect_ctl(i),        &
      &                           new_pvr_scts_c%pvr_sect_ctl(i))
+        new_pvr_scts_c%fname_pvr_sect(i)                                &
+     &                         = org_pvr_scts_c%fname_pvr_sect(i)
       end do
 !
       end subroutine dup_all_pvr_sections_ctl

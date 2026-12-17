@@ -173,7 +173,6 @@
       icount = idx
       if(icount .le. 0) icount = 1
       call c_f_pointer(blk_ptr, pvr_scts_c)
-      write(*,*) 'icount, idx', icount, idx
       call sel_write_pvr_section_ctl(idx, id_ctl, hd_block,             &
      &                              pvr_scts_c%fname_pvr_sect(icount),  &
      &                              pvr_scts_c%pvr_sect_ctl(icount),    &
