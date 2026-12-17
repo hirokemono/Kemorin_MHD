@@ -88,7 +88,7 @@
       use t_control_data_LIC_kernel
       use t_ctl_data_volume_repart
 !
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_ctl_data_vol_repart
       use bcast_control_arrays
@@ -97,7 +97,7 @@
       type(lic_parameter_ctl), intent(inout) :: lic_ctl
 !
 !
-      call calypso_mpi_bcast_one_int(lic_ctl%i_lic_control, 0)
+      call calypso_mpi_bcast_one_logical(lic_ctl%flag_lic_ctl, 0)
       call calypso_mpi_bcast_character(lic_ctl%block_name,              &
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_character(lic_ctl%fname_LIC_kernel_ctl,    &

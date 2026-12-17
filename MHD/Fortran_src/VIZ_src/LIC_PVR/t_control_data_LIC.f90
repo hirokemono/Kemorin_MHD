@@ -4,7 +4,7 @@
 !!@author H. Matsui
 !!@date Programmed in 2006
 !
-!> @brief control data for parallel LIC
+!> @brief control data for LIC only
 !!
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -122,8 +122,8 @@
 !>         structure for repartition
         type(viz_repartition_ctl) :: repart_ctl
 !
-!     2nd level for volume rendering
-        integer (kind=kint) :: i_lic_control = 0
+!          Constructed flag
+        logical :: flag_lic_ctl = .FALSE.
       end type lic_parameter_ctl
 !
 !  ---------------------------------------------------------------------
@@ -157,7 +157,7 @@
 !
       call dealloc_mul_masking_ctl(lic_ctl%mul_mask_c)
 !
-      lic_ctl%i_lic_control = 0
+      lic_ctl%flag_lic_ctl = .FALSE.
 !
       end subroutine dealloc_lic_control_flags
 !
@@ -216,7 +216,7 @@
       integer(kind = kint) :: i
 !
       new_lic_c%block_name =    org_lic_c%block_name
-      new_lic_c%i_lic_control = org_lic_c%i_lic_control
+      new_lic_c%flag_lic_ctl =  org_lic_c%flag_lic_ctl
       new_lic_c%fname_LIC_kernel_ctl = org_lic_c%fname_LIC_kernel_ctl
       new_lic_c%fname_LIC_noise_ctl =  org_lic_c%fname_LIC_noise_ctl
       new_lic_c%fname_vol_repart_ctl = org_lic_c%fname_vol_repart_ctl

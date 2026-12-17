@@ -77,7 +77,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(lic_parameter_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_VIZ_LIC_ctl_iflag = C_loc(f_ctl%i_lic_control)
+      c_VIZ_LIC_ctl_iflag = C_loc(f_ctl%flag_lic_ctl)
       end function c_VIZ_LIC_ctl_iflag
 !
 !  ---------------------------------------------------------------------
