@@ -372,7 +372,7 @@
      &                                  pvr_ctl%light, c_buf)
 !
       call write_pvr_sections_ctl(id_control, hd_pvr_sections,          &
-     &                            pvr_ctl%pvr_scts_c, c_buf%level)
+     &                            pvr_ctl%pvr_scts_c, c_buf)
       call write_pvr_isosurfs_ctl(id_control, hd_pvr_isosurf,           &
      &                            pvr_ctl%pvr_isos_c, c_buf%level)
 !

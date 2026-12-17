@@ -250,7 +250,7 @@ begin  MHD_control
       begin  cross_section_ctl
         section_file_prefix      'sections/cmb'
         section_file_format      PSF_gz
-!  surface_define should be written to file ... controls/control_surface_CMB
+! Control block surface_define should be written to file ... controls/control_surface_CMB
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -281,6 +281,7 @@ begin  MHD_control
       begin  cross_section_ctl
         section_file_prefix      'sections/equator'
         section_file_format      UDT_gz
+! Control block surface_define is included.
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -312,6 +313,7 @@ begin  MHD_control
       begin  cross_section_ctl
         section_file_prefix      'sections/z0.3'
         section_file_format      UDT_gzip
+! Control block surface_define is included.
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -343,7 +345,7 @@ begin  MHD_control
       begin  cross_section_ctl
         section_file_prefix      'sections/icb'
         section_file_format      UDT_gz
-!  surface_define should be written to file ... controls/control_surface_ICB
+! Control block surface_define should be written to file ... controls/control_surface_ICB
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -400,7 +402,7 @@ begin  MHD_control
     begin  zonal_mean_section_ctl
       section_file_prefix      'sections/zm_y0'
       section_file_format      PSF_gz
-!  surface_define should be written to file ... controls/control_surface_y0
+! Control block surface_define should be written to file ... controls/control_surface_y0
       begin  surface_define
         section_method      equation
         array  coefs_ctl

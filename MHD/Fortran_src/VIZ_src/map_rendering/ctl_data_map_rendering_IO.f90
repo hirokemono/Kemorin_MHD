@@ -231,7 +231,7 @@
         if(c_buf%error_file) return
 !
         call read_map_section_ctl(id_control, hd_section_ctl,           &
-     &                            izero, map_c%map_define_ctl, c_buf)
+     &                            map_c%map_define_ctl, c_buf)
         if(c_buf%error_file) return
 !
         call read_chara_ctl_type(c_buf, hd_map_image_prefix,            &
@@ -282,21 +282,21 @@
      &                                       map_c%block_name)
 !
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
-     &    map_c%map_image_prefix_ctl)
+     &                          map_c%map_image_prefix_ctl)
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
-     &    map_c%map_image_fmt_ctl)
+     &                          map_c%map_image_fmt_ctl)
 !
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
-     &    map_c%map_field_ctl)
+     &                          map_c%map_field_ctl)
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
-     &    map_c%map_comp_ctl)
+     &                          map_c%map_comp_ctl)
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
-     &    map_c%isoline_field_ctl)
+     &                          map_c%isoline_field_ctl)
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
-     &    map_c%isoline_comp_ctl)
+     &                          map_c%isoline_comp_ctl)
 !
       call write_map_section_ctl(id_control, map_c%map_define_ctl,      &
-     &                           c_buf%level)
+     &                           c_buf)
 !
       call sel_write_ctl_view_transfer(iminus, id_control,              &
      &    hd_map_projection, map_c%fname_mat_ctl, map_c%mat, c_buf)

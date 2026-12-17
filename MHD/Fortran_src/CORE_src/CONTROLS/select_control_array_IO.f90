@@ -13,13 +13,11 @@
 !!     &                                   alloc_multi_ctl_block_c,     &
 !!     &                                   append_control_item_in_array,&
 !!     &                                   sel_read_each_control_array)
-!!      subroutine sel_read_control_block_array(id_control, hd_block,   &
+!!      subroutine sel_write_control_block_array(id_control, hd_block,  &
 !!     &                                   ctl_array_c, c_buf,          &
 !!     &                                   check_multi_ctl_block_c,     &
 !!     &                                   num_control_array_c,         &
-!!     &                                   alloc_multi_ctl_block_c,     &
-!!     &                                   append_control_item_in_array,&
-!!     &                                   sel_read_each_control_array)
+!!     &                                   sel_write_each_control_array)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -327,7 +325,7 @@
         call append_control_item_in_array(izero, hd_block,              &
      &                                    ctl_array_c)
 !
-        call sel_read_each_control_array(ione, id_control, hd_block,    &
+        call sel_read_each_control_array(iminus, id_control, hd_block,  &
      &                                   ctl_array_c, c_buf)
        if(c_buf%error_file) return
       end if

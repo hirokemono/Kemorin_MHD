@@ -162,7 +162,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(psf_define_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_VIZ_psf_define_ctl_iflag = C_loc(f_ctl%i_surface_define)
+      c_VIZ_psf_define_ctl_iflag = C_loc(f_ctl%flag_surface_define)
       end function c_VIZ_psf_define_ctl_iflag
 !
 !  ---------------------------------------------------------------------
