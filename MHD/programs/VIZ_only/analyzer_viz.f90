@@ -83,7 +83,7 @@
       call TRACER_initialize                                            &
      &   (t_VIZ1%init_d, t_VIZ1%finish_d, t_VIZ1%ucd_step,              &
      &    FEM_viz1%geofem, VIZ_DAT1%para_surf, FEM_viz1%field,          &
-     &    vizs_ctl1%tracer_ctls%tracer_controls, tracers_v)
+     &    vizs_ctl1%tracer_ctls, tracers_v)
       call dealloc_tracer_controls(vizs_ctl1%tracer_ctls)
       if(elps_VIZ1%flag_elapsed_V)                                      &
      &           call end_elapsed_time(elps_VIZ1%ist_elapsed_V+13)

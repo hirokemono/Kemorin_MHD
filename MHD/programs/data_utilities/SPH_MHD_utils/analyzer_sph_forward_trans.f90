@@ -31,6 +31,7 @@
 !
       use FEM_analyzer_sph_SGS_MHD
       use SPH_analyzer_SGS_snap
+      use input_control_sph_SGS_MHD
 !
       implicit none
 !
@@ -39,14 +40,8 @@
 !>      Structure for visualization in spherical MHD
       type(sph_SGS_MHD), save, private :: SVIZ_m
 !
-!>      Control struture for MHD simulation
-      type(mhd_simulation_control), save, private  :: MHD_ctl_t
-!
-      type(tracers_control), save, private :: tracer_ctls_t
-!>        Control structures for visualization modules
-      type(visualization_controls), save, private ::  viz_ctls_t
-!>        Control structures for zonal mean and trancated magnetic field
-      type(sph_dynamo_viz_controls), save, private :: zm_ctls_t
+!>      Control struture for spherical shell SGS MHD simulation
+      type(SGS_SPH_MHD_control), save, private :: SGS_SPH_MHD_ctl1
 !
 ! ----------------------------------------------------------------------
 !
@@ -57,7 +52,6 @@
       subroutine initialize_sph_forward_trans(control_file_name)
 !
       use init_sph_MHD_elapsed_label
-      use input_control_sph_SGS_MHD
 !
       character(len=kchara), intent(in) :: control_file_name
 !
@@ -74,12 +68,13 @@
       if(iflag_MHD_time) call start_elapsed_time(ist_elapsed_MHD+3)
       if (iflag_debug.eq.1) write(*,*) 'input_control_SPH_SGS_dynamo'
       call input_control_SPH_SGS_dynamo                                 &
-     &   (control_file_name, SNAPs%MHD_files, MHD_ctl_t, tracer_ctls_t, &
-     &    viz_ctls_t, zm_ctls_t, SNAPs%MHD_step, SNAPs%SPH_model,       &
-     &    SNAPs%SPH_WK, SVIZ_m%SPH_SGS, SNAPs%SPH_MHD, SVIZ_m%FEM_DAT)
-      call dealloc_tracer_controls(tracer_ctls_t)
-      call dealloc_viz_controls(viz_ctls_t)
-      call dealloc_dynamo_viz_control(zm_ctls_t)
+     &   (control_file_name, SNAPs%MHD_files, SGS_SPH_MHD_ctl1,         &
+     &    SNAPs%MHD_step, SNAPs%SPH_model, SNAPs%SPH_WK,                &
+     &    SVIZ_m%SPH_SGS, SNAPs%SPH_MHD, SVIZ_m%FEM_DAT)
+      call dealloc_tracer_controls(SGS_SPH_MHD_ctl1%tracer_ctls)
+      call dealloc_viz_controls(SGS_SPH_MHD_ctl1%viz_ctls)
+      call dealloc_dynamo_viz_control(SGS_SPH_MHD_ctl1%zm_ctls)
+      call dealloc_sph_mhd_ctl_data(SGS_SPH_MHD_ctl1%MHD_ctl)
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+3)
 !
 !     --------------------- 

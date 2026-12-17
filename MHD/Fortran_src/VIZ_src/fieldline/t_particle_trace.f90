@@ -16,7 +16,7 @@
 !!        type(mesh_data), intent(in) :: geofem
 !!        type(paralell_surface_indices), intent(in) :: para_surf
 !!        type(phys_data), intent(in) :: nod_fld
-!!        type(fieldline_controls), intent(inout) :: tracer_ctls
+!!        type(tracers_control), intent(inout) :: tracer_ctls
 !!        type(tracer_module), intent(inout) :: tracer
 !!      subroutine TRACER_evolution                                     &
 !!     &         (elps_tracer, time_d, finish_d, rst_step, istep_tracer,&
@@ -88,7 +88,7 @@
      &                             geofem, para_surf,                   &
      &                             nod_fld, tracer_ctls, tracer)
 !
-      use t_control_data_flines
+      use t_control_data_tracers
       use m_connect_hexa_2_tetra
       use multi_tracer_fieldline
       use multi_tracer_file_IO
@@ -101,19 +101,20 @@
       type(mesh_data), intent(in) :: geofem
       type(paralell_surface_indices), intent(in) :: para_surf
       type(phys_data), intent(in) :: nod_fld
-      type(fieldline_controls), intent(inout) :: tracer_ctls
+      type(tracers_control), intent(inout) :: tracer_ctls
       type(tracer_module), intent(inout) :: tracer
 !
 !
-      tracer%num_trace = tracer_ctls%num_fline_ctl
+      tracer%num_trace = tracer_ctls%tracer_controls%num_fline_ctl
       if(tracer%num_trace .le. 0) return
 !
       call alloc_TRACER_modules(tracer)
 
       call set_tracer_controls                                          &
-     &   (init_d, rst_step, geofem%mesh, geofem%group,                  &
-     &    nod_fld, tracer%num_trace, tracer_ctls, tracer%fln_prm)
-      call dealloc_fline_ctl_struct(tracer_ctls)
+     &   (init_d, rst_step, geofem%mesh, geofem%group, nod_fld,         &
+     &    tracer%num_trace, tracer_ctls%tracer_controls,                &
+     &    tracer%fln_prm)
+      call dealloc_fline_ctl_struct(tracer_ctls%tracer_controls)
 !
       call alloc_each_FLINE_data(geofem%mesh, tracer%num_trace,         &
      &    tracer%fln_prm, tracer%fln_tce, tracer%particle_lc,           &

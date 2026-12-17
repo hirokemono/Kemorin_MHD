@@ -81,7 +81,7 @@
      &   (FMHDs%MHD_step%init_d,  FMHDs%MHD_step%finish_d,              &
      &    FMHDs%MHD_step%rst_step, FMHDs%FEM_MHD%geofem,                &
      &    FMVIZs%VIZ_DAT%para_surf, FMHDs%FEM_MHD%field,                &
-     &    FMVIZs%tracer_ctls%tracer_controls, FMVIZs%tracers)
+     &    FMVIZs%tracer_ctls, FMVIZs%tracers)
       call dealloc_tracer_controls(FMVIZs%tracer_ctls)
       if(elps_VIZ1%flag_elapsed_V)                                      &
      &           call end_elapsed_time(elps_VIZ1%ist_elapsed_V+13)
