@@ -61,8 +61,6 @@
      &                   intent(inout), target :: pvr_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer :: i, j, n
-!
 !
       call sel_read_control_block_array(id_control, hd_block,           &
      &                                   c_loc(pvr_ctls), c_buf,        &
@@ -71,14 +69,6 @@
      &                                   alloc_pvr_ctl_struct_c,        &
      &                                   append_pvr_ctl_struct_c,       &
      &                                   sel_read_each_pvr_ctl_c)
-!
-      do i = 1, pvr_ctls%num_pvr_ctl
-        n = pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%num_pvr_sect_ctl
-        do j = 1, n
-            write(*,*) 'sel_read_ctl_block_each_pvr ', i, j, &
-     &    trim(pvr_ctls%pvr_ctl_type(i)%pvr_scts_c%fname_pvr_sect(j))
-      end do
-      end do
 !
       end subroutine sel_read_pvr_ctl_array
 !

@@ -120,7 +120,7 @@
      &                                tracer_ctls, c_buf)
 !
       use t_read_control_elements
-      use ctl_file_fieldlines_IO
+      use ctl_array_fline_IO_wrap
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control 
@@ -140,8 +140,9 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_files_4_fline_ctl(id_control, hd_tracer_ctl,          &
-     &      tracer_ctls%tracer_controls, c_buf)
+        call sel_read_fieldline_ctl_array(id_control, hd_tracer_ctl,    &
+     &                                    tracer_ctls%tracer_controls,  &
+     &                                    c_buf)
         if(c_buf%error_file) return
 !
         call read_integer_ctl_type(c_buf, hd_i_step_tracer,             &
@@ -158,7 +159,7 @@
       subroutine write_tracer_controls(id_control, tracer_ctls, c_buf)
 !
       use t_read_control_elements
-      use ctl_file_fieldlines_IO
+      use ctl_array_fline_IO_wrap
       use write_control_elements
       use skip_comment_f
 !
@@ -180,8 +181,9 @@
      &    tracer_ctls%delta_t_tracer_out_ctl)
       call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &    tracer_ctls%i_step_tracer_out_ctl)
-      call write_files_4_fline_ctl(id_control, hd_tracer_ctl,           &
-     &                             tracer_ctls%tracer_controls, c_buf)
+      call sel_write_fieldline_ctl_array(id_control, hd_tracer_ctl,     &
+     &                                   tracer_ctls%tracer_controls,   &
+     &                                   c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      tracer_ctls%block_name)
@@ -191,8 +193,6 @@
 !  ---------------------------------------------------------------------
 !
       subroutine init_tracers_ctl_label(hd_block, tracer_ctls)
-!
-      use ctl_file_fieldlines_IO
 !
       character(len=kchara), intent(in) :: hd_block
       type(tracers_control), intent(inout) :: tracer_ctls

@@ -151,8 +151,6 @@
      &                              pvr_scts_c%fname_pvr_sect(icount),  &
      &                              pvr_scts_c%pvr_sect_ctl(icount),    &
      &                              c_buf)
-      write(*,*) icount, idx, 'icount, idx  ', &
-     &   trim(pvr_scts_c%fname_pvr_sect(icount))
 !
       end subroutine sel_read_each_pvr_sect_ctl_c
 !

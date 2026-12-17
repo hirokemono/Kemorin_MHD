@@ -122,7 +122,6 @@
       use ctl_array_isosurfs_IO_wrap
       use ctl_array_maps_IO_wrap
       use ctl_array_pvr_IO_wrap
-      use ctl_file_fieldlines_IO
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control 
@@ -198,7 +197,6 @@
       use ctl_array_isosurfs_IO_wrap
       use ctl_array_maps_IO_wrap
       use ctl_array_pvr_IO_wrap
-      use ctl_file_fieldlines_IO
       use write_control_elements
       use skip_comment_f
 !
@@ -270,8 +268,6 @@
 !  ---------------------------------------------------------------------
 !
       subroutine init_viz3_ctl_label(hd_block, viz3_ctls)
-!
-      use ctl_file_fieldlines_IO
 !
       character(len=kchara), intent(in) :: hd_block
       type(vis3_controls), intent(inout) :: viz3_ctls

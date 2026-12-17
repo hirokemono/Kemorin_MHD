@@ -38,7 +38,7 @@
       use transfer_to_long_integers
 !
       type(fieldline_controls), intent(inout) :: fline_ctls
-      integer (kind=kint) :: i_fline
+      integer (kind=kint) :: i_fline, nitem
 !
 !
       call calypso_mpi_bcast_character(fline_ctls%block_name,           &
@@ -46,7 +46,8 @@
       call calypso_mpi_bcast_one_int(fline_ctls%num_fline_ctl, 0)
       if(fline_ctls%num_fline_ctl .le. 0) return
 !
-      if(my_rank .gt. 0)  call alloc_fline_ctl_struct(fline_ctls)
+      nitem = fline_ctls%num_fline_ctl
+      if(my_rank .gt. 0) call alloc_fline_ctl_struct(nitem, fline_ctls)
 !
       call calypso_mpi_bcast_character(fline_ctls%fname_fline_ctl,      &
      &    cast_long(kchara*fline_ctls%num_fline_ctl), 0)
