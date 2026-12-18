@@ -287,6 +287,7 @@
       MHD_ctl%block_name = trim(hd_block)
       call init_platforms_labels(hd_platform, MHD_ctl%plt)
       call init_platforms_labels(hd_org_data, MHD_ctl%org_plt)
+      call init_platforms_labels(hd_new_data, MHD_ctl%new_plt)
       call init_parallel_shell_ctl_label(hd_sph_shell,                  &
      &                                   MHD_ctl%psph_ctl)
       call init_sph_mhd_model_label(hd_model, MHD_ctl%model_ctl)
