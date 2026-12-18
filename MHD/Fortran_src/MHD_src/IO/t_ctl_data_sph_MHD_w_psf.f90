@@ -115,7 +115,7 @@
      &                                  hd_mhd_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_sph_mhd_ctl_w_psf(c_buf%id_file, hd_mhd_ctl,          &
+        call read_sph_mhd_ctl_w_psf(hd_mhd_ctl,                         &
      &                              MHD_ctl, add_SMHD_ctl, c_buf)
         if(c_buf%error_file) return
         if(MHD_ctl%flag_sph_mhd_ctl) exit
@@ -161,8 +161,8 @@
 ! ----------------------------------------------------------------------
 ! ----------------------------------------------------------------------
 !
-      subroutine read_sph_mhd_ctl_w_psf(id_control, hd_block,           &
-     &          MHD_ctl, add_SMHD_ctl, c_buf)
+      subroutine read_sph_mhd_ctl_w_psf(hd_block, MHD_ctl,              &
+     &                                  add_SMHD_ctl, c_buf)
 !
       use ctl_data_platforms_IO
       use ctl_data_sph_monitor_IO
@@ -170,7 +170,6 @@
       use control_data_surfacing_IO
       use ctl_data_gen_sph_IO_wrap
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
@@ -181,45 +180,68 @@
       if(MHD_ctl%flag_sph_mhd_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, MHD_ctl%plt, c_buf)
-        call read_control_platforms                                     &
-     &     (id_control, hd_org_data, MHD_ctl%org_plt, c_buf)
-!
-        call sel_read_ctl_block_sph_grids(id_control, hd_sph_shell,     &
-     &      MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
-        if(c_buf%error_file) return
-!
-        call read_sph_mhd_model                                         &
-     &     (id_control, hd_model, MHD_ctl%model_ctl, c_buf)
-        call read_sph_mhd_control                                       &
-     &     (id_control, hd_control, MHD_ctl%smctl_ctl, c_buf)
-!
-        call read_monitor_data_ctl                                      &
-     &     (id_control, hd_monitor_data, MHD_ctl%nmtr_ctl, c_buf)
-        call read_sph_monitoring_ctl                                    &
-     &     (id_control, hd_pick_sph, MHD_ctl%smonitor_ctl, c_buf)
-!
-        call s_read_surfacing_controls(id_control, hd_viz_ctl,          &
-     &      add_SMHD_ctl%surfacing_ctls, c_buf)
-        if(c_buf%error_file) return
-!
-        call read_dynamo_sects_control(id_control, hd_dynamo_viz_ctl,   &
-     &                                 add_SMHD_ctl%zm_sects, c_buf)
-        if(c_buf%error_file) return
-!
-        call read_dynamo_sects_control(id_control, hd_zm_viz_ctl,       &
-     &                                 add_SMHD_ctl%zm_sects, c_buf)
+        call read_sph_mhd_ctl_w_psf_items(c_buf%id_file,                &
+     &          MHD_ctl, add_SMHD_ctl, c_buf)
         if(c_buf%error_file) return
       end do
       MHD_ctl%flag_sph_mhd_ctl = .TRUE.
 !
       end subroutine read_sph_mhd_ctl_w_psf
+!
+!   --------------------------------------------------------------------
+!
+      subroutine read_sph_mhd_ctl_w_psf_items(id_control,           &
+     &          MHD_ctl, add_SMHD_ctl, c_buf)
+!
+      use ctl_data_platforms_IO
+      use ctl_data_sph_monitor_IO
+      use ctl_data_MHD_model_IO
+      use control_data_surfacing_IO
+      use ctl_data_gen_sph_IO_wrap
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(mhd_simulation_control), intent(inout) :: MHD_ctl
+      type(add_psf_sph_mhd_ctl), intent(inout) :: add_SMHD_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_platforms(c_buf%id_file, hd_platform,           &
+     &                            MHD_ctl%plt, c_buf)
+      call read_control_platforms(c_buf%id_file, hd_org_data,           &
+     &                            MHD_ctl%org_plt, c_buf)
+!
+      call sel_read_ctl_block_sph_grids(c_buf%id_file, hd_sph_shell,    &
+     &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
+      if(c_buf%error_file) return
+!
+      call read_sph_mhd_model(c_buf%id_file, hd_model,                  &
+     &                        MHD_ctl%model_ctl, c_buf)
+      call read_sph_mhd_control(c_buf%id_file, hd_control,              &
+     &                          MHD_ctl%smctl_ctl, c_buf)
+!
+      call read_monitor_data_ctl(c_buf%id_file, hd_monitor_data,        &
+     &                           MHD_ctl%nmtr_ctl, c_buf)
+      call read_sph_monitoring_ctl(c_buf%id_file, hd_pick_sph,          &
+     &                             MHD_ctl%smonitor_ctl, c_buf)
+!
+      call s_read_surfacing_controls(c_buf%id_file, hd_viz_ctl,         &
+     &      add_SMHD_ctl%surfacing_ctls, c_buf)
+      if(c_buf%error_file) return
+!
+      call read_dynamo_sects_control(c_buf%id_file, hd_dynamo_viz_ctl,  &
+     &                               add_SMHD_ctl%zm_sects, c_buf)
+      if(c_buf%error_file) return
+!
+      call read_dynamo_sects_control(c_buf%id_file, hd_zm_viz_ctl,      &
+     &                               add_SMHD_ctl%zm_sects, c_buf)
+!
+      end subroutine read_sph_mhd_ctl_w_psf_items
 !
 !   --------------------------------------------------------------------
 !
