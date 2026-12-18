@@ -241,7 +241,7 @@
 !
         call read_monitor_data_ctl(c_buf%id_file, hd_monitor_data,      &
      &                             FEM_MHD_ctl%nmtr_ctl, c_buf)
-        call s_read_viz_controls(c_buf%id_file, hd_viz_control,         &
+        call s_read_viz_controls(hd_viz_control,                        &
      &                           fMHD_add_ctl%viz_ctls, c_buf)
         if(c_buf%error_file) return
 !
@@ -286,8 +286,7 @@
 !
       call write_monitor_data_ctl(c_buf%id_file,                        &
      &                            FEM_MHD_ctl%nmtr_ctl, c_buf%level)
-      call write_viz_controls(c_buf%id_file,                            &
-     &                        fMHD_add_ctl%viz_ctls, c_buf)
+      call write_viz_controls(fMHD_add_ctl%viz_ctls, c_buf)
 !
       call write_tracer_controls(c_buf%id_file,                         &
      &                           fMHD_add_ctl%tracer_ctls, c_buf)

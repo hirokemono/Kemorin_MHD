@@ -283,8 +283,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call s_read_viz_controls(c_buf%id_file, hd_viz_ctl,               &
-     &                         viz_ctls, c_buf)
+      call s_read_viz_controls(hd_viz_ctl, viz_ctls, c_buf)
       if(c_buf%error_file) return
 !
       call read_tracer_controls(c_buf%id_file, hd_tracer_ctl,           &
@@ -323,7 +322,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_viz_controls(c_buf%id_file, viz_ctls, c_buf)
+      call write_viz_controls(viz_ctls, c_buf)
       call write_tracer_controls(c_buf%id_file, tracer_ctls, c_buf)
       call sel_write_ctl_block_dynamo_vizs                              &
      &   (c_buf%id_file, hd_dynamo_viz_ctl,                             &

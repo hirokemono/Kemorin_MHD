@@ -112,8 +112,7 @@
      &                                  hd_viz_only_file, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_vizs_control_data(c_buf%id_file, hd_viz_only_file,    &
-     &                              vizs_ctl, c_buf)
+        call read_vizs_control_data(hd_viz_only_file, vizs_ctl, c_buf)
         if(c_buf%error_file) return
         if(vizs_ctl%i_viz_only_file .gt. 0) exit
       end do
@@ -149,8 +148,7 @@
       end if
 !
       open(c_buf%id_file, file=c_buf%file_name)
-      call write_vizs_control_data(c_buf%id_file, hd_viz_only_file,     &
-     &                             vizs_ctl, c_buf)
+      call write_vizs_control_data(hd_viz_only_file, vizs_ctl, c_buf)
       close(c_buf%id_file)
 !
       end subroutine write_control_file_vizs
@@ -158,15 +156,13 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_vizs_control_data(id_control, hd_block,           &
-     &                                  vizs_ctl, c_buf)
+      subroutine read_vizs_control_data(hd_block, vizs_ctl, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
       use ctl_data_visualiser_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_vizs), intent(inout) :: vizs_ctl
@@ -177,20 +173,20 @@
       call init_vizs_control_label(hd_block, vizs_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_control_platforms                                     &
-     &     (id_control, hd_platform, vizs_ctl%viz_plt, c_buf)
+     &     (c_buf%id_file, hd_platform, vizs_ctl%viz_plt, c_buf)
         call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, vizs_ctl%t_viz_ctl, c_buf)
+     &     (c_buf%id_file, hd_time_step, vizs_ctl%t_viz_ctl, c_buf)
 !
-        call s_read_viz_controls(id_control, hd_viz_control,            &
+        call s_read_viz_controls(hd_viz_control,                        &
      &                           vizs_ctl%viz_ctl_v, c_buf)
         if(c_buf%error_file) return
 !
-        call read_tracer_controls(id_control, hd_tracer_ctl,            &
+        call read_tracer_controls(c_buf%id_file, hd_tracer_ctl,         &
      &                            vizs_ctl%tracer_ctls, c_buf)
         if(c_buf%error_file) return
       end do
@@ -200,8 +196,7 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_vizs_control_data(id_control, hd_block,          &
-     &                                   vizs_ctl, c_buf)
+      subroutine write_vizs_control_data(hd_block, vizs_ctl, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
@@ -209,7 +204,6 @@
       use ctl_data_visualiser_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(control_data_vizs), intent(in) :: vizs_ctl
 !
@@ -218,17 +212,17 @@
 !
       if(vizs_ctl%i_viz_only_file .le. 0) return
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       hd_block)
-      call write_control_platforms(id_control, hd_platform,             &
+      call write_control_platforms(c_buf%id_file, hd_platform,          &
      &                             vizs_ctl%viz_plt, c_buf%level)
-      call write_control_time_step_data(id_control, vizs_ctl%t_viz_ctl, &
-     &                                  c_buf%level)
+      call write_control_time_step_data(c_buf%id_file,                  &
+     &                                 vizs_ctl%t_viz_ctl, c_buf%level)
 !
-      call write_tracer_controls(id_control,                            &
+      call write_tracer_controls(c_buf%id_file,                         &
      &                           vizs_ctl%tracer_ctls, c_buf)
-      call write_viz_controls(id_control, vizs_ctl%viz_ctl_v, c_buf)
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+      call write_viz_controls(vizs_ctl%viz_ctl_v, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      hd_block)
 !
       end subroutine write_vizs_control_data
