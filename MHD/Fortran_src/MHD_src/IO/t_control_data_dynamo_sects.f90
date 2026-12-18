@@ -62,7 +62,7 @@
 !>        Structure of zonal RMS sectioning controls
         type(section_controls) :: zRMS_psf_ctls
 !
-        integer (kind=kint) :: i_viz_ctl = 0
+        logical :: flag_zm_section_ctl = .FALSE.
       end type sph_dynamo_section_controls
 !
 !     lavel for volume rendering
@@ -98,7 +98,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(zm_sects%i_viz_ctl .gt. 0) return
+      if(zm_sects%flag_zm_section_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
@@ -116,7 +116,7 @@
      &                                   zm_sects%zRMS_psf_ctls, c_buf)
         if(c_buf%error_file) return
       end do
-      zm_sects%i_viz_ctl = 1
+      zm_sects%flag_zm_section_ctl = .TRUE.
 !
       end subroutine read_dynamo_sects_control
 !
@@ -136,7 +136,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(zm_sects%i_viz_ctl .le. 0) return
+      if(zm_sects%flag_zm_section_ctl .eqv. .FALSE.) return
 !
       c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
      &                                       hd_block)

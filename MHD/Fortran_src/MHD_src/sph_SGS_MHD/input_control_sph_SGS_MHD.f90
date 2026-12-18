@@ -7,18 +7,13 @@
 !>@brief  Load mesh and filtering data for MHD simulation
 !!
 !!@verbatim
-!!      subroutine load_control_sph_SGS_MHD(file_name, MHD_ctl, sgs_ctl,&
-!!     &          tracer_ctls, viz_ctls, zm_ctls)
 !!      subroutine input_control_SPH_SGS_dynamo                         &
-!!     &         (ctl_file_name, MHD_files, MHD_ctl, tracer_ctls,       &
-!!     &          viz_ctls, zm_ctls, MHD_step, SPH_model,               &
-!!     &          SPH_WK, SPH_SGS, SPH_MHD, FEM_dat)
+!!     &        (ctl_file_name, MHD_files, MHD_ctl, sMHD_add_ctl,       &
+!!     &         MHD_step, SPH_model, SPH_WK, SPH_SGS, SPH_MHD, FEM_dat)
 !!        character(len=kchara), intent(in) :: ctl_file_name
 !!        type(MHD_file_IO_params), intent(inout) :: MHD_files
 !!        type(mhd_simulation_control), intent(inout) :: MHD_ctl
-!!        type(tracers_control), intent(inout) ::         tracer_ctls
-!!        type(visualization_controls), intent(inout) ::  viz_ctls
-!!        type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
+!!        type(SGS_SPH_MHD_addition_ctl), intent(inout) :: sMHD_add_ctl
 !!        type(MHD_step_param), intent(inout) :: MHD_step
 !!        type(SPH_MHD_model_data), intent(inout) :: SPH_model
 !!        type(work_SPH_MHD), intent(inout) :: SPH_WK
@@ -27,13 +22,10 @@
 !!        type(FEM_mesh_field_data), intent(inout) :: FEM_dat
 !!
 !!      subroutine save_control_sph_SGS_MHD(MHD_ctl_name,               &
-!!     &          MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
+!!     &                                    MHD_ctl, sMHD_add_ctl)
 !!        character(len=kchara), intent(in) :: MHD_ctl_name
 !!        type(mhd_simulation_control), intent(in) :: MHD_ctl
-!!        type(SGS_model_control), intent(in) ::       sgs_ctl
-!!        type(tracers_control), intent(in) ::         tracer_ctls
-!!        type(visualization_controls), intent(in) ::  viz_ctls
-!!        type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
+!!        type(SGS_SPH_MHD_addition_ctl), intent(in) :: sMHD_add_ctl
 !!@endverbatim
 !
 !
@@ -65,22 +57,6 @@
 !
       implicit none
 !
-!>      Structure of the all data of program
-      type SGS_SPH_MHD_control
-!>        Control data of MHD dynamo model
-        type(mhd_simulation_control) ::  MHD_ctl
-!>        Control data of SGS model for MHD dynamo
-        type(SGS_model_control) ::       SMHD_SGS_ctl
-!>        Control data of tracers in MHD dynamo
-        type(tracers_control) ::         tracer_ctls
-!>        Control data of visualizations
-        type(visualization_controls) ::  viz_ctls
-!>        Control data of visualizations for MHD dynamo model
-        type(sph_dynamo_viz_controls) :: zm_ctls
-      end type SGS_SPH_MHD_control
-
-      type(SGS_model_control), save, private :: SMHD_SGS_ctl
-!
       private :: load_control_sph_SGS_MHD
       integer(kind=kint), parameter, private :: id_control_MHD = 11
 !
@@ -90,8 +66,8 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine load_control_sph_SGS_MHD(file_name, MHD_ctl, sgs_ctl,  &
-     &          tracer_ctls, viz_ctls, zm_ctls)
+      subroutine load_control_sph_SGS_MHD(file_name,                    &
+     &                                    MHD_ctl, sMHD_add_ctl)
 !
       use m_error_IDs
       use bcast_ctl_SGS_MHD_model
@@ -102,10 +78,7 @@
 !
       character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
-      type(SGS_model_control), intent(inout) ::       sgs_ctl
-      type(tracers_control), intent(inout) ::         tracer_ctls
-      type(visualization_controls), intent(inout) ::  viz_ctls
-      type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
+      type(SGS_SPH_MHD_addition_ctl), intent(inout) :: sMHD_add_ctl
 !
       type(buffer_for_control) :: c_buf1
 !
@@ -113,8 +86,7 @@
       call init_buffer_for_control(id_control_MHD, file_name,           &
      &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_sph_SGS_MHD(MHD_ctl, sgs_ctl, tracer_ctls,  &
-     &                                  viz_ctls, zm_ctls, c_buf1)
+        call read_control_4_sph_SGS_MHD(MHD_ctl, sMHD_add_ctl, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
 !
@@ -125,19 +97,18 @@
       end if
 !
       call bcast_sph_mhd_control_data(MHD_ctl)
-      call bcast_sgs_ctl(sgs_ctl)
-      call bcast_viz_controls(viz_ctls)
-      call bcast_tracer_controls(tracer_ctls)
-      call s_bcast_dynamo_viz_control(zm_ctls)
+      call bcast_sgs_ctl(sMHD_add_ctl%sgs_ctl)
+      call bcast_viz_controls(sMHD_add_ctl%viz_ctls)
+      call bcast_tracer_controls(sMHD_add_ctl%tracer_ctls)
+      call s_bcast_dynamo_viz_control(sMHD_add_ctl%zm_ctls)
 !
       end subroutine load_control_sph_SGS_MHD
 !
 ! ----------------------------------------------------------------------
 !
       subroutine input_control_SPH_SGS_dynamo                           &
-     &         (ctl_file_name, MHD_files, MHD_ctl, tracer_ctls,         &
-     &          viz_ctls, zm_ctls, MHD_step, SPH_model,                 &
-     &          SPH_WK, SPH_SGS, SPH_MHD, FEM_dat)
+     &        (ctl_file_name, MHD_files, MHD_ctl, sMHD_add_ctl,         &
+     &         MHD_step, SPH_model, SPH_WK, SPH_SGS, SPH_MHD, FEM_dat)
 !
       use m_error_IDs
 !
@@ -151,9 +122,7 @@
       character(len=kchara), intent(in) :: ctl_file_name
       type(MHD_file_IO_params), intent(inout) :: MHD_files
       type(mhd_simulation_control), intent(inout) ::  MHD_ctl
-      type(tracers_control), intent(inout) ::         tracer_ctls
-      type(visualization_controls), intent(inout) ::  viz_ctls
-      type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
+      type(SGS_SPH_MHD_addition_ctl), intent(inout) :: sMHD_add_ctl
 !
       type(MHD_step_param), intent(inout) :: MHD_step
       type(SPH_MHD_model_data), intent(inout) :: SPH_model
@@ -165,13 +134,13 @@
 !
 !  Read control file
       if(iflag_debug.eq.1) write(*,*) 'load_control_sph_SGS_MHD'
-      call load_control_sph_SGS_MHD(ctl_file_name, MHD_ctl,             &
-     &    SMHD_SGS_ctl, tracer_ctls, viz_ctls, zm_ctls)
+      call load_control_sph_SGS_MHD(ctl_file_name,                      &
+     &                              MHD_ctl, sMHD_add_ctl)
 !
 !  Set parameters from control
       if(iflag_debug.eq.1) write(*,*) 'set_control_4_SPH_SGS_MHD'
-      call set_control_4_SPH_SGS_MHD                                    &
-     &   (MHD_ctl, SMHD_SGS_ctl, MHD_files, SPH_model%bc_IO,            &
+      call set_control_4_SPH_SGS_MHD(MHD_ctl,                           &
+     &    sMHD_add_ctl%sgs_ctl, MHD_files, SPH_model%bc_IO,             &
      &    SPH_model%refs, SPH_SGS%SGS_par, SPH_SGS%dynamic, MHD_step,   &
      &    SPH_model%MHD_prop, SPH_model%MHD_BC, SPH_WK%trans_p,         &
      &    SPH_WK%trns_WK, SPH_MHD%sph_maker)
@@ -179,10 +148,10 @@
       call set_fields_SPH_SGS_MHD_w_viz                                 &
      &   (MHD_ctl%model_ctl, SPH_SGS%SGS_par, SPH_model%MHD_prop,       &
      &    SPH_MHD%fld, FEM_dat%field)
-      call s_set_ctl_SPH_SGS_MHD_w_viz(MHD_ctl, zm_ctls,                &
+      call s_set_ctl_SPH_SGS_MHD_w_viz(MHD_ctl, sMHD_add_ctl%zm_ctls,   &
      &    SPH_model%MHD_BC, SPH_MHD%sph, SPH_MHD%fld,                   &
      &    SPH_WK%monitor, FEM_dat%nod_mntr)
-      call dealloc_sgs_ctl(SMHD_SGS_ctl)
+      call dealloc_sgs_ctl(sMHD_add_ctl%sgs_ctl)
       call dealloc_sph_mhd_ctl_data(MHD_ctl)
 !
 !  Load spherical shell table
@@ -203,7 +172,7 @@
 ! ----------------------------------------------------------------------
 !
       subroutine save_control_sph_SGS_MHD(MHD_ctl_name,                 &
-     &          MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
+     &                                    MHD_ctl, sMHD_add_ctl)
 !
       use calypso_mpi
       use ctl_data_platforms_IO
@@ -211,18 +180,15 @@
 !
       character(len=kchara), intent(in) :: MHD_ctl_name
       type(mhd_simulation_control), intent(in) :: MHD_ctl
-      type(SGS_model_control), intent(in) ::       sgs_ctl
-      type(tracers_control), intent(in) ::         tracer_ctls
-      type(visualization_controls), intent(in) ::  viz_ctls
-      type(sph_dynamo_viz_controls), intent(in) :: zm_ctls
+      type(SGS_SPH_MHD_addition_ctl), intent(in) :: sMHD_add_ctl
 !
       type(buffer_for_control) :: c_buf1
 !
 !
       call init_buffer_for_control(id_control_MHD, MHD_ctl_name,        &
      &                             izero, c_buf1)
-      call write_control_file_sph_SGS_MHD(MHD_ctl, sgs_ctl,             &
-     &                          tracer_ctls, viz_ctls, zm_ctls, c_buf1)
+      call write_control_file_sph_SGS_MHD(MHD_ctl, sMHD_add_ctl,        &
+     &                                    c_buf1)
 !
       end subroutine save_control_sph_SGS_MHD
 !

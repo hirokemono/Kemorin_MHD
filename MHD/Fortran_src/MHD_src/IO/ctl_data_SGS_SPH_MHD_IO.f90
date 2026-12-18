@@ -21,10 +21,11 @@
 !!        type(visualization_controls), intent(inout) ::  viz_ctls
 !!        type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
 !!      subroutine read_sph_mhd_control_data                            &
-!!     &         (id_control, hd_block, MHD_ctl, sgs_ctl,               &
-!!     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
+!!     &         (id_control, hd_block, MHD_ctl, sgs_ctl, tracer_ctls,  &
+!!     &          viz_ctls, zm_viz_ctl_file, zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
+!!        character(len = kchara), intent(inout) :: zm_viz_ctl_file
 !!        type(mhd_simulation_control), intent(inout) ::  MHD_ctl
 !!        type(SGS_model_control), intent(inout) ::       sgs_ctl
 !!        type(tracers_control), intent(inout) ::         tracer_ctls
@@ -32,8 +33,10 @@
 !!        type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine write_sph_mhd_control_data(id_control, MHD_ctl,      &
-!!     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
+!!     &          sgs_ctl, tracer_ctls, viz_ctls,                       &
+!!     &          zm_viz_ctl_file, zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
+!!        character(len = kchara), intent(in) :: zm_viz_ctl_file
 !!        type(mhd_simulation_control), intent(in) ::  MHD_ctl
 !!        type(SGS_model_control), intent(in) ::       sgs_ctl
 !!        type(visualization_controls), intent(in) ::  viz_ctls
@@ -177,8 +180,8 @@
 !   --------------------------------------------------------------------
 !
       subroutine read_sph_mhd_control_data                              &
-     &         (id_control, hd_block, MHD_ctl, sgs_ctl,                 &
-     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
+     &         (id_control, hd_block, MHD_ctl, sgs_ctl, tracer_ctls,    &
+     &          viz_ctls, zm_viz_ctl_file, zm_ctls, c_buf)
 !
       use t_ctl_data_SPH_MHD_control
       use ctl_data_gen_sph_IO_wrap
@@ -186,10 +189,12 @@
       use ctl_data_sph_monitor_IO
       use ctl_data_SGS_MHD_model_IO
       use ctl_data_visualiser_IO
+      use ctl_block_dynamo_vizs_IO
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
+      character(len = kchara), intent(inout) :: zm_viz_ctl_file
       type(mhd_simulation_control), intent(inout) ::  MHD_ctl
       type(SGS_model_control), intent(inout) ::       sgs_ctl
       type(tracers_control), intent(inout) ::         tracer_ctls
@@ -235,13 +240,15 @@
      &                            tracer_ctls, c_buf)
         if(c_buf%error_file) return
 !
-        call read_dynamo_viz_control(id_control, hd_dynamo_viz_ctl,     &
-     &                               zm_ctls, c_buf)
+        call sel_read_ctl_block_dynamo_vizs                             &
+     &     (id_control, hd_dynamo_viz_ctl,                              &
+     &      zm_viz_ctl_file, zm_ctls, c_buf)
         if(c_buf%error_file) return
 !
 ! -----   Deprecated  ---------
-        call read_dynamo_viz_control(id_control, hd_zm_viz_ctl,         &
-     &                               zm_ctls, c_buf)
+        call sel_read_ctl_block_dynamo_vizs                             &
+     &     (id_control, hd_zm_viz_ctl,                                  &
+     &      zm_viz_ctl_file, zm_ctls, c_buf)
         if(c_buf%error_file) return
       end do
       MHD_ctl%i_mhd_ctl = 1
@@ -251,7 +258,8 @@
 !   --------------------------------------------------------------------
 !
       subroutine write_sph_mhd_control_data(id_control, MHD_ctl,        &
-     &          sgs_ctl, tracer_ctls, viz_ctls, zm_ctls, c_buf)
+     &          sgs_ctl, tracer_ctls, viz_ctls,                         &
+     &          zm_viz_ctl_file, zm_ctls, c_buf)
 !
       use t_ctl_data_SPH_MHD_control
       use ctl_data_SGS_MHD_model_IO
@@ -259,10 +267,12 @@
       use ctl_data_platforms_IO
       use ctl_data_sph_monitor_IO
       use ctl_data_visualiser_IO
+      use ctl_block_dynamo_vizs_IO
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
+      character(len = kchara), intent(in) :: zm_viz_ctl_file
       type(mhd_simulation_control), intent(in) ::  MHD_ctl
       type(SGS_model_control), intent(in) ::       sgs_ctl
       type(visualization_controls), intent(in) ::  viz_ctls
@@ -298,7 +308,10 @@
 !
       call write_viz_controls(id_control, viz_ctls, c_buf)
       call write_tracer_controls(id_control, tracer_ctls, c_buf)
-      call write_dynamo_viz_control(id_control, zm_ctls, c_buf)
+      call sel_write_ctl_block_dynamo_vizs                              &
+     &   (id_control, hd_dynamo_viz_ctl,                                &
+     &    zm_viz_ctl_file, zm_ctls, c_buf)
+!
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      MHD_ctl%block_name)
 !

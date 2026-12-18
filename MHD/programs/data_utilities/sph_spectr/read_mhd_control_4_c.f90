@@ -15,21 +15,8 @@
 !
       implicit none
 !
-!>      Additional structures for spherical SGS MHD dynamo
-      type add_sgs_sph_mhd_ctl
-!>        Structures for SGS controls
-        type(SGS_model_control) :: sgs_ctl
-!
-!>        Structures of visualization controls
-        type(visualization_controls) :: viz_ctls
-!>        Structures of tracer
-        type(tracers_control) :: tracer_ctls
-!>        Structures of zonal mean controls
-        type(sph_dynamo_viz_controls) :: zm_ctls
-      end type add_sgs_sph_mhd_ctl
-!
       type(mhd_simulation_control), save, target, private :: MHD_ctl_C
-      type(add_sgs_sph_mhd_ctl), save, target, private                  &
+      type(SGS_SPH_MHD_addition_ctl), save, target, private             &
      &                                        :: add_SSMHD_ctl_C
       type(add_psf_sph_mhd_ctl), save :: add_SMHD_ctl_C
       integer(kind = kint), parameter :: id_ctl = 11
@@ -180,7 +167,7 @@
       type(c_ptr) function c_MHD_sgs_ctl(c_ctl)                         &
      &          bind(C, NAME = 'c_MHD_sgs_ctl')
       type(c_ptr), value, intent(in) :: c_ctl
-      type(add_sgs_sph_mhd_ctl), pointer :: f_ctl
+      type(SGS_SPH_MHD_addition_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
       c_MHD_sgs_ctl = C_loc(f_ctl%sgs_ctl)
       end function c_MHD_sgs_ctl
@@ -190,7 +177,7 @@
       type(c_ptr) function c_MHD_viz_ctls(c_ctl)                        &
      &          bind(C, NAME = 'c_MHD_viz_ctls')
       type(c_ptr), value, intent(in) :: c_ctl
-      type(add_sgs_sph_mhd_ctl), pointer :: f_ctl
+      type(SGS_SPH_MHD_addition_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
       c_MHD_viz_ctls = C_loc(f_ctl%viz_ctls)
       end function c_MHD_viz_ctls
@@ -200,7 +187,7 @@
       type(c_ptr) function c_MHD_zm_ctls(c_ctl)                         &
      &          bind(C, NAME = 'c_MHD_zm_ctls')
       type(c_ptr), value, intent(in) :: c_ctl
-      type(add_sgs_sph_mhd_ctl), pointer :: f_ctl
+      type(SGS_SPH_MHD_addition_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
       c_MHD_zm_ctls = C_loc(f_ctl%zm_ctls)
       end function c_MHD_zm_ctls
@@ -620,6 +607,7 @@
 !
       type(c_ptr) function c_read_control_sph_SGS_MHD(names_c)          &
      &          bind(C, NAME = 'c_read_control_sph_SGS_MHD')
+      use ctl_data_SGS_SPH_MHD_IO
 !
       type(c_ptr), value, intent(in) :: names_c
 !
@@ -633,10 +621,12 @@
       call c_f_pointer(names_c, name_f, [kchara+1])
       MHD_ctl_name = load_chara_from_cc(name_f)
 !
+      call init_sph_sgs_mhd_ctl_label(hd_mhd_ctl, MHD_ctl,              &
+     &    sgs_ctl, tracer_ctls, viz_ctls, zm_ctls)
+!
       call init_buffer_for_control(id_ctl, MHD_ctl_name, izero, c_buf1)
-      call read_control_file_sph_SGS_MHD(MHD_ctl_C,                     &
-     &    add_SSMHD_ctl_C%sgs_ctl, add_SSMHD_ctl_C%tracer_ctls,         &
-     &    add_SSMHD_ctl_C%viz_ctls,  add_SSMHD_ctl_C%zm_ctls, c_buf1)
+      call read_control_file_sph_SGS_MHD(MHD_ctl_C, add_SSMHD_ctl_C,    &
+     &                                   c_buf1)
       if(c_buf1%error_file) stop 'Missing control file'
       if(c_buf1%iend .gt. 0) stop 'Error in control file'
 !
@@ -674,7 +664,9 @@
      &                             izero, c_buf1)
       call write_sph_mhd_control_data(id_monitor, MHD_ctl_C,            &
     &     add_SSMHD_ctl_C%sgs_ctl, add_SSMHD_ctl_C%tracer_ctls,         &
-    &     add_SSMHD_ctl_C%viz_ctls,  add_SSMHD_ctl_C%zm_ctls, c_buf1)
+    &     add_SSMHD_ctl_C%viz_ctls,                                     &
+    &     add_SSMHD_ctl_C%zm_viz_ctl_file,  add_SSMHD_ctl_C%zm_ctls,    &
+    &     c_buf1)
 !
       end subroutine c_view_control_sph_SGS_MHD
 !
@@ -684,21 +676,14 @@
      &          bind(C, NAME = 'c_write_control_sph_SGS_MHD')
 !
       use calypso_mpi
-      use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use input_control_sph_SGS_MHD
 !
       integer(kind=kint), parameter, private :: id_control_file = 11
       character(len=kchara), parameter                                  &
      &                      :: MHD_ctl_name = 'control_MHD_dup'
 !
-      type(buffer_for_control) :: c_buf1
-!
-!
-      call init_buffer_for_control(id_control_file, MHD_ctl_name,       &
-     &                             izero, c_buf1)
-      call write_control_file_sph_SGS_MHD(MHD_ctl_C,                    &
-     &    add_SSMHD_ctl_C%sgs_ctl, add_SSMHD_ctl_C%tracer_ctls,         &
-     &    add_SSMHD_ctl_C%viz_ctls,  add_SSMHD_ctl_C%zm_ctls, c_buf1)
+      call save_control_sph_SGS_MHD(MHD_ctl_name,                       &
+    &                               MHD_ctl_C, add_SSMHD_ctl_C)
 !
       end subroutine c_write_control_sph_SGS_MHD
 !

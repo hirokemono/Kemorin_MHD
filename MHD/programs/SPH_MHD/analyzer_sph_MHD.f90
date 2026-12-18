@@ -39,13 +39,8 @@
 !
 !>      Control struture for MHD simulation
       type(mhd_simulation_control), save, private :: MHD_ctl1
-!
-!>        Control structures for tracer modules
-      type(tracers_control), save, private :: tracer_ctls1
-!>        Control structures for visualization modules
-      type(visualization_controls), save, private ::  viz_ctls1
-!>        Control structures for zonal mean and trancated magnetic field
-      type(sph_dynamo_viz_controls), save, private :: zm_ctls1
+!>      Additional control struture for SGS model
+      type(SGS_SPH_MHD_addition_ctl), save, private :: sMHD_add_ctl1
 !
 ! ----------------------------------------------------------------------
 !
@@ -82,9 +77,9 @@
       if(iflag_MHD_time) call start_elapsed_time(ist_elapsed_MHD+3)
       if (iflag_debug.eq.1) write(*,*) 'input_control_SPH_SGS_dynamo'
       call input_control_SPH_SGS_dynamo(control_file_name,              &
-     &   SSMHDs%MHD_files, MHD_ctl1, tracer_ctls1, viz_ctls1, zm_ctls1, &
-     &   SSMHDs%MHD_step, SSMHDs%SPH_model, SSMHDs%SPH_WK,              &
-     &   SVIZ_m%SPH_SGS, SSMHDs%SPH_MHD, SVIZ_m%FEM_DAT)
+     &    SSMHDs%MHD_files, MHD_ctl1, sMHD_add_ctl1,                    &
+     &    SSMHDs%MHD_step, SSMHDs%SPH_model, SSMHDs%SPH_WK,             &
+     &    SVIZ_m%SPH_SGS, SSMHDs%SPH_MHD, SVIZ_m%FEM_DAT)
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+3)
 !
 !    IO elapsed end
@@ -128,8 +123,8 @@
      &   (SSMHDs%MHD_step%init_d,  SSMHDs%MHD_step%finish_d,            &
      &    SSMHDs%MHD_step%rst_step, SVIZ_m%FEM_DAT%geofem,              &
      &    SVIZ_m%VIZ_FEM%para_surf, SVIZ_m%FEM_DAT%field,               &
-     &    tracer_ctls1%tracer_controls, SVIZ_m%tracers)
-      call dealloc_tracer_controls(tracer_ctls1)
+     &    sMHD_add_ctl1%tracer_ctls%tracer_controls, SVIZ_m%tracers)
+      call dealloc_tracer_controls(sMHD_add_ctl1%tracer_ctls)
       if(elps_VIZ1%flag_elapsed_V)                                      &
      &           call end_elapsed_time(elps_VIZ1%ist_elapsed_V+13)
 !
@@ -137,14 +132,14 @@
       if(iflag_debug .gt. 0) write(*,*) 'init_visualize'
       call init_visualize(elps_VIZ1, SSMHDs%MHD_step%viz_step,          &
      &    SVIZ_m%FEM_DAT%geofem, SVIZ_m%FEM_DAT%field, SVIZ_m%tracers,  &
-     &    SVIZ_m%VIZ_FEM, viz_ctls1, SVIZ_m%VIZs, SSMHDs%m_SR)
-      call dealloc_viz_controls(viz_ctls1)
+     &    SVIZ_m%VIZ_FEM, sMHD_add_ctl1%viz_ctls, SVIZ_m%VIZs, SSMHDs%m_SR)
+      call dealloc_viz_controls(sMHD_add_ctl1%viz_ctls)
 
       call init_zonal_mean_vizs                                         &
      &   (elps_VIZ1, SSMHDs%MHD_step%viz_step, SVIZ_m%FEM_DAT%geofem,   &
      &    SVIZ_m%VIZ_FEM%edge_comm, SVIZ_m%FEM_DAT%field,               &
-     &    zm_ctls1, SVIZ_m%zmeans, SSMHDs%m_SR)
-      call dealloc_dynamo_viz_control(zm_ctls1)
+     &    sMHD_add_ctl1%zm_ctls, SVIZ_m%zmeans, SSMHDs%m_SR)
+      call dealloc_dynamo_viz_control(sMHD_add_ctl1%zm_ctls)
 !
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+1)
       call reset_elapse_4_init_sph_mhd

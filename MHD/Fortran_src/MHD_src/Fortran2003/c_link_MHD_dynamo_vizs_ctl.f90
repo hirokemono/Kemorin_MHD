@@ -61,7 +61,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(sph_dynamo_viz_controls), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_dynamo_vizs_iflag = C_loc(f_ctl%i_viz_ctl)
+      c_dynamo_vizs_iflag = C_loc(f_ctl%flag_zm_viz_ctl)
       end function c_dynamo_vizs_iflag
 !
 !  ---------------------------------------------------------------------

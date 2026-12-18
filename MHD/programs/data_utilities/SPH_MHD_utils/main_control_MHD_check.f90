@@ -27,13 +27,7 @@
 !
       type(mhd_simulation_control) :: MHD_ctl3
 !>        Structures for SGS controls
-      type(SGS_model_control) :: sgs_ctl3
-!>        Structures of visualization controls
-      type(visualization_controls) :: viz_ctls3
-!>        Structures of tracer
-      type(tracers_control) :: tracer_ctls3
-!>        Structures of zonal mean controls
-      type(sph_dynamo_viz_controls) :: zm_ctls3
+      type(SGS_SPH_MHD_addition_ctl) :: sMHD_add_ctl3
 !
       type(buffer_for_control) :: c_buf1
       integer(kind=kint), parameter :: id_control_MHD = 11
@@ -47,8 +41,7 @@
 !
       call init_buffer_for_control(id_control_MHD, MHD_ctl_name,        &
      &                             izero, c_buf1)
-      call read_control_4_sph_SGS_MHD(MHD_ctl3, sgs_ctl3, tracer_ctls3, &
-     &                                viz_ctls3, zm_ctls3, c_buf1)
+      call read_control_4_sph_SGS_MHD(MHD_ctl3, sMHD_add_ctl3, c_buf1)
       if(c_buf1%error_file) stop 'Missing control file'
       if(c_buf1%iend .gt. 0) stop 'Error in control file'
 !
@@ -56,8 +49,10 @@
       write(id_monitor,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  '
       write(id_monitor,'(a)') '!  Checked control data'
       write(id_monitor,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  '
-      call write_sph_mhd_control_data(id_monitor, MHD_ctl3, sgs_ctl3,   &
-     &    tracer_ctls3, viz_ctls3,  zm_ctls3, c_buf1)
+      call write_sph_mhd_control_data                                   &
+     &   (id_monitor, MHD_ctl3, sMHD_add_ctl3%sgs_ctl,                  &
+     &    sMHD_add_ctl3%tracer_ctls, sMHD_add_ctl3%viz_ctls,            &
+     &    sMHD_add_ctl3%zm_viz_ctl_file, sMHD_add_ctl3%zm_ctls, c_buf1)
 !
       stop '***** program finished *****'
 !

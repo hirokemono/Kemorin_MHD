@@ -25,6 +25,7 @@
       use t_spherical_MHD
       use t_sph_SGS_MHD
       use t_ctl_data_MHD
+      use t_ctl_data_SGS_MHD
       use t_control_data_tracers
       use t_control_data_dynamo_vizs
 !
@@ -37,12 +38,8 @@
 !
 !>      Control struture for MHD simulation
       type(mhd_simulation_control), save, private  :: MHD_ctl_t
-!
-      type(tracers_control), save, private :: tracer_ctls_t
-!>        Control structures for visualization modules
-      type(visualization_controls), save, private ::  viz_ctls_t
-!>        Control structures for zonal mean and trancated magnetic field
-      type(sph_dynamo_viz_controls), save, private :: zm_ctls_t
+!>      Additional control struture for SGS model
+      type(SGS_SPH_MHD_addition_ctl), save, private :: sMHD_add_ctl1
 !
       character(len=kchara), parameter, private                         &
      &                      :: back_ctl_name = 'control_sph_back_trans'
@@ -76,9 +73,9 @@
       if(iflag_MHD_time) call start_elapsed_time(ist_elapsed_MHD+3)
       if (iflag_debug.eq.1) write(*,*) 'input_control_SPH_SGS_dynamo'
       call input_control_SPH_SGS_dynamo                                 &
-     &   (control_file_name, SNAPs%MHD_files, MHD_ctl_t, tracer_ctls_t, &
-     &    viz_ctls_t, zm_ctls_t, SNAPs%MHD_step, SNAPs%SPH_model,       &
-     &    SNAPs%SPH_WK, SVIZ_m%SPH_SGS, SNAPs%SPH_MHD, SVIZ_m%FEM_DAT)
+     &   (control_file_name, SNAPs%MHD_files, MHD_ctl_t, sMHD_add_ctl1, &
+     &    SNAPs%MHD_step, SNAPs%SPH_model, SNAPs%SPH_WK,                &
+     &    SVIZ_m%SPH_SGS, SNAPs%SPH_MHD, SVIZ_m%FEM_DAT)
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+3)
 !
 !     --------------------- 
@@ -104,20 +101,21 @@
 !
 !  -----   Initialize tracer
       SVIZ_m%tracers%num_trace = 0
-      call dealloc_tracer_controls(tracer_ctls_t)
+      call dealloc_tracer_controls(sMHD_add_ctl1%tracer_ctls)
 !
 !  -----   Initialize visualization
       if(iflag_debug .gt. 0) write(*,*) 'init_visualize'
       call init_visualize(elps_VIZ1, SNAPs%MHD_step%viz_step,           &
      &    SVIZ_m%FEM_DAT%geofem, SVIZ_m%FEM_DAT%field, SVIZ_m%tracers,  &
-     &    SVIZ_m%VIZ_FEM, viz_ctls_t, SVIZ_m%VIZs, SNAPs%m_SR)
-      call dealloc_viz_controls(viz_ctls_t)
+     &    SVIZ_m%VIZ_FEM, sMHD_add_ctl1%viz_ctls,                       &
+     &    SVIZ_m%VIZs, SNAPs%m_SR)
+      call dealloc_viz_controls(sMHD_add_ctl1%viz_ctls)
 
       call init_zonal_mean_vizs                                         &
      &   (elps_VIZ1, SNAPs%MHD_step%viz_step, SVIZ_m%FEM_DAT%geofem,    &
      &    SVIZ_m%VIZ_FEM%edge_comm, SVIZ_m%FEM_DAT%field,               &
-     &    zm_ctls_t, SVIZ_m%zmeans, SNAPs%m_SR)
-      call dealloc_dynamo_viz_control(zm_ctls_t)
+     &    sMHD_add_ctl1%zm_ctls, SVIZ_m%zmeans, SNAPs%m_SR)
+      call dealloc_dynamo_viz_control(sMHD_add_ctl1%zm_ctls)
 !
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+1)
       call calypso_MPI_barrier

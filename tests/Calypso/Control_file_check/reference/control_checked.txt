@@ -14,9 +14,10 @@
 !       Control block output_field_define is included.
 !   Control block isosurface_ctl No.    1 is read from: controls/control_isosurf_t0.25
 !       Control block field_on_isosurf is included.
-!   Control block zonal_mean_section_ctl is read from: controls/control_zonal_mean
-!       Control block surface_define is read from: controls/control_surface_y0
-!       Control block output_field_define is included.
+!   Control block dynamo_vizs_control is included.
+!     Control block zonal_mean_section_ctl is read from: controls/control_zonal_mean
+!         Control block surface_define is read from: controls/control_surface_y0
+!         Control block output_field_define is included.
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  
 !  Checked control data
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  
@@ -394,6 +395,7 @@ begin  MHD_control
       end  isosurface_ctl
     end  array  isosurface_ctl
   end  visual_control
+! Control block dynamo_vizs_control is included.
   begin  dynamo_vizs_control
     begin  crustal_filtering_ctl
       truncation_degree_ctl                    13

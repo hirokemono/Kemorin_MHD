@@ -98,7 +98,7 @@
       character(len=kchara), parameter, private                         &
      &                    :: hd_monitor_data = 'monitor_data_ctl'
 !
-      private :: read_sph_mhd_ctl_noviz, init_sph_mhd_ctl_noviz_label
+      private :: read_noviz_sph_mhd_ctl, init_sph_mhd_ctl_noviz_label
 !
 ! ----------------------------------------------------------------------
 !
@@ -121,7 +121,7 @@
      &                                  hd_mhd_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_sph_mhd_ctl_noviz(c_buf%id_file, hd_mhd_ctl,          &
+        call read_noviz_sph_mhd_ctl(c_buf%id_file, hd_mhd_ctl,          &
      &                              MHD_ctl, c_buf)
         if(c_buf%error_file) return
         if(MHD_ctl%i_mhd_ctl .gt. 0) exit
@@ -158,7 +158,7 @@
 ! ----------------------------------------------------------------------
 ! ----------------------------------------------------------------------
 !
-      subroutine read_sph_mhd_ctl_noviz(id_control, hd_block,           &
+      subroutine read_noviz_sph_mhd_ctl(id_control, hd_block,           &
      &                                  MHD_ctl, c_buf)
 !
       use ctl_data_platforms_IO
@@ -181,28 +181,49 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, MHD_ctl%plt, c_buf)
-        call read_control_platforms                                     &
-     &     (id_control, hd_org_data, MHD_ctl%org_plt, c_buf)
-!
-        call sel_read_ctl_block_sph_grids(id_control, hd_sph_shell,     &
-     &      MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
-        if(c_buf%error_file) return
-!
-        call read_sph_mhd_model                                         &
-     &     (id_control, hd_model, MHD_ctl%model_ctl, c_buf)
-        call read_sph_mhd_control                                       &
-     &     (id_control, hd_control, MHD_ctl%smctl_ctl, c_buf)
-!
-        call read_monitor_data_ctl                                      &
-     &     (id_control, hd_monitor_data, MHD_ctl%nmtr_ctl, c_buf)
-        call read_sph_monitoring_ctl                                    &
-     &     (id_control, hd_pick_sph, MHD_ctl%smonitor_ctl, c_buf)
+        call read_noviz_sph_mhd_ctl_items(id_control, MHD_ctl, c_buf)
       end do
       MHD_ctl%i_mhd_ctl = 1
 !
-      end subroutine read_sph_mhd_ctl_noviz
+      end subroutine read_noviz_sph_mhd_ctl
+!
+!   --------------------------------------------------------------------
+! ----------------------------------------------------------------------
+!
+      subroutine read_noviz_sph_mhd_ctl_items(id_control,               &
+     &                                        MHD_ctl, c_buf)
+!
+      use ctl_data_platforms_IO
+      use ctl_data_sph_monitor_IO
+      use ctl_data_MHD_model_IO
+      use ctl_data_gen_sph_IO_wrap
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(mhd_simulation_control), intent(inout) :: MHD_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_platforms                                     &
+     &     (id_control, hd_platform, MHD_ctl%plt, c_buf)
+      call read_control_platforms                                     &
+     &     (id_control, hd_org_data, MHD_ctl%org_plt, c_buf)
+!
+      call sel_read_ctl_block_sph_grids(id_control, hd_sph_shell,     &
+     &      MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
+      if(c_buf%error_file) return
+!
+      call read_sph_mhd_model                                         &
+     &     (id_control, hd_model, MHD_ctl%model_ctl, c_buf)
+      call read_sph_mhd_control                                       &
+     &     (id_control, hd_control, MHD_ctl%smctl_ctl, c_buf)
+!
+      call read_monitor_data_ctl                                      &
+     &     (id_control, hd_monitor_data, MHD_ctl%nmtr_ctl, c_buf)
+      call read_sph_monitoring_ctl                                    &
+     &     (id_control, hd_pick_sph, MHD_ctl%smonitor_ctl, c_buf)
+!
+      end subroutine read_noviz_sph_mhd_ctl_items
 !
 !   --------------------------------------------------------------------
 !

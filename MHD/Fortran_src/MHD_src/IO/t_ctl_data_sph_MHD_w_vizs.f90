@@ -53,6 +53,8 @@
       type add_vizs_sph_mhd_ctl
 !>        Structures of visualization controls
         type(vis4_controls) :: viz4_ctls
+!>        Cnotrol file name for zonal mean controls
+        character(len = kchara) :: zm_viz_ctl_file
 !>        Structures of zonal mean controls
         type(sph_dynamo_viz_controls) :: zm_ctls
       end type add_vizs_sph_mhd_ctl
@@ -170,6 +172,7 @@
       use ctl_data_MHD_model_IO
       use ctl_data_four_vizs_IO
       use ctl_data_gen_sph_IO_wrap
+      use ctl_block_dynamo_vizs_IO
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -210,11 +213,13 @@
      &                            add_VMHD_ctl%viz4_ctls, c_buf)
         if(c_buf%error_file) return
 !
-        call read_dynamo_viz_control(id_control, hd_dynamo_viz_ctl,     &
-     &                               add_VMHD_ctl%zm_ctls, c_buf)
+        call sel_read_ctl_block_dynamo_vizs                             &
+     &     (id_control, hd_dynamo_viz_ctl,                              &
+     &      add_VMHD_ctl%zm_viz_ctl_file, add_VMHD_ctl%zm_ctls, c_buf)
         if(c_buf%error_file) return
-        call read_dynamo_viz_control(id_control, hd_zm_viz_ctl,         &
-     &                               add_VMHD_ctl%zm_ctls, c_buf)
+        call sel_read_ctl_block_dynamo_vizs                             &
+     &     (id_control, hd_zm_viz_ctl,                                  &
+     &      add_VMHD_ctl%zm_viz_ctl_file, add_VMHD_ctl%zm_ctls, c_buf)
         if(c_buf%error_file) return
       end do
       MHD_ctl%i_mhd_ctl = 1
@@ -231,6 +236,7 @@
       use ctl_data_MHD_model_IO
       use ctl_data_four_vizs_IO
       use ctl_data_gen_sph_IO_wrap
+      use ctl_block_dynamo_vizs_IO
 !
       use write_control_elements
 !
@@ -267,8 +273,9 @@
       call write_viz4_controls(id_control,                              &
      &                         add_VMHD_ctl%viz4_ctls, c_buf)
 !
-      call write_dynamo_viz_control(id_control,                         &
-     &                              add_VMHD_ctl%zm_ctls, c_buf)
+      call sel_write_ctl_block_dynamo_vizs                              &
+     &   (id_control, hd_dynamo_viz_ctl,                                &
+     &    add_VMHD_ctl%zm_viz_ctl_file, add_VMHD_ctl%zm_ctls, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      MHD_ctl%block_name)

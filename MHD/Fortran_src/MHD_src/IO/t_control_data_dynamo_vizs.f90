@@ -10,6 +10,7 @@
 !!      subroutine init_dynamo_viz_control(hd_block, zm_ctls)
 !!      subroutine read_dynamo_viz_control(id_control, hd_block,        &
 !!     &                                   zm_ctls, c_buf)
+!!      subroutine read_dynamo_viz_ctl_items(id_control, zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
@@ -81,7 +82,7 @@
 !>        Structures of map projection controls
         type(map_rendering_controls) :: zRMS_map_ctls
 !
-        integer (kind=kint) :: i_viz_ctl = 0
+        logical :: flag_zm_viz_ctl = .FALSE.
       end type sph_dynamo_viz_controls
 !
 !     lavel for volume rendering
@@ -122,34 +123,53 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(zm_ctls%i_viz_ctl .gt. 0) return
+      if(zm_ctls%flag_zm_viz_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_crustal_filtering_ctl                                 &
-     &     (id_control, hd_crustal_filtering,                           &
-     &      zm_ctls%crust_filter_ctl, c_buf)
-!
-        call sel_read_single_section_ctl(id_control, hd_zm_section,     &
-     &                                   zm_ctls%zm_psf_ctls, c_buf)
-        if(c_buf%error_file) return
-        call sel_read_single_section_ctl(id_control, hd_zRMS_section,   &
-     &                                   zm_ctls%zRMS_psf_ctls, c_buf)
-        if(c_buf%error_file) return
-!
-        call sel_read_maps_ctl_array(id_control, hd_zm_rendering,       &
-     &                               zm_ctls%zm_map_ctls, c_buf)
-        if(c_buf%error_file) return
-        call sel_read_maps_ctl_array(id_control, hd_zRMS_rendering,     &
-     &                               zm_ctls%zRMS_map_ctls, c_buf)
+        call read_dynamo_viz_ctl_items(id_control, zm_ctls, c_buf)
         if(c_buf%error_file) return
       end do
-      zm_ctls%i_viz_ctl = 1
+      zm_ctls%flag_zm_viz_ctl = .TRUE.
 !
       end subroutine read_dynamo_viz_control
+!
+!   --------------------------------------------------------------------
+!
+      subroutine read_dynamo_viz_ctl_items(id_control, zm_ctls, c_buf)
+!
+      use t_read_control_elements
+      use skip_comment_f
+      use ctl_array_sections_IO_wrap
+      use ctl_array_maps_IO_wrap
+!
+      integer(kind = kint), intent(in) :: id_control
+!
+      type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_crustal_filtering_ctl(id_control, hd_crustal_filtering, &
+     &                                zm_ctls%crust_filter_ctl, c_buf)
+!
+      call sel_read_single_section_ctl(id_control, hd_zm_section,       &
+     &                                 zm_ctls%zm_psf_ctls, c_buf)
+      if(c_buf%error_file) return
+      call sel_read_single_section_ctl(id_control, hd_zRMS_section,     &
+     &                                 zm_ctls%zRMS_psf_ctls, c_buf)
+      if(c_buf%error_file) return
+!
+      call sel_read_maps_ctl_array(id_control, hd_zm_rendering,         &
+     &                             zm_ctls%zm_map_ctls, c_buf)
+      if(c_buf%error_file) return
+      call sel_read_maps_ctl_array(id_control, hd_zRMS_rendering,       &
+     &                             zm_ctls%zRMS_map_ctls, c_buf)
+      if(c_buf%error_file) return
+!
+      end subroutine read_dynamo_viz_ctl_items
 !
 !   --------------------------------------------------------------------
 !
@@ -166,7 +186,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(zm_ctls%i_viz_ctl .le. 0) return
+      if(zm_ctls%flag_zm_viz_ctl .eqv. .FALSE.) return
 !
       c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
      &                                       zm_ctls%block_name)
