@@ -177,7 +177,6 @@
       call s_set_ctl_SPH_SGS_MHD_w_viz(MHD_ctl, sMHD_add_ctl%zm_ctls,   &
      &    SPH_model%MHD_BC, SPH_MHD%sph, SPH_MHD%fld,                   &
      &    SPH_WK%monitor, FEM_dat%nod_mntr)
-      call dealloc_sgs_ctl(sMHD_add_ctl%sgs_ctl)
       call dealloc_sph_mhd_ctl_data(MHD_ctl)
 !
 !  Load spherical shell table

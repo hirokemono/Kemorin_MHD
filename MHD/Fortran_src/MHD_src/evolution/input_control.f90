@@ -12,11 +12,11 @@
 !!      subroutine input_control_4_FEM_MHD                              &
 !!     &        (MHD_files, FEM_prm, SGS_par, MHD_step, MHD_prop,       &
 !!     &         MHD_BC, femmesh, nod_fld, ele_fld, nod_mntr, IO_bc,    &
-!!     &         FEM_filters, FEM_SGS_wk, MHD_CG, tracer_ctls, viz_ctls)
+!!     &         FEM_filters, FEM_SGS_wk, MHD_CG, fMHD_add_ctl)
 !!      subroutine input_control_4_FEM_snap                             &
 !!     &        (MHD_files, FEM_prm, SGS_par, MHD_step, MHD_prop,       &
 !!     &         MHD_BC, femmesh, nod_fld, ele_fld, nod_mntr, IO_bc,    &
-!!     &         FEM_filters, FEM_SGS_wk, MHD_CG, tracer_ctls, viz_ctls)
+!!     &         FEM_filters, FEM_SGS_wk, MHD_CG, fMHD_add_ctl)
 !!        type(MHD_file_IO_params), intent(inout) :: MHD_files
 !!        type(FEM_MHD_paremeters), intent(inout) :: FEM_prm
 !!        type(SGS_paremeters), intent(inout) :: SGS_par
@@ -33,17 +33,13 @@
 !!        type(work_FEM_dynamic_SGS), intent(inout) :: FEM_SGS_wk
 !!        type(MHD_MG_matrices), intent(inout) :: MHD_mat
 !!        type(FEM_MHD_solvers), intent(inout) :: MHD_CG
-!!        type(tracers_control), intent(inout) :: tracer_ctls
-!!        type(visualization_controls), intent(inout) :: viz_ctls
-!!        type(viz_repartition_ctl), intent(inout) :: repart_ctl
+!!        type(SGS_FEM_MHD_addition_ctl), intent(inout) :: fMHD_add_ctl
 !!
-!!      subroutine save_control_4_fem_MHD(file_name, FEM_MHD_ctl,       &
-!!     &                                 sgs_ctl, tracer_ctls, viz_ctls)
+!!      subroutine save_control_file_fem_MHD(file_name,                 &
+!!     &                                     FEM_MHD_ctl, fMHD_add_ctl)
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(fem_mhd_control), intent(in) :: FEM_MHD_ctl
-!!        type(SGS_model_control), intent(in) :: sgs_ctl
-!!        type(tracers_control), intent(in) :: tracer_ctls
-!!        type(visualization_controls), intent(in) :: viz_ctls
+!!        type(SGS_FEM_MHD_addition_ctl), intent(in) :: fMHD_add_ctl
 !!@endverbatim
 !
 !
@@ -83,8 +79,6 @@
 !
 !>      Control struture for MHD simulation
       type(fem_mhd_control), save, private :: FEM_MHD_ctl1
-!>      Structures for SGS controls
-      type(SGS_model_control), save, private :: sgs_ctl_F
 !
       private :: load_control_4_fem_MHD
 !
@@ -94,8 +88,8 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine load_control_4_fem_MHD(file_name, FEM_MHD_ctl,         &
-     &                                 sgs_ctl, tracer_ctls, viz_ctls)
+      subroutine load_control_4_fem_MHD(file_name,                      &
+     &                                  FEM_MHD_ctl, fMHD_add_ctl)
 !
       use m_error_IDs
       use t_ctl_data_FEM_MHD
@@ -109,9 +103,7 @@
 !
       character(len=kchara), intent(in) :: file_name
       type(fem_mhd_control), intent(inout) :: FEM_MHD_ctl
-      type(SGS_model_control), intent(inout) :: sgs_ctl
-      type(tracers_control), intent(inout) :: tracer_ctls
-      type(visualization_controls), intent(inout) :: viz_ctls
+      type(SGS_FEM_MHD_addition_ctl), intent(inout) :: fMHD_add_ctl
 !
       type(buffer_for_control) :: c_buf1
 !
@@ -119,8 +111,8 @@
       call init_buffer_for_control(ctl_file_code, file_name,            &
      &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_FEM_MHD(FEM_MHD_ctl, sgs_ctl, tracer_ctls,  &
-     &                              viz_ctls, c_buf1)
+        call read_control_file_FEM_MHD(FEM_MHD_ctl, fMHD_add_ctl,       &
+     &                                 c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
         if(c_buf1%iend .gt. 0) then
@@ -130,28 +122,25 @@
       end if
 !
       call bcast_fem_mhd_ctl_data(FEM_MHD_ctl)
-      call bcast_sgs_ctl(sgs_ctl)
-      call bcast_viz_controls(viz_ctls)
-      call bcast_tracer_controls(tracer_ctls)
+      call bcast_sgs_ctl(fMHD_add_ctl%sgs_ctl)
+      call bcast_viz_controls(fMHD_add_ctl%viz_ctls)
+      call bcast_tracer_controls(fMHD_add_ctl%tracer_ctls)
 !
       end subroutine load_control_4_fem_MHD
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine save_control_4_fem_MHD(file_name, FEM_MHD_ctl,         &
-     &                                 sgs_ctl, tracer_ctls, viz_ctls)
+      subroutine save_control_file_fem_MHD(file_name,                   &
+     &                                     FEM_MHD_ctl, fMHD_add_ctl)
 !
       use m_error_IDs
       use t_ctl_data_FEM_MHD
       use t_ctl_data_SGS_model
-      use t_control_data_vizs
       use t_read_control_elements
 !
       character(len=kchara), intent(in) :: file_name
       type(fem_mhd_control), intent(in) :: FEM_MHD_ctl
-      type(SGS_model_control), intent(in) :: sgs_ctl
-      type(tracers_control), intent(in) :: tracer_ctls
-      type(visualization_controls), intent(in) :: viz_ctls
+      type(SGS_FEM_MHD_addition_ctl), intent(in) :: fMHD_add_ctl
 !
       type(buffer_for_control) :: c_buf1
 !
@@ -159,11 +148,11 @@
       call init_buffer_for_control(ctl_file_code, file_name,            &
      &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call write_control_4_fem_MHD(FEM_MHD_ctl, sgs_ctl,              &
-     &                               tracer_ctls, viz_ctls, c_buf1)
+        call write_control_file_fem_MHD(FEM_MHD_ctl, fMHD_add_ctl,      &
+     &                                  c_buf1)
       end if
 !
-      end subroutine save_control_4_fem_MHD
+      end subroutine save_control_file_fem_MHD
 !
 ! ----------------------------------------------------------------------
 ! ----------------------------------------------------------------------
@@ -171,7 +160,7 @@
       subroutine input_control_4_FEM_MHD                                &
      &        (MHD_files, FEM_prm, SGS_par, MHD_step, MHD_prop,         &
      &         MHD_BC, femmesh, nod_fld, ele_fld, nod_mntr, IO_bc,      &
-     &         FEM_filters, FEM_SGS_wk, MHD_CG, tracer_ctls, viz_ctls)
+     &         FEM_filters, FEM_SGS_wk, MHD_CG, fMHD_add_ctl)
 !
       use set_control_FEM_MHD
       use mpi_load_mesh_data
@@ -195,22 +184,21 @@
       type(filters_on_FEM), intent(inout) :: FEM_filters
       type(work_FEM_dynamic_SGS), intent(inout) :: FEM_SGS_wk
 !
-      type(tracers_control), intent(inout) :: tracer_ctls
-      type(visualization_controls), intent(inout) :: viz_ctls
+      type(SGS_FEM_MHD_addition_ctl), intent(inout) :: fMHD_add_ctl
 !
 !
       if (iflag_debug.eq.1) write(*,*) 'load_control_4_fem_MHD'
       call load_control_4_fem_MHD(MHD_ctl_name, FEM_MHD_ctl1,           &
-     &                            sgs_ctl_F, tracer_ctls, viz_ctls)
+     &                            fMHD_add_ctl)
 !
       if (iflag_debug.eq.1) write(*,*) 'set_control_4_FEM_MHD'
-      call set_control_4_FEM_MHD(FEM_MHD_ctl1%plt,                      &
-     &    FEM_MHD_ctl1%org_plt, sgs_ctl_F, FEM_MHD_ctl1%model_ctl,      &
+      call set_control_4_FEM_MHD                                        &
+     &   (FEM_MHD_ctl1%plt, FEM_MHD_ctl1%org_plt,                       &
+     &    fMHD_add_ctl%sgs_ctl, FEM_MHD_ctl1%model_ctl,                 &
      &    FEM_MHD_ctl1%fmctl_ctl, FEM_MHD_ctl1%nmtr_ctl,                &
      &    MHD_files, FEM_prm, SGS_par, MHD_step, MHD_prop, MHD_BC,      &
      &    MHD_CG%MGCG_WK, MHD_CG%MGCG_FEM, MHD_CG%MGCG_MHD_FEM,         &
      &    nod_fld, ele_fld, nod_mntr)
-      call dealloc_sgs_ctl(sgs_ctl_F)
       call dealloc_sph_mhd_model(FEM_MHD_ctl1%model_ctl)
 !
 !  --  load FEM mesh data
@@ -236,7 +224,7 @@
       subroutine input_control_4_FEM_snap                               &
      &        (MHD_files, FEM_prm, SGS_par, MHD_step, MHD_prop,         &
      &         MHD_BC, femmesh, nod_fld, ele_fld, nod_mntr, IO_bc,      &
-     &         FEM_filters, FEM_SGS_wk, MHD_CG, tracer_ctls, viz_ctls)
+     &         FEM_filters, FEM_SGS_wk, MHD_CG, fMHD_add_ctl)
 !
       use set_control_FEM_MHD
       use mpi_load_mesh_data
@@ -260,23 +248,21 @@
       type(work_FEM_dynamic_SGS), intent(inout) :: FEM_SGS_wk
       type(FEM_MHD_solvers), intent(inout) :: MHD_CG
 !
-      type(tracers_control), intent(inout) :: tracer_ctls
-      type(visualization_controls), intent(inout) :: viz_ctls
+      type(SGS_FEM_MHD_addition_ctl), intent(inout) :: fMHD_add_ctl
 !
 !
       if (iflag_debug.eq.1) write(*,*) 'load_control_4_fem_MHD'
       call load_control_4_fem_MHD(snap_ctl_name, FEM_MHD_ctl1,          &
-     &                            sgs_ctl_F, tracer_ctls, viz_ctls)
+     &                            fMHD_add_ctl)
 !
       if (iflag_debug.eq.1) write(*,*) 'set_control_4_FEM_MHD'
-      call set_control_4_FEM_MHD(FEM_MHD_ctl1%plt,                      &
-     &    FEM_MHD_ctl1%org_plt, sgs_ctl_F, FEM_MHD_ctl1%model_ctl,      &
+      call set_control_4_FEM_MHD                                        &
+     &   (FEM_MHD_ctl1%plt, FEM_MHD_ctl1%org_plt,                       &
+     &    fMHD_add_ctl%sgs_ctl, FEM_MHD_ctl1%model_ctl,                 &
      &    FEM_MHD_ctl1%fmctl_ctl, FEM_MHD_ctl1%nmtr_ctl,                &
      &    MHD_files, FEM_prm, SGS_par, MHD_step, MHD_prop, MHD_BC,      &
      &    MHD_CG%MGCG_WK, MHD_CG%MGCG_FEM, MHD_CG%MGCG_MHD_FEM,         &
      &    nod_fld, ele_fld, nod_mntr)
-      call dealloc_sgs_ctl(sgs_ctl_F)
-      call dealloc_sph_mhd_model(FEM_MHD_ctl1%model_ctl)
 !
 !  --  load FEM mesh data
       call mpi_input_mesh                                               &

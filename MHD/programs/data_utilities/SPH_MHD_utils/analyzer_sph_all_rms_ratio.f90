@@ -78,7 +78,7 @@
      &   (MHD_ctl_m%new_plt, sph_file_param2)
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+3)
 !
-!     --------------------- 
+!     ---------------------
 !
       if(iflag_MHD_time) call start_elapsed_time(ist_elapsed_MHD+1)
       if(iflag_debug .gt. 0) write(*,*) 'FEM_initialize_sph_SGS_MHD'
@@ -101,7 +101,6 @@
 !
 !  -----   Initialize tracer
       SVIZ_m%tracers%num_trace = 0
-      call dealloc_tracer_controls(sMHD_add_ctl1%tracer_ctls)
 !
 !  -----   Initialize visualization
       if(iflag_debug .gt. 0) write(*,*) 'init_visualize'
@@ -109,9 +108,8 @@
      &   (elps_VIZ1, SNAPs%MHD_step%viz_step, SVIZ_m%FEM_DAT%geofem,    &
      &    SVIZ_m%FEM_DAT%field, SVIZ_m%tracers, SVIZ_m%VIZ_FEM,         &
      &    sMHD_add_ctl1%viz_ctls, SVIZ_m%VIZs, SNAPs%m_SR)
-      call dealloc_viz_controls(sMHD_add_ctl1%viz_ctls)
 !
-      call dealloc_dynamo_viz_control(sMHD_add_ctl1%zm_ctls)
+      call dealloc_SGS_SPH_MHD_add_ctl(sMHD_add_ctl1)
 !
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+1)
       call calypso_MPI_barrier

@@ -25,8 +25,6 @@
       use t_VIZ_mesh_field
       use t_visualizer
       use t_particle_trace
-      use t_control_data_vizs
-      use t_control_data_tracers
       use t_mesh_SR
 !
       implicit  none
@@ -63,11 +61,6 @@
       end type FEM_SGS_MHD
 !
       type FEM_SGS_vizs
-!>        Structures of visualization and repartitioning constrol
-        type(visualization_controls) :: vizs_ctl
-!>        Structure of control data for tracers
-        type(tracers_control) :: tracer_ctls
-!
 !>        Structure of data for visualization
         type(VIZ_mesh_field) :: VIZ_DAT
 !>        Structures of visualization

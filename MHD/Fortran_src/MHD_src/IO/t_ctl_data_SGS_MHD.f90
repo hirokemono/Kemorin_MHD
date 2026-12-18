@@ -11,6 +11,7 @@
 !!@n        Modified by H. Matsui on Oct., 2012
 !!
 !!@verbatim
+!!      subroutine dealloc_SGS_SPH_MHD_add_ctl(sMHD_add_ctl)
 !!      subroutine read_control_4_sph_SGS_MHD(MHD_ctl, sMHD_add_ctl,    &
 !!     &                                      c_buf)
 !!      subroutine init_sph_sgs_mhd_ctl_label(hd_block, MHD_ctl,        &
@@ -121,6 +122,19 @@
 ! ----------------------------------------------------------------------
 !
       contains
+!
+! ----------------------------------------------------------------------
+!
+      subroutine dealloc_SGS_SPH_MHD_add_ctl(sMHD_add_ctl)
+!
+      type(SGS_SPH_MHD_addition_ctl), intent(inout) :: sMHD_add_ctl
+!
+      call dealloc_sgs_ctl(sMHD_add_ctl%sgs_ctl)
+      call dealloc_tracer_controls(sMHD_add_ctl%tracer_ctls)
+      call dealloc_viz_controls(sMHD_add_ctl%viz_ctls)
+      call dealloc_dynamo_viz_control(sMHD_add_ctl%zm_ctls)
+!
+      end subroutine dealloc_SGS_SPH_MHD_add_ctl
 !
 ! ----------------------------------------------------------------------
 !

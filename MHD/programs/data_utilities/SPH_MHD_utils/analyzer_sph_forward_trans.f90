@@ -74,9 +74,7 @@
      &   (control_file_name, SNAPs%MHD_files, MHD_ctl_t, sMHD_add_ctl1, &
      &    SNAPs%MHD_step, SNAPs%SPH_model, SNAPs%SPH_WK,                &
      &    SVIZ_m%SPH_SGS, SNAPs%SPH_MHD, SVIZ_m%FEM_DAT)
-      call dealloc_tracer_controls(sMHD_add_ctl1%tracer_ctls)
-      call dealloc_viz_controls(sMHD_add_ctl1%viz_ctls)
-      call dealloc_dynamo_viz_control(sMHD_add_ctl1%zm_ctls)
+      call dealloc_SGS_SPH_MHD_add_ctl(sMHD_add_ctl1)
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+3)
 !
 !     --------------------- 

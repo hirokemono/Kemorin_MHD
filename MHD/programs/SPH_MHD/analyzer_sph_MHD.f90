@@ -124,7 +124,6 @@
      &    SSMHDs%MHD_step%rst_step, SVIZ_m%FEM_DAT%geofem,              &
      &    SVIZ_m%VIZ_FEM%para_surf, SVIZ_m%FEM_DAT%field,               &
      &    sMHD_add_ctl1%tracer_ctls%tracer_controls, SVIZ_m%tracers)
-      call dealloc_tracer_controls(sMHD_add_ctl1%tracer_ctls)
       if(elps_VIZ1%flag_elapsed_V)                                      &
      &           call end_elapsed_time(elps_VIZ1%ist_elapsed_V+13)
 !
@@ -133,13 +132,13 @@
       call init_visualize(elps_VIZ1, SSMHDs%MHD_step%viz_step,          &
      &    SVIZ_m%FEM_DAT%geofem, SVIZ_m%FEM_DAT%field, SVIZ_m%tracers,  &
      &    SVIZ_m%VIZ_FEM, sMHD_add_ctl1%viz_ctls, SVIZ_m%VIZs, SSMHDs%m_SR)
-      call dealloc_viz_controls(sMHD_add_ctl1%viz_ctls)
 
       call init_zonal_mean_vizs                                         &
      &   (elps_VIZ1, SSMHDs%MHD_step%viz_step, SVIZ_m%FEM_DAT%geofem,   &
      &    SVIZ_m%VIZ_FEM%edge_comm, SVIZ_m%FEM_DAT%field,               &
      &    sMHD_add_ctl1%zm_ctls, SVIZ_m%zmeans, SSMHDs%m_SR)
-      call dealloc_dynamo_viz_control(sMHD_add_ctl1%zm_ctls)
+!
+      call dealloc_SGS_SPH_MHD_add_ctl(sMHD_add_ctl1)
 !
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+1)
       call reset_elapse_4_init_sph_mhd

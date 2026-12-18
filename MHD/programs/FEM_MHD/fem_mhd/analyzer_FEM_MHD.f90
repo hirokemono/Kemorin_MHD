@@ -16,6 +16,7 @@
       use m_elapsed_labels_SEND_RECV
 !
       use FEM_analyzer_MHD
+      use t_ctl_data_FEM_MHD
       use t_visualizer
       use t_VIZ_mesh_field
       use t_FEM_SGS_MHD
@@ -28,6 +29,7 @@
       type(FEM_MHD), save, private :: FMHDs
       type(FEM_SGS_MHD), save, private ::  FSGSs
       type(FEM_SGS_vizs), save, private :: FMVIZs
+      type(SGS_FEM_MHD_addition_ctl), save, private :: fMHD_add_ctl1
 !
 ! ----------------------------------------------------------------------
 !
@@ -62,8 +64,7 @@
      &    FMHDs%FEM_MHD%geofem, FMHDs%FEM_MHD%field,                    &
      &    FSGSs%SGS_MHD_wk%ele_fld, FMHDs%FEM_MHD%nod_mntr,             &
      &    FMHDs%FEM_model%bc_FEM_IO, FSGSs%FEM_SGS%FEM_filters,         &
-     &    FSGSs%SGS_MHD_wk%FEM_SGS_wk, FMHDs%MHD_CG,                    &
-     &    FMVIZs%tracer_ctls, FMVIZs%vizs_ctl)
+     &    FSGSs%SGS_MHD_wk%FEM_SGS_wk, FMHDs%MHD_CG, fMHD_add_ctl1)
       call copy_delta_t(FMHDs%MHD_step%init_d, FMHDs%MHD_step%time_d)
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+3)
 !
@@ -86,16 +87,17 @@
      &   (FMHDs%MHD_step%init_d,  FMHDs%MHD_step%finish_d,              &
      &    FMHDs%MHD_step%rst_step, FMHDs%FEM_MHD%geofem,                &
      &    FMVIZs%VIZ_DAT%para_surf, FMHDs%FEM_MHD%field,                &
-     &    FMVIZs%tracer_ctls%tracer_controls, FMVIZs%tracers)
-      call dealloc_tracer_controls(FMVIZs%tracer_ctls)
+     &    fMHD_add_ctl1%tracer_ctls%tracer_controls, FMVIZs%tracers)
       if(elps_VIZ1%flag_elapsed_V)                                      &
      &           call end_elapsed_time(elps_VIZ1%ist_elapsed_V+13)
 !
 !  -----   Initialize visualization
       call init_visualize(elps_VIZ1, FMHDs%MHD_step%viz_step,           &
      &    FMHDs%FEM_MHD%geofem, FMHDs%FEM_MHD%field, FMVIZs%tracers,    &
-     &    FMVIZs%VIZ_DAT, FMVIZs%vizs_ctl, FMVIZs%VIZs, FMHDs%m_SR)
-      call dealloc_viz_controls(FMVIZs%vizs_ctl)
+     &    FMVIZs%VIZ_DAT, fMHD_add_ctl1%viz_ctls, FMVIZs%VIZs,          &
+     &    FMHDs%m_SR)
+
+      call dealloc_SGS_FEM_MHD_add_ctl(fMHD_add_ctl1)
       if(iflag_MHD_time) call end_elapsed_time(ist_elapsed_MHD+1)
 !
       end subroutine initialization_FEM_MHD
