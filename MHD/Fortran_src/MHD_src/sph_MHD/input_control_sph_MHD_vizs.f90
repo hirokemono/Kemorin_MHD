@@ -86,7 +86,7 @@
       end if
 !
       if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(MHD_ctl%i_mhd_ctl, trim(file_name))
+        call calypso_MPI_abort(ierr_file, trim(file_name))
       end if
 !
       call bcast_sph_mhd_control_data(MHD_ctl)

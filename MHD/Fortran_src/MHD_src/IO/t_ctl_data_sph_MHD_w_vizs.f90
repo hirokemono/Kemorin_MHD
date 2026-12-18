@@ -121,7 +121,7 @@
         call read_sph_mhd_ctl_w_vizs(c_buf%id_file, hd_mhd_ctl,         &
      &                               MHD_ctl, add_VMHD_ctl, c_buf)
         if(c_buf%error_file) return
-        if(MHD_ctl%i_mhd_ctl .gt. 0) exit
+        if(MHD_ctl%flag_sph_mhd_ctl) exit
       end do
       close(c_buf%id_file)
 !
@@ -182,7 +182,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(MHD_ctl%i_mhd_ctl .gt. 0) return
+      if(MHD_ctl%flag_sph_mhd_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
@@ -222,7 +222,7 @@
      &      add_VMHD_ctl%zm_viz_ctl_file, add_VMHD_ctl%zm_ctls, c_buf)
         if(c_buf%error_file) return
       end do
-      MHD_ctl%i_mhd_ctl = 1
+      MHD_ctl%flag_sph_mhd_ctl = .TRUE.
 !
       end subroutine read_sph_mhd_ctl_w_vizs
 !
@@ -247,7 +247,7 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(MHD_ctl%i_mhd_ctl .le. 0) return
+      if(MHD_ctl%flag_sph_mhd_ctl .eqv. .FALSE.) return
 !
       c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
      &                                       MHD_ctl%block_name)

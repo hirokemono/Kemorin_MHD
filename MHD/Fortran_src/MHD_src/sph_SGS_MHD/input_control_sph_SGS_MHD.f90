@@ -57,8 +57,10 @@
 !
       implicit none
 !
-      private :: load_control_sph_SGS_MHD
       integer(kind=kint), parameter, private :: id_control_MHD = 11
+!
+      private :: load_control_sph_SGS_MHD
+      private :: bcast_sph_SGS_MHD_control
 !
 ! ----------------------------------------------------------------------
 !
@@ -70,11 +72,9 @@
      &                                    MHD_ctl, sMHD_add_ctl)
 !
       use m_error_IDs
-      use bcast_ctl_SGS_MHD_model
+      use calypso_mpi_logical
+      use calypso_mpi_char
       use bcast_control_sph_MHD
-      use bcast_control_data_vizs
-      use bcast_dynamo_viz_control
-      use bcast_control_data_tracers
 !
       character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
@@ -97,12 +97,38 @@
       end if
 !
       call bcast_sph_mhd_control_data(MHD_ctl)
+      call bcast_sph_SGS_MHD_control(sMHD_add_ctl)
+!
+      end subroutine load_control_sph_SGS_MHD
+!
+! ----------------------------------------------------------------------
+!
+      subroutine bcast_sph_SGS_MHD_control(sMHD_add_ctl)
+!
+      use calypso_mpi_logical
+      use calypso_mpi_char
+      use bcast_ctl_SGS_MHD_model
+      use bcast_control_data_vizs
+      use bcast_dynamo_viz_control
+      use bcast_control_data_tracers
+      use transfer_to_long_integers
+!
+      type(SGS_SPH_MHD_addition_ctl), intent(inout) :: sMHD_add_ctl
+!
+!
       call bcast_sgs_ctl(sMHD_add_ctl%sgs_ctl)
       call bcast_viz_controls(sMHD_add_ctl%viz_ctls)
       call bcast_tracer_controls(sMHD_add_ctl%tracer_ctls)
       call s_bcast_dynamo_viz_control(sMHD_add_ctl%zm_ctls)
+
+      call calypso_mpi_bcast_character                                  &
+     &   (sMHD_add_ctl%zm_viz_ctl_file, cast_long(kchara), 0)
+      call calypso_mpi_bcast_character                                  &
+     &   (sMHD_add_ctl%block_name, cast_long(kchara), 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (sMHD_add_ctl%flag_sgs_mhd_add, 0)
 !
-      end subroutine load_control_sph_SGS_MHD
+      end subroutine bcast_sph_SGS_MHD_control
 !
 ! ----------------------------------------------------------------------
 !

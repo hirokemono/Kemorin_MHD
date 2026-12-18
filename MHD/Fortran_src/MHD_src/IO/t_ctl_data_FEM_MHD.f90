@@ -68,7 +68,7 @@
 !>        Structure for monitoring slave list
         type(node_monitor_control) :: nmtr_ctl
 !
-        integer(kind = kint) :: i_mhd_ctl = 0
+        logical :: flag_fem_mhd_ctl = .FALSE.
       end type fem_mhd_control
 !
       character(len=kchara), parameter, private                         &
@@ -130,7 +130,7 @@
 !
         call read_fem_mhd_control_data(c_buf%id_file, hd_Fmhd_ctl,      &
      &      FEM_MHD_ctl, sgs_ctl, tracer_ctls, viz_ctls, c_buf)
-        if(FEM_MHD_ctl%i_mhd_ctl .gt. 0) exit
+        if(FEM_MHD_ctl%flag_fem_mhd_ctl) exit
       end do
       close(c_buf%id_file)
 !
@@ -199,7 +199,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(FEM_MHD_ctl%i_mhd_ctl .gt. 0) return
+      if(FEM_MHD_ctl%flag_fem_mhd_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
@@ -227,7 +227,7 @@
      &                            tracer_ctls, c_buf)
         if(c_buf%error_file) return
       end do
-      FEM_MHD_ctl%i_mhd_ctl = 1
+      FEM_MHD_ctl%flag_fem_mhd_ctl = .TRUE.
 !
       end subroutine read_fem_mhd_control_data
 !
@@ -253,7 +253,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(FEM_MHD_ctl%i_mhd_ctl .le. 0) return
+      if(FEM_MHD_ctl%flag_fem_mhd_ctl .eqv. .FALSE.) return
 !
       c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
      &                                       hd_block)
@@ -326,7 +326,7 @@
 !
       call dealloc_monitor_data_ctl(FEM_MHD_ctl%nmtr_ctl)
 !
-      FEM_MHD_ctl%i_mhd_ctl = 0
+      FEM_MHD_ctl%flag_fem_mhd_ctl = .FALSE.
 !
       end subroutine dealloc_fem_mhd_ctl_data
 !

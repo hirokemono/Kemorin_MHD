@@ -67,7 +67,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(mhd_simulation_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_MHD_iflag = C_loc(f_ctl%i_mhd_ctl)
+      c_MHD_iflag = C_loc(f_ctl%flag_sph_mhd_ctl)
       end function c_MHD_iflag
 !
 !  ---------------------------------------------------------------------
