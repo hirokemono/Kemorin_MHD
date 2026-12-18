@@ -174,10 +174,6 @@
       subroutine save_control_sph_SGS_MHD(MHD_ctl_name,                 &
      &                                    MHD_ctl, sMHD_add_ctl)
 !
-      use calypso_mpi
-      use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
-!
       character(len=kchara), intent(in) :: MHD_ctl_name
       type(mhd_simulation_control), intent(in) :: MHD_ctl
       type(SGS_SPH_MHD_addition_ctl), intent(in) :: sMHD_add_ctl

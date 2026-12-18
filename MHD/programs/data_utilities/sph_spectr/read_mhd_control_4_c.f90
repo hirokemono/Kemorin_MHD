@@ -607,7 +607,6 @@
 !
       type(c_ptr) function c_read_control_sph_SGS_MHD(names_c)          &
      &          bind(C, NAME = 'c_read_control_sph_SGS_MHD')
-      use ctl_data_SGS_SPH_MHD_IO
 !
       type(c_ptr), value, intent(in) :: names_c
 !
@@ -654,19 +653,13 @@
      &          bind(C, NAME = 'c_view_control_sph_SGS_MHD')
 !
       use write_control_elements
-      use ctl_data_SGS_SPH_MHD_IO
-      use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
 !
       type(buffer_for_control) :: c_buf1
 !
       call init_buffer_for_control(id_monitor, MHD_ctl_name,            &
      &                             izero, c_buf1)
-      call write_sph_mhd_control_data(id_monitor, MHD_ctl_C,            &
-    &     add_SSMHD_ctl_C%sgs_ctl, add_SSMHD_ctl_C%tracer_ctls,         &
-    &     add_SSMHD_ctl_C%viz_ctls,                                     &
-    &     add_SSMHD_ctl_C%zm_viz_ctl_file,  add_SSMHD_ctl_C%zm_ctls,    &
-    &     c_buf1)
+      call write_sph_sgs_mhd_control_data(MHD_ctl_C, add_SSMHD_ctl_C,   &
+     &                                    c_buf1)
 !
       end subroutine c_view_control_sph_SGS_MHD
 !

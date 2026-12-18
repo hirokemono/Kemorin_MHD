@@ -13,23 +13,22 @@
 !!@verbatim
 !!      subroutine read_control_4_sph_SGS_MHD(MHD_ctl, sMHD_add_ctl,    &
 !!     &                                      c_buf)
+!!      subroutine init_sph_sgs_mhd_ctl_label(hd_block, MHD_ctl,        &
+!!     &                                      sMHD_add_ctl)
 !!      subroutine read_control_file_sph_SGS_MHD(MHD_ctl, sMHD_add_ctl, &
 !!     &                                         c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
-!!        character(len = kchara), intent(inout) :: zm_viz_ctl_file
 !!        type(mhd_simulation_control), intent(inout) :: MHD_ctl
 !!        type(SGS_SPH_MHD_addition_ctl), intent(inout) :: sMHD_add_ctl
-!!        type(SGS_model_control), intent(inout) ::       sgs_ctl
-!!        type(tracers_control), intent(inout) ::         tracer_ctls
-!!        type(visualization_controls), intent(inout) ::  viz_ctls
-!!        type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
-!!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_control_file_sph_SGS_MHD(MHD_ctl, sgs_ctl,     &
-!!     &          tracer_ctls, viz_ctls, zm_ctls, c_buf)
+!!        type(buffer_for_control), intent(inout) :: c_buf
+!!
+!!      subroutine write_control_file_sph_SGS_MHD(MHD_ctl, sMHD_add_ctl,&
+!!     &                                          c_buf)
+!!      subroutine write_sph_sgs_mhd_control_data(MHD_ctl, sMHD_add_ctl,&
+!!     &                                          c_buf)
 !!        type(mhd_simulation_control), intent(in) ::  MHD_ctl
 !!        type(SGS_SPH_MHD_addition_ctl), intent(in) :: sMHD_add_ctl
-!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!        type(buffer_for_control), intent(inout) ::   c_buf
 !! ----------------------------------------------------------------------
 !!
 !!  begin MHD_control
@@ -111,6 +110,8 @@
       character(len=kchara), parameter, private                         &
      &                                 :: hd_mhd_ctl = 'MHD_control'
 !
+      private :: read_sph_mhd_control_data
+!
 ! ----------------------------------------------------------------------
 !
       contains
@@ -129,9 +130,8 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      call init_sph_sgs_mhd_ctl_label(hd_mhd_ctl, MHD_ctl,              &
-     &    sMHD_add_ctl%sgs_ctl, sMHD_add_ctl%tracer_ctls,               &
-     &    sMHD_add_ctl%viz_ctls, sMHD_add_ctl%zm_ctls)
+      call init_sph_sgs_mhd_ctl_label(hd_mhd_ctl,                       &
+     &                                MHD_ctl, sMHD_add_ctl)
       call read_control_file_sph_SGS_MHD(MHD_ctl, sMHD_add_ctl, c_buf)
       if(c_buf%error_file) return
       if(c_buf%iend .gt. 0) return
@@ -149,6 +149,30 @@
       end subroutine read_control_4_sph_SGS_MHD
 !
 ! ----------------------------------------------------------------------
+! ----------------------------------------------------------------------
+!
+      subroutine init_sph_sgs_mhd_ctl_label(hd_block, MHD_ctl,          &
+     &                                      sMHD_add_ctl)
+!
+      use t_ctl_data_SPH_MHD_control
+      use ctl_data_SGS_SPH_MHD_IO
+!
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(mhd_simulation_control), intent(inout) ::  MHD_ctl
+      type(SGS_SPH_MHD_addition_ctl), intent(inout) :: sMHD_add_ctl
+!
+!
+      MHD_ctl%block_name = trim(hd_block)
+      call init_sph_mhd_base_ctl_items(hd_block,                        &
+     &                                 MHD_ctl, sMHD_add_ctl%sgs_ctl)
+      call init_sph_mhd_added_ctl_items(sMHD_add_ctl%tracer_ctls,       &
+     &                                  sMHD_add_ctl%viz_ctls,          &
+     &                                  sMHD_add_ctl%zm_ctls)
+!
+      end subroutine init_sph_sgs_mhd_ctl_label
+!
+!   --------------------------------------------------------------------
 !
       subroutine read_control_file_sph_SGS_MHD(MHD_ctl, sMHD_add_ctl,   &
      &                                         c_buf)
@@ -171,9 +195,7 @@
         if(c_buf%iend .gt. 0) exit
 !
         call read_sph_mhd_control_data                                  &
-     &     (c_buf%id_file, hd_mhd_ctl, MHD_ctl, sMHD_add_ctl%sgs_ctl,   &
-     &      sMHD_add_ctl%tracer_ctls, sMHD_add_ctl%viz_ctls,            &
-     &      sMHD_add_ctl%zm_viz_ctl_file, sMHD_add_ctl%zm_ctls, c_buf)
+     &     (hd_mhd_ctl, MHD_ctl, sMHD_add_ctl, c_buf)
         if(c_buf%error_file) return
         if(MHD_ctl%i_mhd_ctl .gt. 0) exit
       end do
@@ -187,7 +209,6 @@
       subroutine write_control_file_sph_SGS_MHD(MHD_ctl, sMHD_add_ctl,  &
      &                                          c_buf)
 !
-      use ctl_data_SGS_SPH_MHD_IO
       use delete_data_files
 !
       type(mhd_simulation_control), intent(in) ::  MHD_ctl
@@ -203,14 +224,78 @@
 !
       write(*,*) 'Write MHD control file: ', trim(c_buf%file_name)
       open(c_buf%id_file, file = c_buf%file_name)
-      call write_sph_mhd_control_data                                   &
-     &   (c_buf%id_file, MHD_ctl, sMHD_add_ctl%sgs_ctl,                 &
-     &    sMHD_add_ctl%tracer_ctls, sMHD_add_ctl%viz_ctls,              &
-     &    sMHD_add_ctl%zm_viz_ctl_file, sMHD_add_ctl%zm_ctls, c_buf)
+      call write_sph_sgs_mhd_control_data(MHD_ctl, sMHD_add_ctl, c_buf)
       close(c_buf%id_file)
 !
       end subroutine write_control_file_sph_SGS_MHD
 !
 ! ----------------------------------------------------------------------
+! ----------------------------------------------------------------------
+!
+      subroutine read_sph_mhd_control_data                              &
+     &         (hd_block, MHD_ctl, sMHD_add_ctl, c_buf)
+!
+      use t_ctl_data_SPH_MHD_control
+      use ctl_data_SGS_SPH_MHD_IO
+!
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(mhd_simulation_control), intent(inout) ::  MHD_ctl
+      type(SGS_SPH_MHD_addition_ctl), intent(inout) :: sMHD_add_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      if(MHD_ctl%i_mhd_ctl .gt. 0) return
+      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
+      do
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
+        if(c_buf%iend .gt. 0) exit
+        if(check_end_flag(c_buf, hd_block)) exit
+!
+!
+       call read_sph_mhd_base_ctl_items(MHD_ctl, sMHD_add_ctl%sgs_ctl,  &
+     &                                  c_buf)
+        if(c_buf%error_file) return
+!
+        call read_sph_mhd_added_ctl_items                               &
+     &     (sMHD_add_ctl%tracer_ctls, sMHD_add_ctl%viz_ctls,            &
+     &      sMHD_add_ctl%zm_viz_ctl_file, sMHD_add_ctl%zm_ctls, c_buf)
+        if(c_buf%error_file) return
+      end do
+      MHD_ctl%i_mhd_ctl = 1
+!
+      end subroutine read_sph_mhd_control_data
+!
+!   --------------------------------------------------------------------
+!
+      subroutine write_sph_sgs_mhd_control_data(MHD_ctl, sMHD_add_ctl,  &
+     &                                          c_buf)
+!
+      use t_ctl_data_SPH_MHD_control
+      use write_control_elements
+      use ctl_data_SGS_SPH_MHD_IO
+!
+      type(mhd_simulation_control), intent(in) ::  MHD_ctl
+      type(SGS_SPH_MHD_addition_ctl), intent(in) :: sMHD_add_ctl
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      if(MHD_ctl%i_mhd_ctl .le. 0) return
+!
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
+     &                                 c_buf%level, MHD_ctl%block_name)
+      call write_sph_mhd_base_ctl_items(MHD_ctl, sMHD_add_ctl%sgs_ctl,  &
+     &                                  c_buf)
+      call write_sph_mhd_added_ctl_items                                &
+     &   (sMHD_add_ctl%tracer_ctls, sMHD_add_ctl%viz_ctls,              &
+     &    sMHD_add_ctl%zm_viz_ctl_file, sMHD_add_ctl%zm_ctls, c_buf)
+!
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
+     &                                c_buf%level, MHD_ctl%block_name)
+!
+      end subroutine write_sph_sgs_mhd_control_data
+!
+!   --------------------------------------------------------------------
 !
       end module t_ctl_data_SGS_MHD

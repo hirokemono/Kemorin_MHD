@@ -18,7 +18,6 @@
       use t_control_data_tracers
       use t_control_data_dynamo_vizs
       use write_control_elements
-      use ctl_data_SGS_SPH_MHD_IO
 !
       implicit none
 !
@@ -46,13 +45,13 @@
       if(c_buf1%iend .gt. 0) stop 'Error in control file'
 !
 !
+      call init_buffer_for_control(id_monitor, MHD_ctl_name,            &
+     &                             izero, c_buf1)
       write(id_monitor,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  '
       write(id_monitor,'(a)') '!  Checked control data'
       write(id_monitor,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  '
-      call write_sph_mhd_control_data                                   &
-     &   (id_monitor, MHD_ctl3, sMHD_add_ctl3%sgs_ctl,                  &
-     &    sMHD_add_ctl3%tracer_ctls, sMHD_add_ctl3%viz_ctls,            &
-     &    sMHD_add_ctl3%zm_viz_ctl_file, sMHD_add_ctl3%zm_ctls, c_buf1)
+      call write_sph_sgs_mhd_control_data(MHD_ctl3, sMHD_add_ctl3,      &
+     &                                    c_buf1)
 !
       stop '***** program finished *****'
 !
