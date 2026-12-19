@@ -245,7 +245,7 @@
      &                           fMHD_add_ctl%viz_ctls, c_buf)
         if(c_buf%error_file) return
 !
-        call read_tracer_controls(c_buf%id_file, hd_tracer_ctl,         &
+        call read_tracer_controls(hd_tracer_ctl,                        &
      &                            fMHD_add_ctl%tracer_ctls, c_buf)
         if(c_buf%error_file) return
       end do
@@ -288,8 +288,7 @@
      &                            FEM_MHD_ctl%nmtr_ctl, c_buf%level)
       call write_viz_controls(fMHD_add_ctl%viz_ctls, c_buf)
 !
-      call write_tracer_controls(c_buf%id_file,                         &
-     &                           fMHD_add_ctl%tracer_ctls, c_buf)
+      call write_tracer_controls(fMHD_add_ctl%tracer_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      FEM_MHD_ctl%block_name)
 !

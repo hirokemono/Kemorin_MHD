@@ -286,8 +286,7 @@
       call s_read_viz_controls(hd_viz_ctl, viz_ctls, c_buf)
       if(c_buf%error_file) return
 !
-      call read_tracer_controls(c_buf%id_file, hd_tracer_ctl,           &
-     &                          tracer_ctls, c_buf)
+      call read_tracer_controls(hd_tracer_ctl, tracer_ctls, c_buf)
       if(c_buf%error_file) return
 !
       call sel_read_ctl_block_dynamo_vizs                               &
@@ -323,7 +322,7 @@
 !
 !
       call write_viz_controls(viz_ctls, c_buf)
-      call write_tracer_controls(c_buf%id_file, tracer_ctls, c_buf)
+      call write_tracer_controls(tracer_ctls, c_buf)
       call sel_write_ctl_block_dynamo_vizs                              &
      &   (c_buf%id_file, hd_dynamo_viz_ctl,                             &
      &    zm_viz_ctl_file, zm_ctls, c_buf)

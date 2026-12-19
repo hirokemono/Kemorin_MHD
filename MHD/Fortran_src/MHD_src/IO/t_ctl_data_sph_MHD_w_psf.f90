@@ -1,4 +1,4 @@
-!>@file   t_ctl_data_sph_MHD_w_psf.f90
+   !>@file   t_ctl_data_sph_MHD_w_psf.f90
 !!@brief  module t_ctl_data_sph_MHD_w_psf
 !!
 !!@author H. Matsui
@@ -18,10 +18,9 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine write_control_4_sph_MHD_w_psf(MHD_ctl, add_SMHD_ctl, &
 !!     &                                         c_buf)
-!!      subroutine write_sph_mhd_ctl_w_psf                              &
-!!     &         (id_control, MHD_ctl, add_SMHD_ctl, c_buf)
+!!      subroutine write_sph_mhd_ctl_w_psf(MHD_ctl,                     &
+!!     &                                  add_SMHD_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: file_name
-!!        integer(kind = kint), intent(in) :: id_control
 !!        type(mhd_simulation_control), intent(in) :: MHD_ctl
 !!        type(add_psf_sph_mhd_ctl), intent(in) :: add_SMHD_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -152,8 +151,7 @@
 !
       write(*,*) 'Write MHD control file: ', trim(c_buf%file_name)
       open(c_buf%id_file, file = c_buf%file_name)
-      call write_sph_mhd_ctl_w_psf                                      &
-     &   (c_buf%id_file, MHD_ctl, add_SMHD_ctl, c_buf)
+      call write_sph_mhd_ctl_w_psf(MHD_ctl, add_SMHD_ctl, c_buf)
       close(c_buf%id_file)
 !
       end subroutine write_control_4_sph_MHD_w_psf
@@ -245,8 +243,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_sph_mhd_ctl_w_psf                                &
-     &         (id_control, MHD_ctl, add_SMHD_ctl, c_buf)
+      subroutine write_sph_mhd_ctl_w_psf(MHD_ctl,                       &
+     &                                  add_SMHD_ctl, c_buf)
 !
       use ctl_data_platforms_IO
       use ctl_data_sph_monitor_IO
@@ -256,7 +254,6 @@
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(mhd_simulation_control), intent(in) :: MHD_ctl
       type(add_psf_sph_mhd_ctl), intent(in) :: add_SMHD_ctl
 !
@@ -265,32 +262,32 @@
 !
       if(MHD_ctl%flag_sph_mhd_ctl .eqv. .FALSE.) return
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       MHD_ctl%block_name)
-      call write_control_platforms(id_control, hd_platform,             &
+      call write_control_platforms(c_buf%id_file, hd_platform,          &
      &                             MHD_ctl%plt, c_buf%level)
-      call write_control_platforms(id_control, hd_org_data,             &
+      call write_control_platforms(c_buf%id_file, hd_org_data,          &
      &                             MHD_ctl%org_plt, c_buf%level)
 !
-      call sel_write_ctl_block_sph_grids(id_control, hd_sph_shell,      &
+      call sel_write_ctl_block_sph_grids(c_buf%id_file, hd_sph_shell,   &
      &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
 !
-      call write_sph_mhd_model(id_control, MHD_ctl%model_ctl,           &
+      call write_sph_mhd_model(c_buf%id_file, MHD_ctl%model_ctl,        &
      &                         c_buf%level)
-      call write_sph_mhd_control(id_control, MHD_ctl%smctl_ctl,         &
+      call write_sph_mhd_control(c_buf%id_file, MHD_ctl%smctl_ctl,      &
      &                           c_buf%level)
 !
-      call write_monitor_data_ctl(id_control, MHD_ctl%nmtr_ctl,         &
+      call write_monitor_data_ctl(c_buf%id_file, MHD_ctl%nmtr_ctl,      &
      &                            c_buf%level)
-      call write_sph_monitoring_ctl(id_control, MHD_ctl%smonitor_ctl,   &
-     &                              c_buf%level)
+      call write_sph_monitoring_ctl(c_buf%id_file,                      &
+     &                              MHD_ctl%smonitor_ctl, c_buf%level)
 !
-      call write_surfacing_controls(id_control, hd_viz_ctl,             &
+      call write_surfacing_controls(c_buf%id_file, hd_viz_ctl,          &
      &                              add_SMHD_ctl%surfacing_ctls, c_buf)
 !
-      call write_dynamo_sects_control(id_control, hd_dynamo_viz_ctl,    &
+      call write_dynamo_sects_control(c_buf%id_file, hd_dynamo_viz_ctl, &
      &                                add_SMHD_ctl%zm_sects, c_buf)
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      MHD_ctl%block_name)
 !
       end subroutine write_sph_mhd_ctl_w_psf

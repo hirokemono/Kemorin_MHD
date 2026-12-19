@@ -186,7 +186,7 @@
      &                           vizs_ctl%viz_ctl_v, c_buf)
         if(c_buf%error_file) return
 !
-        call read_tracer_controls(c_buf%id_file, hd_tracer_ctl,         &
+        call read_tracer_controls(hd_tracer_ctl,                        &
      &                            vizs_ctl%tracer_ctls, c_buf)
         if(c_buf%error_file) return
       end do
@@ -219,8 +219,7 @@
       call write_control_time_step_data(c_buf%id_file,                  &
      &                                 vizs_ctl%t_viz_ctl, c_buf%level)
 !
-      call write_tracer_controls(c_buf%id_file,                         &
-     &                           vizs_ctl%tracer_ctls, c_buf)
+      call write_tracer_controls(vizs_ctl%tracer_ctls, c_buf)
       call write_viz_controls(vizs_ctl%viz_ctl_v, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      hd_block)

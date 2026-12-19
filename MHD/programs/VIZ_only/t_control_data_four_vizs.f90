@@ -105,8 +105,8 @@
      &                                  hd_viz_only_file, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_four_vizs_control_data                                &
-     &     (c_buf%id_file, hd_viz_only_file, viz4_c, c_buf)
+        call read_four_vizs_control_data(hd_viz_only_file,              &
+     &                                   viz4_c, c_buf)
         if(c_buf%error_file) return
         if(viz4_c%i_viz_only_file .gt. 0) exit
       end do
@@ -145,8 +145,8 @@
       end if
 !
       open(c_buf1%id_file, file=c_buf1%file_name)
-      call write_four_vizs_control_data                                 &
-     &   (c_buf1%id_file, hd_viz_only_file, viz4_c, c_buf1)
+      call write_four_vizs_control_data(hd_viz_only_file,               &
+     &                                  viz4_c, c_buf1)
       close(c_buf1%id_file)
 !
       end subroutine write_control_file_four_vizs
@@ -154,15 +154,13 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_four_vizs_control_data(id_control, hd_block,      &
-     &                                       viz4_c, c_buf)
+      subroutine read_four_vizs_control_data(hd_block, viz4_c, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
       use ctl_data_four_vizs_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_four_vizs), intent(inout) :: viz4_c
@@ -174,17 +172,11 @@
       call init_ctl_time_step_label(hd_time_step, viz4_c%t_viz_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, viz4_c%viz_plt, c_buf)
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, viz4_c%t_viz_ctl, c_buf)
-!
-        call s_read_viz4_controls(id_control, hd_viz_control,           &
-     &                            viz4_c%viz4_ctl, c_buf)
+        call read_four_vizs_ctl_data_items(viz4_c, c_buf)
         if(c_buf%error_file) return
       end do
       viz4_c%i_viz_only_file = 1
@@ -193,8 +185,31 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_four_vizs_control_data(id_control, hd_block,     &
-     &                                        viz4_c, c_buf)
+      subroutine read_four_vizs_ctl_data_items(viz4_c, c_buf)
+!
+      use skip_comment_f
+      use ctl_data_platforms_IO
+      use ctl_data_4_time_steps_IO
+      use ctl_data_four_vizs_IO
+!
+      type(control_data_four_vizs), intent(inout) :: viz4_c
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_platforms(c_buf%id_file, hd_platform,           &
+     &                            viz4_c%viz_plt, c_buf)
+      call read_control_time_step_data(c_buf%id_file, hd_time_step,     &
+     &                                 viz4_c%t_viz_ctl, c_buf)
+!
+      call s_read_viz4_controls(c_buf%id_file, hd_viz_control,          &
+     &                          viz4_c%viz4_ctl, c_buf)
+      if(c_buf%error_file) return
+!
+      end subroutine read_four_vizs_ctl_data_items
+!
+!   --------------------------------------------------------------------
+!
+      subroutine write_four_vizs_control_data(hd_block, viz4_c, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
@@ -202,7 +217,6 @@
       use ctl_data_four_vizs_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(control_data_four_vizs), intent(in) :: viz4_c
 !
@@ -211,17 +225,17 @@
 !
       if(viz4_c%i_viz_only_file .le. 0) return
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
-     &                                       hd_block)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
+     &                                       c_buf%level, hd_block)
 !
-      call write_control_platforms                                      &
-     &   (id_control, hd_platform, viz4_c%viz_plt, c_buf%level)
-      call write_control_time_step_data                                 &
-     &   (id_control, viz4_c%t_viz_ctl, c_buf%level)
+      call write_control_platforms(c_buf%id_file, hd_platform,          &
+     &                             viz4_c%viz_plt, c_buf%level)
+      call write_control_time_step_data(c_buf%id_file,                  &
+     &                                  viz4_c%t_viz_ctl, c_buf%level)
 !
-      call write_viz4_controls(id_control, viz4_c%viz4_ctl, c_buf)
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
-     &                                      hd_block)
+      call write_viz4_controls(c_buf%id_file, viz4_c%viz4_ctl, c_buf)
+      c_buf%level = write_end_flag_for_ctl(c_buf%id_file,               &
+     &                                     c_buf%level, hd_block)
 !
       end subroutine write_four_vizs_control_data
 !

@@ -12,14 +12,11 @@
 !!      subroutine add_flds_4_tracers_to_fld_ctl(tracer_ctls, field_ctl)
 !!        type(tracers_control), intent(in) :: tracer_ctls
 !!        type(ctl_array_c3), intent(inout) :: field_ctl
-!!      subroutine read_tracer_controls(id_control, hd_block,           &
-!!     &                                tracer_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_tracer_controls(hd_block, tracer_ctls, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(tracers_control), intent(inout) :: tracer_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_tracer_controls(id_control, tracer_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control 
+!!      subroutine write_tracer_controls(tracer_ctls, c_buf)
 !!        type(tracers_control), intent(in) :: tracer_ctls
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine init_tracers_ctl_label(hd_block, tracer_ctls)
@@ -116,14 +113,12 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_tracer_controls(id_control, hd_block,             &
-     &                                tracer_ctls, c_buf)
+      subroutine read_tracer_controls(hd_block, tracer_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_array_fline_IO_wrap
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control 
       character(len=kchara), intent(in) :: hd_block
 !
       type(tracers_control), intent(inout) :: tracer_ctls
@@ -136,11 +131,11 @@
      &                           tracer_ctls%tracer_controls)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_fieldline_ctl_array(id_control, hd_tracer_ctl,    &
+        call sel_read_fieldline_ctl_array(c_buf%id_file, hd_tracer_ctl, &
      &                                    tracer_ctls%tracer_controls,  &
      &                                    c_buf)
         if(c_buf%error_file) return
@@ -156,14 +151,13 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_tracer_controls(id_control, tracer_ctls, c_buf)
+      subroutine write_tracer_controls(tracer_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_array_fline_IO_wrap
       use write_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control 
       type(tracers_control), intent(in) :: tracer_ctls
       type(buffer_for_control), intent(inout) :: c_buf
 !
@@ -175,17 +169,17 @@
       maxlen = len_trim(hd_delta_t_tracer)
       maxlen = max(maxlen, len_trim(hd_i_step_tracer))
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       tracer_ctls%block_name)
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    tracer_ctls%delta_t_tracer_out_ctl)
-      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    tracer_ctls%i_step_tracer_out_ctl)
-      call sel_write_fieldline_ctl_array(id_control, hd_tracer_ctl,     &
+      call sel_write_fieldline_ctl_array(c_buf%id_file, hd_tracer_ctl,  &
      &                                   tracer_ctls%tracer_controls,   &
      &                                   c_buf)
 !
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      tracer_ctls%block_name)
 !
       end subroutine write_tracer_controls

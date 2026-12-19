@@ -6,10 +6,15 @@
 !!      subroutine dealloc_control_data_sph_utils(spu_ctl)
 !!        type(spherical_spectr_data_util_ctl), intent(inout) :: spu_ctl
 !!
-!!      subroutine read_sph_trans_model_ctl                             &
-!!     &         (id_control, hd_block, spu_ctl, c_buf)
+!!      subroutine read_sph_trans_model_ctl(hd_block, spu_ctl, c_buf)
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(spherical_spectr_data_util_ctl), intent(inout) :: spu_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine write_sph_trans_model_ctl                            &
 !!     &         (id_control, hd_block, spu_ctl, level)
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(spherical_spectr_data_util_ctl), intent(in) :: spu_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine read_sph_trans_params_ctl                            &
 !!     &         (id_control, hd_block, spu_ctl, c_buf)
 !!      subroutine write_sph_trans_params_ctl                           &
@@ -110,12 +115,10 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_sph_trans_model_ctl                               &
-     &         (id_control, hd_block, spu_ctl, c_buf)
+      subroutine read_sph_trans_model_ctl(hd_block, spu_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(spherical_spectr_data_util_ctl), intent(inout) :: spu_ctl
@@ -127,19 +130,11 @@
       call init_phys_data_ctl_label(hd_phys_values, spu_ctl%fld_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_phys_data_control                                     &
-     &     (id_control, hd_phys_values, spu_ctl%fld_ctl, c_buf)
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, spu_ctl%tstep_ctl, c_buf)
-!
-        call read_real_ctl_type                                         &
-     &     (c_buf,hd_buo_ratio, spu_ctl%buoyancy_ratio_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf,hd_thermal_buo, spu_ctl%thermal_buoyancy_ctl)
+        call read_sph_trans_model_ctl_items(hd_block, spu_ctl, c_buf)
       end do
       spu_ctl%i_sph_trans_model = 1
 !
@@ -147,17 +142,40 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_sph_trans_model_ctl                              &
-     &         (id_control, hd_block, spu_ctl, level)
+      subroutine read_sph_trans_model_ctl_items(hd_block,               &
+     &                                          spu_ctl, c_buf)
+!
+      use ctl_data_4_time_steps_IO
+!
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(spherical_spectr_data_util_ctl), intent(inout) :: spu_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_phys_data_control(c_buf%id_file, hd_phys_values,        &
+     &                            spu_ctl%fld_ctl, c_buf)
+      call read_control_time_step_data(c_buf%id_file, hd_time_step,     &
+     &                                 spu_ctl%tstep_ctl, c_buf)
+!
+      call read_real_ctl_type(c_buf, hd_buo_ratio,                      &
+     &                        spu_ctl%buoyancy_ratio_ctl)
+      call read_real_ctl_type(c_buf, hd_thermal_buo,                    &
+     &                        spu_ctl%thermal_buoyancy_ctl)
+!
+      end subroutine read_sph_trans_model_ctl_items
+!
+! -----------------------------------------------------------------------
+!
+      subroutine write_sph_trans_model_ctl(hd_block, spu_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
-!
       type(spherical_spectr_data_util_ctl), intent(in) :: spu_ctl
-      integer(kind = kint), intent(inout) :: level
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -167,17 +185,19 @@
       maxlen = len_trim(hd_buo_ratio)
       maxlen = max(maxlen, len_trim(hd_thermal_buo))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_phys_data_control                                      &
-     &   (id_control, spu_ctl%fld_ctl, level)
-      call write_control_time_step_data                                 &
-     &   (id_control, spu_ctl%tstep_ctl, level)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
+     &                                       c_buf%level, hd_block)
+      call write_phys_data_control(c_buf%id_file,                       &
+     &                             spu_ctl%fld_ctl, c_buf%level)
+      call write_control_time_step_data(c_buf%id_file,                  &
+     &                                  spu_ctl%tstep_ctl, c_buf%level)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    spu_ctl%buoyancy_ratio_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    spu_ctl%thermal_buoyancy_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         spu_ctl%buoyancy_ratio_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         spu_ctl%thermal_buoyancy_ctl)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_sph_trans_model_ctl
 !
@@ -254,13 +274,13 @@
 !
       level = write_begin_flag_for_ctl(id_control, level, hd_block)
       call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spu_ctl%ene_spec_head_ctl)
+     &                          spu_ctl%ene_spec_head_ctl)
       call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spu_ctl%vol_ene_spec_head_ctl)
+     &                          spu_ctl%vol_ene_spec_head_ctl)
       call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spu_ctl%zm_spec_file_head_ctl)
+     &                          spu_ctl%zm_spec_file_head_ctl)
       call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spu_ctl%tave_ene_spec_head_ctl)
+     &                          spu_ctl%tave_ene_spec_head_ctl)
       level =  write_end_flag_for_ctl(id_control, level, hd_block)
 !
       end subroutine write_sph_trans_params_ctl
