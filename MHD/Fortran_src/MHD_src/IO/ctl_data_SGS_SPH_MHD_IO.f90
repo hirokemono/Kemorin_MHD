@@ -12,10 +12,8 @@
 !!@n        Modified by H. Matsui on Oct., 2023
 !!
 !!@verbatim
-!!      subroutine init_sph_mhd_base_ctl_items(hd_block,                &
-!!     &                                       MHD_ctl, sgs_ctl)
+!!      subroutine init_sph_mhd_base_ctl_items(MHD_ctl, sgs_ctl)
 !!      subroutine read_sph_mhd_base_ctl_items(MHD_ctl, sgs_ctl, c_buf)
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_simulation_control), intent(inout) ::  MHD_ctl
 !!        type(SGS_model_control), intent(inout) ::       sgs_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -140,14 +138,11 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine init_sph_mhd_base_ctl_items(hd_block,                  &
-     &                                       MHD_ctl, sgs_ctl)
+      subroutine init_sph_mhd_base_ctl_items(MHD_ctl, sgs_ctl)
 !
       use ctl_data_platforms_IO
       use ctl_data_sph_monitor_IO
       use ctl_data_SGS_MHD_model_IO
-!
-      character(len=kchara), intent(in) :: hd_block
 !
       type(mhd_simulation_control), intent(inout) ::  MHD_ctl
       type(SGS_model_control), intent(inout) ::       sgs_ctl
@@ -195,8 +190,8 @@
      &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
       if(c_buf%error_file) return
 !
-      call read_sph_sgs_mhd_model(c_buf%id_file, hd_model,              &
-     &                            MHD_ctl%model_ctl, sgs_ctl, c_buf)
+      call read_sph_sgs_mhd_model(hd_model, MHD_ctl%model_ctl,          &
+     &                            sgs_ctl, c_buf)
       call read_sph_mhd_control(c_buf%id_file, hd_control,              &
      &                          MHD_ctl%smctl_ctl, c_buf)
 !
@@ -234,8 +229,8 @@
       call sel_write_ctl_block_sph_grids(c_buf%id_file, hd_sph_shell,   &
      &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
 !
-      call write_sph_sgs_mhd_model(c_buf%id_file, hd_model,             &
-     &    MHD_ctl%model_ctl, sgs_ctl, c_buf%level)
+      call write_sph_sgs_mhd_model(hd_model, MHD_ctl%model_ctl,         &
+     &                             sgs_ctl, c_buf)
       call write_sph_mhd_control(c_buf%id_file, MHD_ctl%smctl_ctl,      &
      &                           c_buf%level)
 !

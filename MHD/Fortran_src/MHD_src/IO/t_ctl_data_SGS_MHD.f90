@@ -185,8 +185,7 @@
 !
       MHD_ctl%block_name =      trim(hd_block)
       sMHD_add_ctl%block_name = trim(hd_block)
-      call init_sph_mhd_base_ctl_items(hd_block,                        &
-     &                                 MHD_ctl, sMHD_add_ctl%sgs_ctl)
+      call init_sph_mhd_base_ctl_items(MHD_ctl, sMHD_add_ctl%sgs_ctl)
       call init_sph_mhd_added_ctl_items(sMHD_add_ctl%tracer_ctls,       &
      &                                  sMHD_add_ctl%viz_ctls,          &
      &                                  sMHD_add_ctl%zm_ctls)
