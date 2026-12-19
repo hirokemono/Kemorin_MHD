@@ -198,8 +198,8 @@
       call read_sph_trans_params_ctl                                    &
      &   (c_buf%id_file, hd_sph_trans_params, spt_ctl, c_buf)
 !
-      call s_read_viz4_controls(c_buf%id_file, hd_viz_control,          &
-     &                         spt_ctl%viz4_ctls, c_buf)
+      call s_read_viz4_controls(hd_viz_control,                         &
+     &                          spt_ctl%viz4_ctls, c_buf)
       if(c_buf%error_file) return
 !
       end subroutine read_sph_trans_control_items
@@ -239,7 +239,7 @@
       call write_sph_trans_params_ctl(c_buf%id_file,                    &
      &    hd_sph_trans_params, spt_ctl, c_buf%level)
 !
-      call write_viz4_controls(c_buf%id_file, spt_ctl%viz4_ctls, c_buf)
+      call write_viz4_controls(spt_ctl%viz4_ctls, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      hd_block)

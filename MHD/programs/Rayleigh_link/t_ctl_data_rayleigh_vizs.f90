@@ -262,7 +262,7 @@
       call read_control_shell_domain(c_buf%id_file, hd_domains_sph,     &
      &                               rayleigh_vizs_ctl%sdctl, c_buf)
 !
-      call s_read_viz4_controls(c_buf%id_file, hd_viz_control,          &
+      call s_read_viz4_controls(hd_viz_control,                         &
      &                          viz4_ctls, c_buf)
 !
       end subroutine read_rayleigh_vizs_ctl_items
@@ -302,7 +302,7 @@
       call write_control_shell_domain                                   &
      &   (c_buf%id_file, rayleigh_vizs_ctl%sdctl, c_buf%level)
 !
-      call write_viz4_controls(c_buf%id_file, viz4_ctls, c_buf)
+      call write_viz4_controls(viz4_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
      &                                      c_buf%level, hd_block)
 !

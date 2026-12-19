@@ -7,14 +7,11 @@
 !> @brief Control data structure for visualization controls
 !!
 !!@verbatim
-!!      subroutine s_read_viz4_controls(id_control, hd_block,           &
-!!     &                                viz4_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine s_read_viz4_controls(hd_block, viz4_ctls, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(vis4_controls), intent(inout) :: viz4_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!     subroutine write_viz4_controls(id_control, viz4_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!     subroutine write_viz4_controls(viz4_ctls, c_buf)
 !!        type(vis4_controls), intent(in) :: viz4_ctls
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine init_viz4_ctl_label(hd_block, viz4_ctls)
@@ -129,8 +126,7 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine s_read_viz4_controls(id_control, hd_block,             &
-     &                                viz4_ctls, c_buf)
+      subroutine s_read_viz4_controls(hd_block, viz4_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_array_sections_IO_wrap
@@ -140,7 +136,6 @@
       use ctl_array_fline_IO_wrap
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control 
       character(len=kchara), intent(in) :: hd_block
 !
       type(vis4_controls), intent(inout) :: viz4_ctls
@@ -148,66 +143,13 @@
 !
 !
       if(viz4_ctls%i_viz_control .gt. 0) return
-      call init_psf_ctls_labels(hd_section_ctl, viz4_ctls%psf_ctls)
-      call init_iso_ctls_labels(hd_isosurf_ctl, viz4_ctls%iso_ctls)
-      call init_map_ctls_labels(hd_map_rendering, viz4_ctls%map_ctls)
-      call init_pvr_ctls_labels(hd_pvr_ctl, viz4_ctls%pvr_ctls)
-      call init_fline_ctl_struct(hd_fline_ctl, viz4_ctls%fline_ctls)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_section_ctl_array(id_control, hd_section_ctl,     &
-     &                                  viz4_ctls%psf_ctls, c_buf)
-        if(c_buf%error_file) return
-!
-        call sel_read_isosurfs_ctl_array(id_control, hd_isosurf_ctl,    &
-     &                                   viz4_ctls%iso_ctls, c_buf)
-        if(c_buf%error_file) return
-!
-        call sel_read_maps_ctl_array(id_control, hd_map_rendering,      &
-     &                               viz4_ctls%map_ctls, c_buf)
-        if(c_buf%error_file) return
-!
-        call sel_read_pvr_ctl_array(id_control, hd_pvr_ctl,             &
-     &                              viz4_ctls%pvr_ctls, c_buf)
-        if(c_buf%error_file) return
-!
-        call sel_read_fieldline_ctl_array(id_control, hd_fline_ctl,     &
-     &                                    viz4_ctls%fline_ctls, c_buf)
-        if(c_buf%error_file) return
-!
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_section,            &
-     &                             viz4_ctls%i_step_psf_v_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_isosurf,            &
-     &                             viz4_ctls%i_step_iso_v_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_map_projection,     &
-     &                             viz4_ctls%i_step_map_v_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_pvr,                &
-     &                             viz4_ctls%i_step_pvr_v_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_fline,              &
-     &                             viz4_ctls%i_step_fline_v_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_ucd,                &
-     &                             viz4_ctls%i_step_ucd_v_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_delta_t_section,              &
-     &                          viz4_ctls%delta_t_psf_v_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_isosurf,              &
-     &                          viz4_ctls%delta_t_iso_v_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_map_projection,       &
-     &                          viz4_ctls%delta_t_map_v_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_pvr,                  &
-     &                          viz4_ctls%delta_t_pvr_v_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_fline,                &
-     &                          viz4_ctls%delta_t_fline_v_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_ucd,                  &
-     &                          viz4_ctls%delta_t_ucd_v_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_output_fld_file_fmt,         &
-     &      viz4_ctls%output_field_file_fmt_ctl)
+        call read_viz4_ctl_items(viz4_ctls, c_buf)
       end do
       viz4_ctls%i_viz_control = 1
 !
@@ -215,7 +157,75 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_viz4_controls(id_control, viz4_ctls, c_buf)
+      subroutine read_viz4_ctl_items(viz4_ctls, c_buf)
+!
+      use t_read_control_elements
+      use ctl_array_sections_IO_wrap
+      use ctl_array_isosurfs_IO_wrap
+      use ctl_array_maps_IO_wrap
+      use ctl_array_pvr_IO_wrap
+      use ctl_array_fline_IO_wrap
+      use skip_comment_f
+!
+      type(vis4_controls), intent(inout) :: viz4_ctls
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call sel_read_section_ctl_array(c_buf%id_file, hd_section_ctl,    &
+     &                                viz4_ctls%psf_ctls, c_buf)
+      if(c_buf%error_file) return
+!
+      call sel_read_isosurfs_ctl_array(c_buf%id_file, hd_isosurf_ctl,   &
+     &                                 viz4_ctls%iso_ctls, c_buf)
+      if(c_buf%error_file) return
+!
+      call sel_read_maps_ctl_array(c_buf%id_file, hd_map_rendering,     &
+     &                             viz4_ctls%map_ctls, c_buf)
+      if(c_buf%error_file) return
+!
+      call sel_read_pvr_ctl_array(c_buf%id_file, hd_pvr_ctl,            &
+     &                            viz4_ctls%pvr_ctls, c_buf)
+      if(c_buf%error_file) return
+!
+      call sel_read_fieldline_ctl_array(c_buf%id_file, hd_fline_ctl,    &
+     &                                  viz4_ctls%fline_ctls, c_buf)
+      if(c_buf%error_file) return
+!
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_section,              &
+     &                           viz4_ctls%i_step_psf_v_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_isosurf,              &
+     &                           viz4_ctls%i_step_iso_v_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_map_projection,       &
+     &                           viz4_ctls%i_step_map_v_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_pvr,                  &
+     &                           viz4_ctls%i_step_pvr_v_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_fline,                &
+     &                           viz4_ctls%i_step_fline_v_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_ucd,                  &
+     &                           viz4_ctls%i_step_ucd_v_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_delta_t_section,                &
+     &                        viz4_ctls%delta_t_psf_v_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_isosurf,                &
+     &                        viz4_ctls%delta_t_iso_v_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_map_projection,         &
+     &                        viz4_ctls%delta_t_map_v_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_pvr,                    &
+     &                        viz4_ctls%delta_t_pvr_v_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_fline,                  &
+     &                        viz4_ctls%delta_t_fline_v_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_ucd,                    &
+     &                        viz4_ctls%delta_t_ucd_v_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_output_fld_file_fmt,           &
+     &      viz4_ctls%output_field_file_fmt_ctl)
+!
+      end subroutine read_viz4_ctl_items
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine write_viz4_controls(viz4_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_array_sections_IO_wrap
@@ -226,7 +236,6 @@
       use write_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control 
       type(vis4_controls), intent(in) :: viz4_ctls
 !
       type(buffer_for_control), intent(inout) :: c_buf
@@ -249,50 +258,50 @@
       maxlen = max(maxlen, len_trim(hd_delta_t_ucd))
       maxlen = max(maxlen, len_trim(hd_i_step_ucd))
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       viz4_ctls%block_name)
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz4_ctls%delta_t_psf_v_ctl)
-      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz4_ctls%i_step_psf_v_ctl)
-      call sel_write_section_ctl_array(id_control, hd_section_ctl,      &
+      call sel_write_section_ctl_array(c_buf%id_file, hd_section_ctl,   &
      &                                 viz4_ctls%psf_ctls, c_buf)
 !
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz4_ctls%delta_t_iso_v_ctl)
-      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz4_ctls%i_step_iso_v_ctl)
-      call sel_write_isosurfs_ctl_array(id_control, hd_isosurf_ctl,     &
+      call sel_write_isosurfs_ctl_array(c_buf%id_file, hd_isosurf_ctl,  &
      &                                  viz4_ctls%iso_ctls, c_buf)
 !
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz4_ctls%delta_t_map_v_ctl)
-      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz4_ctls%i_step_map_v_ctl)
-      call sel_write_maps_ctl_array(id_control, hd_map_rendering,       &
+      call sel_write_maps_ctl_array(c_buf%id_file, hd_map_rendering,    &
      &                              viz4_ctls%map_ctls, c_buf)
 !
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz4_ctls%delta_t_pvr_v_ctl)
-      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz4_ctls%i_step_pvr_v_ctl)
-      call sel_write_pvr_ctl_array(id_control, hd_pvr_ctl,              &
+      call sel_write_pvr_ctl_array(c_buf%id_file, hd_pvr_ctl,           &
      &                             viz4_ctls%pvr_ctls, c_buf)
 !
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz4_ctls%delta_t_fline_v_ctl)
-      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz4_ctls%i_step_fline_v_ctl)
-      call sel_write_fieldline_ctl_array(id_control, hd_fline_ctl,      &
+      call sel_write_fieldline_ctl_array(c_buf%id_file, hd_fline_ctl,   &
      &                                   viz4_ctls%fline_ctls, c_buf)
 !
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    viz4_ctls%delta_t_ucd_v_ctl)
-      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    viz4_ctls%i_step_ucd_v_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    viz4_ctls%output_field_file_fmt_ctl)
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      viz4_ctls%block_name)
 !
       end subroutine write_viz4_controls
@@ -312,31 +321,31 @@
       call init_pvr_ctls_labels(hd_pvr_ctl, viz4_ctls%pvr_ctls)
       call init_fline_ctl_struct(hd_fline_ctl, viz4_ctls%fline_ctls)
 !
-        call init_int_ctl_item_label(hd_i_step_section,                 &
+      call init_int_ctl_item_label(hd_i_step_section,                   &
      &                             viz4_ctls%i_step_psf_v_ctl)
-        call init_int_ctl_item_label(hd_i_step_isosurf,                 &
+      call init_int_ctl_item_label(hd_i_step_isosurf,                   &
      &                             viz4_ctls%i_step_iso_v_ctl)
-        call init_int_ctl_item_label(hd_i_step_map_projection,          &
+      call init_int_ctl_item_label(hd_i_step_map_projection,            &
      &                             viz4_ctls%i_step_map_v_ctl)
-        call init_int_ctl_item_label(hd_i_step_pvr,                     &
+      call init_int_ctl_item_label(hd_i_step_pvr,                       &
      &                             viz4_ctls%i_step_pvr_v_ctl)
-        call init_int_ctl_item_label(hd_i_step_fline,                   &
+      call init_int_ctl_item_label(hd_i_step_fline,                     &
      &                             viz4_ctls%i_step_fline_v_ctl)
-        call init_int_ctl_item_label(hd_i_step_ucd,                     &
+      call init_int_ctl_item_label(hd_i_step_ucd,                       &
      &                             viz4_ctls%i_step_ucd_v_ctl)
 !
-        call init_real_ctl_item_label(hd_delta_t_section,               &
-     &                          viz4_ctls%delta_t_psf_v_ctl)
-        call init_real_ctl_item_label(hd_delta_t_isosurf,               &
-     &                          viz4_ctls%delta_t_iso_v_ctl)
-        call init_real_ctl_item_label(hd_delta_t_map_projection,        &
-     &                          viz4_ctls%delta_t_map_v_ctl)
-        call init_real_ctl_item_label(hd_delta_t_pvr,                   &
-     &                          viz4_ctls%delta_t_pvr_v_ctl)
-        call init_real_ctl_item_label(hd_delta_t_fline,                 &
-     &                          viz4_ctls%delta_t_fline_v_ctl)
-        call init_real_ctl_item_label(hd_delta_t_ucd,                   &
-     &                          viz4_ctls%delta_t_ucd_v_ctl)
+      call init_real_ctl_item_label(hd_delta_t_section,                 &
+     &                              viz4_ctls%delta_t_psf_v_ctl)
+      call init_real_ctl_item_label(hd_delta_t_isosurf,                 &
+     &                              viz4_ctls%delta_t_iso_v_ctl)
+      call init_real_ctl_item_label(hd_delta_t_map_projection,          &
+     &                              viz4_ctls%delta_t_map_v_ctl)
+      call init_real_ctl_item_label(hd_delta_t_pvr,                     &
+     &                              viz4_ctls%delta_t_pvr_v_ctl)
+      call init_real_ctl_item_label(hd_delta_t_fline,                   &
+     &                              viz4_ctls%delta_t_fline_v_ctl)
+      call init_real_ctl_item_label(hd_delta_t_ucd,                     &
+     &                              viz4_ctls%delta_t_ucd_v_ctl)
 !
         call init_chara_ctl_item_label(hd_output_fld_file_fmt,          &
      &      viz4_ctls%output_field_file_fmt_ctl)

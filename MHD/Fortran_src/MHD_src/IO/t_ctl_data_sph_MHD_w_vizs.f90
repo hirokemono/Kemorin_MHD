@@ -229,7 +229,7 @@
       call read_sph_monitoring_ctl(c_buf%id_file, hd_pick_sph,          &
      &                             MHD_ctl%smonitor_ctl, c_buf)
 !
-      call s_read_viz4_controls(c_buf%id_file, hd_viz_ctl,              &
+      call s_read_viz4_controls(hd_viz_ctl,                             &
      &                          add_VMHD_ctl%viz4_ctls, c_buf)
       if(c_buf%error_file) return
 !
@@ -287,8 +287,7 @@
       call write_sph_monitoring_ctl(c_buf%id_file,                      &
      &                              MHD_ctl%smonitor_ctl, c_buf%level)
 !
-      call write_viz4_controls(c_buf%id_file,                           &
-     &                         add_VMHD_ctl%viz4_ctls, c_buf)
+      call write_viz4_controls(add_VMHD_ctl%viz4_ctls, c_buf)
 !
       call sel_write_ctl_block_dynamo_vizs                              &
      &   (c_buf%id_file, hd_dynamo_viz_ctl,                             &

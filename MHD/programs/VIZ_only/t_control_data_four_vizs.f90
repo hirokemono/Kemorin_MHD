@@ -201,7 +201,7 @@
       call read_control_time_step_data(c_buf%id_file, hd_time_step,     &
      &                                 viz4_c%t_viz_ctl, c_buf)
 !
-      call s_read_viz4_controls(c_buf%id_file, hd_viz_control,          &
+      call s_read_viz4_controls(hd_viz_control,                         &
      &                          viz4_c%viz4_ctl, c_buf)
       if(c_buf%error_file) return
 !
@@ -233,7 +233,7 @@
       call write_control_time_step_data(c_buf%id_file,                  &
      &                                  viz4_c%t_viz_ctl, c_buf%level)
 !
-      call write_viz4_controls(c_buf%id_file, viz4_c%viz4_ctl, c_buf)
+      call write_viz4_controls(viz4_c%viz4_ctl, c_buf)
       c_buf%level = write_end_flag_for_ctl(c_buf%id_file,               &
      &                                     c_buf%level, hd_block)
 !
