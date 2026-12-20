@@ -325,7 +325,7 @@
       type(map_ctl), pointer :: map_c
 !
       call c_f_pointer(blk_ptr, map_c)
-      call read_map_control_items(id_ctl, map_c, c_buf)
+      call read_map_control_items(map_c, c_buf)
 !
       end subroutine read_map_rendering_ctl_c
 !

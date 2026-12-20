@@ -8,13 +8,11 @@
 !!
 !!@verbatim
 !!      subroutine init_map_control_label(hd_block, map_c)
-!!      subroutine read_map_control_items(id_control, map_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_map_control_items(map_c, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(map_ctl), intent(inout) :: map_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_map_control_data(id_control, map_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_map_control_data(map_c, c_buf)
 !!        type(map_ctl), intent(inout) :: map_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -176,7 +174,7 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_map_control_items(id_control, map_c, c_buf)
+      subroutine read_map_control_items(map_c, c_buf)
 !
       use t_ctl_data_pvr_colormap_bar
       use ctl_data_map_section_IO
@@ -184,38 +182,38 @@
       use ctl_data_pvr_color_IO_wrap
       use ctl_data_view_trans_IO_wrap
 !
-      integer(kind = kint), intent(in) :: id_control
-!
       type(map_ctl), intent(inout) :: map_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-        call sel_read_ctl_view_transfer(iminus, hd_map_projection,      &
-     &      map_c%fname_mat_ctl, map_c%mat, c_buf)
-        if(c_buf%error_file) return
+      call sel_read_ctl_view_transfer(iminus, hd_map_projection,        &
+     &                                map_c%fname_mat_ctl,              &
+     &                                map_c%mat, c_buf)
+      if(c_buf%error_file) return
 !
-        call sel_read_ctl_pvr_color_file(hd_map_colormap_file,          &
-     &      map_c%fname_cmap_cbar_c, map_c%cmap_cbar_c, c_buf)
-        if(c_buf%error_file) return
+      call sel_read_ctl_pvr_color_file(hd_map_colormap_file,            &
+     &                                 map_c%fname_cmap_cbar_c,         &
+     &                                 map_c%cmap_cbar_c, c_buf)
+      if(c_buf%error_file) return
 !
-        call read_map_section_ctl(hd_section_ctl,                       &
-     &                            map_c%map_define_ctl, c_buf)
-        if(c_buf%error_file) return
+      call read_map_section_ctl(hd_section_ctl,                         &
+     &                          map_c%map_define_ctl, c_buf)
+      if(c_buf%error_file) return
 !
-        call read_chara_ctl_type(c_buf, hd_map_image_prefix,            &
-     &                           map_c%map_image_prefix_ctl)
-        call read_chara_ctl_type(c_buf, hd_map_image_format,            &
-     &                           map_c%map_image_fmt_ctl)
+      call read_chara_ctl_type(c_buf, hd_map_image_prefix,              &
+     &                         map_c%map_image_prefix_ctl)
+      call read_chara_ctl_type(c_buf, hd_map_image_format,              &
+     &                         map_c%map_image_fmt_ctl)
 !
-        call read_chara_ctl_type(c_buf, hd_map_output_field,            &
-     &                           map_c%map_field_ctl)
-        call read_chara_ctl_type(c_buf, hd_map_output_comp,             &
-     &                           map_c%map_comp_ctl)
+      call read_chara_ctl_type(c_buf, hd_map_output_field,              &
+     &                         map_c%map_field_ctl)
+      call read_chara_ctl_type(c_buf, hd_map_output_comp,               &
+     &                         map_c%map_comp_ctl)
 !
-        call read_chara_ctl_type(c_buf, hd_map_isoline_field,           &
-     &                           map_c%isoline_field_ctl)
-        call read_chara_ctl_type(c_buf, hd_map_isoline_comp,            &
-     &                           map_c%isoline_comp_ctl)
+      call read_chara_ctl_type(c_buf, hd_map_isoline_field,             &
+     &                         map_c%isoline_field_ctl)
+      call read_chara_ctl_type(c_buf, hd_map_isoline_comp,              &
+     &                         map_c%isoline_comp_ctl)
 !
       end subroutine read_map_control_items
 !

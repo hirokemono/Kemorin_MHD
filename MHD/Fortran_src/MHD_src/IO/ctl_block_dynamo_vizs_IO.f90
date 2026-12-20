@@ -211,7 +211,7 @@
       type(sph_dynamo_viz_controls), pointer :: zm_ctls
 !
       call c_f_pointer(blk_ptr, zm_ctls)
-      call read_dynamo_viz_ctl_items(id_ctl, zm_ctls, c_buf)
+      call read_dynamo_viz_ctl_items(zm_ctls, c_buf)
 !
       end subroutine read_dynamo_viz_ctl_items_c
 !
@@ -226,7 +226,7 @@
       type(sph_dynamo_viz_controls), pointer :: zm_ctls
 !
       call c_f_pointer(blk_ptr, zm_ctls)
-      call write_dynamo_viz_control(id_ctl, zm_ctls, c_buf)
+      call write_dynamo_viz_control(zm_ctls, c_buf)
 !
       end subroutine write_dynamo_viz_control_c
 !

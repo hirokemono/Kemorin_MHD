@@ -140,7 +140,7 @@
       type(isosurf_controls), pointer :: iso_ctls
 !
       call c_f_pointer(blk_ptr, iso_ctls)
-      call sel_read_ctl_file_isosurface(idx, id_ctl, hd_block,          &
+      call sel_read_ctl_file_isosurface(idx, hd_block,                  &
      &                                  iso_ctls%fname_iso_ctl(idx),    &
      &                                  iso_ctls%iso_ctl_struct(idx),   &
      &                                  c_buf)
@@ -163,7 +163,7 @@
       type(isosurf_controls), pointer :: iso_ctls
 !
       call c_f_pointer(blk_ptr, iso_ctls)
-      call sel_write_ctl_file_isosurface(idx, id_ctl, hd_block,         &
+      call sel_write_ctl_file_isosurface(idx, hd_block,                 &
      &                                   iso_ctls%fname_iso_ctl(idx),   &
      &                                   iso_ctls%iso_ctl_struct(idx),  &
      &                                   c_buf)

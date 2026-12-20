@@ -192,7 +192,7 @@
       icount = idx
       if(icount .le. 0) icount = 1
       call c_f_pointer(blk_ptr, psf_ctls)
-      call sel_read_ctl_sectioninig(idx, id_ctl, hd_block,              &
+      call sel_read_ctl_sectioninig(idx, hd_block,                      &
      &                              psf_ctls%fname_psf_ctl(icount),     &
      &                              psf_ctls%psf_ctl_struct(icount),    &
      &                              c_buf)
@@ -218,7 +218,7 @@
       icount = idx
       if(icount .le. 0) icount = 1
       call c_f_pointer(blk_ptr, psf_ctls)
-      call sel_write_ctl_sectioning(idx, id_ctl, hd_block,              &
+      call sel_write_ctl_sectioning(idx, hd_block,                      &
      &                              psf_ctls%fname_psf_ctl(icount),     &
      &                              psf_ctls%psf_ctl_struct(icount),    &
      &                              c_buf)
