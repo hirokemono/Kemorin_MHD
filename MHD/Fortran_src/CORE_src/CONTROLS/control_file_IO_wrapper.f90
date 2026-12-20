@@ -8,13 +8,10 @@
 !!        between current file or external file
 !!
 !!@verbatim
-!!      subroutine read_control_file(id_ctl, file_name,                 &
-!!     &                             hd_block, ctl_item_c, c_buf,       &
+!!      subroutine read_control_file(hd_block, ctl_item_c, c_buf,       &
 !!     &                             read_control_block_loop_c,         &
 !!     &                             init_control_block_label,          &
 !!     &                             exit_block_flag)
-!!        integer(kind = kint), intent(in) ::        id_ctl
-!!        character(len=kchara), intent(in) ::       file_name
 !!        character(len=kchara), intent(in) ::       hd_block
 !!        type(c_ptr) ::                             ctl_item_c
 !!        type(buffer_for_control), intent(inout) :: c_buf
