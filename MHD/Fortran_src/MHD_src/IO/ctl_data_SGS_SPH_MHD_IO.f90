@@ -285,14 +285,12 @@
       if(c_buf%error_file) return
 !
       call sel_read_ctl_block_dynamo_vizs                               &
-     &   (c_buf%id_file, hd_dynamo_viz_ctl,                             &
-     &    zm_viz_ctl_file, zm_ctls, c_buf)
+     &   (hd_dynamo_viz_ctl, zm_viz_ctl_file, zm_ctls, c_buf)
       if(c_buf%error_file) return
 !
 ! -----   Deprecated  ---------
       call sel_read_ctl_block_dynamo_vizs                               &
-     &   (c_buf%id_file, hd_zm_viz_ctl,                                 &
-     &    zm_viz_ctl_file, zm_ctls, c_buf)
+     &   (hd_zm_viz_ctl, zm_viz_ctl_file, zm_ctls, c_buf)
       if(c_buf%error_file) return
 !
       end subroutine read_sph_mhd_added_ctl_items
@@ -319,8 +317,7 @@
       call write_viz_controls(viz_ctls, c_buf)
       call write_tracer_controls(tracer_ctls, c_buf)
       call sel_write_ctl_block_dynamo_vizs                              &
-     &   (c_buf%id_file, hd_dynamo_viz_ctl,                             &
-     &    zm_viz_ctl_file, zm_ctls, c_buf)
+     &   (hd_dynamo_viz_ctl, zm_viz_ctl_file, zm_ctls, c_buf)
 !
       end subroutine write_sph_mhd_added_ctl_items
 !

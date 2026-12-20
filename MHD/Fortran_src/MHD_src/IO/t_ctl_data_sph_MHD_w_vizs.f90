@@ -233,12 +233,10 @@
      &                          add_VMHD_ctl%viz4_ctls, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_ctl_block_dynamo_vizs                               &
-     &   (c_buf%id_file, hd_dynamo_viz_ctl,                             &
+      call sel_read_ctl_block_dynamo_vizs(hd_dynamo_viz_ctl,            &
      &    add_VMHD_ctl%zm_viz_ctl_file, add_VMHD_ctl%zm_ctls, c_buf)
       if(c_buf%error_file) return
-      call sel_read_ctl_block_dynamo_vizs                               &
-     &   (c_buf%id_file, hd_zm_viz_ctl,                                 &
+      call sel_read_ctl_block_dynamo_vizs(hd_zm_viz_ctl,                &
      &    add_VMHD_ctl%zm_viz_ctl_file, add_VMHD_ctl%zm_ctls, c_buf)
       if(c_buf%error_file) return
 !
@@ -290,8 +288,8 @@
       call write_viz4_controls(add_VMHD_ctl%viz4_ctls, c_buf)
 !
       call sel_write_ctl_block_dynamo_vizs                              &
-     &   (c_buf%id_file, hd_dynamo_viz_ctl,                             &
-     &    add_VMHD_ctl%zm_viz_ctl_file, add_VMHD_ctl%zm_ctls, c_buf)
+     &   (hd_dynamo_viz_ctl, add_VMHD_ctl%zm_viz_ctl_file,              &
+     &    add_VMHD_ctl%zm_ctls, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      MHD_ctl%block_name)

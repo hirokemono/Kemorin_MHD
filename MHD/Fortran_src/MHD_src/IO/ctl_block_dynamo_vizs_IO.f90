@@ -7,18 +7,16 @@
 !>@brief  control block IO for map rendering 
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_block_dynamo_vizs(id_ctl, hd_block,     &
-!!     &                                      file_name, zm_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_ctl
+!!      subroutine sel_read_ctl_block_dynamo_vizs(hd_block, file_name,  &
+!!     &                                          zm_ctls, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
-!!        type(sph_dynamo_viz_controls), intent(inout), target :: zm_ctls
+!!        type(sph_dynamo_viz_controls), intent(inout),target :: zm_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!
-!!      subroutine sel_write_ctl_block_dynamo_vizs(id_ctl, hd_block,    &
-!!     &                                      file_name, zm_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_ctl
+!!      subroutine sel_write_ctl_block_dynamo_vizs(hd_block, file_name, &
+!!     &                                           zm_ctls, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(sph_dynamo_viz_controls), intent(inout), target :: zm_ctls
@@ -78,12 +76,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_block_dynamo_vizs(id_ctl, hd_block,       &
-     &                                      file_name, zm_ctls, c_buf)
+      subroutine sel_read_ctl_block_dynamo_vizs(hd_block, file_name,    &
+     &                                          zm_ctls, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
@@ -91,7 +88,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, id_ctl, hd_block,          &
+      call select_read_control_block(iminus, c_buf%id_file, hd_block,   &
      &                              file_name, c_loc(zm_ctls), c_buf,   &
      &                              read_ctl_file_dynamo_vizs_c,        &
      &                              read_ctl_block_dynamo_vizs_c)
@@ -100,12 +97,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_block_dynamo_vizs(id_ctl, hd_block,      &
-     &                                      file_name, zm_ctls, c_buf)
+      subroutine sel_write_ctl_block_dynamo_vizs(hd_block, file_name,   &
+     &                                           zm_ctls, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(sph_dynamo_viz_controls), intent(in), target :: zm_ctls
@@ -113,7 +109,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(iminus, id_ctl, hd_block,          &
+     call select_write_control_block(iminus, c_buf%id_file, hd_block,   &
     &                               file_name, c_loc(zm_ctls), c_buf,   &
     &                               write_dynamo_viz_control_c,         &
     &                               exit_zm_viz_ctl_flag_c)
