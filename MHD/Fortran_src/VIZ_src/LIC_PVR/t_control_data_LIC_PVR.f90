@@ -20,12 +20,10 @@
 !!      subroutine init_lic_pvr_ctl_label(hd_block, lic_pvr_c)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(lic_pvr_control), intent(inout) :: lic_pvr_c
-!!      subroutine read_lic_pvr_ctl_items(id_control, lic_pvr_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_lic_pvr_ctl_items(lic_pvr_c, c_buf)
 !!        type(lic_pvr_control), intent(inout) :: lic_pvr_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_lic_pvr_ctl_items(id_control, lic_pvr_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_lic_pvr_ctl_items(lic_pvr_c, c_buf)
 !!        type(pvr_parameter_ctl), intent(in) :: lic_pvr_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
@@ -256,24 +254,24 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_lic_pvr_ctl_items(id_control, lic_pvr_c, c_buf)
+      subroutine read_lic_pvr_ctl_items(lic_pvr_c, c_buf)
 !
       use ctl_data_LIC_param_IO_wrap
       use ctl_data_each_pvr_IO_wrap
-!
-      integer(kind = kint), intent(in) :: id_control
 !
       type(lic_pvr_control), intent(inout) :: lic_pvr_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(c_buf%error_file) return
-      call sel_read_ctl_block_lic_params(id_control, hd_lic_control,    &
-     &    lic_pvr_c%lpvr_file_name, lic_pvr_c%lic_ctl, c_buf)
+      call sel_read_ctl_block_lic_params(hd_lic_control,                &
+     &                                   lic_pvr_c%lpvr_file_name,      &
+     &                                   lic_pvr_c%lic_ctl, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_ctl_block_each_pvr(iminus, id_control, hd_lpvr_ctl, &
-     &    lic_pvr_c%lpvr_file_name, lic_pvr_c%lpvr_ctl, c_buf)
+      call sel_read_ctl_block_each_pvr(iminus, hd_lpvr_ctl,             &
+     &                                 lic_pvr_c%lpvr_file_name,        &
+     &                                 lic_pvr_c%lpvr_ctl, c_buf)
       if(c_buf%error_file) return
 !
       call read_chara_ctl_type(c_buf, hd_lic_file_head,                 &
@@ -290,13 +288,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_lic_pvr_ctl_items(id_control, lic_pvr_c, c_buf)
+      subroutine write_lic_pvr_ctl_items(lic_pvr_c, c_buf)
 !
       use write_control_elements
       use ctl_data_each_pvr_IO_wrap
       use ctl_data_LIC_param_IO_wrap
 !
-      integer(kind = kint), intent(in) :: id_control
       type(lic_pvr_control), intent(in) :: lic_pvr_c
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -311,26 +308,27 @@
       maxlen = max(maxlen, len_trim(hd_lic_updated_flag))
       maxlen = max(maxlen, len_trim(hd_lic_monitoring))
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       lic_pvr_c%block_name)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_pvr_c%lic_image_prefix_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_pvr_c%lic_image_format_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_pvr_c%lic_updated_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_pvr_c%lic_monitoring_ctl)
 !
-      call sel_write_ctl_block_lic_params(id_control, hd_lic_control,   &
-     &    lic_pvr_c%lic_file_name, lic_pvr_c%lic_ctl, c_buf)
+      call sel_write_ctl_block_lic_params(hd_lic_control,               &
+     &                                    lic_pvr_c%lic_file_name,      &
+     &                                    lic_pvr_c%lic_ctl, c_buf)
 !
-      call sel_write_ctl_block_each_pvr(iminus, id_control,             &
-     &    hd_lpvr_ctl, lic_pvr_c%lpvr_file_name,lic_pvr_c%lpvr_ctl,     &
-     &    c_buf)
+      call sel_write_ctl_block_each_pvr(iminus, hd_lpvr_ctl,            &
+     &                                  lic_pvr_c%lpvr_file_name,       &
+     &                                  lic_pvr_c%lpvr_ctl, c_buf)
 !
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      lic_pvr_c%block_name)
 !
       end subroutine write_lic_pvr_ctl_items

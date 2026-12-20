@@ -9,16 +9,11 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_lic_control_label(hd_block, lic_ctl)
-!!      subroutine s_read_lic_control_data(id_control, hd_block,        &
-!!     &                                   lic_ctl, c_buf)
-!!      subroutine read_lic_control_data_items(id_control,              &
-!!     &                                       lic_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_lic_control_data_items(lic_ctl, c_buf)
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(lic_parameter_ctl), intent(inout) :: lic_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_lic_control_data(id_control, lic_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_lic_control_data(lic_ctl, c_buf)
 !!        type(lic_parameter_ctl), intent(in) :: lic_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -134,45 +129,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine s_read_lic_control_data(id_control, hd_block,          &
-     &                                   lic_ctl, c_buf)
-!
-      use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: hd_block
-!
-      type(lic_parameter_ctl), intent(inout) :: lic_ctl
-      type(buffer_for_control), intent(inout) :: c_buf
-!
-!
-      if(lic_ctl%flag_lic_control) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-!
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_lic_control_data_items(id_control,                &
-     &                                   lic_ctl, c_buf)
-        if(c_buf%error_file) return
-      end do
-      lic_ctl%flag_lic_control = .TRUE.
-!
-      end subroutine s_read_lic_control_data
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_lic_control_data_items(id_control,                &
-     &                                       lic_ctl, c_buf)
+      subroutine read_lic_control_data_items(lic_ctl, c_buf)
 !
       use ctl_data_LIC_kernel_IO_wrap
       use ctl_data_LIC_noise_IO_wrap
       use ctl_data_viz_repart_IO_wrap
       use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
 !
       type(lic_parameter_ctl), intent(inout) :: lic_ctl
       type(buffer_for_control), intent(inout) :: c_buf
@@ -202,26 +164,28 @@
       call read_real_ctl_type(c_buf, hd_normalization_value,            &
      &                        lic_ctl%normalization_value_ctl)
 !
-      call sel_read_ctl_file_repart(id_control, hd_lic_partition,       &
+      call sel_read_ctl_file_repart(c_buf%id_file, hd_lic_partition,    &
      &      lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_ctl_block_lic_noise(id_control, hd_cube_noise,      &
-     &      lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl, c_buf)
+      call sel_read_ctl_block_lic_noise(hd_cube_noise,                  &
+     &                                  lic_ctl%fname_LIC_noise_ctl,    &
+     &                                  lic_ctl%noise_ctl, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_ctl_block_lic_kernel(id_control, hd_kernel,         &
-     &      lic_ctl%fname_LIC_kernel_ctl, lic_ctl%kernel_ctl, c_buf)
+      call sel_read_ctl_block_lic_kernel(hd_kernel,                     &
+     &                                   lic_ctl%fname_LIC_kernel_ctl,  &
+     &                                   lic_ctl%kernel_ctl, c_buf)
       if(c_buf%error_file) return
 
-      call read_multi_masking_ctl(id_control, hd_masking_ctl,           &
+      call read_multi_masking_ctl(c_buf%id_file, hd_masking_ctl,        &
      &                        lic_ctl%mul_mask_c, c_buf)
 !
       end subroutine read_lic_control_data_items
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_lic_control_data(id_control, lic_ctl, c_buf)
+      subroutine write_lic_control_data(lic_ctl, c_buf)
 !
       use ctl_data_LIC_kernel_IO_wrap
       use ctl_data_LIC_noise_IO_wrap
@@ -229,7 +193,6 @@
       use write_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       type(lic_parameter_ctl), intent(in) :: lic_ctl
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -249,43 +212,45 @@
       maxlen = max(maxlen, len_trim(hd_normalization_type))
       maxlen = max(maxlen, len_trim(hd_normalization_value))
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       lic_ctl%block_name)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_ctl%subdomain_elapsed_dump_ctl)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_ctl%LIC_field_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_ctl%color_field_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_ctl%color_component_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_ctl%opacity_field_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_ctl%opacity_component_ctl)
 !
-      call sel_write_ctl_file_repart(id_control, hd_lic_partition,      &
+      call sel_write_ctl_file_repart(c_buf%id_file, hd_lic_partition,   &
      &    lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, c_buf)
-      call write_multi_masking_ctl(id_control,                          &
+      call write_multi_masking_ctl(c_buf%id_file,                       &
      &                             lic_ctl%mul_mask_c, c_buf%level)
-      call sel_write_ctl_block_lic_noise(id_control, hd_cube_noise,     &
-     &    lic_ctl%fname_LIC_noise_ctl, lic_ctl%noise_ctl, c_buf)
-      call sel_write_ctl_block_lic_kernel(id_control, hd_kernel,        &
-     &    lic_ctl%fname_LIC_kernel_ctl, lic_ctl%kernel_ctl, c_buf)
+      call sel_write_ctl_block_lic_noise(hd_cube_noise,                 &
+     &                                   lic_ctl%fname_LIC_noise_ctl,   &
+     &                                   lic_ctl%noise_ctl, c_buf)
+      call sel_write_ctl_block_lic_kernel(hd_kernel,                    &
+     &                                    lic_ctl%fname_LIC_kernel_ctl, &
+     &                                    lic_ctl%kernel_ctl, c_buf)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_ctl%vr_sample_mode_ctl)
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         lic_ctl%step_size_ctl)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                         lic_ctl%normalization_type_ctl)
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         lic_ctl%normalization_value_ctl)
 !
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      lic_ctl%block_name)
 !
       end subroutine write_lic_control_data

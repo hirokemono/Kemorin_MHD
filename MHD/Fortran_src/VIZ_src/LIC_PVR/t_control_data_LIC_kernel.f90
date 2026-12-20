@@ -9,15 +9,11 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_kernel_control_label(hd_block, kernel_ctl)
-!!      subroutine read_kernel_control_items(id_control,                &
-!!     &                                     kernel_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_kernel_control_items(kernel_ctl, c_buf)
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(lic_kernel_ctl), intent(inout) :: kernel_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_kernel_control_data(id_control, kernel_ctl,    &
-!!     &                                     level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_kernel_control_data(kernel_ctl, c_buf)
 !!        type(lic_kernel_ctl), intent(in) :: kernel_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!
@@ -107,10 +103,7 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_kernel_control_items(id_control,                  &
-     &                                     kernel_ctl, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
+      subroutine read_kernel_control_items(kernel_ctl, c_buf)
 !
       type(lic_kernel_ctl), intent(inout) :: kernel_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -137,15 +130,13 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_kernel_control_data(id_control, kernel_ctl,      &
-     &                                     level)
+      subroutine write_kernel_control_data(kernel_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(lic_kernel_ctl), intent(in) :: kernel_ctl
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -160,25 +151,25 @@
       maxlen = max(maxlen, len_trim(hd_half_length))
       maxlen = max(maxlen, len_trim(hd_trace_count))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 kernel_ctl%block_name)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       kernel_ctl%block_name)
 !
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            kernel_ctl%kernel_resolution_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         kernel_ctl%kernel_peak_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         kernel_ctl%kernel_sigma_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          kernel_ctl%trace_length_mode_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         kernel_ctl%half_length_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            kernel_ctl%max_trace_count_ctl)
 !
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                kernel_ctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      kernel_ctl%block_name)
 !
       end subroutine write_kernel_control_data
 !

@@ -183,7 +183,7 @@
       type(pvr_light_ctl), pointer :: light
 !
       call c_f_pointer(blk_ptr, light)
-      call read_lighting_ctl_items(id_ctl, light, c_buf)
+      call read_lighting_ctl_items(light, c_buf)
 !
       end subroutine read_ctl_pvr_light_items_c
 !
@@ -198,7 +198,7 @@
       type(pvr_light_ctl), pointer :: light
 !
       call c_f_pointer(blk_ptr, light)
-      call write_lighting_ctl(id_ctl, light, c_buf%level)
+      call write_lighting_ctl(light, c_buf)
 !
       end subroutine write_ctl_data_pvr_light_c
 !

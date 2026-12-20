@@ -7,18 +7,16 @@
 !>@brief  control block IO for map rendering 
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_block_lic_params(id_ctl, hd_block,      &
-!!     &                                       file_name, lic_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_ctl
+!!      subroutine sel_read_ctl_block_lic_params(hd_block, file_name,   &
+!!     &                                       lic_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(lic_parameter_ctl), intent(inout), target :: lic_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!
-!!      subroutine sel_write_ctl_block_lic_params(id_ctl, hd_block,     &
-!!     &                                      file_name, lic_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_ctl
+!!      subroutine sel_write_ctl_block_lic_params(hd_block, file_name,  &
+!!     &                                          lic_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(lic_parameter_ctl), intent(inout), target :: lic_ctl
@@ -96,12 +94,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_block_lic_params(id_ctl, hd_block,        &
-     &                                       file_name, lic_ctl, c_buf)
+      subroutine sel_read_ctl_block_lic_params(hd_block, file_name,     &
+     &                                       lic_ctl, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
@@ -109,7 +106,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, id_ctl, hd_block,          &
+      call select_read_control_block(iminus, c_buf%id_file, hd_block,   &
      &                              file_name, c_loc(lic_ctl), c_buf,   &
      &                              read_ctl_file_lic_params_c,         &
      &                              read_lic_control_data_c)
@@ -118,12 +115,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_block_lic_params(id_ctl, hd_block,       &
-     &                                      file_name, lic_ctl, c_buf)
+      subroutine sel_write_ctl_block_lic_params(hd_block, file_name,    &
+     &                                          lic_ctl, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(lic_parameter_ctl), intent(in), target :: lic_ctl
@@ -131,7 +127,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(iminus, id_ctl, hd_block,          &
+     call select_write_control_block(iminus, c_buf%id_file, hd_block,   &
     &                               file_name, c_loc(lic_ctl), c_buf,   &
     &                               write_lic_control_data_c,           &
     &                               exit_lic_ctl_flag_c)
@@ -219,7 +215,7 @@
       type(lic_parameter_ctl), pointer :: lic_ctl
 !
       call c_f_pointer(blk_ptr, lic_ctl)
-      call read_lic_control_data_items(id_ctl, lic_ctl, c_buf)
+      call read_lic_control_data_items(lic_ctl, c_buf)
 !
       end subroutine read_lic_control_data_items_c
 !
@@ -236,7 +232,7 @@
       type(lic_parameter_ctl), pointer :: lic_ctl
 !
       call c_f_pointer(blk_ptr, lic_ctl)
-      call write_lic_control_data(id_ctl, lic_ctl, c_buf)
+      call write_lic_control_data(lic_ctl, c_buf)
 !
       end subroutine write_lic_control_data_c
 !

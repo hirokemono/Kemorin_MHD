@@ -7,22 +7,18 @@
 !>@brief  control block IO for map rendering 
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_block_each_pvr(icount, id_ctl,          &
-!!     &                                       hd_block, file_name,     &
-!!     &                                       pvr_ctl, c_buf)
+!!      subroutine sel_read_ctl_block_each_pvr(icount, hd_block,        &
+!!     &                                      file_name, pvr_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: icount
-!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(pvr_parameter_ctl), intent(inout), target :: pvr_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!
-!!      subroutine sel_write_ctl_block_each_pvr(icount, id_ctl,         &
-!!     &                                        hd_block, file_name,    &
-!!     &                                        pvr_ctl, c_buf)
+!!      subroutine sel_write_ctl_block_each_pvr(icount, hd_block,       &
+!!     &                                      file_name, pvr_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: icount
-!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(pvr_parameter_ctl), intent(inout), target :: pvr_ctl
@@ -118,14 +114,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_block_each_pvr(icount, id_ctl,            &
-     &                                       hd_block, file_name,       &
-     &                                       pvr_ctl, c_buf)
+      subroutine sel_read_ctl_block_each_pvr(icount, hd_block,          &
+     &                                      file_name, pvr_ctl, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
@@ -133,7 +127,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(icount, id_ctl, hd_block,          &
+      call select_read_control_block(icount, c_buf%id_file, hd_block,   &
      &                              file_name, c_loc(pvr_ctl), c_buf,   &
      &                              read_ctl_file_each_pvr_c,           &
      &                              read_ctl_data_each_pvr_c)
@@ -142,14 +136,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_block_each_pvr(icount, id_ctl,           &
-     &                                        hd_block, file_name,      &
-     &                                        pvr_ctl, c_buf)
+      subroutine sel_write_ctl_block_each_pvr(icount, hd_block,         &
+     &                                      file_name, pvr_ctl, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(pvr_parameter_ctl), intent(in), target :: pvr_ctl
@@ -157,7 +149,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(icount, id_ctl, hd_block,          &
+     call select_write_control_block(icount, c_buf%id_file, hd_block,   &
     &                               file_name, c_loc(pvr_ctl), c_buf,   &
     &                               write_pvr_ctl_c,                    &
     &                               exit_pvr_ctl_flag_c)

@@ -258,7 +258,7 @@
       type(lic_pvr_control), pointer :: lic_pvr_c
 !
       call c_f_pointer(blk_ptr, lic_pvr_c)
-      call read_lic_pvr_ctl_items(id_ctl, lic_pvr_c, c_buf)
+      call read_lic_pvr_ctl_items(lic_pvr_c, c_buf)
 !
       end subroutine read_lic_pvr_ctl_items_c
 !
@@ -273,7 +273,7 @@
       type(lic_pvr_control), pointer :: lic_pvr_c
 !
       call c_f_pointer(blk_ptr, lic_pvr_c)
-      call write_lic_pvr_ctl_items(id_ctl, lic_pvr_c, c_buf)
+      call write_lic_pvr_ctl_items(lic_pvr_c, c_buf)
 !
       end subroutine write_lic_pvr_ctl_items_c
 !

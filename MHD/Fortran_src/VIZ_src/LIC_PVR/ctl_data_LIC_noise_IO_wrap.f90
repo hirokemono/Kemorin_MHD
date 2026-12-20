@@ -7,19 +7,16 @@
 !>@brief  control data for resolutions of spherical shell
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_block_lic_noise(id_control, hd_block,   &
-!!     &                                    file_name, noise_ctl, c_buf)
+!!      subroutine sel_read_ctl_block_lic_noise(hd_block, file_name,    &
+!!     &                                        noise_ctl, c_buf)
 !!      subroutine read_ctl_file_lic_noise(hd_block, noise_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(cube_noise_ctl), intent(inout), target :: noise_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
-!!      subroutine sel_write_ctl_block_lic_noise(id_control, hd_block,  &
-!!     &                                         file_name, noise_ctl,  &
-!!     &                                         c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine sel_write_ctl_block_lic_noise(hd_block, file_name,   &
+!!     &                                         noise_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(cube_noise_ctl), intent(inout), target :: noise_ctl
@@ -71,12 +68,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_block_lic_noise(id_control, hd_block,     &
-     &                                    file_name, noise_ctl, c_buf)
+      subroutine sel_read_ctl_block_lic_noise(hd_block, file_name,      &
+     &                                        noise_ctl, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
@@ -84,7 +80,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, id_control, hd_block,      &
+      call select_read_control_block(iminus, c_buf%id_file, hd_block,   &
      &                              file_name, c_loc(noise_ctl), c_buf, &
      &                              read_ctl_file_lic_noise_c,          &
      &                              read_ctl_block_lic_noise_c)
@@ -108,13 +104,11 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_block_lic_noise(id_control, hd_block,    &
-     &                                         file_name, noise_ctl,    &
-     &                                         c_buf)
+      subroutine sel_write_ctl_block_lic_noise(hd_block, file_name,     &
+     &                                         noise_ctl, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(cube_noise_ctl), intent(in), target :: noise_ctl
@@ -122,7 +116,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(iminus, id_control, hd_block,      &
+     call select_write_control_block(iminus, c_buf%id_file, hd_block,   &
     &                               file_name, c_loc(noise_ctl), c_buf, &
     &                               write_lic_noise_control_data_c,     &
     &                               exit_lic_noise_ctl_flag_c)
@@ -210,7 +204,7 @@
       type(cube_noise_ctl), pointer :: noise_ctl
 !
       call c_f_pointer(blk_ptr, noise_ctl)
-      call read_cube_noise_control_items(id_control, noise_ctl, c_buf)
+      call read_cube_noise_control_items(noise_ctl, c_buf)
 !
       end subroutine read_lic_noise_control_items_c
 !
@@ -226,8 +220,7 @@
       type(cube_noise_ctl), pointer :: noise_ctl
 !
       call c_f_pointer(blk_ptr, noise_ctl)
-      call write_cube_noise_control_data(id_control, noise_ctl,         &
-     &                                   c_buf%level)
+      call write_cube_noise_control_data(noise_ctl, c_buf)
 !
       end subroutine write_lic_noise_control_data_c
 !

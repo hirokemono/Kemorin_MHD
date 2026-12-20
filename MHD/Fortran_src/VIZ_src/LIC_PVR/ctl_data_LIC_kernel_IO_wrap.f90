@@ -7,18 +7,15 @@
 !>@brief  control data for resolutions of spherical shell
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_block_lic_kernel(id_ctl, hd_block,      &
-!!     &                                   file_name, kernel_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_ctl
+!!      subroutine sel_read_ctl_block_lic_kernel(hd_block, file_name,   &
+!!     &                                         kernel_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(lic_kernel_ctl), intent(inout), target :: kernel_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
-!!      subroutine sel_write_ctl_block_lic_kernel(id_ctl, hd_block,     &
-!!     &                                          file_name, kernel_ctl,&
-!!     &                                          c_buf)
-!!        integer(kind = kint), intent(in) :: id_ctl
+!!      subroutine sel_write_ctl_block_lic_kernel(hd_block, file_name,  &
+!!     &                                          kernel_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(lic_kernel_ctl), intent(inout), target :: kernel_ctl
@@ -71,12 +68,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_block_lic_kernel(id_ctl, hd_block,        &
-     &                                   file_name, kernel_ctl, c_buf)
+      subroutine sel_read_ctl_block_lic_kernel(hd_block, file_name,     &
+     &                                         kernel_ctl, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
@@ -84,7 +80,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, id_ctl, hd_block,          &
+      call select_read_control_block(iminus, c_buf%id_file, hd_block,   &
      &                             file_name, c_loc(kernel_ctl), c_buf, &
      &                             read_ctl_file_lic_kernel_c,          &
      &                             read_ctl_block_lic_kernel_c)
@@ -93,13 +89,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_block_lic_kernel(id_ctl, hd_block,       &
-     &                                          file_name, kernel_ctl,  &
-     &                                          c_buf)
+      subroutine sel_write_ctl_block_lic_kernel(hd_block, file_name,    &
+     &                                          kernel_ctl, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(lic_kernel_ctl), intent(in), target :: kernel_ctl
@@ -107,7 +101,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(iminus, id_ctl, hd_block,          &
+     call select_write_control_block(iminus, c_buf%id_file, hd_block,   &
     &                              file_name, c_loc(kernel_ctl), c_buf, &
     &                              write_kernel_control_data_c,         &
     &                              exit_lic_kernel_ctl_flag_c)
@@ -193,7 +187,7 @@
       type(lic_kernel_ctl), pointer :: kernel_ctl
 !
       call c_f_pointer(blk_ptr, kernel_ctl)
-      call read_kernel_control_items(id_ctl, kernel_ctl, c_buf)
+      call read_kernel_control_items(kernel_ctl, c_buf)
 !
       end subroutine read_kernel_control_items_c
 !
@@ -208,7 +202,7 @@
       type(lic_kernel_ctl), pointer :: kernel_ctl
 !
       call c_f_pointer(blk_ptr, kernel_ctl)
-      call write_kernel_control_data(id_ctl, kernel_ctl, c_buf%level)
+      call write_kernel_control_data(kernel_ctl, c_buf)
 !
       end subroutine write_kernel_control_data_c
 !

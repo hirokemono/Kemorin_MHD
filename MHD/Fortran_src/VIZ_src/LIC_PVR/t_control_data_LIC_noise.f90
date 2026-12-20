@@ -9,17 +9,13 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_cube_noise_ctl_label(hd_block, noise_ctl)
-!!      subroutine read_cube_noise_control_items(id_control,            &
-!!     &                                         noise_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_cube_noise_control_items(noise_ctl, c_buf)
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(cube_noise_ctl), intent(inout) :: noise_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_cube_noise_control_data                        &
-!!     &         (id_control, noise_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_cube_noise_control_data(noise_ctl, c_buf)
 !!        type(cube_noise_ctl), intent(in) :: noise_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine reset_cube_noise_control_data(noise_ctl)
 !!        type(cube_noise_ctl), intent(inout) :: noise_ctl
@@ -109,37 +105,7 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_cube_noise_control_data                           &
-     &         (id_control, hd_block, noise_ctl, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: hd_block
-!
-      type(cube_noise_ctl), intent(inout) :: noise_ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(noise_ctl%flag_cube_noise_ctl) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-!
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_cube_noise_control_items(id_control,                  &
-     &                                     noise_ctl, c_buf)
-      end do
-      noise_ctl%flag_cube_noise_ctl = .TRUE.
-!
-      end subroutine read_cube_noise_control_data
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_cube_noise_control_items(id_control,              &
-     &                                         noise_ctl, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
+      subroutine read_cube_noise_control_items(noise_ctl, c_buf)
 !
       type(cube_noise_ctl), intent(inout) :: noise_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -166,15 +132,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_cube_noise_control_data                          &
-     &         (id_control, noise_ctl, level)
+      subroutine write_cube_noise_control_data(noise_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(cube_noise_ctl), intent(in) :: noise_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -189,26 +152,26 @@
       maxlen = max(maxlen, len_trim(hd_noise_cube_size))
       maxlen = max(maxlen, len_trim(hd_noise_delta_x))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 noise_ctl%block_name)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    noise_ctl%noise_type_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    noise_ctl%noise_file_name_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    noise_ctl%noise_file_format_ctl)
 !
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    noise_ctl%noise_resolution_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    noise_ctl%noise_stepping_ctl)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    noise_ctl%noise_cube_size_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    noise_ctl%noise_deltax_ctl)
-      level = write_end_flag_for_ctl(id_control, level,                 &
+      c_buf%level = write_end_flag_for_ctl(c_buf%id_file, c_buf%level,  &
      &                                 noise_ctl%block_name)
 !
       end subroutine write_cube_noise_control_data

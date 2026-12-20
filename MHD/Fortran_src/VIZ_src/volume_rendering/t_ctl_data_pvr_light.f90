@@ -8,14 +8,11 @@
 !!
 !!@verbatim
 !!      subroutine init_lighting_ctl_label(hd_block, light)
-!!      subroutine read_lighting_ctl(id_control, hd_block, light, c_buf)
-!!      subroutine read_lighting_ctl_items(id_control, light, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_lighting_ctl_items(light, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_light_ctl), intent(inout) :: light
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_lighting_ctl(id_control, light, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_lighting_ctl(light, c_buf)
 !!        type(pvr_light_ctl), intent(in) :: light
 !!        integer(kind = kint), intent(inout) :: level
 !!      logical function cmp_pvr_light_ctl(light1, light2)
@@ -107,62 +104,34 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_lighting_ctl(id_control, hd_block, light, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
+      subroutine read_lighting_ctl_items(light, c_buf)
 !
       type(pvr_light_ctl), intent(inout) :: light
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(light%flag_pvr_lighting) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_lighting_ctl_items(id_control, light, c_buf)
-      end do
-      light%flag_pvr_lighting = .TRUE.
-!
-      end subroutine read_lighting_ctl
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_lighting_ctl_items(id_control, light, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
-!
-      type(pvr_light_ctl), intent(inout) :: light
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      call read_control_array_r3(id_control, hd_light_xyz,            &
+      call read_control_array_r3(c_buf%id_file, hd_light_xyz,           &
      &                           light%light_position_ctl, c_buf)
-      call read_control_array_r3(id_control, hd_light_sph,            &
+      call read_control_array_r3(c_buf%id_file, hd_light_sph,           &
      &                           light%light_sph_posi_ctl, c_buf)
 !
-      call read_real_ctl_type(c_buf, hd_ambient,                      &
+      call read_real_ctl_type(c_buf, hd_ambient,                        &
      &                        light%ambient_coef_ctl)
-      call read_real_ctl_type(c_buf, hd_diffuse,                      &
+      call read_real_ctl_type(c_buf, hd_diffuse,                        &
      &                        light%diffuse_coef_ctl)
-      call read_real_ctl_type(c_buf, hd_specular,                     &
+      call read_real_ctl_type(c_buf, hd_specular,                       &
      &                        light%specular_coef_ctl)
 !
       end subroutine read_lighting_ctl_items
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_lighting_ctl(id_control, light, level)
+      subroutine write_lighting_ctl(light, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(pvr_light_ctl), intent(in) :: light
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -173,21 +142,21 @@
       maxlen = max(maxlen, len_trim(hd_diffuse))
       maxlen = max(maxlen, len_trim(hd_specular))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 light%block_name)
-      call write_control_array_r3(id_control, level,                    &
+      call write_control_array_r3(c_buf%id_file, c_buf%level,           &
      &                            light%light_position_ctl)
-      call write_control_array_r3(id_control, level,                    &
+      call write_control_array_r3(c_buf%id_file, c_buf%level,           &
      &                            light%light_sph_posi_ctl)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         light%ambient_coef_ctl )
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         light%diffuse_coef_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         light%specular_coef_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                light%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      light%block_name)
 !
       end subroutine write_lighting_ctl
 !
