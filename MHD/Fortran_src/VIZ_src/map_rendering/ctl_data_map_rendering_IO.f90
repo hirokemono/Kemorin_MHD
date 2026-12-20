@@ -8,8 +8,6 @@
 !!
 !!@verbatim
 !!      subroutine init_map_control_label(hd_block, map_c)
-!!      subroutine s_read_map_control_data(id_control, hd_block,        &
-!!     &                                   map_c, c_buf)
 !!      subroutine read_map_control_items(id_control, map_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
@@ -178,34 +176,6 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine s_read_map_control_data(id_control, hd_block,          &
-     &                                   map_c, c_buf)
-!
-      use t_ctl_data_pvr_colormap_bar
-      use ctl_data_map_section_IO
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(map_ctl), intent(inout) :: map_c
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(map_c%flag_map_ctl) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_map_control_items(id_control, map_c, c_buf)
-      end do
-      map_c%flag_map_ctl = .TRUE.
-!
-      end subroutine s_read_map_control_data
-!
-!   --------------------------------------------------------------------
-!
       subroutine read_map_control_items(id_control, map_c, c_buf)
 !
       use t_ctl_data_pvr_colormap_bar
@@ -221,16 +191,15 @@
 !
 !
         call sel_read_ctl_view_transfer                                 &
-     &     (iminus, id_control, hd_map_projection,                      &
+     &     (iminus, c_buf%id_file, hd_map_projection,                   &
      &      map_c%fname_mat_ctl, map_c%mat, c_buf)
         if(c_buf%error_file) return
 !
-        call sel_read_ctl_pvr_color_file                                &
-     &     (id_control, hd_map_colormap_file, map_c%fname_cmap_cbar_c,  &
-     &      map_c%cmap_cbar_c, c_buf)
+        call sel_read_ctl_pvr_color_file(hd_map_colormap_file,          &
+     &      map_c%fname_cmap_cbar_c, map_c%cmap_cbar_c, c_buf)
         if(c_buf%error_file) return
 !
-        call read_map_section_ctl(id_control, hd_section_ctl,           &
+        call read_map_section_ctl(hd_section_ctl,                       &
      &                            map_c%map_define_ctl, c_buf)
         if(c_buf%error_file) return
 !
@@ -253,7 +222,7 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_map_control_data(id_control, map_c, c_buf)
+      subroutine write_map_control_data(map_c, c_buf)
 !
       use t_ctl_data_pvr_colormap_bar
       use ctl_data_map_section_IO
@@ -261,7 +230,6 @@
       use ctl_data_pvr_color_IO_wrap
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(map_ctl), intent(in) :: map_c
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -278,34 +246,32 @@
       maxlen = max(maxlen, len_trim(hd_map_isoline_field))
       maxlen = max(maxlen, len_trim(hd_map_isoline_comp))
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       map_c%block_name)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_c%map_image_prefix_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_c%map_image_fmt_ctl)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_c%map_field_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_c%map_comp_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_c%isoline_field_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_c%isoline_comp_ctl)
 !
-      call write_map_section_ctl(id_control, map_c%map_define_ctl,      &
-     &                           c_buf)
+      call write_map_section_ctl(map_c%map_define_ctl, c_buf)
 !
-      call sel_write_ctl_view_transfer(iminus, id_control,              &
+      call sel_write_ctl_view_transfer(iminus, c_buf%id_file,           &
      &    hd_map_projection, map_c%fname_mat_ctl, map_c%mat, c_buf)
 !
-      call sel_write_ctl_pvr_color_file                                 &
-     &   (id_control, hd_map_colormap_file, map_c%fname_cmap_cbar_c,    &
-     &    map_c%cmap_cbar_c, c_buf)
+      call sel_write_ctl_pvr_color_file(hd_map_colormap_file,           &
+     &    map_c%fname_cmap_cbar_c, map_c%cmap_cbar_c, c_buf)
 !
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      map_c%block_name)
 !
       end subroutine write_map_control_data

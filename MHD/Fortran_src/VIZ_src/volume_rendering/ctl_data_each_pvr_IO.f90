@@ -201,7 +201,7 @@
      &                                 pvr_ctl%light, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_ctl_pvr_color_file(c_buf%id_file, hd_colormap_file, &
+      call sel_read_ctl_pvr_color_file(hd_colormap_file,                &
      &    pvr_ctl%fname_cmap_cbar_c, pvr_ctl%cmap_cbar_c, c_buf)
       if(c_buf%error_file) return
 !
@@ -354,9 +354,9 @@
       call write_pvr_render_area_ctl(c_buf%id_file, hd_plot_area,       &
      &    pvr_ctl%render_area_c, c_buf%level)
 !
-      call sel_write_ctl_pvr_color_file(c_buf%id_file, hd_colormap_file, &
-     &                                pvr_ctl%fname_cmap_cbar_c,        &
-     &                                pvr_ctl%cmap_cbar_c, c_buf)
+      call sel_write_ctl_pvr_color_file(hd_colormap_file,               &
+     &                                  pvr_ctl%fname_cmap_cbar_c,      &
+     &                                  pvr_ctl%cmap_cbar_c, c_buf)
       call sel_write_ctl_file_pvr_light(hd_pvr_lighting,                &
      &                                  pvr_ctl%fname_pvr_light_c,      &
      &                                  pvr_ctl%light, c_buf)

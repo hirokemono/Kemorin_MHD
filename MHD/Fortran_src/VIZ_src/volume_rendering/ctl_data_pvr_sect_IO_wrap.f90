@@ -235,7 +235,7 @@
       type(pvr_section_ctl), pointer :: pvr_sect_ctl
 !
       call c_f_pointer(blk_ptr, pvr_sect_ctl)
-      call read_pvr_section_ctl_items(id_ctl, pvr_sect_ctl, c_buf)
+      call read_pvr_section_ctl_items(pvr_sect_ctl, c_buf)
 !
       end subroutine read_pvr_section_ctl_c
 !
@@ -250,7 +250,7 @@
       type(pvr_section_ctl), pointer :: pvr_sect_ctl
 !
       call c_f_pointer(blk_ptr, pvr_sect_ctl)
-      call write_pvr_section_ctl(id_ctl, pvr_sect_ctl, c_buf)
+      call write_pvr_section_ctl(pvr_sect_ctl, c_buf)
 !
       end subroutine write_pvr_section_ctl_c
 !

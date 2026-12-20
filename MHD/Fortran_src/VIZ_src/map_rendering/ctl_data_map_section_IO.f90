@@ -8,9 +8,7 @@
 !!
 !!@verbatim
 !!      subroutine init_map_section_ctl_label(hd_block, map_sect_ctl)
-!!      subroutine read_map_section_ctl(id_control, hd_block,            &
-!!     &                                map_sect_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_map_section_ctl(hd_block, map_sect_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(map_section_ctl), intent(inout) :: map_sect_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -88,13 +86,11 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_map_section_ctl(id_control, hd_block,             &
-     &                                map_sect_ctl, c_buf)
+      subroutine read_map_section_ctl(hd_block, map_sect_ctl, c_buf)
 !
       use ctl_data_psf_def_IO_wrap
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(map_section_ctl), intent(inout) :: map_sect_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -103,14 +99,13 @@
       if(map_sect_ctl%i_map_sect_ctl .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_ctl_block_section_def                             &
-     &                                 (id_control, hd_surface_define,  &
-     &                                  map_sect_ctl%fname_sect_ctl,    &
-     &                                  map_sect_ctl%psf_def_c, c_buf)
+        call sel_read_ctl_block_section_def(hd_surface_define,          &
+     &                                   map_sect_ctl%fname_sect_ctl,   &
+     &                                   map_sect_ctl%psf_def_c, c_buf)
         if(c_buf%error_file) return
 !
         call read_chara_ctl_type(c_buf, hd_pvr_sec_zeroline,            &
@@ -139,13 +134,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_map_section_ctl(id_control,                      &
-     &                                 map_sect_ctl, c_buf)
+      subroutine write_map_section_ctl(map_sect_ctl, c_buf)
 !
       use ctl_data_psf_def_IO_wrap
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(map_section_ctl), intent(in) :: map_sect_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
@@ -163,34 +156,33 @@
       maxlen = max(maxlen,len_trim(hd_tcyl_inner))
       maxlen = max(maxlen,len_trim(hd_tcyl_outer))
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 map_sect_ctl%block_name)
 !
-      call sel_write_ctl_block_section_def                              &
-     &                              (id_control, hd_surface_define,     &
-     &                               map_sect_ctl%fname_sect_ctl,       &
-     &                               map_sect_ctl%psf_def_c, c_buf)
+      call sel_write_ctl_block_section_def(hd_surface_define,           &
+     &                                   map_sect_ctl%fname_sect_ctl,   &
+     &                                   map_sect_ctl%psf_def_c, c_buf)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_sect_ctl%zeroline_switch_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_sect_ctl%isoline_color_mode)
-      call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            map_sect_ctl%isoline_number_ctl)
-      call write_real2_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_real2_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_sect_ctl%isoline_range_ctl)
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         map_sect_ctl%isoline_width_ctl)
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         map_sect_ctl%grid_width_ctl)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          map_sect_ctl%tan_cyl_switch_ctl)
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         map_sect_ctl%tangent_cylinder_inner_ctl)
-      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         map_sect_ctl%tangent_cylinder_outer_ctl)
-      c_buf%level = write_end_flag_for_ctl(id_control, c_buf%level,     &
+      c_buf%level = write_end_flag_for_ctl(c_buf%id_file, c_buf%level,  &
      &                               map_sect_ctl%block_name)
 !
       end subroutine write_map_section_ctl

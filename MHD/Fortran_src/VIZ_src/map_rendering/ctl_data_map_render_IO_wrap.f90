@@ -342,7 +342,7 @@
       type(map_ctl), pointer :: map_c
 !
       call c_f_pointer(blk_ptr, map_c)
-      call write_map_control_data(id_ctl, map_c, c_buf)
+      call write_map_control_data(map_c, c_buf)
 !
       end subroutine write_map_rendering_ctl_c
 !

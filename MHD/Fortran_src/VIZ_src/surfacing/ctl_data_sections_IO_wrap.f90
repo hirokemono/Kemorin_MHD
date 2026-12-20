@@ -273,7 +273,7 @@
       type(psf_ctl), pointer :: psf_c
 !
       call c_f_pointer(blk_ptr, psf_c)
-      call read_psf_control_items(id_ctl, psf_c, c_buf)
+      call read_psf_control_items(psf_c, c_buf)
 !
       end subroutine read_section_control_c
 !
@@ -290,7 +290,7 @@
       type(psf_ctl), pointer :: psf_c
 !
       call c_f_pointer(blk_ptr, psf_c)
-      call write_psf_control_data(id_ctl, psf_c, c_buf)
+      call write_psf_control_data(psf_c, c_buf)
 !
       end subroutine write_section_control_c
 !
