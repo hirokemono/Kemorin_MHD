@@ -6,11 +6,8 @@
 !>@brief control array IO for volume renderings
 !!
 !!@verbatim
-!!      subroutine sel_read_pvr_ctl_array(id_control, hd_block,         &
-!!     &                                  pvr_ctls, c_buf)
-!!      subroutine sel_write_pvr_ctl_array(id_control, hd_block,        &
-!!     &                                   pvr_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine sel_read_pvr_ctl_array(hd_block, pvr_ctls, c_buf)
+!!      subroutine sel_write_pvr_ctl_array(hd_block, pvr_ctls, c_buf)
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(volume_rendering_controls),                              &
 !!     &               intent(inout), target  :: pvr_ctls
@@ -49,12 +46,10 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_pvr_ctl_array(id_control, hd_block,           &
-     &                                  pvr_ctls, c_buf)
+      subroutine sel_read_pvr_ctl_array(hd_block, pvr_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
 !
       type(volume_rendering_controls),                                  &
@@ -62,7 +57,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_control_block_array(id_control, hd_block,           &
+      call sel_read_control_block_array(c_buf%id_file, hd_block,        &
      &                                   c_loc(pvr_ctls), c_buf,        &
      &                                   check_pvr_controls_c,          &
      &                                   num_pvr_controls_c,            &
@@ -74,19 +69,17 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_write_pvr_ctl_array(id_control, hd_block,          &
-     &                                   pvr_ctls, c_buf)
+      subroutine sel_write_pvr_ctl_array(hd_block, pvr_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
       type(volume_rendering_controls), intent(in), target :: pvr_ctls
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_control_block_array(id_control, hd_block,          &
+      call sel_write_control_block_array(c_buf%id_file, hd_block,       &
      &                                   c_loc(pvr_ctls), c_buf,        &
      &                                   check_pvr_controls_c,          &
      &                                   num_pvr_controls_c,            &

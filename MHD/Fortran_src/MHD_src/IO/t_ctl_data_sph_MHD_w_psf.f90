@@ -89,6 +89,7 @@
      &                    :: hd_zm_viz_ctl = 'zonal_mean_control'
 !
       private :: read_sph_mhd_ctl_w_psf, init_sph_mhd_ctl_w_psf_label
+      private :: read_sph_mhd_ctl_w_psf_items
 !
 ! ----------------------------------------------------------------------
 !
@@ -182,9 +183,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-!
-        call read_sph_mhd_ctl_w_psf_items(c_buf%id_file,                &
-     &          MHD_ctl, add_SMHD_ctl, c_buf)
+        call read_sph_mhd_ctl_w_psf_items(MHD_ctl, add_SMHD_ctl, c_buf)
         if(c_buf%error_file) return
       end do
       MHD_ctl%flag_sph_mhd_ctl = .TRUE.
@@ -193,16 +192,14 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_sph_mhd_ctl_w_psf_items(id_control,           &
-     &          MHD_ctl, add_SMHD_ctl, c_buf)
+      subroutine read_sph_mhd_ctl_w_psf_items(MHD_ctl, add_SMHD_ctl,    &
+     &                                        c_buf)
 !
       use ctl_data_platforms_IO
       use ctl_data_sph_monitor_IO
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO
       use ctl_data_gen_sph_IO_wrap
-!
-      integer(kind = kint), intent(in) :: id_control
 !
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
       type(add_psf_sph_mhd_ctl), intent(inout) :: add_SMHD_ctl
@@ -228,8 +225,8 @@
       call read_sph_monitoring_ctl(c_buf%id_file, hd_pick_sph,          &
      &                             MHD_ctl%smonitor_ctl, c_buf)
 !
-      call s_read_surfacing_controls(c_buf%id_file, hd_viz_ctl,         &
-     &      add_SMHD_ctl%surfacing_ctls, c_buf)
+      call s_read_surfacing_controls                                    &
+     &   (hd_viz_ctl, add_SMHD_ctl%surfacing_ctls, c_buf)
       if(c_buf%error_file) return
 !
       call read_dynamo_sects_control(c_buf%id_file, hd_dynamo_viz_ctl,  &
@@ -282,8 +279,7 @@
       call write_sph_monitoring_ctl(c_buf%id_file,                      &
      &                              MHD_ctl%smonitor_ctl, c_buf%level)
 !
-      call write_surfacing_controls(c_buf%id_file, hd_viz_ctl,          &
-     &                              add_SMHD_ctl%surfacing_ctls, c_buf)
+      call write_surfacing_controls(add_SMHD_ctl%surfacing_ctls, c_buf)
 !
       call write_dynamo_sects_control(c_buf%id_file, hd_dynamo_viz_ctl, &
      &                                add_SMHD_ctl%zm_sects, c_buf)

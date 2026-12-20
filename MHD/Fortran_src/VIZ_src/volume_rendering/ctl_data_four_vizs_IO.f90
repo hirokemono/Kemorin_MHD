@@ -171,24 +171,24 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_section_ctl_array(c_buf%id_file, hd_section_ctl,    &
-     &                                viz4_ctls%psf_ctls, c_buf)
+      call sel_read_section_ctl_array                                   &
+     &   (hd_section_ctl, viz4_ctls%psf_ctls, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_isosurfs_ctl_array(c_buf%id_file, hd_isosurf_ctl,   &
-     &                                 viz4_ctls%iso_ctls, c_buf)
+      call sel_read_isosurfs_ctl_array                                  &
+     &   (hd_isosurf_ctl, viz4_ctls%iso_ctls, c_buf)
       if(c_buf%error_file) return
 !
       call sel_read_maps_ctl_array(c_buf%id_file, hd_map_rendering,     &
      &                             viz4_ctls%map_ctls, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_pvr_ctl_array(c_buf%id_file, hd_pvr_ctl,            &
-     &                            viz4_ctls%pvr_ctls, c_buf)
+      call sel_read_pvr_ctl_array                                       &
+     &   (hd_pvr_ctl, viz4_ctls%pvr_ctls, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_fieldline_ctl_array(c_buf%id_file, hd_fline_ctl,    &
-     &                                  viz4_ctls%fline_ctls, c_buf)
+      call sel_read_fieldline_ctl_array                                 &
+     &   (hd_fline_ctl, viz4_ctls%fline_ctls, c_buf)
       if(c_buf%error_file) return
 !
 !
@@ -264,15 +264,15 @@
      &                         viz4_ctls%delta_t_psf_v_ctl)
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz4_ctls%i_step_psf_v_ctl)
-      call sel_write_section_ctl_array(c_buf%id_file, hd_section_ctl,   &
-     &                                 viz4_ctls%psf_ctls, c_buf)
+      call sel_write_section_ctl_array                                  &
+     &   (hd_section_ctl, viz4_ctls%psf_ctls, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz4_ctls%delta_t_iso_v_ctl)
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz4_ctls%i_step_iso_v_ctl)
-      call sel_write_isosurfs_ctl_array(c_buf%id_file, hd_isosurf_ctl,  &
-     &                                  viz4_ctls%iso_ctls, c_buf)
+      call sel_write_isosurfs_ctl_array                                 &
+     &   (hd_isosurf_ctl, viz4_ctls%iso_ctls, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz4_ctls%delta_t_map_v_ctl)
@@ -285,15 +285,15 @@
      &                         viz4_ctls%delta_t_pvr_v_ctl)
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz4_ctls%i_step_pvr_v_ctl)
-      call sel_write_pvr_ctl_array(c_buf%id_file, hd_pvr_ctl,           &
-     &                             viz4_ctls%pvr_ctls, c_buf)
+      call sel_write_pvr_ctl_array                                      &
+     &   (hd_pvr_ctl, viz4_ctls%pvr_ctls, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz4_ctls%delta_t_fline_v_ctl)
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz4_ctls%i_step_fline_v_ctl)
-      call sel_write_fieldline_ctl_array(c_buf%id_file, hd_fline_ctl,   &
-     &                                   viz4_ctls%fline_ctls, c_buf)
+      call sel_write_fieldline_ctl_array                                &
+     &   (hd_fline_ctl, viz4_ctls%fline_ctls, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    viz4_ctls%delta_t_ucd_v_ctl)

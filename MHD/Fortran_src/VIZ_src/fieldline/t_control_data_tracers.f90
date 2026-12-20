@@ -135,9 +135,8 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_fieldline_ctl_array(c_buf%id_file, hd_tracer_ctl, &
-     &                                    tracer_ctls%tracer_controls,  &
-     &                                    c_buf)
+        call sel_read_fieldline_ctl_array                               &
+     &     (hd_tracer_ctl, tracer_ctls%tracer_controls, c_buf)
         if(c_buf%error_file) return
 !
         call read_integer_ctl_type(c_buf, hd_i_step_tracer,             &
@@ -175,9 +174,8 @@
      &    tracer_ctls%delta_t_tracer_out_ctl)
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    tracer_ctls%i_step_tracer_out_ctl)
-      call sel_write_fieldline_ctl_array(c_buf%id_file, hd_tracer_ctl,  &
-     &                                   tracer_ctls%tracer_controls,   &
-     &                                   c_buf)
+      call sel_write_fieldline_ctl_array                                &
+     &   (hd_tracer_ctl, tracer_ctls%tracer_controls, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      tracer_ctls%block_name)

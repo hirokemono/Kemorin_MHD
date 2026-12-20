@@ -7,8 +7,7 @@
 !>@brief Control data for visualization without repartitioning
 !!
 !!@verbatim
-!!      subroutine read_control_file_three_vizs(file_name,              &
-!!     &                                        viz3_c, c_buf)
+!!      subroutine read_control_file_three_vizs(file_name, viz3_c)
 !!      subroutine write_control_file_three_vizs(file_name, viz3_c)
 !!      subroutine dealloc_three_vizs_control_data(viz3_c)
 !!        character(len = kchara), intent(in) :: file_name
@@ -79,7 +78,7 @@
       character(len=kchara), parameter, private                         &
      &                    :: hd_viz_control = 'visual_control'
 !
-      private :: viz_ctl_file_code
+      private :: viz_ctl_file_code, read_three_vizs_ctl_items
       private :: read_three_vizs_control_data
       private :: write_three_vizs_control_data
 !
@@ -89,33 +88,36 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_file_three_vizs(file_name,                &
-     &                                        viz3_c, c_buf)
+      subroutine read_control_file_three_vizs(file_name, viz3_c)
 !
       use skip_comment_f
 !
       character(len = kchara), intent(in) :: file_name
       type(control_data_three_vizs), intent(inout) :: viz3_c
-      type(buffer_for_control), intent(inout) :: c_buf
+!
+      type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf%level = c_buf%level + 1
       call init_three_vizs_control_label(hd_viz_only_file, viz3_c)
-      open (viz_ctl_file_code, file=file_name, status='old')
-      do
-        call load_one_line_from_control(viz_ctl_file_code,              &
-     &                                  hd_viz_only_file, c_buf)
-        if(c_buf%iend .gt. 0) exit
+      call init_buffer_for_control(viz_ctl_file_code, file_name,        &
+     &                             izero, c_buf1)
 !
-        call read_three_vizs_control_data                               &
-     &     (viz_ctl_file_code, hd_viz_only_file, viz3_c, c_buf)
-        if(c_buf%error_file) return
+      c_buf1%level = c_buf1%level + 1
+      open(c_buf1%id_file, file=file_name, status='old')
+      do
+        call load_one_line_from_control(c_buf1%id_file,                 &
+     &                                  hd_viz_only_file, c_buf1)
+        if(c_buf1%iend .gt. 0) exit
+!
+        call read_three_vizs_control_data(hd_viz_only_file,             &
+     &                                    viz3_c, c_buf1)
+        if(c_buf1%error_file) return
         if(viz3_c%i_viz_only_file .gt. 0) exit
       end do
-      close(viz_ctl_file_code)
+      close(c_buf1%id_file)
 !
-      c_buf%level = c_buf%level - 1
-      if(c_buf%iend .gt. 0) return
+      c_buf1%level = c_buf1%level - 1
+      if(c_buf1%iend .gt. 0) return
 !
       call viz3_step_ctls_to_time_ctl(viz3_c%viz3_ctl,                  &
      &                                viz3_c%t_viz_ctl)
@@ -147,8 +149,8 @@
       end if
 !
       open(c_buf1%id_file, file=c_buf1%file_name)
-      call write_three_vizs_control_data                                &
-     &   (c_buf1%id_file, hd_viz_only_file, viz3_c, c_buf1)
+      call write_three_vizs_control_data(hd_viz_only_file,              &
+     &                                   viz3_c, c_buf1)
       close(c_buf1%id_file)
 !
       end subroutine write_control_file_three_vizs
@@ -156,15 +158,13 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_three_vizs_control_data(id_control, hd_block,     &
-     &                                        viz3_c, c_buf)
+      subroutine read_three_vizs_control_data(hd_block, viz3_c, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
       use ctl_data_three_vizs_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_three_vizs), intent(inout) :: viz3_c
@@ -174,17 +174,11 @@
       if(viz3_c%i_viz_only_file .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, viz3_c%viz_plt, c_buf)
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, viz3_c%t_viz_ctl, c_buf)
-!
-        call s_read_viz3_controls(id_control, hd_viz_control,           &
-     &                            viz3_c%viz3_ctl, c_buf)
+       call read_three_vizs_ctl_items(viz3_c, c_buf)
         if(c_buf%error_file) return
       end do
       viz3_c%i_viz_only_file = 1
@@ -193,8 +187,29 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_three_vizs_control_data(id_control, hd_block,    &
-     &                                         viz3_c, c_buf)
+      subroutine read_three_vizs_ctl_items(viz3_c, c_buf)
+!
+      use skip_comment_f
+      use ctl_data_platforms_IO
+      use ctl_data_4_time_steps_IO
+      use ctl_data_three_vizs_IO
+!
+      type(control_data_three_vizs), intent(inout) :: viz3_c
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_platforms(c_buf%id_file, hd_platform,           &
+     &                            viz3_c%viz_plt, c_buf)
+      call read_control_time_step_data(c_buf%id_file, hd_time_step,     &
+     &                                 viz3_c%t_viz_ctl, c_buf)
+!
+      call s_read_viz3_controls(hd_viz_control, viz3_c%viz3_ctl, c_buf)
+!
+      end subroutine read_three_vizs_ctl_items
+!
+!   --------------------------------------------------------------------
+!
+      subroutine write_three_vizs_control_data(hd_block, viz3_c, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
@@ -202,7 +217,6 @@
       use ctl_data_three_vizs_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(control_data_three_vizs), intent(in) :: viz3_c
 !
@@ -211,19 +225,18 @@
 !
       if(viz3_c%i_viz_only_file .le. 0) return
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
-     7                                       hd_block)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
+     &                                       c_buf%level, hd_block)
 !
-      call write_control_platforms                                      &
-     &   (id_control, hd_platform, viz3_c%viz_plt, c_buf%level)
-      call write_control_time_step_data                                 &
-     &   (id_control, viz3_c%t_viz_ctl, c_buf%level)
+      call write_control_platforms(c_buf%id_file, hd_platform,          &
+     &                             viz3_c%viz_plt, c_buf%level)
+      call write_control_time_step_data(c_buf%id_file,                  &
+     &                                  viz3_c%t_viz_ctl, c_buf%level)
 !
-      call write_viz3_controls(id_control, hd_viz_control,              &
-     &                         viz3_c%viz3_ctl, c_buf)
+      call write_viz3_controls(viz3_c%viz3_ctl, c_buf)
 !
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
-     &                                      hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_three_vizs_control_data
 !

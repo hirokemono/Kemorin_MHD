@@ -6,11 +6,11 @@
 !>@brief control array IO for cross sections
 !!
 !!@verbatim
-!!      subroutine sel_read_section_ctl_array(id_control, hd_block,     &
+!!      subroutine sel_read_section_ctl_array(hd_block,                 &
 !!     &                                      psf_ctls, c_buf)
 !!      subroutine sel_read_single_section_ctl(id_control, hd_block,    &
 !!     &                                       psf_ctls, c_buf)
-!!      subroutine sel_write_section_ctl_array(id_control, hd_block,    &
+!!      subroutine sel_write_section_ctl_array(hd_block,                &
 !!     &                                       psf_ctls, c_buf)
 !!      subroutine sel_write_single_section_ctl(id_control, hd_block,   &
 !!     &                                         psf_ctls, c_buf)
@@ -51,19 +51,18 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_section_ctl_array(id_control, hd_block,       &
+      subroutine sel_read_section_ctl_array(hd_block,                   &
      &                                      psf_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
 !
       type(section_controls), intent(inout), target :: psf_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_control_block_array(id_control, hd_block,           &
+      call sel_read_control_block_array(c_buf%id_file, hd_block,        &
      &                                   c_loc(psf_ctls), c_buf,        &
      &                                   check_psf_ctl_stract_c,        &
      &                                   num_psf_ctl_c,                 &
@@ -98,19 +97,18 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_write_section_ctl_array(id_control, hd_block,      &
+      subroutine sel_write_section_ctl_array(hd_block,                  &
      &                                       psf_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
       type(section_controls), intent(in), target :: psf_ctls
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_control_block_array(id_control, hd_block,          &
+      call sel_write_control_block_array(c_buf%id_file, hd_block,       &
      &                                   c_loc(psf_ctls), c_buf,        &
      &                                   check_psf_ctl_stract_c,        &
      &                                   num_psf_ctl_c,                 &

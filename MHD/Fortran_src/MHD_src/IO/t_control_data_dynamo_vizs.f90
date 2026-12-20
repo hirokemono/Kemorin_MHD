@@ -8,8 +8,6 @@
 !!
 !!@verbatim
 !!      subroutine init_dynamo_viz_control(hd_block, zm_ctls)
-!!      subroutine read_dynamo_viz_control(id_control, hd_block,        &
-!!     &                                   zm_ctls, c_buf)
 !!      subroutine read_dynamo_viz_ctl_items(id_control, zm_ctls, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
@@ -107,37 +105,6 @@
       contains
 !
 !  ---------------------------------------------------------------------
-!
-      subroutine read_dynamo_viz_control(id_control, hd_block,          &
-     &                                   zm_ctls, c_buf)
-!
-      use t_read_control_elements
-      use skip_comment_f
-      use ctl_array_sections_IO_wrap
-      use ctl_array_maps_IO_wrap
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(sph_dynamo_viz_controls), intent(inout) :: zm_ctls
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(zm_ctls%flag_zm_viz_ctl) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_dynamo_viz_ctl_items(id_control, zm_ctls, c_buf)
-        if(c_buf%error_file) return
-      end do
-      zm_ctls%flag_zm_viz_ctl = .TRUE.
-!
-      end subroutine read_dynamo_viz_control
-!
-!   --------------------------------------------------------------------
 !
       subroutine read_dynamo_viz_ctl_items(id_control, zm_ctls, c_buf)
 !

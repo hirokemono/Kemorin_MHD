@@ -6,11 +6,10 @@
 !>@brief control array IO for volume renderings
 !!
 !!@verbatim
-!!      subroutine sel_read_fieldline_ctl_array(id_control, hd_block,   &
+!!      subroutine sel_read_fieldline_ctl_array(hd_block,               &
 !!     &                                        fline_ctls, c_buf)
-!!      subroutine sel_write_fieldline_ctl_array(id_control, hd_block,  &
+!!      subroutine sel_write_fieldline_ctl_array(hd_block,              &
 !!     &                                         fline_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(fieldline_controls), intent(inout), target :: fline_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -47,19 +46,18 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_fieldline_ctl_array(id_control, hd_block,     &
+      subroutine sel_read_fieldline_ctl_array(hd_block,                 &
      &                                        fline_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
 !
       type(fieldline_controls), intent(inout), target :: fline_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_control_block_array(id_control, hd_block,           &
+      call sel_read_control_block_array(c_buf%id_file, hd_block,        &
      &                                   c_loc(fline_ctls), c_buf,      &
      &                                   check_fline_controls_c,        &
      &                                   num_fline_controls_c,          &
@@ -71,19 +69,18 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_write_fieldline_ctl_array(id_control, hd_block,    &
+      subroutine sel_write_fieldline_ctl_array(hd_block,                &
      &                                         fline_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
       type(fieldline_controls), intent(in), target :: fline_ctls
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_control_block_array(id_control, hd_block,          &
+      call sel_write_control_block_array(c_buf%id_file, hd_block,       &
      &                                   c_loc(fline_ctls), c_buf,      &
      &                                   check_fline_controls_c,        &
      &                                   num_fline_controls_c,          &
