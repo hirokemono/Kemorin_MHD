@@ -20,8 +20,6 @@
 !
       implicit  none
 !
-      private :: bcast_files_4_lic_ctl
-!
 !   --------------------------------------------------------------------
 !
       contains
@@ -50,7 +48,7 @@
       call bcast_files_4_map_ctl(viz_ctls%map_ctls)
       call bcast_files_4_pvr_ctl(viz_ctls%pvr_ctls)
       call bcast_files_4_fline_ctl(viz_ctls%fline_ctls)
-      call bcast_files_4_lic_ctl(viz_ctls%lic_ctls)
+      call bcast_lic_pvr_ctl_array(viz_ctls%lic_pvr_ctls)
 !
       call bcast_ctl_type_r1(viz_ctls%delta_t_psf_v_ctl)
       call bcast_ctl_type_r1(viz_ctls%delta_t_iso_v_ctl)
@@ -80,30 +78,5 @@
       end subroutine bcast_viz_controls
 !
 !  ---------------------------------------------------------------------
-!
-      subroutine bcast_files_4_lic_ctl(lic_ctls)
-!
-      use t_control_data_LIC_pvrs
-      use calypso_mpi_int
-      use calypso_mpi_char
-      use transfer_to_long_integers
-      use bcast_control_data_4_pvr
-!
-      type(lic_rendering_controls), intent(inout) :: lic_ctls
-!
-!
-      call calypso_mpi_bcast_character                                  &
-     &   (lic_ctls%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(lic_ctls%num_lic_ctl, 0)
-      if(lic_ctls%num_lic_ctl .le. 0) return
-!
-      if(my_rank .gt. 0)  call alloc_lic_ctl_struct(lic_ctls)
-!
-      call calypso_mpi_bcast_character(lic_ctls%fname_lic_ctl,          &
-     &    cast_long(kchara*lic_ctls%num_lic_ctl), 0)
-!
-      end subroutine bcast_files_4_lic_ctl
-!
-!   --------------------------------------------------------------------
 !
       end module bcast_control_data_vizs

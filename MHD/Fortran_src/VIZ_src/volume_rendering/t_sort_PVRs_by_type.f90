@@ -10,6 +10,9 @@
 !!      subroutine dealloc_sort_PVRs_list(PVR_sort)
 !!      subroutine dealloc_sort_PVRs_by_type(PVR_sort)
 !!      subroutine s_sort_PVRs_by_type(num_pvr, pvr_ctl, PVR_sort)
+!!      subroutine count_anaglyph_PVRs_by_type(pvr_ctl, icou_mode)
+!!      subroutine find_anaglyph_PVRs_by_type(pvr_ctl, istack_mode,     &
+!!     &                                      icou_mode, ipvr_sorted)
 !!        integer(kind = kint), intent(in) :: num_pvr
 !!        type(pvr_parameter_ctl), intent(in) :: pvr_ctl(num_pvr)
 !!        type(sort_PVRs_by_type), intent(inout) :: PVR_sort
@@ -39,8 +42,8 @@
         integer(kind = kint), pointer :: nPVR_mov_anaglyph
       end type sort_PVRs_by_type
 !
-      private :: count_anaglyph_PVRs_by_type, count_quilt_PVRs_by_type
-      private :: find_anaglyph_PVRs_by_type,  find_quilt_PVRs_by_type
+      private :: count_quilt_PVRs_by_type
+      private :: find_quilt_PVRs_by_type
 !
 !  ---------------------------------------------------------------------
 !

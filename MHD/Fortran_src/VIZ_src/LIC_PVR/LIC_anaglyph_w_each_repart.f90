@@ -55,7 +55,6 @@
       use t_pvr_ray_startpoints
       use t_pvr_image_array
       use t_geometries_in_pvr_screen
-      use t_control_data_LIC_pvrs
       use t_ctl_data_volume_repart
       use t_volume_rendering
       use t_calypso_comm_table

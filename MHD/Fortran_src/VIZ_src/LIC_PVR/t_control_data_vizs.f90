@@ -74,7 +74,7 @@
       use t_control_data_maps
       use t_control_data_pvrs
       use t_control_data_flines
-      use t_control_data_LIC_pvrs
+      use t_control_array_LIC_PVRs
       use t_control_array_character
       use t_control_array_real
       use t_control_array_integer
@@ -97,7 +97,7 @@
 !>        Structures of fieldline controls
         type(fieldline_controls) :: fline_ctls
 !>        Structures of LIC rendering controls
-        type(lic_rendering_controls) :: lic_ctls
+        type(lic_rendering_controls) :: lic_pvr_ctls
 !
 !>         File name for repartition control block
         character(len = kchara) :: fname_vol_repart_ctl = 'NO_FILE'
@@ -158,7 +158,7 @@
       call dealloc_map_ctl_stract(viz_ctls%map_ctls)
       call dealloc_pvr_ctl_struct(viz_ctls%pvr_ctls)
       call dealloc_fline_ctl_struct(viz_ctls%fline_ctls)
-      call dealloc_lic_ctl_struct(viz_ctls%lic_ctls)
+      call dealloc_lic_pvr_ctl_struct(viz_ctls%lic_pvr_ctls)
 !
       viz_ctls%delta_t_psf_v_ctl%iflag =   0
       viz_ctls%delta_t_iso_v_ctl%iflag =   0
@@ -207,8 +207,9 @@
         call add_fields_4_pvrs_to_fld_ctl(viz_ctls%pvr_ctls, field_ctl)
       end if
 !
-      if(viz_ctls%lic_ctls%num_lic_ctl .gt. 0) then
-        call add_fields_4_lics_to_fld_ctl(viz_ctls%lic_ctls, field_ctl)
+      if(viz_ctls%lic_pvr_ctls%num_lic_ctl .gt. 0) then
+        call add_fields_4_lics_to_fld_ctl(viz_ctls%lic_pvr_ctls,        &
+     &                                    field_ctl)
       end if
 !
       if(viz_ctls%fline_ctls%num_fline_ctl .gt. 0) then

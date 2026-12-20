@@ -79,7 +79,6 @@
       use t_control_data_isosurfaces
       use t_control_data_pvrs
       use t_control_data_flines
-      use t_control_data_LIC_pvrs
       use t_control_array_character
       use t_control_array_real
       use t_control_array_integer
@@ -155,7 +154,6 @@
       subroutine s_read_viz_controls(hd_block, viz_ctls, c_buf)
 !
       use t_read_control_elements
-      use t_control_data_LIC_pvrs
       use ctl_array_sections_IO_wrap
       use ctl_array_isosurfs_IO_wrap
       use ctl_array_maps_IO_wrap
@@ -189,12 +187,12 @@
       subroutine read_viz_ctl_items(viz_ctls, c_buf)
 !
       use t_read_control_elements
-      use t_control_data_LIC_pvrs
       use ctl_array_sections_IO_wrap
       use ctl_array_isosurfs_IO_wrap
       use ctl_array_maps_IO_wrap
       use ctl_array_pvr_IO_wrap
       use ctl_array_fline_IO_wrap
+      use ctl_array_LIC_PVR_IO_wrap
       use ctl_data_viz_repart_IO_wrap
       use skip_comment_f
 !
@@ -235,8 +233,8 @@
      &                                    viz_ctls%fline_ctls, c_buf)
         if(c_buf%error_file) return
 !
-        call read_files_4_lic_ctl(c_buf%id_file, hd_lic_ctl,            &
-     &                            viz_ctls%lic_ctls, c_buf)
+        call sel_read_lic_pvr_ctl_array(c_buf%id_file, hd_lic_ctl,      &
+     &                                  viz_ctls%lic_pvr_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_integer_ctl_type(c_buf, hd_i_step_section,            &
@@ -284,6 +282,7 @@
       use ctl_array_maps_IO_wrap
       use ctl_array_pvr_IO_wrap
       use ctl_array_fline_IO_wrap
+      use ctl_array_LIC_PVR_IO_wrap
       use ctl_data_viz_repart_IO_wrap
       use write_control_elements
       use skip_comment_f
@@ -350,8 +349,8 @@
      &                         viz_ctls%delta_t_lic_v_ctl)
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz_ctls%i_step_lic_v_ctl)
-      call write_files_4_lic_ctl(c_buf%id_file, hd_lic_ctl,             &
-     &                           viz_ctls%lic_ctls, c_buf)
+      call sel_write_lic_pvr_ctl_array(c_buf%id_file, hd_lic_ctl,       &
+     &                                 viz_ctls%lic_pvr_ctls, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz_ctls%delta_t_fline_v_ctl)
@@ -385,7 +384,7 @@
       call init_iso_ctls_labels(hd_isosurf_ctl, viz_ctls%iso_ctls)
       call init_map_ctls_labels(hd_map_rendering, viz_ctls%map_ctls)
       call init_pvr_ctls_labels(hd_pvr_ctl, viz_ctls%pvr_ctls)
-      call init_lic_ctls_labels(hd_lic_ctl, viz_ctls%lic_ctls)
+      call init_lic_pvr_ctl_struct(hd_lic_ctl, viz_ctls%lic_pvr_ctls)
       call init_fline_ctl_struct(hd_fline_ctl, viz_ctls%fline_ctls)
       call init_control_vol_repart_label(hd_viz_partition,              &
      &                                   viz_ctls%repart_ctl)

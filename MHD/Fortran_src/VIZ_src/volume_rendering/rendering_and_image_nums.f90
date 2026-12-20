@@ -19,6 +19,10 @@
 !!        integer(kind = kint), intent(inout)                           &
 !!       &              :: istack_pvr_images(0:num_pvr)
 !!        type(pvr_image_type), intent(inout) :: pvr_rgb(num_pvr_images)
+!!
+!!      integer(kind = kint)                                            &
+!!     &              function pvr_image_format_id(image_format_ctl)
+!!      type(read_character_item), intent(in) :: image_format_ctl
 !!@endverbatim
 !
       module rendering_and_image_nums
@@ -33,7 +37,7 @@
 !
       implicit none
 !
-      private :: set_pvr_file_prefix, set_pvr_file_control
+      private :: set_pvr_file_prefix
 !
 !  ---------------------------------------------------------------------
 !
@@ -108,11 +112,14 @@
         ist = PVR_sort%istack_pvr_images(i_pvr-1) + 1
         ied = PVR_sort%istack_pvr_images(i_pvr  )
         do i = ist, ied
-          call set_pvr_file_control(pvr_ctl(i_ctl),                     &
-     &                            pvr_rgb(i)%iflag_monitoring,          &
-     &                            pvr_rgb(i)%id_pvr_file_type)
           pvr_rgb(i_pvr)%id_pvr_transparent = 0
+!
+          pvr_rgb(i)%iflag_monitoring = 0
+          if(yes_flag(pvr_ctl(i_ctl)%monitoring_ctl%charavalue))        &
+                                       pvr_rgb(i)%iflag_monitoring = 1
           pvr_rgb(i)%pvr_prefix = set_pvr_file_prefix(pvr_ctl(i_ctl))
+          pvr_rgb(i)%id_pvr_file_type                                   &
+     &       = pvr_image_format_id(pvr_ctl(i_ctl)%file_fmt_ctl)
         end do
       end do
 !
@@ -156,47 +163,40 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine set_pvr_file_control(pvr_ctl,                          &
-     &          iflag_monitoring, id_pvr_file_type)
+      integer(kind = kint)                                              &
+     &              function pvr_image_format_id(image_format_ctl)
 !
-      use t_control_params_4_pvr
-      use set_area_4_viz
-      use skip_comment_f
-      use output_image_sel_4_png
+      use t_control_array_character
 !
-      type(pvr_parameter_ctl), intent(in) :: pvr_ctl
-      integer(kind = kint), intent(inout) :: iflag_monitoring
-      integer(kind = kint), intent(inout) :: id_pvr_file_type
+      type(read_character_item), intent(in) :: image_format_ctl
 !
+      integer(kind = kint) :: id_pvr_file_type
       character(len = kchara) :: tmpchara
 !
 !
-      tmpchara = pvr_ctl%file_fmt_ctl%charavalue
-      if(cmp_no_case(tmpchara, hd_PNG)) then
-        id_pvr_file_type = iflag_PNG
-      else if(cmp_no_case(tmpchara, hd_QUILT_BMP)) then
-        id_pvr_file_type = iflag_QUILT_BMP
-      else if(cmp_no_case(tmpchara, hd_QUILT_BMP_GZ)                    &
+      id_pvr_file_type = iflag_BMP
+      if(image_format_ctl%iflag .gt. 0) then
+!
+        tmpchara = image_format_ctl%charavalue
+        if(cmp_no_case(tmpchara, hd_PNG)) then
+          id_pvr_file_type = iflag_PNG
+        else if(cmp_no_case(tmpchara, hd_QUILT_BMP)) then
+          id_pvr_file_type = iflag_QUILT_BMP
+        else if(cmp_no_case(tmpchara, hd_QUILT_BMP_GZ)                  &
      &     .or. cmp_no_case(tmpchara, hd_QUILT_BMP_GZ2)                 &
      &     .or. cmp_no_case(tmpchara, hd_QUILT_BMP_GZ3)                 &
      &     .or. cmp_no_case(tmpchara, hd_QUILT_BMP_GZ4)) then
-        id_pvr_file_type = iflag_QUILT_BMP_GZ
-      else if(cmp_no_case(tmpchara, hd_BMP)) then
-        id_pvr_file_type = iflag_BMP
-      else
-        id_pvr_file_type = iflag_BMP
+          id_pvr_file_type = iflag_QUILT_BMP_GZ
+        else if(cmp_no_case(tmpchara, hd_BMP)) then
+          id_pvr_file_type = iflag_BMP
+        else
+          id_pvr_file_type = iflag_BMP
+        end if
       end if
+      pvr_image_format_id = id_pvr_file_type
 !
-      iflag_monitoring = 0
-      if(yes_flag(pvr_ctl%monitoring_ctl%charavalue)) then
-        iflag_monitoring = 1
-      end if
 !
-      if(iflag_debug .gt. 0) then
-        write(*,*) 'id_pvr_file_type', id_pvr_file_type
-      end if
-!
-      end subroutine set_pvr_file_control
+      end function pvr_image_format_id
 !
 !  ---------------------------------------------------------------------
 !

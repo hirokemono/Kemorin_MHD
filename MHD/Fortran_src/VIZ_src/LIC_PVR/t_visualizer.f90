@@ -137,7 +137,7 @@
       call LIC_initialize(viz_step%LIC_t%increment,                     &
      &    elps_VIZ%elps_PVR, elps_VIZ%elps_LIC,                         &
      &    geofem, VIZ_DAT%ele_comm, VIZ_DAT%next_tbl, nod_fld,          &
-     &    viz_ctls%repart_ctl, viz_ctls%lic_ctls, vizs%lic, m_SR)
+     &    viz_ctls%repart_ctl, viz_ctls%lic_pvr_ctls, vizs%lic, m_SR)
       if(elps_VIZ%flag_elapsed_V)                                       &
      &           call end_elapsed_time(elps_VIZ%ist_elapsed_V+9)
 !

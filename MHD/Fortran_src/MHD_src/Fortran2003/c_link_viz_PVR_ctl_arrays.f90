@@ -48,6 +48,8 @@
 !!     &          bind(C, NAME = 'c_lic_render_ctls_num_lic_ctl')
 !!      type(c_ptr) function c_lic_render_ctls_fname(idx_in, c_ctl)     &
 !!     &          bind(C, NAME = 'c_lic_render_ctls_fname')
+!!      type(c_ptr) function c_lic_render_ctls_fname(idx_in, c_ctl)     &
+!!     &          bind(C, NAME = 'c_lic_render_ctls_fname')
 !!      type(c_ptr) function c_lic_render_ctls_pvr_ctl(idx_in, c_ctl)   &
 !!     &          bind(C, NAME = 'c_lic_render_ctls_pvr_ctl')
 !!      type(c_ptr) function c_lic_render_ctls_lic_ctl(idx_in, c_ctl)   &
@@ -84,7 +86,7 @@
       use iso_c_binding
       use t_control_data_maps
       use t_control_data_pvrs
-      use t_control_data_LIC_pvrs
+      use t_control_array_LIC_PVRs
       use t_control_data_flines
       use ctl_array_chara_to_c
 !
@@ -292,32 +294,20 @@
       type(lic_rendering_controls), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      c_lic_render_ctls_fname = C_loc(f_ctl%fname_lic_ctl(idx_in+1))
+      c_lic_render_ctls_fname = C_loc(f_ctl%fname_lic_pvr(idx_in+1))
       end function c_lic_render_ctls_fname
 !
 !  ---------------------------------------------------------------------
 !
-      type(c_ptr) function c_lic_render_ctls_pvr_ctl(idx_in, c_ctl)     &
-     &          bind(C, NAME = 'c_lic_render_ctls_pvr_ctl')
+      type(c_ptr) function c_lic_render_ctls_lic_pvr(idx_in, c_ctl)     &
+     &          bind(C, NAME = 'c_lic_render_ctls_lic_pvr')
       integer(c_int), value, intent(in) :: idx_in
       type(c_ptr), value, intent(in) :: c_ctl
       type(lic_rendering_controls), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      c_lic_render_ctls_pvr_ctl = C_loc(f_ctl%pvr_ctl_type(idx_in+1))
-      end function c_lic_render_ctls_pvr_ctl
-!
-!  ---------------------------------------------------------------------
-!
-      type(c_ptr) function c_lic_render_ctls_lic_ctl(idx_in, c_ctl)     &
-     &          bind(C, NAME = 'c_lic_render_ctls_lic_ctl')
-      integer(c_int), value, intent(in) :: idx_in
-      type(c_ptr), value, intent(in) :: c_ctl
-      type(lic_rendering_controls), pointer :: f_ctl
-!
-      call c_f_pointer(c_ctl, f_ctl)
-      c_lic_render_ctls_lic_ctl = C_loc(f_ctl%lic_ctl_type(idx_in+1))
-      end function c_lic_render_ctls_lic_ctl
+      c_lic_render_ctls_lic_pvr = C_loc(f_ctl%lic_pvr_c(idx_in+1))
+      end function c_lic_render_ctls_lic_pvr
 !
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
@@ -332,10 +322,9 @@
       type(lic_rendering_controls), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call append_lic_ctl_struct(idx, copy_char_from_c(c_name), f_ctl)
-      c_append_viz_lic_render_ctls = C_loc(f_ctl%lic_ctl_type)
-      f_ctl%lic_ctl_type(idx+1)%i_lic_control = 1
-      f_ctl%pvr_ctl_type(idx+1)%flag_pvr_ctl = .TRUE.
+      call append_lic_pvr_control(idx, copy_char_from_c(c_name), f_ctl)
+      f_ctl%lic_pvr_c(idx+1)%flag_lic_pvr_ctl = .TRUE.
+      c_append_viz_lic_render_ctls = C_loc(lic_pvr_ctls)
 !
       end function c_append_viz_lic_render_ctls
 !
@@ -343,15 +332,14 @@
 !
       type(c_ptr) function c_delete_viz_lic_render_ctls(idx, c_ctl)     &
      &                  bind(C, NAME = 'c_delete_viz_lic_render_ctls')
-      use ctl_data_volume_spectr_IO
 !
       integer(c_int), value, intent(in) :: idx
       type(c_ptr), value, intent(in) :: c_ctl
       type(lic_rendering_controls), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call delete_lic_ctl_struct((idx+1), f_ctl)
-      c_delete_viz_lic_render_ctls = C_loc(f_ctl%lic_ctl_type)
+      call delete_lic_pvr_control((idx+1), f_ctl)
+      c_delete_viz_lic_render_ctls = C_loc(lic_pvr_ctls)
 !
       end function c_delete_viz_lic_render_ctls
 !

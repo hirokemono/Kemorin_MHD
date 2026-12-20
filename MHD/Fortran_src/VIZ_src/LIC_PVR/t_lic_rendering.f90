@@ -7,13 +7,14 @@
 !>@brief structure of control data for multiple LIC rendering
 !!
 !!@verbatim
-!!      subroutine check_LIC_update                                     &
-!!     &         (id_control, lic_ctls, lic, iflag_update)
-!!      subroutine read_ctl_lic_pvr_files_4_update(id_control, lic_ctls)
+!!      subroutine check_LIC_update(id_control, lic_pvr_ctls,           &
+!!     &                            lic, iflag_update)
+!!      subroutine read_ctl_lic_pvr_files_4_update(id_control,          &
+!!     &                                           lic_pvr_ctls)
 !!
-!!      subroutine LIC_initialize                                       &
-!!     &         (increment_lic, elps_PVR, elps_LIC, geofem, ele_comm,  &
-!!     &          next_tbl, nod_fld, repart_ctl, lic_ctls, lic, m_SR)
+!!      subroutine LIC_initialize(increment_lic, elps_PVR, elps_LIC,    &
+!!     &                          geofem, ele_comm, next_tbl, nod_fld,  &
+!!     &                          repart_ctl, lic_pvr_ctls, lic, m_SR)
 !!      subroutine LIC_visualize(istep_lic, time, elps_PVR, elps_LIC,   &
 !!     &          geofem, ele_comm, next_tbl, nod_fld, lic, m_SR)
 !!      subroutine LIC_finalize(istep_lic, time, elps_LIC, lic)
@@ -25,7 +26,7 @@
 !!        type(communication_table), intent(in) :: ele_comm
 !!        type(phys_data), intent(in) :: nod_fld
 !!        type(viz_repartition_ctl), intent(in) :: repart_ctl
-!!        type(lic_rendering_controls), intent(inout) :: lic_ctls
+!!        type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
 !!        type(lic_volume_rendering_module), intent(inout) :: lic
 !!        type(mesh_SR), intent(inout) :: m_SR
 !!      subroutine dealloc_LIC_data(lic)
@@ -54,7 +55,7 @@
       use t_pvr_ray_startpoints
       use t_pvr_image_array
       use t_geometries_in_pvr_screen
-      use t_control_data_LIC_pvrs
+      use t_control_array_LIC_PVRs
       use t_ctl_data_volume_repart
       use t_volume_rendering
       use t_calypso_comm_table
@@ -105,8 +106,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine check_LIC_update                                       &
-     &         (id_control, lic_ctls, lic, iflag_update)
+      subroutine check_LIC_update(id_control, lic_pvr_ctls,             &
+     &                            lic, iflag_update)
 !
       use m_error_IDs
       use calypso_mpi_int
@@ -116,7 +117,7 @@
 !
       integer(kind = kint), intent(in) :: id_control
 !
-      type(lic_rendering_controls), intent(inout) :: lic_ctls
+      type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
       type(lic_volume_rendering_module), intent(inout) :: lic
       integer(kind = kint), intent(inout) :: iflag_update
 !
@@ -126,12 +127,12 @@
       call calypso_mpi_barrier
       if(my_rank .eq. izero) then
         call read_control_pvr_update                                    &
-     &     (id_control, lic_ctls%fname_lic_ctl(1),                      &
-     &      hd_lic_ctl, lic_ctls%pvr_ctl_type(1))
+     &     (id_control, lic_pvr_ctls%fname_lic_pvr(1),                  &
+     &      hd_lic_ctl, lic_pvr_ctls%lic_pvr_c(1)%lpvr_ctl)
 !
         iflag_update = IFLAG_THROUGH
-        if(lic_ctls%pvr_ctl_type(1)%updated_ctl%iflag .gt. 0) then
-          tmpchara = lic_ctls%pvr_ctl_type(1)%updated_ctl%charavalue
+        if(lic_pvr_ctls%lic_pvr_c(1)%lic_updated_ctl%iflag .gt. 0) then
+          tmpchara = lic_pvr_ctls%lic_pvr_c(1)%lic_updated_ctl%charavalue
           if(cmp_no_case(tmpchara, 'end')) then
             iflag_update = IFLAG_TERMINATE
           else if(lic%pvr%cflag_update .ne. tmpchara) then
@@ -139,11 +140,11 @@
             lic%pvr%cflag_update = tmpchara
           end if
         end if
-        call reset_pvr_update_flags(lic_ctls%pvr_ctl_type(1))
+        call reset_pvr_update_flags(lic_pvr_ctls%lic_pvr_c(1)%lpvr_ctl)
       end if
 !
-      call bcast_pvr_update_flag(lic_ctls%pvr_ctl_type(1))
-      if(lic_ctls%pvr_ctl_type(1)%flag_pvr_ctl .eqv. .FALSE.) then
+      call bcast_pvr_update_flag(lic_pvr_ctls%lic_pvr_c(1)%lpvr_ctl)
+      if(lic_pvr_ctls%lic_pvr_c(1)%flag_lic_pvr_ctl .eqv. .FALSE.) then
         call calypso_MPI_abort(ierr_file, 'control file is broken')
       end if
 !
@@ -153,34 +154,31 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_lic_pvr_files_4_update(id_control, lic_ctls)
+      subroutine read_ctl_lic_pvr_files_4_update(id_control,            &
+     &                                           lic_pvr_ctls)
 !
       use m_error_IDs
       use t_read_control_elements
-      use ctl_file_lic_pvr_IO
-      use ctl_data_lic_pvr_IO
+      use ctl_array_LIC_PVR_IO_wrap
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control
-      type(lic_rendering_controls), intent(inout) :: lic_ctls
+      type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
 !
       integer(kind = kint) :: i_lic
       type(buffer_for_control) :: c_buf1
 !
 !
-      do i_lic = 1, lic_ctls%num_lic_ctl
-        if(.not. no_file_flag(lic_ctls%fname_lic_ctl(i_lic))) then
+      do i_lic = 1, lic_pvr_ctls%num_lic_ctl
+        if(.not. no_file_flag(lic_pvr_ctls%fname_lic_pvr(i_lic))) then
           call init_buffer_for_control(id_control,                      &
-     &        lic_ctls%fname_lic_ctl(i_lic), izero, c_buf1)
+     &        lic_pvr_ctls%fname_lic_pvr(i_lic), izero, c_buf1)
           call init_lic_pvr_ctl_label(hd_lic_ctl,                       &
-     &                                lic_ctls%pvr_ctl_type(i_lic),     &
-     &                                lic_ctls%lic_ctl_type(i_lic))
-          call read_control_lic_pvr_file(c_buf1%id_file,                &
-     &        lic_ctls%fname_lic_ctl(i_lic), hd_lic_ctl,                &
-     &        lic_ctls%pvr_ctl_type(i_lic),                             &
-     &        lic_ctls%lic_ctl_type(i_lic), c_buf1)
+     &                                lic_pvr_ctls%lic_pvr_c(i_lic))
+          call sel_read_each_lic_pvr_ctl(i_lic, id_control, hd_lic_ctl, &
+     &                                   lic_pvr_ctls, c_buf1)
           if(c_buf1%error_file) exit
-          if(lic_ctls%pvr_ctl_type(i_lic)%flag_pvr_ctl                  &
+          if(lic_pvr_ctls%lic_pvr_c(i_lic)%lpvr_ctl%flag_pvr_ctl        &
      &                                   .eqv. .FALSE.) exit
         end if
       end do
@@ -192,15 +190,14 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine LIC_initialize                                         &
-     &         (increment_lic, elps_PVR, elps_LIC, geofem, ele_comm,    &
-     &          next_tbl, nod_fld, repart_ctl, lic_ctls, lic, m_SR)
+      subroutine LIC_initialize(increment_lic, elps_PVR, elps_LIC,      &
+     &                          geofem, ele_comm, next_tbl, nod_fld,    &
+     &                          repart_ctl, lic_pvr_ctls, lic, m_SR)
 !
       use t_control_data_pvr_sections
       use set_pvr_control
       use rendering_and_image_nums
       use set_lic_controls
-      use ctl_data_lic_pvr_IO
       use select_LIC_rendering
 !
       integer(kind = kint), intent(in) :: increment_lic
@@ -211,7 +208,7 @@
       type(next_nod_ele_table), intent(in) :: next_tbl
       type(viz_repartition_ctl), intent(in) :: repart_ctl
 !
-      type(lic_rendering_controls), intent(inout) :: lic_ctls
+      type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
       type(lic_volume_rendering_module), intent(inout) :: lic
       type(mesh_SR), intent(inout) :: m_SR
 !
@@ -221,7 +218,9 @@
       dummy_tracer%num_trace = 0
       dummy_fline%num_fline =  0
 !
-      lic%pvr%num_pvr = lic_ctls%num_lic_ctl
+      call bcast_lic_pvr_ctl_array(lic_pvr_ctls)
+!
+      lic%pvr%num_pvr = lic_pvr_ctls%num_lic_ctl
       if(increment_lic .le. 0) lic%pvr%num_pvr = 0
 !
       if(lic%pvr%num_pvr .le. 0) then
@@ -233,27 +232,16 @@
       call set_lic_repart_reference_param                               &
      &   (repart_ctl%new_part_ctl, lic%repart_p, lic%rep_ref_m)
 !
-      call bcast_lic_controls(lic%pvr%num_pvr,                          &
-     &    lic_ctls%pvr_ctl_type, lic_ctls%lic_ctl_type,                 &
-     &    lic%pvr%cflag_update)
-!
       call alloc_pvr_data(lic%pvr)
 !
       allocate(lic%lic_param(lic%pvr%num_pvr))
       allocate(lic%rep_ref(lic%pvr%num_pvr))
       call s_set_lic_controls                                           &
      &   (geofem%group, nod_fld, dummy_tracer, dummy_fline,             &
-     &    lic_ctls%fname_lic_ctl, lic_ctls%pvr_ctl_type,                &
-     &    lic_ctls%lic_ctl_type, lic%lic_param,                         &
-     &    lic%rep_ref, lic%pvr, lic%flag_each_repart)
+     &    lic_pvr_ctls%fname_lic_pvr, lic_pvr_ctls%lic_pvr_c,           &
+     &    lic%lic_param, lic%rep_ref, lic%pvr, lic%flag_each_repart)
 !
-      do i_lic = 1, lic%pvr%num_pvr
-        if((no_file_flag(lic_ctls%fname_lic_ctl(i_lic)) .eqv. .FALSE.)  &
-     &      .or. my_rank .ne. 0) then
-          call dealloc_lic_count_data(lic_ctls%pvr_ctl_type(i_lic),     &
-     &        lic_ctls%lic_ctl_type(i_lic))
-        end if
-      end do
+      call dealloc_lic_pvr_ctl_struct(lic_pvr_ctls)
 !
       call LIC_init_nodal_field(geofem, lic%pvr%num_pvr, lic%lic_param, &
      &                          lic%repart_data)

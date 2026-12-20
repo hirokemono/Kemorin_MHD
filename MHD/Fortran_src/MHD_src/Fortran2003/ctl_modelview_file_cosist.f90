@@ -7,11 +7,11 @@
 !>@brief  Structure for SGS model controls
 !!
 !!@verbatim
-!!      subroutine sweep_consistent_VIZs_modelview                      &
-!!     &         (pvr_ctls, map_ctls, lic_ctls)
+!!      subroutine sweep_consistent_VIZ_modelview(pvr_ctls, map_ctls,   &
+!!     &                                          lic_pvr_ctls)
 !!        type(volume_rendering_controls), intent(inout) :: pvr_ctls
 !!        type(map_rendering_controls), intent(inout) :: map_ctls
-!!        type(lic_rendering_controls), intent(inout) :: lic_ctls
+!!        type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
 !!@endverbatim
 !
       module ctl_modelview_file_cosist
@@ -23,6 +23,9 @@
       use skip_comment_f
       use t_ctl_data_SGS_filter
       use t_ctl_data_SGS_model
+      use t_control_data_maps
+      use t_control_data_pvrs
+      use t_control_array_LIC_PVRs
 !
       implicit  none
 !
@@ -39,16 +42,12 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine sweep_consistent_VIZ_modelview                         &
-     &         (pvr_ctls, map_ctls, lic_ctls)
-!
-      use t_control_data_maps
-      use t_control_data_pvrs
-      use t_control_data_LIC_pvrs
+      subroutine sweep_consistent_VIZ_modelview(pvr_ctls, map_ctls,     &
+     &                                          lic_pvr_ctls)
 !
       type(volume_rendering_controls), intent(inout) :: pvr_ctls
       type(map_rendering_controls), intent(inout) :: map_ctls
-      type(lic_rendering_controls), intent(inout) :: lic_ctls
+      type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
 !
       integer(kind = kint) :: i
 !
@@ -57,18 +56,18 @@
         call check_consistent_viz_modelview                             &
     &      (map_ctls%map_ctl_struct(i)%fname_mat_ctl,                   &
     &       map_ctls%map_ctl_struct(i)%mat,                             &
-    &       pvr_ctls, map_ctls, lic_ctls)
+    &       pvr_ctls, map_ctls, lic_pvr_ctls)
         map_ctls%map_ctl_struct(i)%mat%flag_checked = .TRUE.
       end do
 !
       do i = 1, pvr_ctls%num_pvr_ctl
-        call sweep_consistent_pvr_modelview                             &
-    &      (pvr_ctls%pvr_ctl_type(i), pvr_ctls, map_ctls, lic_ctls)
+        call sweep_consistent_pvr_modelview(pvr_ctls%pvr_ctl_type(i),   &
+    &                                pvr_ctls, map_ctls, lic_pvr_ctls)
       end do
 !
       do i = 1, lic_ctls%num_lic_ctl
-        call sweep_consistent_pvr_modelview                             &
-    &      (lic_ctls%pvr_ctl_type(i), pvr_ctls, map_ctls, lic_ctls)
+        call sweep_consistent_pvr_modelview(lic_ctls%pvr_ctl_type(i),   &
+    &                                pvr_ctls, map_ctls, lic_pvr_ctls)
       end do
 !
       end subroutine sweep_consistent_VIZ_modelview
@@ -76,51 +75,48 @@
 !   --------------------------------------------------------------------
 !
       subroutine sweep_consistent_pvr_modelview                         &
-     &         (pvr_ctl, pvr_ctls, map_ctls, lic_ctls)
+     &         (pvr_ctl, pvr_ctls, map_ctls, lic_pvr_ctls)
 !
       use t_control_data_4_pvr
-      use t_control_data_maps
-      use t_control_data_pvrs
-      use t_control_data_LIC_pvrs
 !
       type(pvr_parameter_ctl), intent(inout) :: pvr_ctl
       type(volume_rendering_controls), intent(inout) :: pvr_ctls
       type(map_rendering_controls), intent(inout) :: map_ctls
-      type(lic_rendering_controls), intent(inout) :: lic_ctls
+      type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
 !
 !
         call check_consistent_viz_modelview                             &
-    &      (pvr_ctl%fname_mat_ctl, pvr_ctl%mat,                         &
-    &       pvr_ctls, map_ctls, lic_ctls)
+    &                              (pvr_ctl%fname_mat_ctl, pvr_ctl%mat, &
+    &                               pvr_ctls, map_ctls, lic_pvr_ctls)
 !
         call check_consistent_viz_modelview                             &
-    &      (pvr_ctl%movie%fname_view_start_ctl,                         &
-    &       pvr_ctl%movie%view_start_ctl, pvr_ctls, map_ctls, lic_ctls)
+    &                              (pvr_ctl%movie%fname_view_start_ctl, &
+    &                               pvr_ctl%movie%view_start_ctl,       &
+    &                               pvr_ctls, map_ctls, lic_pvr_ctls)
         call check_consistent_viz_modelview                             &
-    &      (pvr_ctl%movie%fname_view_end_ctl,                           &
-    &       pvr_ctl%movie%view_end_ctl, pvr_ctls, map_ctls, lic_ctls)
+    &                                (pvr_ctl%movie%fname_view_end_ctl, &
+    &                                 pvr_ctl%movie%view_end_ctl,       &
+    &                                 pvr_ctls, map_ctls, lic_pvr_ctls)
 !
+        call sweep_consistent_mul_modelview(pvr_ctl%movie%mul_mmats_c,  &
+    &                                 pvr_ctls, map_ctls, lic_pvr_ctls)
         call sweep_consistent_mul_modelview                             &
-    &      (pvr_ctl%movie%mul_mmats_c, pvr_ctls, map_ctls, lic_ctls)
-        call sweep_consistent_mul_modelview                             &
-    &      (pvr_ctl%quilt_c%mul_qmats_c, pvr_ctls, map_ctls, lic_ctls)
+    &      (pvr_ctl%quilt_c%mul_qmats_c,                                &
+    &       pvr_ctls, map_ctls, lic_pvr_ctls)
 !
       end subroutine sweep_consistent_pvr_modelview
 !
 !   --------------------------------------------------------------------
 !
       subroutine sweep_consistent_mul_modelview                         &
-     &         (ref_mul_mats, pvr_ctls, map_ctls, lic_ctls)
+     &         (ref_mul_mats, pvr_ctls, map_ctls, lic_pvr_ctls)
 !
       use t_ctl_data_view_transfers
-      use t_control_data_maps
-      use t_control_data_pvrs
-      use t_control_data_LIC_pvrs
 !
       type(multi_modelview_ctl), intent(inout) :: ref_mul_mats
       type(volume_rendering_controls), intent(inout) :: pvr_ctls
       type(map_rendering_controls), intent(inout) :: map_ctls
-      type(lic_rendering_controls), intent(inout) :: lic_ctls
+      type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
 !
       integer(kind = kint) :: j
 !
@@ -128,7 +124,7 @@
       do j = 1, ref_mul_mats%num_modelviews_c
         call check_consistent_viz_modelview                             &
     &      (ref_mul_mats%fname_mat_ctl(j), ref_mul_mats%matrices(j),    &
-    &       pvr_ctls, map_ctls, lic_ctls)
+    &       pvr_ctls, map_ctls, lic_pvr_ctls)
       end do
 !
       end subroutine sweep_consistent_mul_modelview
@@ -136,19 +132,16 @@
 !   --------------------------------------------------------------------
 !
       subroutine check_consistent_viz_modelview                        &
-     &         (ref_fname, ref_mat, pvr_ctls, map_ctls, lic_ctls)
+     &         (ref_fname, ref_mat, pvr_ctls, map_ctls, lic_pvr_ctls)
 !
       use t_ctl_data_4_view_transfer
-      use t_control_data_maps
-      use t_control_data_pvrs
-      use t_control_data_LIC_pvrs
 !
       character(len=kchara), intent(in) :: ref_fname
       type(modeview_ctl), intent(inout) :: ref_mat
 !
       type(volume_rendering_controls), intent(inout) :: pvr_ctls
       type(map_rendering_controls), intent(inout) :: map_ctls
-      type(lic_rendering_controls), intent(inout) :: lic_ctls
+      type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
 !
       integer(kind = kint) :: i
 !
@@ -161,11 +154,11 @@
       end do
       do i = 1, pvr_ctls%num_pvr_ctl
         call check_consistent_pvr_modelview(ref_fname, ref_mat,         &
-     &                                      pvr_ctls%pvr_ctl_type(i))
+     &     lic_pvr_ctls%lic_pvr_c(i)%lpvr_ctl)
       end do
-      do i = 1, lic_ctls%num_lic_ctl
+      do i = 1, lic_pvr_ctls%num_lic_ctl
         call check_consistent_pvr_modelview(ref_fname, ref_mat,         &
-     &                                      lic_ctls%pvr_ctl_type(i))
+     &      lic_pvr_ctls%lic_pvr_c(i)%lpvr_ctl)
       end do
       ref_mat%flag_checked = .TRUE.
 !

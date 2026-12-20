@@ -9,7 +9,7 @@
 !!@verbatim
 !!      subroutine LIC_initialize_test                                  &
 !!     &         (increment_lic, elps_PVR, elps_LIC, geofem, ele_comm,  &
-!!     &          next_tbl, nod_fld, tracer, fline, lic_ctls,           &
+!!     &          next_tbl, nod_fld, tracer, fline, lic_pvr_ctls,       &
 !!     &          repart_ctl, lic, m_SR)
 !!      subroutine LIC_visualize_test                                   &
 !!     &         (istep_lic, time, elps_PVR, elps_LIC, geofem, ele_comm,&
@@ -20,7 +20,7 @@
 !!        type(phys_data), intent(in) :: nod_fld
 !!        type(tracer_module), intent(in) :: tracer
 !!        type(fieldline_module), intent(in) :: fline
-!!        type(lic_rendering_controls), intent(inout) :: lic_ctls
+!!        type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
 !!        type(viz_repartition_ctl), intent(inout) :: repart_ctl
 !!        type(lic_volume_rendering_module), intent(inout) :: lic
 !!        type(mesh_SR), intent(inout) :: m_SR
@@ -48,7 +48,7 @@
       use t_pvr_ray_startpoints
       use t_pvr_image_array
       use t_geometries_in_pvr_screen
-      use t_control_data_LIC_pvrs
+      use t_control_array_LIC_PVRs
       use t_ctl_data_volume_repart
       use t_volume_rendering
       use t_calypso_comm_table
@@ -69,7 +69,7 @@
 !
       subroutine LIC_initialize_test                                    &
      &         (increment_lic, elps_PVR, elps_LIC, geofem, ele_comm,    &
-     &          next_tbl, nod_fld, tracer, fline, lic_ctls,             &
+     &          next_tbl, nod_fld, tracer, fline, lic_pvr_ctls,         &
      &          repart_ctl, lic, m_SR)
 !
       use t_control_data_pvr_sections
@@ -78,7 +78,6 @@
       use set_pvr_control
       use rendering_and_image_nums
       use set_lic_controls
-      use ctl_data_lic_pvr_IO
       use select_LIC_rendering
       use skip_comment_f
 !
@@ -91,7 +90,7 @@
       type(fieldline_module), intent(in) :: fline
       type(next_nod_ele_table), intent(in) :: next_tbl
 !
-      type(lic_rendering_controls), intent(inout) :: lic_ctls
+      type(lic_rendering_controls), intent(inout) :: lic_pvr_ctls
       type(viz_repartition_ctl), intent(inout) :: repart_ctl
       type(lic_volume_rendering_module), intent(inout) :: lic
       type(mesh_SR), intent(inout) :: m_SR
@@ -99,7 +98,7 @@
       integer(kind = kint) :: i_lic, ist_img, num_img
 !
 !
-      lic%pvr%num_pvr = lic_ctls%num_lic_ctl
+      lic%pvr%num_pvr = lic_pvr_ctls%num_lic_ctl
       if(increment_lic .le. 0) lic%pvr%num_pvr = 0
 !
       if(lic%pvr%num_pvr .le. 0) then
@@ -112,26 +111,23 @@
      &   (repart_ctl%new_part_ctl, lic%repart_p, lic%rep_ref_m)
       call dealloc_control_vol_repart(repart_ctl)
 !
-      call bcast_lic_controls(lic%pvr%num_pvr,                          &
-     &    lic_ctls%pvr_ctl_type, lic_ctls%lic_ctl_type,                 &
-     &    lic%pvr%cflag_update)
+      call bcast_lic_pvr_ctl_array(lic_pvr_ctls)
 !
       call alloc_pvr_data(lic%pvr)
 !
       allocate(lic%lic_param(lic%pvr%num_pvr))
       allocate(lic%rep_ref(lic%pvr%num_pvr))
-      call s_set_lic_controls                                           &
-     &   (geofem%group, nod_fld, tracer, fline, lic_ctls%fname_lic_ctl, &
-     &    lic_ctls%pvr_ctl_type, lic_ctls%lic_ctl_type, lic%lic_param,  &
-     &    lic%rep_ref, lic%pvr, lic%flag_each_repart)
+      call s_set_lic_controls(geofem%group, nod_fld, tracer, fline,     &
+     &    lic_pvr_ctls%fname_lic_pvr, lic_pvr_ctls%lic_pvr_c,           &
+     &    lic%lic_param, lic%rep_ref, lic%pvr, lic%flag_each_repart)
 !
       call count_num_rendering_and_images                               &
      &   (lic%pvr%num_pvr, lic%pvr%pvr_param,                           &
      &    lic%pvr%num_pvr_images, lic%pvr%PVR_sort%istack_pvr_images)
       call alloc_pvr_images(lic%pvr)
 !
-      call set_rendering_and_image_pes(nprocs,                          &
-     &    lic%pvr%num_pvr, lic_ctls%pvr_ctl_type, lic%pvr%PVR_sort,     &
+      call set_lic_rendering_and_image_pes(nprocs,                      &
+     &    lic%pvr%num_pvr, lic_pvr_ctls%lic_pvr_c, lic%pvr%PVR_sort,    &
      &    lic%pvr%num_pvr_images, lic%pvr%pvr_rgb)
 !
       call LIC_init_nodal_field(geofem, lic%pvr%num_pvr, lic%lic_param, &
@@ -146,13 +142,7 @@
         end if
       end do
 !
-      do i_lic = 1, lic%pvr%num_pvr
-        if((no_file_flag(lic_ctls%fname_lic_ctl(i_lic)) .eqv. .FALSE.)  &
-     &      .or. my_rank .ne. 0) then
-          call dealloc_lic_count_data(lic_ctls%pvr_ctl_type(i_lic),     &
-     &        lic_ctls%lic_ctl_type(i_lic))
-        end if
-      end do
+      call dealloc_lic_pvr_ctl_struct(lic_pvr_ctls)
       call dealloc_sort_PVRs_list(lic%pvr%PVR_sort)
 !
       do i_lic = 1, lic%pvr%num_pvr
