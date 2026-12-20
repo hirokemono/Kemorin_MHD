@@ -151,9 +151,9 @@
       type(multi_modelview_ctl), pointer :: mul_mats_c
 !
       call c_f_pointer(blk_ptr, mul_mats_c)
-      call sel_read_ctl_view_transfer(idx, id_ctl, hd_block,            &
-     &                                mul_mats_c%fname_mat_ctl(idx),    &
-     &                                mul_mats_c%matrices(idx), c_buf)
+      call sel_read_ctl_view_transfer                                   &
+     &   (idx, hd_block, mul_mats_c%fname_mat_ctl(idx),                 &
+     &                   mul_mats_c%matrices(idx), c_buf)
 !
       end subroutine sel_read_each_viewtrans_ctl_c
 !
@@ -173,10 +173,9 @@
       type(multi_modelview_ctl), pointer :: mul_mats_c
 !
       call c_f_pointer(blk_ptr, mul_mats_c)
-      call sel_write_ctl_view_transfer(idx, id_ctl, hd_block,           &
-     &                                 mul_mats_c%fname_mat_ctl(idx),   &
-     &                                 mul_mats_c%matrices(idx),        &
-     &                                 c_buf)
+      call sel_write_ctl_view_transfer                                  &
+     &   (idx, hd_block, mul_mats_c%fname_mat_ctl(idx),                 &
+     &                   mul_mats_c%matrices(idx), c_buf)
 !
       end subroutine sel_write_each_viewtrans_ctl_c
 !

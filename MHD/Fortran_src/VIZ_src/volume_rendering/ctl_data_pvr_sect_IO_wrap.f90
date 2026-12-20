@@ -7,9 +7,8 @@
 !>@brief  control block IO for cross sectioning
 !!
 !!@verbatim
-!!      subroutine sel_read_pvr_section_ctl(icount, id_ctl, hd_block,   &
-!!     &                                file_name, pvr_sect_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: icount
+!!      subroutine sel_read_pvr_section_ctl(icount, hd_block, file_name,&
+!!     &                                    pvr_sect_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
@@ -17,12 +16,11 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!
-!!      subroutine sel_write_pvr_section_ctl(icount, id_ctl, hd_block,  &
+!!      subroutine sel_write_pvr_section_ctl(icount, hd_block,          &
 !!     &                                 file_name, pvr_sect_ctl, c_buf)
 !!      subroutine write_ctl_file_pvr_sectioning(id_ctl, file_name,     &
 !!     &                                         pvr_sect_ctl)
 !!        integer(kind = kint), intent(in) :: icount
-!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(pvr_section_ctl), intent(inout), target :: pvr_sect_ctl
@@ -91,13 +89,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_pvr_section_ctl(icount, id_ctl, hd_block,     &
-     &                                 file_name, pvr_sect_ctl, c_buf)
+      subroutine sel_read_pvr_section_ctl(icount, hd_block, file_name,  &
+     &                                    pvr_sect_ctl, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout), target :: file_name
@@ -105,7 +102,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(icount, id_ctl,                    &
+      call select_read_control_block(icount, c_buf%id_file,             &
      &                               hd_block, file_name,               &
      &                               c_loc(pvr_sect_ctl), c_buf,        &
      &                               read_ctl_file_sectioning_c,        &
@@ -115,13 +112,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_pvr_section_ctl(icount, id_ctl, hd_block,    &
+      subroutine sel_write_pvr_section_ctl(icount, hd_block,            &
      &                                 file_name, pvr_sect_ctl, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(pvr_section_ctl), intent(in), target :: pvr_sect_ctl
@@ -129,7 +125,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_write_control_block(icount, id_ctl,                   &
+      call select_write_control_block(icount, c_buf%id_file,            &
      &                                hd_block, file_name,              &
      &                                c_loc(pvr_sect_ctl), c_buf,       &
      &                                write_pvr_section_ctl_c,          &

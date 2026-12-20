@@ -147,10 +147,9 @@
       icount = idx
       if(icount .le. 0) icount = 1
       call c_f_pointer(blk_ptr, pvr_scts_c)
-      call sel_read_pvr_section_ctl(idx, id_ctl, hd_block,              &
-     &                              pvr_scts_c%fname_pvr_sect(icount),  &
-     &                              pvr_scts_c%pvr_sect_ctl(icount),    &
-     &                              c_buf)
+      call sel_read_pvr_section_ctl                                     &
+     &   (idx, hd_block, pvr_scts_c%fname_pvr_sect(icount),             &
+     &                   pvr_scts_c%pvr_sect_ctl(icount), c_buf)
 !
       end subroutine sel_read_each_pvr_sect_ctl_c
 !
@@ -173,10 +172,9 @@
       icount = idx
       if(icount .le. 0) icount = 1
       call c_f_pointer(blk_ptr, pvr_scts_c)
-      call sel_write_pvr_section_ctl(idx, id_ctl, hd_block,             &
-     &                              pvr_scts_c%fname_pvr_sect(icount),  &
-     &                              pvr_scts_c%pvr_sect_ctl(icount),    &
-     &                              c_buf)
+      call sel_write_pvr_section_ctl                                    &
+     &   (idx, hd_block, pvr_scts_c%fname_pvr_sect(icount),             &
+     &                   pvr_scts_c%pvr_sect_ctl(icount), c_buf)
 !
       end subroutine sel_write_each_pvr_sect_ctl_c
 !

@@ -69,8 +69,7 @@
      &                                  hd_pvr_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_pvr_update_flag(c_buf1%id_file, hd_pvr_ctl,           &
-     &                            pvr_ctl_type, c_buf1)
+        call read_pvr_update_flag(hd_pvr_ctl, pvr_ctl_type, c_buf1)
         if(pvr_ctl_type%flag_pvr_ctl) exit
       end do
       close(c_buf1%id_file)

@@ -261,7 +261,7 @@
       type(pvr_parameter_ctl), pointer :: pvr_ctl
 !
       call c_f_pointer(blk_ptr, pvr_ctl)
-      call read_pvr_ctl_items(id_ctl, pvr_ctl, c_buf)
+      call read_pvr_ctl_items(pvr_ctl, c_buf)
 !
       end subroutine read_pvr_ctl_items_c
 !
@@ -278,7 +278,7 @@
       type(pvr_parameter_ctl), pointer :: pvr_ctl
 !
       call c_f_pointer(blk_ptr, pvr_ctl)
-      call write_pvr_ctl(id_ctl, pvr_ctl, c_buf)
+      call write_pvr_ctl(pvr_ctl, c_buf)
 !
       end subroutine write_pvr_ctl_c
 !

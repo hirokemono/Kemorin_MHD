@@ -250,7 +250,7 @@
       type(iso_ctl), pointer :: iso_c
 !
       call c_f_pointer(blk_ptr, iso_c)
-      call read_iso_control_items(id_ctl, iso_c, c_buf)
+      call read_iso_control_items(iso_c, c_buf)
 !
       end subroutine read_isosurface_ctl_c
 !
@@ -267,7 +267,7 @@
       type(iso_ctl), pointer :: iso_c
 !
       call c_f_pointer(blk_ptr, iso_c)
-      call write_iso_control_data(id_ctl, iso_c, c_buf)
+      call write_iso_control_data(iso_c, c_buf)
 !
       end subroutine write_isosurface_ctl_c
 !

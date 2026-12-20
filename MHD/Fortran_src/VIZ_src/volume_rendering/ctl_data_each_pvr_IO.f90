@@ -9,15 +9,12 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_pvr_ctl_label(hd_block, pvr_ctl)
-!!      subroutine read_pvr_ctl_items(id_control, pvr_ctl, c_buf)
-!!      subroutine read_pvr_update_flag                                 &
-!!     &         (id_control, hd_block, pvr_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_pvr_ctl_items(pvr_ctl, c_buf)
+!!      subroutine read_pvr_update_flag(hd_block, pvr_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_parameter_ctl), intent(inout) :: pvr_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_pvr_ctl(id_control, pvr_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_pvr_ctl(pvr_ctl, c_buf)
 !!        type(pvr_parameter_ctl), intent(in) :: pvr_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -177,7 +174,7 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_pvr_ctl_items(id_control, pvr_ctl, c_buf)
+      subroutine read_pvr_ctl_items(pvr_ctl, c_buf)
 !
       use ctl_data_pvr_movie_IO
       use ctl_data_view_trans_IO_wrap
@@ -185,14 +182,11 @@
       use ctl_data_pvr_light_IO_wrap
       use ctl_array_pvr_sect_IO_wrap
 !
-      integer(kind = kint), intent(in) :: id_control
-!
       type(pvr_parameter_ctl), intent(inout) :: pvr_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_ctl_view_transfer                                   &
-     &   (iminus, c_buf%id_file, hd_view_transform,                     &
+      call sel_read_ctl_view_transfer(iminus, hd_view_transform,        &
      &    pvr_ctl%fname_mat_ctl, pvr_ctl%mat, c_buf)
       if(c_buf%error_file) return
 !
@@ -224,10 +218,10 @@
      &                          pvr_ctl%quilt_c, c_buf)
       if(c_buf%error_file) return
 !
-      call read_pvr_rotation_ctl(c_buf%id_file, hd_snapshot_movie,      &
+      call read_pvr_rotation_ctl(hd_snapshot_movie,                     &
      &                           pvr_ctl%movie, c_buf)
       if(c_buf%error_file) return
-      call read_pvr_rotation_ctl(c_buf%id_file, hd_pvr_rotation,        &
+      call read_pvr_rotation_ctl(hd_pvr_rotation,                       &
      &                           pvr_ctl%movie, c_buf)
       if(c_buf%error_file) return
 !
@@ -267,10 +261,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_pvr_update_flag                                   &
-     &         (id_control, hd_block, pvr_ctl, c_buf)
+      subroutine read_pvr_update_flag(hd_block, pvr_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(pvr_parameter_ctl), intent(inout) :: pvr_ctl
@@ -280,7 +272,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(pvr_ctl%flag_pvr_ctl) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -293,7 +285,7 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_pvr_ctl(id_control, pvr_ctl, c_buf)
+      subroutine write_pvr_ctl(pvr_ctl, c_buf)
 !
       use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_light_IO_wrap
@@ -302,7 +294,6 @@
       use ctl_data_pvr_movie_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(pvr_parameter_ctl), intent(in) :: pvr_ctl
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -347,9 +338,9 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          pvr_ctl%pvr_comp_ctl)
 !
-      call sel_write_ctl_view_transfer                                  &
-     &   (iminus, c_buf%id_file, hd_view_transform,                     &
-     &    pvr_ctl%fname_mat_ctl, pvr_ctl%mat, c_buf)
+      call sel_write_ctl_view_transfer(iminus, hd_view_transform,       &
+     &                                 pvr_ctl%fname_mat_ctl,           &
+     &                                 pvr_ctl%mat, c_buf)
 !
       call write_pvr_render_area_ctl(c_buf%id_file, hd_plot_area,       &
      &    pvr_ctl%render_area_c, c_buf%level)
@@ -373,8 +364,7 @@
 !
       call write_quilt_image_ctl(c_buf%id_file, hd_quilt_image,         &
      &                           pvr_ctl%quilt_c, c_buf)
-      call write_pvr_rotation_ctl(c_buf%id_file, hd_snapshot_movie,     &
-     &                            pvr_ctl%movie, c_buf)
+      call write_pvr_rotation_ctl(pvr_ctl%movie, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      pvr_ctl%block_name)
 !

@@ -168,7 +168,7 @@
      &                                    psf_c%psf_def_c, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_ctl_block_fld_on_psf(c_buf%id_file, hd_output_field, &
+      call sel_read_ctl_block_fld_on_psf(hd_output_field,               &
      &                                   psf_c%fname_fld_on_psf,        &
      &                                   psf_c%fld_on_psf_c, c_buf)
       if(c_buf%error_file) return
@@ -216,9 +216,9 @@
       call sel_write_ctl_block_section_def(hd_surface_define,           &
      &                                     psf_c%fname_section_ctl,     &
      &                                     psf_c%psf_def_c, c_buf)
-      call sel_write_ctl_block_fld_on_psf                               &
-     &   (c_buf%id_file, hd_output_field,                               &
-     &    psf_c%fname_fld_on_psf, psf_c%fld_on_psf_c, c_buf)
+      call sel_write_ctl_block_fld_on_psf(hd_output_field,              &
+     &                                    psf_c%fname_fld_on_psf,       &
+     &                                    psf_c%fld_on_psf_c, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      psf_c%block_name)

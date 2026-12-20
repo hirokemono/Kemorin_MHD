@@ -190,8 +190,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-        call sel_read_ctl_view_transfer                                 &
-     &     (iminus, c_buf%id_file, hd_map_projection,                   &
+        call sel_read_ctl_view_transfer(iminus, hd_map_projection,      &
      &      map_c%fname_mat_ctl, map_c%mat, c_buf)
         if(c_buf%error_file) return
 !
@@ -265,8 +264,8 @@
 !
       call write_map_section_ctl(map_c%map_define_ctl, c_buf)
 !
-      call sel_write_ctl_view_transfer(iminus, c_buf%id_file,           &
-     &    hd_map_projection, map_c%fname_mat_ctl, map_c%mat, c_buf)
+      call sel_write_ctl_view_transfer(iminus, hd_map_projection,       &
+     &    map_c%fname_mat_ctl, map_c%mat, c_buf)
 !
       call sel_write_ctl_pvr_color_file(hd_map_colormap_file,           &
      &    map_c%fname_cmap_cbar_c, map_c%cmap_cbar_c, c_buf)
