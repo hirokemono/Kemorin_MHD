@@ -58,12 +58,12 @@
 !
 !
       call sel_read_control_block_array(c_buf%id_file, hd_block,        &
-     &                                   c_loc(fline_ctls), c_buf,      &
-     &                                   check_fline_controls_c,        &
-     &                                   num_fline_controls_c,          &
-     &                                   alloc_fline_ctl_struct_c,      &
-     &                                   append_fline_control_c,        &
-     &                                   sel_read_each_fline_ctl_c)
+     &                                  c_loc(fline_ctls), c_buf,       &
+     &                                  check_fline_controls_c,         &
+     &                                  num_fline_controls_c,           &
+     &                                  alloc_fline_ctl_struct_c,       &
+     &                                  append_fline_control_c,         &
+     &                                  sel_read_each_fline_ctl_c)
 !
       end subroutine sel_read_fieldline_ctl_array
 !
@@ -143,7 +143,7 @@
       icount = idx
       if(icount .le. 0) icount = 1
       call c_f_pointer(blk_ptr, fline_ctls)
-      call sel_read_ctl_fieldline(idx, id_ctl, hd_block,                &
+      call sel_read_ctl_fieldline(idx, hd_block,                        &
      &                           fline_ctls%fname_fline_ctl(icount),    &
      &                           fline_ctls%fline_ctl_struct(icount),   &
      &                           c_buf)
@@ -169,7 +169,7 @@
       icount = idx
       if(icount .le. 0) icount = 1
       call c_f_pointer(blk_ptr, fline_ctls)
-      call sel_write_ctl_fieldline(idx, id_ctl, hd_block,               &
+      call sel_write_ctl_fieldline(idx, hd_block,                       &
      &                             fline_ctls%fname_fline_ctl(icount),  &
      &                             fline_ctls%fline_ctl_struct(icount), &
      &                             c_buf)

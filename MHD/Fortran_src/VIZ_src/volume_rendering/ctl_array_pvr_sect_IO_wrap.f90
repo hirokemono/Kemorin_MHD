@@ -60,12 +60,12 @@
 !
 !
       call sel_read_control_block_array(id_control, hd_block,           &
-     &                                   c_loc(pvr_scts_c), c_buf,      &
-     &                                   check_pvr_sections_ctl_c,      &
-     &                                   num_pvr_section_ctl_c,         &
-     &                                   alloc_pvr_sections_ctl_c,      &
-     &                                   append_pvr_section_ctl_c,      &
-     &                                   sel_read_each_pvr_sect_ctl_c)
+     &                                  c_loc(pvr_scts_c), c_buf,       &
+     &                                  check_pvr_sections_ctl_c,       &
+     &                                  num_pvr_section_ctl_c,          &
+     &                                  alloc_pvr_sections_ctl_c,       &
+     &                                  append_pvr_section_ctl_c,       &
+     &                                  sel_read_each_pvr_sect_ctl_c)
 !
       end subroutine sel_read_pvr_section_ctl_array
 !

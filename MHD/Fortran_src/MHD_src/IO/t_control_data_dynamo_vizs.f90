@@ -118,17 +118,17 @@
       call read_crustal_filtering_ctl(hd_crustal_filtering,             &
      &                                zm_ctls%crust_filter_ctl, c_buf)
 !
-      call sel_read_single_section_ctl(c_buf%id_file, hd_zm_section,    &
+      call sel_read_single_section_ctl(hd_zm_section,                   &
      &                                 zm_ctls%zm_psf_ctls, c_buf)
       if(c_buf%error_file) return
-      call sel_read_single_section_ctl(c_buf%id_file, hd_zRMS_section,     &
+      call sel_read_single_section_ctl(hd_zRMS_section,                 &
      &                                 zm_ctls%zRMS_psf_ctls, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_maps_ctl_array(c_buf%id_file, hd_zm_rendering,         &
+      call sel_read_maps_ctl_array(hd_zm_rendering,                     &
      &                             zm_ctls%zm_map_ctls, c_buf)
       if(c_buf%error_file) return
-      call sel_read_maps_ctl_array(c_buf%id_file, hd_zRMS_rendering,       &
+      call sel_read_maps_ctl_array(hd_zRMS_rendering,                   &
      &                             zm_ctls%zRMS_map_ctls, c_buf)
       if(c_buf%error_file) return
 !
@@ -155,14 +155,14 @@
       call write_crustal_filtering_ctl(c_buf%id_file,                   &
      &    zm_ctls%crust_filter_ctl, c_buf%level)
 !
-      call sel_write_single_section_ctl(c_buf%id_file, hd_zm_section,   &
+      call sel_write_single_section_ctl(hd_zm_section,                  &
      &                                  zm_ctls%zm_psf_ctls, c_buf)
-      call sel_write_single_section_ctl(c_buf%id_file, hd_zRMS_section, &
+      call sel_write_single_section_ctl(hd_zRMS_section,                &
      &                                  zm_ctls%zRMS_psf_ctls, c_buf)
 !
-      call sel_write_maps_ctl_array(c_buf%id_file, hd_zm_rendering,     &
+      call sel_write_maps_ctl_array(hd_zm_rendering,                    &
      &                              zm_ctls%zm_map_ctls, c_buf)
-      call sel_write_maps_ctl_array(c_buf%id_file, hd_zRMS_rendering,   &
+      call sel_write_maps_ctl_array(hd_zRMS_rendering,                  &
      &                              zm_ctls%zRMS_map_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      zm_ctls%block_name)

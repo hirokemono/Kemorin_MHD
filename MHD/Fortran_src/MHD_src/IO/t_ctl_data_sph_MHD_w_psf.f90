@@ -229,11 +229,11 @@
      &   (hd_viz_ctl, add_SMHD_ctl%surfacing_ctls, c_buf)
       if(c_buf%error_file) return
 !
-      call read_dynamo_sects_control(c_buf%id_file, hd_dynamo_viz_ctl,  &
+      call read_dynamo_sects_control(hd_dynamo_viz_ctl,                 &
      &                               add_SMHD_ctl%zm_sects, c_buf)
       if(c_buf%error_file) return
 !
-      call read_dynamo_sects_control(c_buf%id_file, hd_zm_viz_ctl,      &
+      call read_dynamo_sects_control(hd_zm_viz_ctl,                     &
      &                               add_SMHD_ctl%zm_sects, c_buf)
 !
       end subroutine read_sph_mhd_ctl_w_psf_items
@@ -281,7 +281,7 @@
 !
       call write_surfacing_controls(add_SMHD_ctl%surfacing_ctls, c_buf)
 !
-      call write_dynamo_sects_control(c_buf%id_file, hd_dynamo_viz_ctl, &
+      call write_dynamo_sects_control(hd_dynamo_viz_ctl,                &
      &                                add_SMHD_ctl%zm_sects, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      MHD_ctl%block_name)

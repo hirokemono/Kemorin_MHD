@@ -7,18 +7,15 @@
 !>@brief  control data for resolutions of spherical shell
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_block_lic_pvr(id_ctl, hd_block,         &
-!!     &                                   file_name, lic_pvr_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_ctl
+!!      subroutine sel_read_ctl_block_lic_pvr(hd_block, file_name,      &
+!!     &                                      lic_pvr_c, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(lic_pvr_control), intent(inout), target :: lic_pvr_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
-!!      subroutine sel_write_ctl_block_lic_pvr(id_ctl, hd_block,        &
-!!     &                                       file_name, lic_pvr_c,    &
-!!     &                                       c_buf)
-!!        integer(kind = kint), intent(in) :: id_ctl
+!!      subroutine sel_write_ctl_block_lic_pvr(hd_block, file_name,     &
+!!     &                                       lic_pvr_c, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(lic_pvr_control), intent(inout), target :: lic_pvr_c
@@ -136,12 +133,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_block_lic_pvr(id_ctl, hd_block,           &
-     &                                   file_name, lic_pvr_c, c_buf)
+      subroutine sel_read_ctl_block_lic_pvr(hd_block, file_name,        &
+     &                                      lic_pvr_c, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
@@ -149,7 +145,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, id_ctl, hd_block,          &
+      call select_read_control_block(iminus, c_buf%id_file, hd_block,   &
      &                             file_name, c_loc(lic_pvr_c), c_buf,  &
      &                             read_ctl_file_lic_pvr_c,             &
      &                             read_ctl_block_lic_pvr_c)
@@ -158,13 +154,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_block_lic_pvr(id_ctl, hd_block,          &
-     &                                       file_name, lic_pvr_c,      &
-     &                                       c_buf)
+      subroutine sel_write_ctl_block_lic_pvr(hd_block, file_name,       &
+     &                                       lic_pvr_c, c_buf)
 !
       use select_control_block_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(lic_pvr_control), intent(in), target :: lic_pvr_c
@@ -172,7 +166,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(iminus, id_ctl, hd_block,          &
+     call select_write_control_block(iminus, c_buf%id_file, hd_block,   &
     &                              file_name, c_loc(lic_pvr_c), c_buf,  &
     &                              write_lic_pvr_ctl_items_c,           &
     &                              exit_lic_pvr_ctl_flag_c)

@@ -6,11 +6,8 @@
 !>@brief control array IO for map rendering
 !!
 !!@verbatim
-!!      subroutine sel_read_maps_ctl_array(id_control, hd_block,        &
-!!     &                                   map_ctls, c_buf)
-!!      subroutine sel_write_maps_ctl_array(id_control, hd_block,       &
-!!     &                                    map_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine sel_read_maps_ctl_array(hd_block, map_ctls, c_buf)
+!!      subroutine sel_write_maps_ctl_array(hd_block, map_ctls, c_buf)
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(map_rendering_controls), intent(inout), target:: map_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -53,19 +50,17 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_maps_ctl_array(id_control, hd_block,          &
-     &                                   map_ctls, c_buf)
+      subroutine sel_read_maps_ctl_array(hd_block, map_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
 !
       type(map_rendering_controls), intent(inout), target :: map_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_control_block_array(id_control, hd_block,           &
+      call sel_read_control_block_array(c_buf%id_file, hd_block,        &
      &                                   c_loc(map_ctls), c_buf,        &
      &                                   check_map_ctl_stract_c,        &
      &                                   num_map_ctl_c,                 &
@@ -77,19 +72,17 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_write_maps_ctl_array(id_control, hd_block,         &
-     &                                    map_ctls, c_buf)
+      subroutine sel_write_maps_ctl_array(hd_block, map_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
       type(map_rendering_controls), intent(in), target :: map_ctls
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_control_block_array(id_control, hd_block,          &
+      call sel_write_control_block_array(c_buf%id_file, hd_block,       &
      &                                   c_loc(map_ctls), c_buf,        &
      &                                   check_map_ctl_stract_c,        &
      &                                   num_map_ctl_c,                 &
@@ -149,7 +142,7 @@
       type(map_rendering_controls), pointer :: map_ctls
 !
       call c_f_pointer(blk_ptr, map_ctls)
-      call sel_read_ctl_map_rendering(idx, id_ctl, hd_block,            &
+      call sel_read_ctl_map_rendering(idx, hd_block,                    &
      &                                map_ctls%fname_map_ctl(idx),      &
      &                                map_ctls%map_ctl_struct(idx),     &
      &                                c_buf)
@@ -172,7 +165,7 @@
       type(map_rendering_controls), pointer :: map_ctls
 !
       call c_f_pointer(blk_ptr, map_ctls)
-      call sel_write_ctl_map_rendering(idx, id_ctl, hd_block,           &
+      call sel_write_ctl_map_rendering(idx, hd_block,                   &
      &                                 map_ctls%fname_map_ctl(idx),     &
      &                                 map_ctls%map_ctl_struct(idx),    &
      &                                 c_buf)

@@ -163,12 +163,12 @@
      &   (hd_isosurf_ctl, viz3_ctls%iso_ctls, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_maps_ctl_array(c_buf%id_file, hd_map_rendering,     &
+      call sel_read_maps_ctl_array(hd_map_rendering,                    &
      &                             viz3_ctls%map_ctls, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_pvr_ctl_array                                       &
-     &   (hd_pvr_ctl, viz3_ctls%pvr_ctls, c_buf)
+      call sel_read_pvr_ctl_array(hd_pvr_ctl,                           &
+     &                            viz3_ctls%pvr_ctls, c_buf)
       if(c_buf%error_file) return
 !
       call read_integer_ctl_type(c_buf, hd_i_step_section,              &
@@ -252,7 +252,7 @@
      &                         viz3_ctls%delta_t_map_v_ctl)
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            viz3_ctls%i_step_map_v_ctl)
-      call sel_write_maps_ctl_array(c_buf%id_file, hd_map_rendering,    &
+      call sel_write_maps_ctl_array(hd_map_rendering,                   &
      &                              viz3_ctls%map_ctls, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &

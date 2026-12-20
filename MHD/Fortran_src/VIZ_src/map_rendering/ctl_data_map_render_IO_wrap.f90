@@ -7,21 +7,18 @@
 !>@brief  control block IO for map rendering 
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_map_rendering(icount, id_ctl, hd_block, &
+!!      subroutine sel_read_ctl_map_rendering(id_ctl, hd_block,         &
 !!     &                                      file_name, map_c, c_buf)
 !!        integer(kind = kint), intent(in) :: icount
-!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(map_ctl), intent(inout), target :: map_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!
-!!      subroutine sel_write_ctl_map_rendering(icount, id_ctl,          &
-!!     &                                       hd_block, file_name,     &
-!!     &                                       map_c, c_buf)
+!!      subroutine sel_write_ctl_map_rendering(icount, hd_block,        &
+!!     &                                       file_name, map_c, c_buf)
 !!        integer(kind = kint), intent(in) :: icount
-!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(map_ctl), intent(inout), target :: map_c
@@ -172,13 +169,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_map_rendering(icount, id_ctl, hd_block,   &
+      subroutine sel_read_ctl_map_rendering(icount, hd_block,           &
      &                                      file_name, map_c, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout) :: file_name
@@ -186,7 +182,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(icount, id_ctl, hd_block,          &
+      call select_read_control_block(icount, c_buf%id_file, hd_block,   &
      &                               file_name, c_loc(map_c), c_buf,    &
      &                               read_ctl_file_map_rendering_c,     &
      &                               read_ctl_data_map_rendering_c)
@@ -195,13 +191,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_map_rendering(icount, id_ctl, hd_block,  &
+      subroutine sel_write_ctl_map_rendering(icount, hd_block,          &
      &                                       file_name, map_c, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(map_ctl), intent(in), target :: map_c
@@ -209,7 +204,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(icount, id_ctl, hd_block,          &
+     call select_write_control_block(icount, c_buf%id_file, hd_block,   &
     &                                file_name, c_loc(map_c), c_buf,    &
     &                                write_map_rendering_ctl_c,         &
     &                                exit_map_rendering_ctl_flag_c)

@@ -99,9 +99,6 @@
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
       type(clust_filtering_ctl), intent(inout) :: crust_filter_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
