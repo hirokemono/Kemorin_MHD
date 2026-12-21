@@ -44,8 +44,6 @@
       character(len=kchara), parameter, private                         &
      &      :: hd_sgs_ctl = 'SGS_control'
 !
-      private :: read_sph_sgs_mhd_ctl_items
-!
 ! ----------------------------------------------------------------------
 !
       contains
@@ -54,6 +52,9 @@
 !
       subroutine read_sph_sgs_mhd_model(hd_block, model_ctl,            &
      &                                  sgs_ctl, c_buf)
+!
+      use ctl_data_MHD_model_IO
+      use ctl_data_SGS_model_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !
@@ -69,28 +70,13 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_sph_sgs_mhd_ctl_items(model_ctl, sgs_ctl, c_buf)
+        call read_sph_mhd_model_items(model_ctl, c_buf)
+!
+        call read_sgs_ctl(hd_sgs_ctl, sgs_ctl, c_buf)
       end do
       model_ctl%i_model = 1
 !
       end subroutine read_sph_sgs_mhd_model
-!
-!   --------------------------------------------------------------------
-!
-      subroutine read_sph_sgs_mhd_ctl_items(model_ctl, sgs_ctl, c_buf)
-!
-      use ctl_data_MHD_model_IO
-      use ctl_data_SGS_model_IO
-!
-      type(mhd_model_control), intent(inout) :: model_ctl
-      type(SGS_model_control), intent(inout) :: sgs_ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      call read_sph_mhd_model_items(c_buf%id_file, model_ctl, c_buf)
-      call read_sgs_ctl(c_buf%id_file, hd_sgs_ctl, sgs_ctl, c_buf)
-!
-      end subroutine read_sph_sgs_mhd_ctl_items
 !
 !   --------------------------------------------------------------------
 !
@@ -112,9 +98,8 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
      &                                      c_buf%level, hd_block)
-      call write_sph_mhd_model_items(c_buf%id_file, model_ctl,          &
-     &                               c_buf%level)
-      call write_sgs_ctl(c_buf%id_file, sgs_ctl, c_buf%level)
+      call write_sph_mhd_model_items(model_ctl, c_buf)
+      call write_sgs_ctl(sgs_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      hd_block)
 !

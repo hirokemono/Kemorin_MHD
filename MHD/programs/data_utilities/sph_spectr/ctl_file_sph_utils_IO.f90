@@ -173,7 +173,7 @@
       call read_sph_trans_params_ctl                                    &
      &   (c_buf%id_file, hd_sph_trans_params, spu_ctl, c_buf)
 !
-      call read_sph_monitoring_ctl(c_buf%id_file, hd_pick_sph,          &
+      call read_sph_monitoring_ctl(hd_pick_sph,                         &
      &                             spu_ctl%smonitor_ctl, c_buf)
 !
       end subroutine read_sph_utils_ctl_items
@@ -207,8 +207,7 @@
       call write_sph_trans_params_ctl(c_buf%id_file,                    &
      &    hd_sph_trans_params, spu_ctl, c_buf%level)
 !
-      call write_sph_monitoring_ctl(c_buf%id_file,                      &
-     &                              spu_ctl%smonitor_ctl, c_buf%level)
+      call write_sph_monitoring_ctl(spu_ctl%smonitor_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
      &                                      c_buf%level, hd_block)
 !

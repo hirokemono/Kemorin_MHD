@@ -193,12 +193,11 @@
 !
       call read_sph_sgs_mhd_model(hd_model, MHD_ctl%model_ctl,          &
      &                            sgs_ctl, c_buf)
-      call read_sph_mhd_control(c_buf%id_file, hd_control,              &
-     &                          MHD_ctl%smctl_ctl, c_buf)
+      call read_sph_mhd_control(hd_control, MHD_ctl%smctl_ctl, c_buf)
 !
-      call read_monitor_data_ctl(c_buf%id_file, hd_monitor_data,        &
+      call read_monitor_data_ctl(hd_monitor_data,                       &
      &                           MHD_ctl%nmtr_ctl, c_buf)
-      call read_sph_monitoring_ctl(c_buf%id_file, hd_pick_sph,          &
+      call read_sph_monitoring_ctl(hd_pick_sph,                         &
      &                             MHD_ctl%smonitor_ctl, c_buf)
 !
       end subroutine read_sph_mhd_base_ctl_items
@@ -233,14 +232,10 @@
 !
       call write_sph_sgs_mhd_model(hd_model, MHD_ctl%model_ctl,         &
      &                             sgs_ctl, c_buf)
-      call write_sph_mhd_control(c_buf%id_file, MHD_ctl%smctl_ctl,      &
-     &                           c_buf%level)
+      call write_sph_mhd_control(MHD_ctl%smctl_ctl, c_buf)
 !
-      call write_monitor_data_ctl(c_buf%id_file, MHD_ctl%nmtr_ctl,      &
-     &                            c_buf%level)
-      call write_sph_monitoring_ctl(c_buf%id_file,                      &
-     &                              MHD_ctl%smonitor_ctl, c_buf%level)
-!
+      call write_monitor_data_ctl(MHD_ctl%nmtr_ctl, c_buf)
+      call write_sph_monitoring_ctl(MHD_ctl%smonitor_ctl, c_buf)
 !
       end subroutine write_sph_mhd_base_ctl_items
 !
