@@ -61,13 +61,13 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_control_block_array(c_buf%id_file, hd_block,        &
-     &                                  c_loc(psf_ctls), c_buf,         &
-     &                                  check_psf_ctl_stract_c,         &
-     &                                  num_psf_ctl_c,                  &
-     &                                  alloc_psf_ctl_stract_c,         &
-     &                                  append_section_control_c,       &
-     &                                  sel_read_each_section_ctl_c)
+      call sel_read_control_block_array                                 &
+     &                               (hd_block, c_loc(psf_ctls), c_buf, &
+     &                                check_psf_ctl_stract_c,           &
+     &                                num_psf_ctl_c,                    &
+     &                                alloc_psf_ctl_stract_c,           &
+     &                                append_section_control_c,         &
+     &                                sel_read_each_section_ctl_c)
 !
       end subroutine sel_read_section_ctl_array
 !
@@ -84,12 +84,12 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_ctl_blk_single_array(c_buf%id_file, hd_block,       &
-     &                                   c_loc(psf_ctls), c_buf,        &
-     &                                   check_psf_ctl_stract_c,        &
-     &                                   alloc_psf_ctl_stract_c,        &
-     &                                   append_section_control_c,      &
-     &                                   sel_read_each_section_ctl_c)
+      call sel_read_ctl_blk_single_array                                &
+     &                               (hd_block, c_loc(psf_ctls), c_buf, &
+     &                                check_psf_ctl_stract_c,           &
+     &                                alloc_psf_ctl_stract_c,           &
+     &                                append_section_control_c,         &
+     &                                sel_read_each_section_ctl_c)
 !
       end subroutine sel_read_single_section_ctl
 !
@@ -106,11 +106,11 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_control_block_array(c_buf%id_file, hd_block,       &
-     &                                   c_loc(psf_ctls), c_buf,        &
-     &                                   check_psf_ctl_stract_c,        &
-     &                                   num_psf_ctl_c,                 &
-     &                                   sel_write_each_section_ctl_c)
+      call sel_write_control_block_array                                &
+     &                               (hd_block, c_loc(psf_ctls), c_buf, &
+     &                                check_psf_ctl_stract_c,           &
+     &                                num_psf_ctl_c,                    &
+     &                                sel_write_each_section_ctl_c)
 !
       end subroutine sel_write_section_ctl_array
 !
@@ -127,10 +127,10 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_ctl_blk_single_array(c_buf%id_file, hd_block,      &
-     &                                    c_loc(psf_ctls), c_buf,       &
-     &                                    check_psf_ctl_stract_c,       &
-     &                                    sel_write_each_section_ctl_c)
+      call sel_write_ctl_blk_single_array                               &
+     &                               (hd_block, c_loc(psf_ctls), c_buf, &
+     &                                check_psf_ctl_stract_c,           &
+     &                                sel_write_each_section_ctl_c)
 !
       end subroutine sel_write_single_section_ctl
 !
@@ -171,13 +171,12 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_each_section_ctl_c(idx, id_ctl, hd_block,     &
+      subroutine sel_read_each_section_ctl_c(idx, hd_block,             &
      &                                       blk_ptr, c_buf)
 !
       use ctl_data_sections_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -198,13 +197,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_each_section_ctl_c(idx, id_ctl, hd_block,    &
+      subroutine sel_write_each_section_ctl_c(idx, hd_block,            &
      &                                        blk_ptr, c_buf)
 !
       use ctl_data_sections_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr

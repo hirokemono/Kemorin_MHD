@@ -9,16 +9,12 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_quilt_image_ctl_label(hd_block, quilt_c)
-!!      subroutine read_quilt_image_ctl(id_control, hd_block,           &
-!!     &                                quilt_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_quilt_image_ctl(hd_block, quilt_c, c_buf)
+!!      subroutine read_quilt_image_ctl_items(quilt_c, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(quilt_image_ctl), intent(inout) :: quilt_c
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_quilt_image_ctl(id_control, hd_block,          &
-!!     &                                 quilt_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_quilt_image_ctl(quilt_c, c_buf)
 !!        type(quilt_image_ctl), intent(in) :: quilt_c
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine dup_quilt_image_ctl(org_quilt, new_quilt)
@@ -90,12 +86,10 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_quilt_image_ctl(id_control, hd_block,             &
-     &                                quilt_c, c_buf)
+      subroutine read_quilt_image_ctl(hd_block, quilt_c, c_buf)
 !
       use ctl_array_viewtrans_IO_wrap
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(quilt_image_ctl), intent(inout) :: quilt_c
@@ -105,18 +99,12 @@
       if (quilt_c%i_quilt_image.gt.0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_integer2_ctl_type(c_buf, hd_column_row,               &
-     &      quilt_c%num_column_row_ctl)
-        call read_integer2_ctl_type(c_buf, hd_row_column,               &
-     &      quilt_c%num_row_column_ctl)
-!
-        call sel_read_view_trans_ctl_array                              &
-     &     (id_control, hd_qview_transform, quilt_c%mul_qmats_c, c_buf)
+        call read_quilt_image_ctl_items(quilt_c, c_buf)
         if(c_buf%error_file) return
       end do
       quilt_c%i_quilt_image = 1
@@ -125,14 +113,31 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_quilt_image_ctl(id_control, hd_block,            &
-     &                                 quilt_c, c_buf)
+      subroutine read_quilt_image_ctl_items(quilt_c, c_buf)
+!
+      use ctl_array_viewtrans_IO_wrap
+!
+      type(quilt_image_ctl), intent(inout) :: quilt_c
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_integer2_ctl_type(c_buf, hd_column_row,                 &
+     &                            quilt_c%num_column_row_ctl)
+      call read_integer2_ctl_type(c_buf, hd_row_column,                 &
+     &                            quilt_c%num_row_column_ctl)
+!
+      call sel_read_view_trans_ctl_array(hd_qview_transform,            &
+     &                                   quilt_c%mul_qmats_c, c_buf)
+!
+      end subroutine read_quilt_image_ctl_items
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine write_quilt_image_ctl(quilt_c, c_buf)
 !
       use write_control_elements
       use ctl_array_viewtrans_IO_wrap
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(quilt_image_ctl), intent(in) :: quilt_c
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -145,18 +150,18 @@
       maxlen = len_trim(hd_column_row)
       maxlen = max(maxlen, len_trim(hd_row_column))
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control,                &
-     &                                       c_buf%level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       quilt_c%block_name)
 !
-      call write_integer2_ctl_type(id_control, c_buf%level, maxlen,     &
+      call write_integer2_ctl_type(c_buf%id_file, c_buf%level, maxlen,  &
      &    quilt_c%num_column_row_ctl)
-      call write_integer2_ctl_type(id_control, c_buf%level, maxlen,     &
+      call write_integer2_ctl_type(c_buf%id_file, c_buf%level, maxlen,  &
      &    quilt_c%num_row_column_ctl)
 !
-      call sel_write_view_trans_ctl_array                               &
-     &   (id_control, hd_qview_transform, quilt_c%mul_qmats_c, c_buf)
-      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
-     &                                      c_buf%level, hd_block)
+      call sel_write_view_trans_ctl_array(hd_qview_transform,           &
+     &                                    quilt_c%mul_qmats_c, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      quilt_c%block_name)
 !
       end subroutine write_quilt_image_ctl
 !

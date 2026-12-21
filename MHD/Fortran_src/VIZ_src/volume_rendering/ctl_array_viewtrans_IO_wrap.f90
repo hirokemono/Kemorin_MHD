@@ -6,11 +6,10 @@
 !>@brief control array IO for cross sections
 !!
 !!@verbatim
-!!      subroutine sel_read_view_trans_ctl_array(id_control, hd_block,  &
+!!      subroutine sel_read_view_trans_ctl_array(hd_block,              &
 !!     &                                         mul_mats_c, c_buf)
-!!      subroutine sel_write_view_trans_ctl_array(id_control, hd_block, &
+!!      subroutine sel_write_view_trans_ctl_array(hd_block,             &
 !!     &                                          mul_mats_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(multi_modelview_ctl), intent(inout), target:: mul_mats_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -53,47 +52,45 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_view_trans_ctl_array(id_control, hd_block,    &
+      subroutine sel_read_view_trans_ctl_array(hd_block,                 &
      &                                         mul_mats_c, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
 !
       type(multi_modelview_ctl), intent(inout), target :: mul_mats_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_control_block_array(id_control, hd_block,           &
-     &                                  c_loc(mul_mats_c), c_buf,       &
-     &                                  check_viewtrans_ctl_stract_c,   &
-     &                                  num_view_transfer_ctl_c,        &
-     &                                  alloc_viewtrans_ctl_stract_c,   &
-     &                                  append_view_transfer_control_c, &
-     &                                  sel_read_each_viewtrans_ctl_c)
+      call sel_read_control_block_array                                 &
+     &                             (hd_block, c_loc(mul_mats_c), c_buf, &
+     &                              check_viewtrans_ctl_stract_c,       &
+     &                              num_view_transfer_ctl_c,            &
+     &                              alloc_viewtrans_ctl_stract_c,       &
+     &                              append_view_transfer_control_c,     &
+     &                              sel_read_each_viewtrans_ctl_c)
 !
       end subroutine sel_read_view_trans_ctl_array
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_write_view_trans_ctl_array(id_control, hd_block,   &
+      subroutine sel_write_view_trans_ctl_array(hd_block,                &
      &                                          mul_mats_c, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
       type(multi_modelview_ctl), intent(in), target :: mul_mats_c
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_control_block_array(id_control, hd_block,          &
-     &                                  c_loc(mul_mats_c), c_buf,       &
-     &                                  check_viewtrans_ctl_stract_c,   &
-     &                                  num_view_transfer_ctl_c,        &
-     &                                  sel_write_each_viewtrans_ctl_c)
+      call sel_write_control_block_array                                &
+     &                             (hd_block, c_loc(mul_mats_c), c_buf, &
+     &                              check_viewtrans_ctl_stract_c,       &
+     &                              num_view_transfer_ctl_c,            &
+     &                              sel_write_each_viewtrans_ctl_c)
 !
       end subroutine sel_write_view_trans_ctl_array
 !
@@ -136,13 +133,12 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_each_viewtrans_ctl_c(idx, id_ctl, hd_block,   &
+      subroutine sel_read_each_viewtrans_ctl_c(idx, hd_block,           &
      &                                         blk_ptr, c_buf)
 !
       use ctl_data_view_trans_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -159,13 +155,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_each_viewtrans_ctl_c(idx, id_ctl, hd_block,  &
+      subroutine sel_write_each_viewtrans_ctl_c(idx, hd_block,          &
      &                                          blk_ptr, c_buf)
 !
       use ctl_data_view_trans_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr

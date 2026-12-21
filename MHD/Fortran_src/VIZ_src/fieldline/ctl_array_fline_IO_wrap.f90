@@ -57,13 +57,13 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_control_block_array(c_buf%id_file, hd_block,        &
-     &                                  c_loc(fline_ctls), c_buf,       &
-     &                                  check_fline_controls_c,         &
-     &                                  num_fline_controls_c,           &
-     &                                  alloc_fline_ctl_struct_c,       &
-     &                                  append_fline_control_c,         &
-     &                                  sel_read_each_fline_ctl_c)
+      call sel_read_control_block_array                                 &
+     &                             (hd_block, c_loc(fline_ctls), c_buf, &
+     &                              check_fline_controls_c,             &
+     &                              num_fline_controls_c,               &
+     &                              alloc_fline_ctl_struct_c,           &
+     &                              append_fline_control_c,             &
+     &                              sel_read_each_fline_ctl_c)
 !
       end subroutine sel_read_fieldline_ctl_array
 !
@@ -80,11 +80,11 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_control_block_array(c_buf%id_file, hd_block,       &
-     &                                   c_loc(fline_ctls), c_buf,      &
-     &                                   check_fline_controls_c,        &
-     &                                   num_fline_controls_c,          &
-     &                                   sel_write_each_fline_ctl_c)
+      call sel_write_control_block_array                                &
+     &                             (hd_block, c_loc(fline_ctls), c_buf, &
+     &                              check_fline_controls_c,             &
+     &                              num_fline_controls_c,               &
+     &                              sel_write_each_fline_ctl_c)
 !
       end subroutine sel_write_fieldline_ctl_array
 !
@@ -125,13 +125,12 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_each_fline_ctl_c(idx, id_ctl, hd_block,       &
+      subroutine sel_read_each_fline_ctl_c(idx, hd_block,               &
      &                                     blk_ptr, c_buf)
 !
       use ctl_data_fieldlines_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -152,13 +151,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_each_fline_ctl_c(idx, id_ctl, hd_block,      &
+      subroutine sel_write_each_fline_ctl_c(idx, hd_block,              &
      &                                      blk_ptr, c_buf)
 !
       use ctl_data_fieldlines_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr

@@ -175,7 +175,7 @@
      &        lic_pvr_ctls%fname_lic_pvr(i_lic), izero, c_buf1)
           call init_lic_pvr_ctl_label(hd_lic_ctl,                       &
      &                                lic_pvr_ctls%lic_pvr_c(i_lic))
-          call sel_read_each_lic_pvr_ctl(i_lic, id_control, hd_lic_ctl, &
+          call sel_read_each_lic_pvr_ctl(i_lic, hd_lic_ctl,             &
      &                                   lic_pvr_ctls, c_buf1)
           if(c_buf1%error_file) exit
           if(lic_pvr_ctls%lic_pvr_c(i_lic)%lpvr_ctl%flag_pvr_ctl        &

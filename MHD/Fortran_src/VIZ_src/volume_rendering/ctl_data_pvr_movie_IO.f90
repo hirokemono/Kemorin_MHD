@@ -116,8 +116,8 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_view_trans_ctl_array                              &
-     &     (c_buf%id_file, hd_mview_transform, movie%mul_mmats_c, c_buf)
+        call sel_read_view_trans_ctl_array(hd_mview_transform,          &
+     &                                     movie%mul_mmats_c, c_buf)
 !
         call sel_read_ctl_view_transfer(iminus, hd_start_view_control,  &
      &      movie%fname_view_start_ctl, movie%view_start_ctl, c_buf)
@@ -185,8 +185,8 @@
       call sel_write_ctl_view_transfer(iminus, hd_end_view_control,     &
      &    movie%fname_view_end_ctl, movie%view_end_ctl, c_buf)
 !
-      call sel_write_view_trans_ctl_array                               &
-     &   (c_buf%id_file, hd_mview_transform, movie%mul_mmats_c, c_buf)
+      call sel_write_view_trans_ctl_array(hd_mview_transform,           &
+     &                                    movie%mul_mmats_c, c_buf)
 !
       call write_real2_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          movie%angle_range_ctl)

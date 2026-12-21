@@ -6,9 +6,9 @@
 !>@brief control array IO for cross sections
 !!
 !!@verbatim
-!!      subroutine sel_read_pvr_section_ctl_array(id_control, hd_block, &
+!!      subroutine sel_read_pvr_section_ctl_array(hd_block,             &
 !!     &                                          pvr_scts_c, c_buf)
-!!      subroutine sel_write_pvr_section_ctl_array(id_control, hd_block,&
+!!      subroutine sel_write_pvr_section_ctl_array(hd_block,            &
 !!     &                                           pvr_scts_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
@@ -47,47 +47,45 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_pvr_section_ctl_array(id_control, hd_block,   &
+      subroutine sel_read_pvr_section_ctl_array(hd_block,               &
      &                                          pvr_scts_c, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
 !
       type(pvr_sections_ctl), intent(inout), target :: pvr_scts_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_control_block_array(id_control, hd_block,           &
-     &                                  c_loc(pvr_scts_c), c_buf,       &
-     &                                  check_pvr_sections_ctl_c,       &
-     &                                  num_pvr_section_ctl_c,          &
-     &                                  alloc_pvr_sections_ctl_c,       &
-     &                                  append_pvr_section_ctl_c,       &
-     &                                  sel_read_each_pvr_sect_ctl_c)
+      call sel_read_control_block_array                                 &
+     &                             (hd_block, c_loc(pvr_scts_c), c_buf, &
+     &                              check_pvr_sections_ctl_c,           &
+     &                              num_pvr_section_ctl_c,              &
+     &                              alloc_pvr_sections_ctl_c,           &
+     &                              append_pvr_section_ctl_c,           &
+     &                              sel_read_each_pvr_sect_ctl_c)
 !
       end subroutine sel_read_pvr_section_ctl_array
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_write_pvr_section_ctl_array(id_control, hd_block,  &
+      subroutine sel_write_pvr_section_ctl_array(hd_block,              &
      &                                           pvr_scts_c, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
       type(pvr_sections_ctl), intent(in), target :: pvr_scts_c
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_control_block_array(id_control, hd_block,          &
-     &                                   c_loc(pvr_scts_c), c_buf,      &
-     &                                   check_pvr_sections_ctl_c,      &
-     &                                   num_pvr_section_ctl_c,         &
-     &                                   sel_write_each_pvr_sect_ctl_c)
+      call sel_write_control_block_array                                &
+     &                             (hd_block, c_loc(pvr_scts_c), c_buf, &
+     &                              check_pvr_sections_ctl_c,           &
+     &                              num_pvr_section_ctl_c,              &
+     &                              sel_write_each_pvr_sect_ctl_c)
 !
       end subroutine sel_write_pvr_section_ctl_array
 !
@@ -129,13 +127,12 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_each_pvr_sect_ctl_c(idx, id_ctl, hd_block,    &
+      subroutine sel_read_each_pvr_sect_ctl_c(idx, hd_block,            &
      &                                        blk_ptr, c_buf)
 !
       use ctl_data_pvr_sect_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -155,13 +152,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_each_pvr_sect_ctl_c(idx, id_ctl, hd_block,   &
+      subroutine sel_write_each_pvr_sect_ctl_c(idx, hd_block,           &
      &                                         blk_ptr, c_buf)
 !
       use ctl_data_pvr_sect_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr

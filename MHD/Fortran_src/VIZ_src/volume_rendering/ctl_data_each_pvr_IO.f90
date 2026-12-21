@@ -199,8 +199,7 @@
      &    pvr_ctl%fname_cmap_cbar_c, pvr_ctl%cmap_cbar_c, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_pvr_section_ctl_array(c_buf%id_file,                &
-     &                                    hd_pvr_sections,              &
+      call sel_read_pvr_section_ctl_array(hd_pvr_sections,              &
      &                                    pvr_ctl%pvr_scts_c, c_buf)
       if(c_buf%error_file) return
 !
@@ -214,8 +213,7 @@
 !
       call read_pvr_render_area_ctl(c_buf%id_file, hd_plot_area,        &
      &                              pvr_ctl%render_area_c, c_buf)
-      call read_quilt_image_ctl(c_buf%id_file, hd_quilt_image,          &
-     &                          pvr_ctl%quilt_c, c_buf)
+      call read_quilt_image_ctl(hd_quilt_image, pvr_ctl%quilt_c, c_buf)
       if(c_buf%error_file) return
 !
       call read_pvr_rotation_ctl(hd_snapshot_movie,                     &
@@ -352,7 +350,7 @@
      &                                  pvr_ctl%fname_pvr_light_c,      &
      &                                  pvr_ctl%light, c_buf)
 !
-      call sel_write_pvr_section_ctl_array(c_buf%id_file, hd_pvr_sections, &
+      call sel_write_pvr_section_ctl_array(hd_pvr_sections,             &
      &                                     pvr_ctl%pvr_scts_c, c_buf)
       call write_pvr_isosurfs_ctl(c_buf%id_file, hd_pvr_isosurf,        &
      &                            pvr_ctl%pvr_isos_c, c_buf%level)
@@ -362,8 +360,7 @@
       call write_pvr_tracers_ctl(c_buf%id_file, hd_pvr_tracers,         &
      &                           pvr_ctl%pvr_tracers_c, c_buf%level)
 !
-      call write_quilt_image_ctl(c_buf%id_file, hd_quilt_image,         &
-     &                           pvr_ctl%quilt_c, c_buf)
+      call write_quilt_image_ctl(pvr_ctl%quilt_c, c_buf)
       call write_pvr_rotation_ctl(pvr_ctl%movie, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      pvr_ctl%block_name)
