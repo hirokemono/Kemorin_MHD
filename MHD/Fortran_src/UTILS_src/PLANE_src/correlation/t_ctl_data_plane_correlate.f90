@@ -167,8 +167,7 @@
      &     (c_buf%id_file, hd_hard, pcor_c, c_buf)
 !
       call read_merge_field_data(hd_model, pcor_c, c_buf)
-      call read_merge_step_data                                         &
-     &     (c_buf%id_file, hd_control, pcor_c, c_buf)
+      call read_merge_step_data(hd_control, pcor_c, c_buf)
 !
       call read_plane_model_param_ctl                                   &
      &     (c_buf%id_file, hd_plane_def, pcor_c%cube_c_corr, c_buf)
@@ -244,12 +243,10 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_merge_step_data                                   &
-     &         (id_control, hd_block, pcor_c, c_buf)
+      subroutine read_merge_step_data(hd_block, pcor_c, c_buf)
 !
       use ctl_data_4_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_plane_correlate), intent(inout) :: pcor_c
@@ -260,12 +257,12 @@
       call init_ctl_time_step_label(hd_time_step, pcor_c%t_pc_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, pcor_c%t_pc_ctl, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   pcor_c%t_pc_ctl, c_buf)
       end do
       pcor_c%i_control = 1
 !

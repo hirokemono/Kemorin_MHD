@@ -122,6 +122,7 @@
       private :: read_diff_files_ctl
       private :: dealloc_diff_files_ctl
       private :: read_diff_model_ctl
+      private :: read_diff_model_ctl_items
       private :: dealloc_diff_model_ctl
 !
 !   --------------------------------------------------------------------
@@ -147,8 +148,7 @@
      &                                  c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_diff_control_data(c_buf1%id_file, hd_block,           &
-     &      diff_udt_c, c_buf1)
+        call read_diff_control_data(hd_block, diff_udt_c, c_buf1)
         if(diff_udt_c%i_diff_control .gt. 0) exit
       end do
       close(c_buf1%id_file)
@@ -159,12 +159,10 @@
 !  ---------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_diff_control_data                                 &
-     &         (id_control, hd_block, diff_udt_c, c_buf)
+      subroutine read_diff_control_data(hd_block, diff_udt_c, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(diff_udt_ctl), intent(inout)  :: diff_udt_c
@@ -176,19 +174,19 @@
       call init_platforms_labels(hd_org_data, diff_udt_c%org_d_plt)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, diff_udt_c%d_plt, c_buf)
-        call read_control_platforms                                     &
-     &     (id_control, hd_org_data, diff_udt_c%org_d_plt, c_buf)
+        call read_control_platforms(c_buf%id_file, hd_platform,         &
+     &                           diff_udt_c%d_plt, c_buf)
+        call read_control_platforms(c_buf%id_file, hd_org_data,         &
+     &                           diff_udt_c%org_d_plt, c_buf)
 !
-        call read_diff_files_ctl                                        &
-     &     (id_control, hd_diff_files, diff_udt_c%diff_ctl, c_buf)
-        call read_diff_model_ctl                                        &
-     &     (id_control, hd_diff_model, diff_udt_c%diff_ctl, c_buf)
+        call read_diff_files_ctl(c_buf%id_file, hd_diff_files,          &
+     &                           diff_udt_c%diff_ctl, c_buf)
+        call read_diff_model_ctl(hd_diff_model,                         &
+     &                           diff_udt_c%diff_ctl, c_buf)
       end do
       diff_udt_c%i_diff_control = 1
 !
@@ -257,12 +255,10 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_diff_model_ctl                                    &
-     &         (id_control, hd_block, diff_ctl, c_buf)
+      subroutine read_diff_model_ctl(hd_block, diff_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(diff_model_ctl), intent(inout)  :: diff_ctl
@@ -278,33 +274,47 @@
      &                                   diff_ctl%fint_d_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_phys_data_control                                     &
-     &     (id_control, hd_phys_values, diff_ctl%fld_d_ctl, c_buf)
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, diff_ctl%t_d_ctl, c_buf)
-        call read_ele_layers_control(id_control, hd_dynamic_layers,     &
-     &      diff_ctl%elayer_d_ctl, c_buf)
-        call read_control_fem_int_points                                &
-     &     (id_control, hd_int_points, diff_ctl%fint_d_ctl, c_buf)
-!
-        call read_chara_ctl_type(c_buf, hd_prod_name,                   &
-     &      diff_ctl%product_field_ctl)
-        call read_chara_ctl_type(c_buf, hd_corr_fld_name,               &
-     &      diff_ctl%correlate_fld_ctl)
-        call read_chara_ctl_type(c_buf, hd_corr_cmp_name,               &
-     &      diff_ctl%correlate_cmp_ctl)
-        call read_chara_ctl_type(c_buf, hd_correlate_coord,             &
-     &      diff_ctl%correlate_coord_ctl)
-        call read_chara_ctl_type(c_buf, hd_group_mesh_head,             &
-     &      diff_ctl%group_mesh_head_ctl)
+        call read_diff_model_ctl_items(diff_ctl, c_buf)
       end do
       diff_ctl%i_diff_model = 1
 !
       end subroutine read_diff_model_ctl
+!
+!   --------------------------------------------------------------------
+!
+      subroutine read_diff_model_ctl_items(diff_ctl, c_buf)
+!
+      use ctl_data_4_time_steps_IO
+!
+      type(diff_model_ctl), intent(inout)  :: diff_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_phys_data_control(c_buf%id_file, hd_phys_values,        &
+     &                            diff_ctl%fld_d_ctl, c_buf)
+      call read_control_time_step_data(hd_time_step,                    &
+     &                                 diff_ctl%t_d_ctl, c_buf)
+      call read_ele_layers_control(c_buf%id_file, hd_dynamic_layers,    &
+     &                             diff_ctl%elayer_d_ctl, c_buf)
+      call read_control_fem_int_points(c_buf%id_file, hd_int_points,    &
+     &                                 diff_ctl%fint_d_ctl, c_buf)
+!
+      call read_chara_ctl_type(c_buf, hd_prod_name,                     &
+     &                         diff_ctl%product_field_ctl)
+      call read_chara_ctl_type(c_buf, hd_corr_fld_name,                 &
+     &                         diff_ctl%correlate_fld_ctl)
+      call read_chara_ctl_type(c_buf, hd_corr_cmp_name,                 &
+     &                         diff_ctl%correlate_cmp_ctl)
+      call read_chara_ctl_type(c_buf, hd_correlate_coord,               &
+     &                         diff_ctl%correlate_coord_ctl)
+      call read_chara_ctl_type(c_buf, hd_group_mesh_head,               &
+     &                         diff_ctl%group_mesh_head_ctl)
+!
+      end subroutine read_diff_model_ctl_items
 !
 !   --------------------------------------------------------------------
 !

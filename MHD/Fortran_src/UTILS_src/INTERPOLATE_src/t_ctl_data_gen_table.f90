@@ -8,12 +8,14 @@
 !!
 !!@verbatim
 !!      subroutine read_control_4_distribute_itp(gtbl_ctl)
-!!
 !!      subroutine dealloc_ctl_data_gen_table(gtbl_ctl)
 !!        type(ctl_data_gen_table), intent(inout) :: gtbl_ctl
 !!
-!!      subroutine read_const_itp_tbl_ctl_data                          &
-!!     &         (id_control, hd_block, gtbl_ctl, c_buf)
+!!      subroutine read_const_itp_tbl_ctl_data(hd_block,                &
+!!     &                                       gtbl_ctl, c_buf)
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(ctl_data_gen_table), intent(inout) :: gtbl_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!@endverbatim
 !
       module t_ctl_data_gen_table
@@ -225,12 +227,11 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_const_itp_tbl_ctl_data                            &
-     &         (id_control, hd_block, gtbl_ctl, c_buf)
+      subroutine read_const_itp_tbl_ctl_data(hd_block,                  &
+     &                                       gtbl_ctl, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_gen_table), intent(inout) :: gtbl_ctl
@@ -242,23 +243,22 @@
       call init_platforms_labels(hd_new_data, gtbl_ctl%dst_plt)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, gtbl_ctl%src_plt, c_buf)
-        call read_control_platforms                                     &
-     &     (id_control, hd_new_data, gtbl_ctl%dst_plt, c_buf)
+        call read_control_platforms(c_buf%id_file, hd_platform,         &
+     &                              gtbl_ctl%src_plt, c_buf)
+        call read_control_platforms(c_buf%id_file, hd_new_data,         &
+     &                              gtbl_ctl%dst_plt, c_buf)
 !
-        call read_itp_files_ctl                                         &
-     &     (id_control, hd_itp_files, gtbl_ctl, c_buf)
-        call read_element_hash_ctl                                      &
-     &     (id_control, hd_element_hash, gtbl_ctl, c_buf)
-        call read_itaration_param_ctl                                   &
-     &     (id_control, hd_iteration_ctl, gtbl_ctl, c_buf)
-        call read_itaration_model_ctl                                   &
-     &     (id_control, hd_itp_model, gtbl_ctl, c_buf)
+        call read_itp_files_ctl(c_buf%id_file, hd_itp_files,            &
+     &                          gtbl_ctl, c_buf)
+        call read_element_hash_ctl(c_buf%id_file, hd_element_hash,      &
+     &                             gtbl_ctl, c_buf)
+        call read_itaration_param_ctl(c_buf%id_file, hd_iteration_ctl,  &
+     &                                gtbl_ctl, c_buf)
+        call read_itaration_model_ctl(hd_itp_model, gtbl_ctl, c_buf)
       end do
       gtbl_ctl%i_table_control = 1
 !
@@ -383,12 +383,10 @@
 !  ---------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_itaration_model_ctl                               &
-     &         (id_control, hd_block, gtbl_ctl, c_buf)
+      subroutine read_itaration_model_ctl(hd_block, gtbl_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_gen_table), intent(inout) :: gtbl_ctl
@@ -401,14 +399,14 @@
       call init_ctl_time_step_label(hd_time_step, gtbl_ctl%t_gt_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_phys_data_control                                     &
-     &     (id_control, hd_phys_values, gtbl_ctl%fld_gt_ctl, c_buf)
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, gtbl_ctl%t_gt_ctl, c_buf)
+        call read_phys_data_control(c_buf%id_file, hd_phys_values,      &
+     &                              gtbl_ctl%fld_gt_ctl, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   gtbl_ctl%t_gt_ctl, c_buf)
       end do
       gtbl_ctl%i_itp_model = 1
 !

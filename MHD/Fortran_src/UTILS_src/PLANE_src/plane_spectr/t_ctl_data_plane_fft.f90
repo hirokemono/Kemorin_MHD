@@ -176,13 +176,12 @@
       call read_ctl_data_plane_spec_file(hd_spec_file,                  &
      &                                   pfft_c, c_buf)
       call read_merge_field_data(hd_model, pfft_c, c_buf)
-      call read_merge_step_data                                         &
-     &   (c_buf%id_file, hd_control, pfft_c, c_buf)
+      call read_merge_step_data(hd_control, pfft_c, c_buf)
 !
-      call read_plane_model_param_ctl                                   &
-     &   (c_buf%id_file, hd_plane_def, pfft_c%cube_c_fft, c_buf)
-      call read_plane_model_param_ctl                                   &
-     &   (c_buf%id_file, hd_2nd_plane_def, pfft_c%cube2nd_cf, c_buf)
+      call read_plane_model_param_ctl(c_buf%id_file, hd_plane_def,      &
+     &                                pfft_c%cube_c_fft, c_buf)
+      call read_plane_model_param_ctl(c_buf%id_file, hd_2nd_plane_def,  &
+     &                                pfft_c%cube2nd_cf, c_buf)
 !
       end subroutine read_fft_plane_control_items
 !
@@ -215,12 +214,10 @@
 !
 ! -----------------------------------------------------------------------
 !
-       subroutine read_merge_step_data                                  &
-     &         (id_control, hd_block, pfft_c, c_buf)
+       subroutine read_merge_step_data(hd_block, pfft_c, c_buf)
 !
       use ctl_data_4_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_plane_fft), intent(inout) :: pfft_c
@@ -231,12 +228,12 @@
       call init_ctl_time_step_label(hd_time_step, pfft_c%t_zfft_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, pfft_c%t_zfft_ctl, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   pfft_c%t_zfft_ctl, c_buf)
       end do
       pfft_c%i_control = 1
 !

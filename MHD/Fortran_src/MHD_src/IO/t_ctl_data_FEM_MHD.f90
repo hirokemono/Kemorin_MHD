@@ -236,10 +236,10 @@
 !
         call read_sph_sgs_mhd_model(hd_model, FEM_MHD_ctl%model_ctl,    &
      &                              fMHD_add_ctl%sgs_ctl, c_buf)
-        call read_fem_mhd_control                                       &
-     &     (c_buf%id_file, hd_control, FEM_MHD_ctl%fmctl_ctl, c_buf)
+        call read_fem_mhd_control(hd_control,                           &
+     &                            FEM_MHD_ctl%fmctl_ctl, c_buf)
 !
-        call read_monitor_data_ctl(hd_monitor_data,                      &
+        call read_monitor_data_ctl(hd_monitor_data,                     &
      &                             FEM_MHD_ctl%nmtr_ctl, c_buf)
         call s_read_viz_controls(hd_viz_control,                        &
      &                           fMHD_add_ctl%viz_ctls, c_buf)

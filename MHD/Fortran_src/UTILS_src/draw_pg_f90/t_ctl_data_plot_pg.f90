@@ -230,8 +230,7 @@
      &                                  hd_draw_pgplot, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_ctl_data_draw_pgplot                                  &
-     &     (c_buf1%id_file, hd_draw_pgplot, pg_ctl, c_buf1)
+        call read_ctl_data_draw_pgplot(hd_draw_pgplot, pg_ctl, c_buf1)
         if(pg_ctl%i_draw_pgplot .gt. 0) exit
       end do
       close(c_buf1%id_file)
@@ -257,8 +256,7 @@
      &                                  hd_drmed_grp, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_ctl_data_draw_grped_pg                                &
-     &     (c_buf1%id_file, hd_drmed_grp, pg_ctl, c_buf1)
+        call read_ctl_data_draw_grped_pg(hd_drmed_grp, pg_ctl, c_buf1)
         if(pg_ctl%i_drmed_grp .gt. 0) exit
       end do
       close(c_buf1%id_file)
@@ -281,12 +279,10 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_data_draw_pgplot                              &
-     &         (id_control, hd_block, pg_ctl, c_buf)
+      subroutine read_ctl_data_draw_pgplot(hd_block, pg_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(controls_with_pgplot), intent(inout) :: pg_ctl
@@ -297,21 +293,21 @@
       call init_ctl_time_step_label(hd_time_step, pg_ctl%t_pg_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, pg_ctl%t_pg_ctl, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   pg_ctl%t_pg_ctl, c_buf)
 !
-        call read_ctl_data_4_pgplot_param                               &
-     &     (id_control, hd_pgplot_param, pg_ctl%pg_panel_ctl, c_buf)
-        call read_ctl_data_4_surf_plot(id_control, hd_sf_plotting,      &
-     &      pg_ctl%pg_fld_ctl, c_buf)
-        call read_ctl_data_4_zplane_plot(id_control, hd_z_plane_ctl,    &
-     &      pg_ctl%pg_section_ctl, c_buf)
-        call read_ctl_data_4_sph_map(id_control, hd_sphere_map_ctl,     &
-     &      pg_ctl%pg_map_ctl, c_buf)
+        call read_ctl_data_4_pgplot_param(hd_pgplot_param,              &
+     &                                    pg_ctl%pg_panel_ctl, c_buf)
+        call read_ctl_data_4_surf_plot(hd_sf_plotting,                  &
+     &                                 pg_ctl%pg_fld_ctl, c_buf)
+        call read_ctl_data_4_zplane_plot(hd_z_plane_ctl,                &
+     &                                   pg_ctl%pg_section_ctl, c_buf)
+        call read_ctl_data_4_sph_map(hd_sphere_map_ctl,                 &
+     &                               pg_ctl%pg_map_ctl, c_buf)
       end do
       pg_ctl%i_draw_pgplot = 1
 !
@@ -319,10 +315,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      subroutine read_ctl_data_draw_grped_pg                            &
-     &         (id_control, hd_block, pg_ctl, c_buf)
+      subroutine read_ctl_data_draw_grped_pg(hd_block, pg_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(controls_with_pgplot), intent(inout) :: pg_ctl
@@ -332,14 +326,14 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(pg_ctl%i_drmed_grp .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_ctl_data_4_pgplot_param                               &
-     &     (id_control, hd_pgplot_param, pg_ctl%pg_panel_ctl, c_buf)
-        call read_ctl_data_4_surf_plot(id_control, hd_sf_plotting,      &
-     &     pg_ctl%pg_fld_ctl, c_buf)
+        call read_ctl_data_4_pgplot_param(hd_pgplot_param,              &
+     &                                    pg_ctl%pg_panel_ctl, c_buf)
+        call read_ctl_data_4_surf_plot(hd_sf_plotting,                  &
+     &                                 pg_ctl%pg_fld_ctl, c_buf)
       end do
       pg_ctl%i_drmed_grp = 1
 !
@@ -348,10 +342,9 @@
 !-----------------------------------------------------------------------
 !-----------------------------------------------------------------------
 !
-      subroutine read_ctl_data_4_pgplot_param                           &
-     &         (id_control, hd_block, pg_panel_ctl, c_buf)
+      subroutine read_ctl_data_4_pgplot_param(hd_block,                 &
+     &                                        pg_panel_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(pgplot_panel_ctl), intent(inout) :: pg_panel_ctl
@@ -361,7 +354,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(pg_panel_ctl%i_pgplot_param .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -379,10 +372,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_data_4_surf_plot                              &
-     &         (id_control, hd_block, pg_fld_ctl, c_buf)
+      subroutine read_ctl_data_4_surf_plot(hd_block, pg_fld_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(pgplot_field_ctl), intent(inout) :: pg_fld_ctl
@@ -392,17 +383,17 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(pg_fld_ctl%i_sf_plotting .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c3(id_control,                          &
+        call read_control_array_c3(c_buf%id_file,                       &
      &      hd_field_2_plot, pg_fld_ctl%plot_field_ctl, c_buf)
 !
-        call read_control_array_i2_r2(id_control,                       &
+        call read_control_array_i2_r2(c_buf%id_file,                    &
      &      hd_ctr_range_ctl, pg_fld_ctl%contour_range_ctl, c_buf)
 !
-        call read_control_array_i2_r(id_control,                        &
+        call read_control_array_i2_r(c_buf%id_file,                     &
      &      hd_vec_scale_ctl, pg_fld_ctl%vector_scale_ctl, c_buf)
 !
         call read_chara_ctl_type                                        &
@@ -418,10 +409,9 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_data_4_zplane_plot                            &
-     &         (id_control, hd_block, pg_section_ctl, c_buf)
+      subroutine read_ctl_data_4_zplane_plot(hd_block,                  &
+     &                                       pg_section_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(pgpolot_section_ctl), intent(inout) :: pg_section_ctl
@@ -431,7 +421,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(pg_section_ctl%i_z_plane_ctl .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -450,10 +440,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_data_4_sph_map                                &
-     &         (id_control, hd_block, pg_map_ctl, c_buf)
+      subroutine read_ctl_data_4_sph_map(hd_block, pg_map_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(pgpolot_map_ctl), intent(inout) :: pg_map_ctl
@@ -463,7 +451,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(pg_map_ctl%i_sphere_map_ctl .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !

@@ -208,46 +208,32 @@
 !
       character(len=kchara), intent(in) :: hd_block
 !
-      type(time_data_control), intent(inout) ::   tctl
+      type(time_data_control), intent(inout), target ::   tctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       call read_control_block_loop(hd_block, c_loc(tctl), c_buf,        &
-     &                             read_sph_monitoring_ctl_item_c,      &
-     &                             set_sph_monitor_flag_c,              &
-     &                             exit_sph_monitor_flag_c)
-!
-      end subroutine read_ctl_data_sph_monitor_c
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_control_time_step_data                            &
-     &         (id_control, hd_block, tctl, c_buf)
-!
-      use t_read_control_elements
-      use skip_comment_f
-!
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(time_data_control), intent(inout) :: tctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(tctl%flag_tstep_ctl) return
-      tctl%block_name = hd_block
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_control_time_step_items(tctl, c_buf)
-      end do
-      tctl%flag_tstep_ctl = .TRUE.
+     &                             read_control_time_step_items_c,      &
+     &                             set_time_data_ctl_flag_c,            &
+     &                             exit_time_data_ctl_flag_c)
 !
       end subroutine read_control_time_step_data
 !
-!   --------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine read_control_time_step_items_c(blk_ptr, c_buf)
+!
+      type(c_ptr) :: blk_ptr
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+      type(time_data_control), pointer :: tctl
+!
+      call c_f_pointer(blk_ptr, tctl)
+      call read_control_time_step_items(tctl, c_buf)
+!
+      end subroutine read_control_time_step_items_c
+!
+!  ---------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
       subroutine read_control_time_step_items(tctl, c_buf)

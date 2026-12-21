@@ -12,9 +12,7 @@
 !!
 !!@verbatim
 !!      subroutine init_fem_mhd_ctl_label(hd_block, fmctl_ctl)
-!!      subroutine read_fem_mhd_control                                 &
-!!     &         (id_control, hd_block, fmctl_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_fem_mhd_control(hd_block, fmctl_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(fem_mhd_control_control), intent(inout) :: fmctl_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -85,13 +83,11 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_fem_mhd_control                                   &
-     &         (id_control, hd_block, fmctl_ctl, c_buf)
+      subroutine read_fem_mhd_control(hd_block, fmctl_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
       use ctl_data_mhd_evo_scheme_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(fem_mhd_control_control), intent(inout) :: fmctl_ctl
@@ -101,22 +97,22 @@
       if(fmctl_ctl%i_control .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, fmctl_ctl%tctl, c_buf)
-        call read_restart_ctl                                           &
-     &     (id_control, hd_restart_file, fmctl_ctl%mrst_ctl, c_buf)
-        call read_control_fem_int_points                                &
-     &     (id_control, hd_int_points, fmctl_ctl%fint_ctl, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   fmctl_ctl%tctl, c_buf)
+        call read_restart_ctl(c_buf%id_file, hd_restart_file,           &
+     &                        fmctl_ctl%mrst_ctl, c_buf)
+        call read_control_fem_int_points(c_buf%id_file, hd_int_points,  &
+     &                                   fmctl_ctl%fint_ctl, c_buf)
 !
-        call read_CG_solver_param_ctl                                   &
-     &     (id_control, hd_solver_ctl, fmctl_ctl%CG_ctl, c_buf)
-        call read_time_loop_ctl                                         &
-     &     (id_control, hd_time_loop, fmctl_ctl%mevo_ctl, c_buf)
+        call read_CG_solver_param_ctl(c_buf%id_file, hd_solver_ctl,     &
+     &                                fmctl_ctl%CG_ctl, c_buf)
+        call read_time_loop_ctl(c_buf%id_file, hd_time_loop,            &
+     &                          fmctl_ctl%mevo_ctl, c_buf)
       end do
       fmctl_ctl%i_control = 0
 !

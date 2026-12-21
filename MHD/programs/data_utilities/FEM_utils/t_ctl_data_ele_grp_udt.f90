@@ -106,8 +106,8 @@
      &                                  hd_udt_ele_grp, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_ctl_data_ele_grp_udt                                  &
-     &     (c_buf1%id_file, hd_udt_ele_grp, egrp_udt_ctl, c_buf1)
+        call read_ctl_data_ele_grp_udt(hd_udt_ele_grp,                  &
+     &                                 egrp_udt_ctl, c_buf1)
         if(egrp_udt_ctl%i_ele_grp_udt .gt. 0) exit
       end do
       close(c_buf1%id_file)
@@ -118,13 +118,12 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_data_ele_grp_udt                              &
-     &         (id_control, hd_block, egrp_udt_ctl, c_buf)
+      subroutine read_ctl_data_ele_grp_udt(hd_block,                    &
+     &                                     egrp_udt_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_ele_grp_udt), intent(inout) :: egrp_udt_ctl
@@ -136,14 +135,14 @@
      &                              egrp_udt_ctl%t_egu_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, egrp_udt_ctl%t_egu_ctl, c_buf)
-        call read_ctl_data_4_drmd_grp                                   &
-     &     (id_control, hd_grouping_plot, egrp_udt_ctl, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   egrp_udt_ctl%t_egu_ctl, c_buf)
+        call read_ctl_data_4_drmd_grp(c_buf%id_file, hd_grouping_plot,  &
+     &                                egrp_udt_ctl, c_buf)
       end do
       egrp_udt_ctl%i_ele_grp_udt = 0
 !

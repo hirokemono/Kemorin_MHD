@@ -104,13 +104,13 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_time_step_data                                &
-     &     (c_buf%id_file, hd_time_step, smctl_ctl%tctl, c_buf)
-      call read_restart_ctl                                           &
-     &     (c_buf%id_file, hd_restart_file, smctl_ctl%mrst_ctl, c_buf)
+      call read_control_time_step_data(hd_time_step,                    &
+     &                                 smctl_ctl%tctl, c_buf)
+      call read_restart_ctl(c_buf%id_file, hd_restart_file,             &
+     &                      smctl_ctl%mrst_ctl, c_buf)
 !
-      call read_time_loop_ctl                                         &
-     &     (c_buf%id_file, hd_time_loop, smctl_ctl%mevo_ctl, c_buf)
+      call read_time_loop_ctl(c_buf%id_file, hd_time_loop,              &
+     &                        smctl_ctl%mevo_ctl, c_buf)
 !
       end subroutine read_sph_mhd_ctl_items
 !

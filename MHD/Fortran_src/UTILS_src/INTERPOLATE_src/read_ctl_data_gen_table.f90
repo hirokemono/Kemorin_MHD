@@ -65,8 +65,8 @@
      &                                    hd_table_control, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
-          call read_const_itp_tbl_ctl_data                              &
-     &       (c_buf1%id_file, hd_table_control, gtbl_ctl, c_buf1)
+          call read_const_itp_tbl_ctl_data(hd_table_control,            &
+     &                                     gtbl_ctl, c_buf1)
           if(gtbl_ctl%i_table_control .gt. 0) exit
         end do
         close(c_buf1%id_file)
@@ -100,8 +100,8 @@
      &                                    hd_table_control, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
-          call read_const_itp_tbl_ctl_data                              &
-     &       (c_buf1%id_file, hd_table_control, gtbl_ctl, c_buf1)
+          call read_const_itp_tbl_ctl_data(hd_table_control,            &
+     &                                     gtbl_ctl, c_buf1)
           if(gtbl_ctl%i_table_control .gt. 0) exit
         end do
         close(c_buf1%id_file)

@@ -126,7 +126,7 @@
      &                                  hd_prod_control, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_prod_control_data(c_buf1%id_file, hd_prod_control,    &
+        call read_prod_control_data(hd_prod_control,                    &
      &                              prod_udt_c, c_buf1)
         if(prod_udt_c%flag_prod_ctl) exit
       end do
@@ -138,12 +138,10 @@
 !  ---------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_prod_control_data                                 &
-     &         (id_control, hd_block, prod_udt_c, c_buf)
+      subroutine read_prod_control_data(hd_block, prod_udt_c, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(product_udt_ctl), intent(inout) :: prod_udt_c
@@ -155,19 +153,19 @@
       call init_platforms_labels(hd_org_data, prod_udt_c%org_pu_plt)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, prod_udt_c%pu_plt, c_buf)
-        call read_control_platforms                                     &
-     &     (id_control, hd_org_data, prod_udt_c%org_pu_plt, c_buf)
+        call read_control_platforms(c_buf%id_file, hd_platform,         &
+     &                              prod_udt_c%pu_plt, c_buf)
+        call read_control_platforms(c_buf%id_file, hd_org_data,         &
+     &                              prod_udt_c%org_pu_plt, c_buf)
 !
-        call read_prod_files_ctl                                        &
-     &     (id_control, hd_prod_files, prod_udt_c%prod_ctl, c_buf)
-        call read_product_model_ctl                                     &
-     &     (id_control, hd_prod_model, prod_udt_c%prod_ctl, c_buf)
+        call read_prod_files_ctl(hd_prod_files,                         &
+     &                           prod_udt_c%prod_ctl, c_buf)
+        call read_product_model_ctl(hd_prod_model,                      &
+     &                              prod_udt_c%prod_ctl, c_buf)
       end do
       prod_udt_c%flag_prod_ctl = .TRUE.
 !
@@ -193,10 +191,8 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_prod_files_ctl                                    &
-     &         (id_control, hd_block, prod_ctl, c_buf)
+      subroutine read_prod_files_ctl(hd_block, prod_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(product_model_ctl), intent(inout) :: prod_ctl
@@ -206,7 +202,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(prod_ctl%i_prod_files.gt.0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -237,12 +233,10 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_product_model_ctl                                 &
-     &         (id_control, hd_block, prod_ctl, c_buf)
+      subroutine read_product_model_ctl(hd_block, prod_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(product_model_ctl), intent(inout) :: prod_ctl
@@ -253,22 +247,22 @@
       call init_ctl_time_step_label(hd_time_step, prod_ctl%t_pu_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, prod_ctl%t_pu_ctl, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   prod_ctl%t_pu_ctl, c_buf)
 !
         call read_chara_ctl_type(c_buf, hd_result_field,                &
-     &      prod_ctl%result_field_ctl)
+     &                           prod_ctl%result_field_ctl)
         call read_chara_ctl_type(c_buf, hd_product_field_1,             &
-     &      prod_ctl%product_field_1_ctl)
+     &                           prod_ctl%product_field_1_ctl)
         call read_chara_ctl_type(c_buf, hd_product_field_2,             &
-     &      prod_ctl%product_field_2_ctl)
+     &                           prod_ctl%product_field_2_ctl)
         call read_chara_ctl_type(c_buf, hd_product_type,                &
-     &      prod_ctl%product_type_ctl)
+     &                           prod_ctl%product_type_ctl)
       end do
       prod_ctl%i_prod_model = 1
 !
