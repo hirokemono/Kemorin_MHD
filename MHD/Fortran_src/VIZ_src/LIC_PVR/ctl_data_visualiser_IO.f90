@@ -200,11 +200,13 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-        call sel_read_ctl_file_repart(c_buf%id_file, hd_viz_partition,  &
-     &      viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf)
+        call sel_read_ctl_file_repart(hd_viz_partition,                 &
+     &                                viz_ctls%fname_vol_repart_ctl,    &
+     &                                viz_ctls%repart_ctl, c_buf)
         if(c_buf%error_file) return
-        call sel_read_ctl_file_repart(c_buf%id_file, hd_lic_partition,  &
-     &      viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf)
+        call sel_read_ctl_file_repart(hd_lic_partition,                 &
+     &                                viz_ctls%fname_vol_repart_ctl,    &
+     &                                viz_ctls%repart_ctl, c_buf)
         if(c_buf%error_file) return
 !
         call sel_read_section_ctl_array                                 &
@@ -314,8 +316,9 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       viz_ctls%block_name)
-      call sel_write_ctl_file_repart(c_buf%id_file, hd_viz_partition,   &
-     &    viz_ctls%fname_vol_repart_ctl, viz_ctls%repart_ctl, c_buf)
+      call sel_write_ctl_file_repart(hd_viz_partition,                  &
+     &                               viz_ctls%fname_vol_repart_ctl,     &
+     &                               viz_ctls%repart_ctl, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         viz_ctls%delta_t_psf_v_ctl)

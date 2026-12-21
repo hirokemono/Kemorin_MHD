@@ -189,8 +189,9 @@
       call read_FEM_mesh_control(c_buf%id_file, hd_FEM_mesh,            &
      &                           spt_ctl%Fmesh_ctl, c_buf)
 !
-      call sel_read_ctl_block_sph_grids(c_buf%id_file, hd_sph_shell,    &
-     &    spt_ctl%fname_psph, spt_ctl%psph_ctl, c_buf)
+      call sel_read_ctl_block_sph_grids(hd_sph_shell,                   &
+     &                                  spt_ctl%fname_psph,             &
+     &                                  spt_ctl%psph_ctl, c_buf)
       if(c_buf%error_file) return
 !
       call read_sph_transfer_model_ctl                                  &
@@ -231,8 +232,9 @@
       call write_FEM_mesh_control(c_buf%id_file, spt_ctl%Fmesh_ctl,     &
      &                            c_buf%level)
 !
-      call sel_write_ctl_block_sph_grids(c_buf%id_file, hd_sph_shell,   &
-     &    spt_ctl%fname_psph, spt_ctl%psph_ctl, c_buf)
+      call sel_write_ctl_block_sph_grids(hd_sph_shell,                  &
+     &                                   spt_ctl%fname_psph,            &
+     &                                   spt_ctl%psph_ctl, c_buf)
 !
       call write_sph_transfer_model_ctl(hd_sph_trans_model,             &
      &                                  spt_ctl, c_buf)

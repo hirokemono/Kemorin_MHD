@@ -177,8 +177,9 @@
       call read_control_platforms(c_buf%id_file, hd_platform,           &
      &                            gen_SPH_wP_c%plt, c_buf)
 !
-      call sel_read_ctl_block_sph_grids(c_buf%id_file, hd_sph_shell,    &
-     &    gen_SPH_wP_c%fname_psph, gen_SPH_wP_c%psph_ctl, c_buf)
+      call sel_read_ctl_block_sph_grids(hd_sph_shell,                   &
+     &                                  gen_SPH_wP_c%fname_psph,        &
+     &                                  gen_SPH_wP_c%psph_ctl, c_buf)
       if(c_buf%error_file) return
 !
       call read_viz_repart_ctl_only(hd_viz_control,                     &
@@ -207,8 +208,9 @@
      &                                       c_buf%level, hd_block)
       call write_control_platforms                                      &
      &   (c_buf%id_file, hd_platform, gen_SPH_wP_c%plt, c_buf%level)
-      call sel_write_ctl_block_sph_grids(c_buf%id_file, hd_sph_shell,   &
-     &    gen_SPH_wP_c%fname_psph, gen_SPH_wP_c%psph_ctl, c_buf)
+      call sel_write_ctl_block_sph_grids(hd_sph_shell,                  &
+     &                                   gen_SPH_wP_c%fname_psph,       &
+     &                                   gen_SPH_wP_c%psph_ctl, c_buf)
       call write_viz_repart_ctl_only(hd_viz_control,                    &
      &                               gen_SPH_wP_c, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
@@ -259,14 +261,14 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_ctl_file_repart(c_buf%id_file, hd_viz_partition,    &
-     &      gen_SPH_wP_c%fname_vol_repart_ctl,                          &
-     &      gen_SPH_wP_c%repart_ctl, c_buf)
+      call sel_read_ctl_file_repart(hd_viz_partition,                   &
+     &                              gen_SPH_wP_c%fname_vol_repart_ctl,  &
+     &                              gen_SPH_wP_c%repart_ctl, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_ctl_file_repart(c_buf%id_file, hd_lic_partition,    &
-     &      gen_SPH_wP_c%fname_vol_repart_ctl,                          &
-     &      gen_SPH_wP_c%repart_ctl, c_buf)
+      call sel_read_ctl_file_repart(hd_lic_partition,                   &
+     &                              gen_SPH_wP_c%fname_vol_repart_ctl,  &
+     &                              gen_SPH_wP_c%repart_ctl, c_buf)
 !
       end subroutine read_viz_repart_ctl_items
 !
@@ -287,9 +289,9 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
      &                                       c_buf%level, hd_block)
-      call sel_write_ctl_file_repart(c_buf%id_file, hd_viz_partition,   &
-     &    gen_SPH_wP_c%fname_vol_repart_ctl, gen_SPH_wP_c%repart_ctl,   &
-     &    c_buf)
+      call sel_write_ctl_file_repart(hd_viz_partition,                  &
+     &                               gen_SPH_wP_c%fname_vol_repart_ctl, &
+     &                               gen_SPH_wP_c%repart_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
      &                                      c_buf%level, hd_block)
 !

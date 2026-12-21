@@ -217,9 +217,9 @@
       call read_control_time_step_data(c_buf%id_file, hd_time_step,     &
      &                                 part_tctl%t_viz_ctl, c_buf)
 !
-      call sel_read_ctl_file_repart(c_buf%id_file, hd_viz_partition,    &
-     &    part_tctl%fname_vol_repart_ctl, part_tctl%viz_repart_c,       &
-     &    c_buf)
+      call sel_read_ctl_file_repart(hd_viz_partition,                   &
+     &                              part_tctl%fname_vol_repart_ctl,     &
+     &                              part_tctl%viz_repart_c, c_buf)
 !
       end subroutine read_ctl_items_new_partition
 !
@@ -249,8 +249,9 @@
       call write_control_time_step_data(c_buf%id_file,                  &
      &                               part_tctl%t_viz_ctl, c_buf%level)
 !
-      call sel_write_ctl_file_repart(c_buf%id_file, hd_viz_partition,   &
-     &   part_tctl%fname_vol_repart_ctl, part_tctl%viz_repart_c, c_buf)
+      call sel_write_ctl_file_repart(hd_viz_partition,                  &
+     &                               part_tctl%fname_vol_repart_ctl,    &
+     &                               part_tctl%viz_repart_c, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
      &                                      c_buf%level, hd_block)
 !

@@ -197,11 +197,13 @@
       call read_newrst_control(c_buf%id_file, hd_newrst_magne,          &
      &                         mgd_ctl, c_buf)
 !
-      call sel_read_ctl_block_sph_grids(c_buf%id_file, hd_orgsph_shell, &
-     &    mgd_ctl%fname_src_psph_ctl,  mgd_ctl%src_psph_ctl, c_buf)
+      call sel_read_ctl_block_sph_grids(hd_orgsph_shell,                &
+     &                                  mgd_ctl%fname_src_psph_ctl,     &
+     &                                  mgd_ctl%src_psph_ctl, c_buf)
       if(c_buf%error_file) return
-      call sel_read_ctl_block_sph_grids(c_buf%id_file, hd_newsph_shell, &
-     &    mgd_ctl%fname_asbl_psph_ctl, mgd_ctl%asbl_psph_ctl, c_buf)
+      call sel_read_ctl_block_sph_grids(hd_newsph_shell,                &
+     &                                  mgd_ctl%fname_asbl_psph_ctl,    &
+     &                                  mgd_ctl%asbl_psph_ctl, c_buf)
       if(c_buf%error_file) return
 !
       call read_real_ctl_type(c_buf, hd_delta_to_compare,               &

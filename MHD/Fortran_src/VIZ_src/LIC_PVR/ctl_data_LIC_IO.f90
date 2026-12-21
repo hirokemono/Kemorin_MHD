@@ -164,8 +164,9 @@
       call read_real_ctl_type(c_buf, hd_normalization_value,            &
      &                        lic_ctl%normalization_value_ctl)
 !
-      call sel_read_ctl_file_repart(c_buf%id_file, hd_lic_partition,    &
-     &      lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, c_buf)
+      call sel_read_ctl_file_repart(hd_lic_partition,                   &
+     &                              lic_ctl%fname_vol_repart_ctl,       &
+     &                              lic_ctl%repart_ctl, c_buf)
       if(c_buf%error_file) return
 !
       call sel_read_ctl_block_lic_noise(hd_cube_noise,                  &
@@ -229,8 +230,9 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          lic_ctl%opacity_component_ctl)
 !
-      call sel_write_ctl_file_repart(c_buf%id_file, hd_lic_partition,   &
-     &    lic_ctl%fname_vol_repart_ctl, lic_ctl%repart_ctl, c_buf)
+      call sel_write_ctl_file_repart(hd_lic_partition,                  &
+     &                               lic_ctl%fname_vol_repart_ctl,      &
+     &                               lic_ctl%repart_ctl, c_buf)
       call write_multi_masking_ctl(c_buf%id_file,                       &
      &                             lic_ctl%mul_mask_c, c_buf%level)
       call sel_write_ctl_block_lic_noise(hd_cube_noise,                 &

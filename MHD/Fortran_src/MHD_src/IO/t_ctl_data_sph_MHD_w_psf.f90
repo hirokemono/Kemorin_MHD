@@ -211,8 +211,9 @@
       call read_control_platforms(c_buf%id_file, hd_org_data,           &
      &                            MHD_ctl%org_plt, c_buf)
 !
-      call sel_read_ctl_block_sph_grids(c_buf%id_file, hd_sph_shell,    &
-     &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
+      call sel_read_ctl_block_sph_grids(hd_sph_shell,                   &
+     &                                  MHD_ctl%fname_psph,             &
+     &                                  MHD_ctl%psph_ctl, c_buf)
       if(c_buf%error_file) return
 !
       call read_sph_mhd_model(c_buf%id_file, hd_model,                  &
@@ -266,8 +267,9 @@
       call write_control_platforms(c_buf%id_file, hd_org_data,          &
      &                             MHD_ctl%org_plt, c_buf%level)
 !
-      call sel_write_ctl_block_sph_grids(c_buf%id_file, hd_sph_shell,   &
-     &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
+      call sel_write_ctl_block_sph_grids(hd_sph_shell,                  &
+     &                                   MHD_ctl%fname_psph,            &
+     &                                   MHD_ctl%psph_ctl, c_buf)
 !
       call write_sph_mhd_model(c_buf%id_file, MHD_ctl%model_ctl,        &
      &                         c_buf%level)
