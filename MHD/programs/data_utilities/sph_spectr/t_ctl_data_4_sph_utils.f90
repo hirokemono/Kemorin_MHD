@@ -158,7 +158,7 @@
 !
       call read_phys_data_control(c_buf%id_file, hd_phys_values,        &
      &                            spu_ctl%fld_ctl, c_buf)
-      call read_control_time_step_data(c_buf%id_file, hd_time_step,     &
+      call read_control_time_step_data(hd_time_step,                    &
      &                                 spu_ctl%tstep_ctl, c_buf)
 !
       call read_real_ctl_type(c_buf, hd_buo_ratio,                      &

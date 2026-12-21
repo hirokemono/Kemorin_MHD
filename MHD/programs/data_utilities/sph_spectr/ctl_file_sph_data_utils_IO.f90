@@ -148,8 +148,7 @@
 !
         call read_control_platforms                                     &
      &     (id_control, hd_platform, ctl%plt, c_buf)
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, ctl%tctl, c_buf)
+        call read_control_time_step_data(hd_time_step, ctl%tctl, c_buf)
         call read_diff_spectr_file_control                              &
      &     (id_control, hd_file_def, ctl%file_list, c_buf)
         call read_rename_spectr_control                                 &

@@ -214,7 +214,7 @@
 !
       call read_control_platforms(c_buf%id_file, hd_platform,           &
      &                            part_tctl%plt, c_buf)
-      call read_control_time_step_data(c_buf%id_file, hd_time_step,     &
+      call read_control_time_step_data(hd_time_step,                    &
      &                                 part_tctl%t_viz_ctl, c_buf)
 !
       call sel_read_ctl_file_repart(hd_viz_partition,                   &
@@ -267,7 +267,7 @@
       call reset_control_platforms(part_tctl%plt)
       call dealloc_control_vol_repart(part_tctl%viz_repart_c)
 !
-      part_tctl%t_viz_ctl%i_tstep = 0
+      part_tctl%t_viz_ctl%flag_tstep_ctl = .FALSE.
       part_tctl%i_mesh_test_ctl =   0
 !
       end subroutine dealloc_control_new_partition

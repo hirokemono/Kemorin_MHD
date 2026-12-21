@@ -196,7 +196,7 @@
 !
         call read_control_platforms(c_buf%id_file, hd_platform,         &
      &                              sec_viz_ctl%sect_plt, c_buf)
-        call read_control_time_step_data(c_buf%id_file, hd_time_step,   &
+        call read_control_time_step_data(hd_time_step,                  &
      &                                   sec_viz_ctl%t_sect_ctl, c_buf)
 !
         call s_read_surfacing_controls                                  &

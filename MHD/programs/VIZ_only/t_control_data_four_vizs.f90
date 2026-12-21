@@ -198,7 +198,7 @@
 !
       call read_control_platforms(c_buf%id_file, hd_platform,           &
      &                            viz4_c%viz_plt, c_buf)
-      call read_control_time_step_data(c_buf%id_file, hd_time_step,     &
+      call read_control_time_step_data(hd_time_step,                    &
      &                                 viz4_c%t_viz_ctl, c_buf)
 !
       call s_read_viz4_controls(hd_viz_control,                         &
@@ -268,7 +268,7 @@
       call reset_control_platforms(viz4_c%viz_plt)
       call reset_ctl_data_4_time_step(viz4_c%t_viz_ctl)
 !
-      viz4_c%t_viz_ctl%i_tstep = 0
+      viz4_c%t_viz_ctl%flag_tstep_ctl = .FALSE.
       viz4_c%i_viz_only_file =   0
 !
       end subroutine dealloc_four_vizs_control_data

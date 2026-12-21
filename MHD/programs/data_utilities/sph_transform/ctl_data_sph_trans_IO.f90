@@ -292,8 +292,8 @@
 !
         call read_phys_data_control                                     &
      &     (id_control, hd_phys_values, spt_ctl%fld_ctl, c_buf)
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, spt_ctl%t_ctl, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   spt_ctl%t_ctl, c_buf)
       end do
       spt_ctl%i_sph_trans_model = 1
 !

@@ -202,138 +202,170 @@
 !
 ! -----------------------------------------------------------------------
 !
+      subroutine read_control_time_step_data(hd_block, tctl, c_buf)
+!
+      use control_block_IO_wrapper
+!
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(time_data_control), intent(inout) ::   tctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_block_loop(hd_block, c_loc(tctl), c_buf,        &
+     &                             read_sph_monitoring_ctl_item_c,      &
+     &                             set_sph_monitor_flag_c,              &
+     &                             exit_sph_monitor_flag_c)
+!
+      end subroutine read_ctl_data_sph_monitor_c
+!
+!  ---------------------------------------------------------------------
+!
       subroutine read_control_time_step_data                            &
      &         (id_control, hd_block, tctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(time_data_control), intent(inout) :: tctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(tctl%i_tstep .gt. 0) return
+      if(tctl%flag_tstep_ctl) return
       tctl%block_name = hd_block
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-!
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_elapsed_time, tctl%elapsed_time_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_dt, tctl%dt_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_time_init, tctl%time_init_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_min_delta_t,                  &
-     &      tctl%min_delta_t_ctl)
-        call read_real_ctl_type(c_buf, hd_max_delta_t,                  &
-     &      tctl%max_delta_t_ctl)
-        call read_real_ctl_type(c_buf, hd_max_eps_to_shrink,            &
-     &      tctl%max_eps_to_shrink_ctl)
-        call read_real_ctl_type(c_buf, hd_min_eps_to_expand,            &
-     &      tctl%min_eps_to_expand_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_delta_t_check,                &
-     &      tctl%delta_t_check_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_rst,                  &
-     &      tctl%delta_t_rst_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_delta_t_section,              &
-     &      tctl%delta_t_psf_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_isosurf,              &
-     &      tctl%delta_t_iso_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_map_projection,       &
-     &      tctl%delta_t_map_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_delta_t_pvr,                  &
-     &      tctl%delta_t_pvr_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_lic,                  &
-     &      tctl%delta_t_lic_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_delta_t_fline,                &
-     &      tctl%delta_t_fline_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_tracer,               &
-     &      tctl%delta_t_tracer_output_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_delta_t_ucd,                  &
-     &      tctl%delta_t_field_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_monitor,              &
-     &      tctl%delta_t_monitor_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_sgs_coefs,            &
-     &      tctl%delta_t_sgs_coefs_ctl)
-        call read_real_ctl_type(c_buf, hd_delta_t_boundary,             &
-     &      tctl%delta_t_boundary_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_ratio_to_cfl,                 &
-     &      tctl%ratio_to_cfl_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_init,               &
-     &      tctl%i_step_init_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_number,             &
-     &      tctl%i_step_number_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_finish_number,           &
-     &      tctl%i_step_number_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_check,              &
-     &      tctl%i_step_check_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_rst,                &
-     &      tctl%i_step_rst_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_section,            &
-     &      tctl%i_step_psf_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_psf,                &
-     &      tctl%i_step_psf_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_isosurf,            &
-     &      tctl%i_step_iso_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_iso,                &
-     &      tctl%i_step_iso_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_map_projection,     &
-     &      tctl%i_step_map_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_pvr,                &
-     &      tctl%i_step_pvr_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_lic,                &
-     &      tctl%i_step_lic_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_fline,              &
-     &      tctl%i_step_fline_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_tracer,             &
-     &      tctl%i_step_tracer_output_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_ucd,                &
-     &      tctl%i_step_ucd_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_monitor,            &
-     &      tctl%i_step_monitor_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_step_sgs_coefs,          &
-     &      tctl%i_step_sgs_coefs_ctl)
-        call read_integer_ctl_type(c_buf, hd_i_step_boundary,           &
-     &      tctl%i_step_boundary_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_i_diff_steps,              &
-     &      tctl%i_diff_steps_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_start_rst_step,            &
-     &      tctl%start_rst_step_ctl)
-        call read_integer_ctl_type(c_buf, hd_end_rst_step,              &
-     &      tctl%end_rst_step_ctl)
-!
-!
-        call read_chara_ctl_type(c_buf, hd_flexible_step,               &
-     &      tctl%flexible_step_ctl)
+        call read_control_time_step_items(tctl, c_buf)
       end do
-      tctl%i_tstep = 1
+      tctl%flag_tstep_ctl = .TRUE.
 !
       end subroutine read_control_time_step_data
+!
+!   --------------------------------------------------------------------
+!   --------------------------------------------------------------------
+!
+      subroutine read_control_time_step_items(tctl, c_buf)
+!
+      use t_read_control_elements
+      use skip_comment_f
+!
+      type(time_data_control), intent(inout) :: tctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_real_ctl_type(c_buf, hd_elapsed_time,                   &
+     &                        tctl%elapsed_time_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_dt, tctl%dt_ctl)
+      call read_real_ctl_type(c_buf, hd_time_init,                      &
+     &                        tctl%time_init_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_min_delta_t,                    &
+     &                        tctl%min_delta_t_ctl)
+      call read_real_ctl_type(c_buf, hd_max_delta_t,                    &
+     &                        tctl%max_delta_t_ctl)
+      call read_real_ctl_type(c_buf, hd_max_eps_to_shrink,              &
+     &                        tctl%max_eps_to_shrink_ctl)
+      call read_real_ctl_type(c_buf, hd_min_eps_to_expand,              &
+     &                        tctl%min_eps_to_expand_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_delta_t_check,                  &
+     &                        tctl%delta_t_check_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_rst,                    &
+     &                        tctl%delta_t_rst_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_delta_t_section,                &
+     &                        tctl%delta_t_psf_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_isosurf,                &
+     &                        tctl%delta_t_iso_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_map_projection,         &
+     &                        tctl%delta_t_map_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_delta_t_pvr,                    &
+     &                        tctl%delta_t_pvr_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_lic,                    &
+     &                        tctl%delta_t_lic_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_delta_t_fline,                  &
+     &                        tctl%delta_t_fline_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_tracer,                 &
+     &                        tctl%delta_t_tracer_output_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_delta_t_ucd,                    &
+     &                        tctl%delta_t_field_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_monitor,                &
+     &                        tctl%delta_t_monitor_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_sgs_coefs,              &
+     &                        tctl%delta_t_sgs_coefs_ctl)
+      call read_real_ctl_type(c_buf, hd_delta_t_boundary,               &
+     &                        tctl%delta_t_boundary_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_ratio_to_cfl,                   &
+     &                        tctl%ratio_to_cfl_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_init,                 &
+     &                           tctl%i_step_init_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_number,               &
+     &                           tctl%i_step_number_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_finish_number,             &
+     &                           tctl%i_step_number_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_check,                &
+     &                           tctl%i_step_check_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_rst,                  &
+     &                           tctl%i_step_rst_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_section,              &
+     &                           tctl%i_step_psf_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_psf,                  &
+     &                           tctl%i_step_psf_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_isosurf,              &
+     &                           tctl%i_step_iso_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_iso,                  &
+     &                           tctl%i_step_iso_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_map_projection,       &
+     &                           tctl%i_step_map_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_pvr,                  &
+     &                           tctl%i_step_pvr_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_lic,                  &
+     &                           tctl%i_step_lic_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_fline,                &
+     &                           tctl%i_step_fline_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_tracer,               &
+     &                           tctl%i_step_tracer_output_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_ucd,                  &
+     &                           tctl%i_step_ucd_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_monitor,              &
+     &                           tctl%i_step_monitor_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_step_sgs_coefs,            &
+     &                           tctl%i_step_sgs_coefs_ctl)
+      call read_integer_ctl_type(c_buf, hd_i_step_boundary,             &
+     &                           tctl%i_step_boundary_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_i_diff_steps,                &
+     &                           tctl%i_diff_steps_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_start_rst_step,              &
+     &                           tctl%start_rst_step_ctl)
+      call read_integer_ctl_type(c_buf, hd_end_rst_step,                &
+     &                           tctl%end_rst_step_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_flexible_step,                 &
+     &                         tctl%flexible_step_ctl)
+!
+      end subroutine read_control_time_step_items
 !
 !   --------------------------------------------------------------------
 !
@@ -350,7 +382,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(tctl%i_tstep .le. 0) return
+      if(tctl%flag_tstep_ctl .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_elapsed_time)
       maxlen = max(maxlen, len_trim(hd_dt))

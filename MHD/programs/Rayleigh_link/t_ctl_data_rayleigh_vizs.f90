@@ -253,7 +253,7 @@
 !
       call read_control_platforms(c_buf%id_file, hd_platform,           &
      &                            rayleigh_vizs_ctl%viz_plt, c_buf)
-      call read_control_time_step_data(c_buf%id_file, hd_time_step,     &
+      call read_control_time_step_data(hd_time_step,                    &
      &                              rayleigh_vizs_ctl%t_viz_ctl, c_buf)
 !
       call read_phys_data_control(c_buf%id_file, hd_phys_values,        &

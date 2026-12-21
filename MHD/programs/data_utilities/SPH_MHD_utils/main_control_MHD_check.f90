@@ -12,6 +12,7 @@
 !
       use m_precision
       use m_constants
+      use m_machine_parameter
 !
       use t_ctl_data_MHD
       use t_ctl_data_SGS_MHD
@@ -31,7 +32,10 @@
       type(buffer_for_control) :: c_buf1
       integer(kind=kint), parameter :: id_control_MHD = 11
 !
+!  Turn off debug flags
+      call set_simple_debug_flag(.FALSE.)
 !
+!  Check commang line argmuents
       if(command_argument_count() .le. 0) then
         write(*,*) 'check_control_mhd CONTROL_FILE_NAME'
         stop

@@ -177,10 +177,10 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (c_buf%id_file, hd_platform, vizs_ctl%viz_plt, c_buf)
-        call read_control_time_step_data                                &
-     &     (c_buf%id_file, hd_time_step, vizs_ctl%t_viz_ctl, c_buf)
+        call read_control_platforms(c_buf%id_file, hd_platform,         &
+     &                              vizs_ctl%viz_plt, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   vizs_ctl%t_viz_ctl, c_buf)
 !
         call s_read_viz_controls(hd_viz_control,                        &
      &                           vizs_ctl%viz_ctl_v, c_buf)
@@ -259,7 +259,7 @@
       call reset_ctl_data_4_time_step(vizs_ctl%t_viz_ctl)
       call dealloc_tracer_controls(vizs_ctl%tracer_ctls)
 !
-      vizs_ctl%t_viz_ctl%i_tstep = 0
+      vizs_ctl%t_viz_ctl%flag_tstep_ctl = .FALSE.
       vizs_ctl%i_viz_only_file =   0
 !
       end subroutine dealloc_vizs_control_data
