@@ -218,8 +218,6 @@
       dummy_tracer%num_trace = 0
       dummy_fline%num_fline =  0
 !
-      call bcast_lic_pvr_ctl_array(lic_pvr_ctls)
-!
       lic%pvr%num_pvr = lic_pvr_ctls%num_lic_ctl
       if(increment_lic .le. 0) lic%pvr%num_pvr = 0
 !
