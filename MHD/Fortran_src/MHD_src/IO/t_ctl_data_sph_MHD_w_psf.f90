@@ -196,7 +196,7 @@
      &                                        c_buf)
 !
       use ctl_data_platforms_IO
-      use ctl_data_sph_monitor_IO
+      use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO
       use ctl_data_gen_sph_IO_wrap
@@ -221,8 +221,9 @@
 !
       call read_monitor_data_ctl(hd_monitor_data,                       &
      &                           MHD_ctl%nmtr_ctl, c_buf)
-      call read_sph_monitoring_ctl(hd_pick_sph,                         &
-     &                             MHD_ctl%smonitor_ctl, c_buf)
+      call sel_read_ctl_block_sph_monitor(hd_pick_sph,                  &
+     &                                    MHD_ctl%fname_sph_monitor,    &
+     &                                    MHD_ctl%smonitor_ctl, c_buf)
 !
       call s_read_surfacing_controls                                    &
      &   (hd_viz_ctl, add_SMHD_ctl%surfacing_ctls, c_buf)
@@ -243,7 +244,7 @@
      &                                  add_SMHD_ctl, c_buf)
 !
       use ctl_data_platforms_IO
-      use ctl_data_sph_monitor_IO
+      use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO
       use ctl_data_gen_sph_IO_wrap
@@ -273,7 +274,9 @@
       call write_sph_mhd_control(MHD_ctl%smctl_ctl, c_buf)
 !
       call write_monitor_data_ctl(MHD_ctl%nmtr_ctl, c_buf)
-      call write_sph_monitoring_ctl(MHD_ctl%smonitor_ctl, c_buf)
+      call sel_write_ctl_block_sph_monitor(hd_pick_sph,                 &
+     &                                     MHD_ctl%fname_sph_monitor,   &
+     &                                     MHD_ctl%smonitor_ctl, c_buf)
 !
       call write_surfacing_controls(add_SMHD_ctl%surfacing_ctls, c_buf)
 !

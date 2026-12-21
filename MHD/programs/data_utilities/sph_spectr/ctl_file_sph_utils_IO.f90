@@ -156,7 +156,7 @@
       subroutine read_sph_utils_ctl_items(spu_ctl, c_buf)
 !
       use ctl_data_platforms_IO
-      use ctl_data_sph_monitor_IO
+      use ctl_block_sph_mntr_IO_wrap
 !
       type(spherical_spectr_data_util_ctl), intent(inout) :: spu_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -173,8 +173,9 @@
       call read_sph_trans_params_ctl                                    &
      &   (c_buf%id_file, hd_sph_trans_params, spu_ctl, c_buf)
 !
-      call read_sph_monitoring_ctl(hd_pick_sph,                         &
-     &                             spu_ctl%smonitor_ctl, c_buf)
+      call sel_read_ctl_block_sph_monitor(hd_pick_sph,                  &
+     &                                    spu_ctl%fname_sph_monitor,    &
+     &                                    spu_ctl%smonitor_ctl, c_buf)
 !
       end subroutine read_sph_utils_ctl_items
 !
@@ -183,7 +184,7 @@
       subroutine write_sph_utils_control_data(hd_block, spu_ctl, c_buf)
 !
       use ctl_data_platforms_IO
-      use ctl_data_sph_monitor_IO
+      use ctl_block_sph_mntr_IO_wrap
       use write_control_elements
 !
       character(len=kchara), intent(in) :: hd_block
@@ -207,7 +208,9 @@
       call write_sph_trans_params_ctl(c_buf%id_file,                    &
      &    hd_sph_trans_params, spu_ctl, c_buf%level)
 !
-      call write_sph_monitoring_ctl(spu_ctl%smonitor_ctl, c_buf)
+      call sel_write_ctl_block_sph_monitor(hd_pick_sph,                 &
+     &                                     spu_ctl%fname_sph_monitor,   &
+     &                                     spu_ctl%smonitor_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
      &                                      c_buf%level, hd_block)
 !

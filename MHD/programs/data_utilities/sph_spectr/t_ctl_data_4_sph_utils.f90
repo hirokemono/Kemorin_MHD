@@ -50,6 +50,9 @@
 !>        Structure for time stepping control
         type(time_data_control) :: tstep_ctl
 !
+!>        file name for spectr monitoring  control
+        character(len = kchara) :: fname_sph_monitor = 'NO_FILE'
+!>        Structure for spectr monitoring control
         type(sph_monitor_control) :: smonitor_ctl
 !
         type(read_character_item) :: zm_spec_file_head_ctl

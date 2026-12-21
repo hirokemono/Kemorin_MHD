@@ -186,7 +186,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(smonitor_ctl%i_sph_monitor .gt. 0) return
+      if(smonitor_ctl%flag_sph_monitor) return
       call init_sph_monitoring_labels(hd_block, smonitor_ctl)
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
@@ -197,7 +197,7 @@
 !
         call read_sph_monitoring_ctl_item(smonitor_ctl, c_buf)
       end do
-      smonitor_ctl%i_sph_monitor = 1
+      smonitor_ctl%flag_sph_monitor = .TRUE.
 !
       end subroutine read_sph_monitoring_ctl
 !
@@ -297,7 +297,7 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(smonitor_ctl%i_sph_monitor .le. 0) return
+      if(smonitor_ctl%flag_sph_monitor .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_Nusselt_file_head)
       maxlen = max(maxlen, len_trim(hd_Nusselt_file_fmt))
