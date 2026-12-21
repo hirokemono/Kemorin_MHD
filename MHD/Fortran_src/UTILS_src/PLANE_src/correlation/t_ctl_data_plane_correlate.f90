@@ -122,8 +122,8 @@
      &                                  hd_cor_plane_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_cor_plane_control_data                                &
-     &     (c_buf1%id_file, hd_cor_plane_ctl, pcor_c, c_buf1)
+        call read_cor_plane_control_data(hd_cor_plane_ctl,              &
+     &                                   pcor_c, c_buf1)
         if(pcor_c%i_cor_plane_ctl .gt. 0) exit
       end do
       close(c_buf1%id_file)
@@ -133,10 +133,8 @@
 !
 ! -----------------------------------------------------------------------
 !
-       subroutine read_cor_plane_control_data                           &
-     &         (id_control, hd_block, pcor_c, c_buf)
+       subroutine read_cor_plane_control_data(hd_block, pcor_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_plane_correlate), intent(inout) :: pcor_c
@@ -147,27 +145,38 @@
       if(pcor_c%i_cor_plane_ctl .gt. 0) return
 !
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_correlate_file_heads                                  &
-     &     (id_control, hd_hard, pcor_c, c_buf)
-!
-        call read_merge_field_data                                      &
-     &     (id_control, hd_model, pcor_c, c_buf)
-        call read_merge_step_data                                       &
-     &     (id_control, hd_control, pcor_c, c_buf)
-!
-        call read_plane_model_param_ctl                                 &
-     &     (id_control, hd_plane_def, pcor_c%cube_c_corr, c_buf)
-        call read_plane_model_param_ctl                                 &
-     &     (id_control, hd_ref_plane_mesh_ctl,                          &
-     &      pcor_c%cube2nd_c, c_buf)
+         call read_cor_plane_control_items(pcor_c, c_buf)
       end do
       pcor_c%i_cor_plane_ctl = 1
 !
       end subroutine read_cor_plane_control_data
+!
+! -----------------------------------------------------------------------
+!
+       subroutine read_cor_plane_control_items(pcor_c, c_buf)
+!
+      type(ctl_data_plane_correlate), intent(inout) :: pcor_c
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_correlate_file_heads                                    &
+     &     (c_buf%id_file, hd_hard, pcor_c, c_buf)
+!
+      call read_merge_field_data(hd_model, pcor_c, c_buf)
+      call read_merge_step_data                                         &
+     &     (c_buf%id_file, hd_control, pcor_c, c_buf)
+!
+      call read_plane_model_param_ctl                                   &
+     &     (c_buf%id_file, hd_plane_def, pcor_c%cube_c_corr, c_buf)
+      call read_plane_model_param_ctl                                   &
+     &     (c_buf%id_file, hd_ref_plane_mesh_ctl,                       &
+     &      pcor_c%cube2nd_c, c_buf)
+!
+      end subroutine read_cor_plane_control_items
 !
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
@@ -209,10 +218,8 @@
 !
 ! -----------------------------------------------------------------------
 !
-       subroutine read_merge_field_data                                 &
-     &         (id_control, hd_block, pcor_c, c_buf)
+       subroutine read_merge_field_data(hd_block, pcor_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_plane_correlate), intent(inout) :: pcor_c
@@ -224,12 +231,12 @@
      &                              pcor_c%fld_pc_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_phys_data_control                                     &
-     &     (id_control, hd_phys_values, pcor_c%fld_pc_ctl, c_buf)
+        call read_phys_data_control(c_buf%id_file, hd_phys_values,      &
+     &                              pcor_c%fld_pc_ctl, c_buf)
       end do
       pcor_c%i_model = 1
 !

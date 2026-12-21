@@ -124,8 +124,8 @@
      &                                  hd_fft_plane_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_fft_plane_control_data                                &
-     &     (c_buf1%id_file, hd_fft_plane_ctl, pfft_c, c_buf1)
+        call read_fft_plane_control_data(hd_fft_plane_ctl,              &
+     &                                   pfft_c, c_buf1)
         if (pfft_c%i_fft_plane_ctl .gt. 0) exit
       end do
       close(c_buf1%id_file)
@@ -136,12 +136,10 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_fft_plane_control_data                            &
-     &         (id_control, hd_block, pfft_c, c_buf)
+      subroutine read_fft_plane_control_data(hd_block, pfft_c, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_plane_fft), intent(inout) :: pfft_c
@@ -152,36 +150,47 @@
       call init_platforms_labels(hd_new_data, pfft_c%new_p_plt)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_new_data, pfft_c%new_p_plt, c_buf)
-!
-        call read_ctl_data_plane_spec_file                              &
-     &     (id_control, hd_spec_file, pfft_c, c_buf)
-        call read_merge_field_data                                      &
-     &     (id_control, hd_model, pfft_c, c_buf)
-        call read_merge_step_data                                       &
-     &     (id_control, hd_control, pfft_c, c_buf)
-!
-        call read_plane_model_param_ctl                                 &
-     &     (id_control, hd_plane_def, pfft_c%cube_c_fft, c_buf)
-        call read_plane_model_param_ctl                                 &
-     &     (id_control, hd_2nd_plane_def, pfft_c%cube2nd_cf, c_buf)
+        call read_fft_plane_control_items(pfft_c, c_buf)
       end do
       pfft_c%i_fft_plane_ctl = 1
 !
       end subroutine read_fft_plane_control_data
 !
 ! -----------------------------------------------------------------------
+!
+      subroutine read_fft_plane_control_items(pfft_c, c_buf)
+!
+      use ctl_data_platforms_IO
+!
+      type(ctl_data_plane_fft), intent(inout) :: pfft_c
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_platforms                                       &
+     &   (c_buf%id_file, hd_new_data, pfft_c%new_p_plt, c_buf)
+!
+      call read_ctl_data_plane_spec_file(hd_spec_file,                  &
+     &                                   pfft_c, c_buf)
+      call read_merge_field_data(hd_model, pfft_c, c_buf)
+      call read_merge_step_data                                         &
+     &   (c_buf%id_file, hd_control, pfft_c, c_buf)
+!
+      call read_plane_model_param_ctl                                   &
+     &   (c_buf%id_file, hd_plane_def, pfft_c%cube_c_fft, c_buf)
+      call read_plane_model_param_ctl                                   &
+     &   (c_buf%id_file, hd_2nd_plane_def, pfft_c%cube2nd_cf, c_buf)
+!
+      end subroutine read_fft_plane_control_items
+!
+! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-       subroutine read_merge_field_data                                 &
-     &         (id_control, hd_block, pfft_c, c_buf)
+       subroutine read_merge_field_data(hd_block, pfft_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_plane_fft), intent(inout) :: pfft_c
@@ -193,12 +202,12 @@
      &                              pfft_c%fld_zfft_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_phys_data_control                                     &
-     &     (id_control, hd_phys_values, pfft_c%fld_zfft_ctl, c_buf)
+        call read_phys_data_control(c_buf%id_file, hd_phys_values,      &
+     &                              pfft_c%fld_zfft_ctl, c_buf)
       end do
       pfft_c%i_model = 1
 !
@@ -236,10 +245,8 @@
 ! -----------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_data_plane_spec_file                          &
-     &         (id_control, hd_block, pfft_c, c_buf)
+      subroutine read_ctl_data_plane_spec_file(hd_block, pfft_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_plane_fft), intent(inout) :: pfft_c
@@ -249,18 +256,18 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(pfft_c%i_spec_file .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_chara_ctl_type(c_buf, hd_plane_spec_mode_head,        &
-     &      pfft_c%plane_spectr_mode_head_ctl)
+     &                           pfft_c%plane_spectr_mode_head_ctl)
         call read_chara_ctl_type(c_buf, hd_plane_spec_data_head,        &
-     &      pfft_c%plane_spectr_data_head_ctl)
+     &                           pfft_c%plane_spectr_data_head_ctl)
         call read_chara_ctl_type(c_buf, hd_plane_spec_ene_head,         &
-     &      pfft_c%plane_spectr_ene_head_ctl)
+     &                           pfft_c%plane_spectr_ene_head_ctl)
         call read_chara_ctl_type(c_buf, hd_plane_sp_h_ene_head,         &
-     &      pfft_c%plane_spectr_h_ene_head_ctl)
+     &                           pfft_c%plane_spectr_h_ene_head_ctl)
       end do
       pfft_c%i_spec_file = 1
 !
