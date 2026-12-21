@@ -71,8 +71,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(icount, c_buf%id_file, hd_block,   &
-     &                               file_name, c_loc(fline_c), c_buf,  &
+      call select_read_control_block(icount, hd_block, file_name,       &
+     &                               c_loc(fline_c), c_buf,             &
      &                               read_ctl_file_fieldline_c,         &
      &                               read_ctl_block_fieldline_c)
 !
@@ -93,8 +93,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(icount, c_buf%id_file, hd_block,   &
-    &                                file_name, c_loc(fline_c), c_buf,  &
+     call select_write_control_block(icount, hd_block, file_name,       &
+    &                                c_loc(fline_c), c_buf,             &
     &                                write_field_line_ctl_c,            &
     &                                exit_fieldline_ctl_flag_c)
 !
@@ -121,19 +121,16 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_block_fieldline_c(id_ctl, hd_block,           &
-     &                                      blk_ptr, c_buf)
+      subroutine read_ctl_block_fieldline_c(hd_block, blk_ptr, c_buf)
 !
       use control_block_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
-!
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_block_loop(id_ctl, hd_block, blk_ptr, c_buf,    &
+      call read_control_block_loop(hd_block, blk_ptr, c_buf,            &
      &                             read_field_line_ctl_items_c,         &
      &                             set_fieldline_ctl_flag_c,            &
      &                             exit_fieldline_ctl_flag_c)
@@ -169,35 +166,33 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_field_line_ctl_items_c(id_ctl, blk_ptr, c_buf)
+      subroutine read_field_line_ctl_items_c(blk_ptr, c_buf)
 !
       use ctl_data_field_line_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(fline_ctl), pointer :: fline_c
 !
       call c_f_pointer(blk_ptr, fline_c)
-      call read_field_line_ctl_items(id_ctl, fline_c, c_buf)
+      call read_field_line_ctl_items(fline_c, c_buf)
 !
       end subroutine read_field_line_ctl_items_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_field_line_ctl_c(id_ctl, blk_ptr, c_buf)
+      subroutine write_field_line_ctl_c(blk_ptr, c_buf)
 !
       use ctl_data_field_line_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(fline_ctl), pointer :: fline_c
 !
       call c_f_pointer(blk_ptr, fline_c)
-      call write_field_line_ctl(id_ctl, fline_c, c_buf%level)
+      call write_field_line_ctl(fline_c, c_buf)
 !
       end subroutine write_field_line_ctl_c
 !

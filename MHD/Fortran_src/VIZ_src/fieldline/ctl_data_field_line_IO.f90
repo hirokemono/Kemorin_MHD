@@ -7,15 +7,11 @@
 !!
 !!@verbatim
 !!      subroutine init_field_line_ctl_label(hd_block, fln)
-!!      subroutine s_read_field_line_ctl(id_control, hd_block,          &
-!!     &                                 fln, c_buf)
-!!      subroutine read_field_line_ctl_items(id_control, fln, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_field_line_ctl_items(fln, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(fline_ctl), intent(inout) :: fln
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_field_line_ctl(id_control, fln, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_field_line_ctl(fln, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(fline_ctl), intent(in) :: fln
 !!        integer(kind = kint), intent(inout) :: level
@@ -166,51 +162,21 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine s_read_field_line_ctl(id_control, hd_block,            &
-     &                                 fln, c_buf)
+      subroutine read_field_line_ctl_items(fln, c_buf)
 !
       use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
 !
       type(fline_ctl), intent(inout) :: fln
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-!
-      if(fln%flag_fline_ctl) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_field_line_ctl_items(id_control, fln, c_buf)
-      end do
-      fln%flag_fline_ctl = .TRUE.
-!
-      end subroutine s_read_field_line_ctl
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_field_line_ctl_items(id_control, fln, c_buf)
-!
-      use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
-!
-      type(fline_ctl), intent(inout) :: fln
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      call read_fline_seeds_list_ctl(id_control, hd_seed_lists,         &
+      call read_fline_seeds_list_ctl(c_buf%id_file, hd_seed_lists,      &
      &                               fln%seeds_ctl, c_buf)
 !
-      call read_control_array_c1(id_control,  hd_fline_grp,             &
+      call read_control_array_c1(c_buf%id_file,  hd_fline_grp,          &
      &                           fln%fline_area_grp_ctl, c_buf)
 !
-      call read_control_array_c2(id_control, hd_fline_result_field,     &
+      call read_control_array_c2(c_buf%id_file, hd_fline_result_field,  &
      &                           fln%fline_field_output_ctl, c_buf)
 !
       call read_chara_ctl_type(c_buf, hd_fline_file_prefix,             &
@@ -272,15 +238,13 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_field_line_ctl(id_control, fln, level)
+      subroutine write_field_line_ctl(fln, c_buf)
 !
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(fline_ctl), intent(in) :: fln
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -306,60 +270,61 @@
       maxlen = max(maxlen, len_trim(hd_num_fieldline))
       maxlen = max(maxlen, len_trim(hd_selection_type))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 fln%block_name)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       fln%block_name)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    fln%fline_file_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    fln%fline_output_type_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          fln%fline_file_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          fln%fline_output_type_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    fln%fline_field_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    fln%fline_color_field_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    fln%fline_color_comp_ctl)
-      call write_control_array_c2(id_control, level,                    &
-     &    fln%fline_field_output_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          fln%fline_field_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          fln%fline_color_field_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          fln%fline_color_comp_ctl)
+      call write_control_array_c2(c_buf%id_file, c_buf%level,           &
+     &                            fln%fline_field_output_ctl)
 !
-      call write_control_array_c1(id_control, level,                    &
+      call write_control_array_c1(c_buf%id_file, c_buf%level,           &
      &                            fln%fline_area_grp_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          fln%line_direction_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                          fln%max_line_stepping_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                          fln%max_trace_length_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          fln%starting_type_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          fln%fline_comm_mode_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          fln%seed_surf_grp_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          fln%seed_ele_grp_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          fln%seed_file_prefix_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          fln%seed_ref_field_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          fln%seed_ref_comp_ctl)
 !
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            fln%num_fieldline_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                            fln%selection_type_ctl)
 !
-      call write_fline_seeds_list_ctl(id_control, fln%seeds_ctl, level)
+      call write_fline_seeds_list_ctl(c_buf%id_file,                    &
+     &                                fln%seeds_ctl, c_buf%level)
 !
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                fln%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      fln%block_name)
 !
       end subroutine write_field_line_ctl
 !

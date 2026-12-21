@@ -8,17 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine init_view_transfer_ctl_label(hd_block, mat)
-!!      subroutine read_view_transfer_ctl                               &
-!!     &         (id_control, hd_block, mat, c_buf)
-!!      subroutine read_ctl_view_transfer_item(id_control, mat, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_ctl_view_transfer_item(mat, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(modeview_ctl), intent(inout) :: mat
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_view_transfer_ctl(id_control, mat, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_view_transfer_ctl(mat, c_buf)
 !!        type(modeview_ctl), intent(in) :: mat
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!  Input example
@@ -170,69 +166,42 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_view_transfer_ctl                                 &
-     &         (id_control, hd_block, mat, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
+      subroutine read_ctl_view_transfer_item(mat, c_buf)
 !
       type(modeview_ctl), intent(inout) :: mat
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(mat%flag_view_transform) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_ctl_view_transfer_item(id_control, mat, c_buf)
-      end do
-      mat%flag_view_transform = .TRUE.
-!
-      end subroutine read_view_transfer_ctl
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_ctl_view_transfer_item(id_control, mat, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
-!
-      type(modeview_ctl), intent(inout) :: mat
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      call read_projection_mat_ctl (id_control, hd_project_mat,         &
-     &                              mat%proj, c_buf)
-      call read_image_size_ctl(id_control, hd_image_size,               &
+      call read_projection_mat_ctl(c_buf%id_file, hd_project_mat,       &
+     &                             mat%proj, c_buf)
+      call read_image_size_ctl(c_buf%id_file, hd_image_size,            &
      &                         mat%pixel, c_buf)
-      call read_stereo_view_ctl(id_control, hd_stereo_view,             &
+      call read_stereo_view_ctl(c_buf%id_file, hd_stereo_view,          &
      &                          mat%streo, c_buf)
 !
 !
-      call read_control_array_c_r(id_control, hd_look_point,            &
+      call read_control_array_c_r(c_buf%id_file, hd_look_point,         &
      &                            mat%lookpoint_ctl, c_buf)
 !
-      call read_control_array_c_r(id_control, hd_eye_position,          &
+      call read_control_array_c_r(c_buf%id_file, hd_eye_position,       &
      &                            mat%viewpoint_ctl, c_buf)
-      call read_control_array_c_r(id_control,  hd_view_point,           &
+      call read_control_array_c_r(c_buf%id_file,  hd_view_point,        &
      &                            mat%viewpoint_ctl, c_buf)
 !
-      call read_control_array_c_r(id_control, hd_up_dir,                &
+      call read_control_array_c_r(c_buf%id_file, hd_up_dir,             &
      &                            mat%up_dir_ctl, c_buf)
 !
-      call read_control_array_c_r(id_control, hd_view_rot_dir,          &
+      call read_control_array_c_r(c_buf%id_file, hd_view_rot_dir,       &
      &                            mat%view_rot_vec_ctl, c_buf)
-      call read_control_array_c_r(id_control, hd_scale_fac_dir,         &
+      call read_control_array_c_r(c_buf%id_file, hd_scale_fac_dir,      &
      &                            mat%scale_vector_ctl, c_buf)
 !
-      call read_control_array_c_r(id_control, hd_eye_in_view,           &
+      call read_control_array_c_r(c_buf%id_file, hd_eye_in_view,        &
      &                            mat%viewpt_in_viewer_ctl, c_buf)
-      call read_control_array_c_r(id_control, hd_viewpt_in_view,        &
+      call read_control_array_c_r(c_buf%id_file, hd_viewpt_in_view,     &
      &                            mat%viewpt_in_viewer_ctl, c_buf)
 !
-      call read_control_array_c2_r(id_control, hd_model_mat,            &
+      call read_control_array_c2_r(c_buf%id_file, hd_model_mat,         &
      &                             mat%modelview_mat_ctl, c_buf)
 !
       call read_real_ctl_type(c_buf, hd_view_rot_deg,                   &
@@ -246,14 +215,13 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_view_transfer_ctl(id_control, mat, level)
+      subroutine write_view_transfer_ctl(mat, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(modeview_ctl), intent(in) :: mat
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -264,40 +232,40 @@
       maxlen = max(maxlen, len_trim(hd_scale_factor))
       maxlen = max(maxlen, len_trim(hd_projection_type))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 mat%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       mat%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          mat%projection_type_ctl)
-      call write_projection_mat_ctl(id_control, hd_project_mat,         &
-     &                              mat%proj, level)
-      call write_image_size_ctl(id_control, hd_image_size,              &
-     &                           mat%pixel, level)
-      call write_stereo_view_ctl(id_control, hd_stereo_view,            &
-     &                           mat%streo, level)
+      call write_projection_mat_ctl(c_buf%id_file, hd_project_mat,      &
+     &                              mat%proj, c_buf%level)
+      call write_image_size_ctl(c_buf%id_file, hd_image_size,           &
+     &                          mat%pixel, c_buf%level)
+      call write_stereo_view_ctl(c_buf%id_file, hd_stereo_view,         &
+     &                           mat%streo, c_buf%level)
 !
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
      &                             mat%lookpoint_ctl)
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
      &                             mat%viewpoint_ctl)
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
      &                             mat%up_dir_ctl)
 !
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
      &                             mat%view_rot_vec_ctl)
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
      &                             mat%scale_vector_ctl)
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
      &                             mat%viewpt_in_viewer_ctl)
 !
-      call write_control_array_c2_r(id_control, level,                  &
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
      &                              mat%modelview_mat_ctl)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         mat%view_rotation_deg_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         mat%scale_factor_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                mat%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      mat%block_name)
 !
       end subroutine write_view_transfer_ctl
 !

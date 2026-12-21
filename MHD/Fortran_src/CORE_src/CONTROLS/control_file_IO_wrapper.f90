@@ -16,12 +16,11 @@
 !!        type(c_ptr) ::                             ctl_item_c
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!        interface
-!!          subroutine read_control_block_loop_c(id_ctl, hd_block,      &
+!!          subroutine read_control_block_loop_c(hd_block,              &
 !!       &                                       ctl_item_c, c_buf)
 !!            use iso_c_binding
 !!            use m_precision
 !!            use t_read_control_elements
-!!            integer(kind = kint), intent(in) ::         id_ctl
 !!            character(len = kchara), intent(in) ::      hd_block
 !!            type(buffer_for_control), intent(inout)  :: c_buf
 !!            type(c_ptr) ::                              ctl_item_c
@@ -43,11 +42,10 @@
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!        type(c_ptr) :: ctl_item_c
 !!        interface
-!!          subroutine write_control_block(id_ctl, ctl_item_c, c_buf)
+!!        subroutine write_control_block(ctl_item_c, c_buf)
 !!            use iso_c_binding
 !!            use m_precision
 !!            use t_read_control_elements
-!!            integer(kind = kint), intent(in) ::       id_ctl
 !!            type(buffer_for_control), intent(inout) :: c_buf
 !!            type(c_ptr) ::                             ctl_item_c
 !!          end subroutine write_control_block
@@ -82,12 +80,11 @@
 !
 ! Define the signature of the passed subroutine
       interface
-        subroutine read_control_block_loop_c(id_ctl, hd_block,          &
+        subroutine read_control_block_loop_c(hd_block,                  &
      &                                       ctl_item_c, c_buf)
           use iso_c_binding
           use m_precision
           use t_read_control_elements
-          integer(kind = kint), intent(in) ::         id_ctl
           character(len = kchara), intent(in) ::      hd_block
           type(buffer_for_control), intent(inout)  :: c_buf
           type(c_ptr) ::                              ctl_item_c
@@ -116,8 +113,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_block_loop_c(c_buf%id_file, hd_block,         &
-     &                                 ctl_item_c, c_buf)
+        call read_control_block_loop_c(hd_block, ctl_item_c, c_buf)
         if(exit_block_flag(ctl_item_c)) exit
       end do
       close(c_buf%id_file)
@@ -137,11 +133,10 @@
 !
 ! Define the signature of the passed subroutine
       interface
-        subroutine write_control_block(id_ctl, ctl_item_c, c_buf)
+        subroutine write_control_block(ctl_item_c, c_buf)
           use iso_c_binding
           use m_precision
           use t_read_control_elements
-          integer(kind = kint), intent(in) ::       id_ctl
           type(buffer_for_control), intent(inout) :: c_buf
           type(c_ptr) ::                             ctl_item_c
         end subroutine write_control_block
@@ -154,7 +149,7 @@
       end if
 !
       open(c_buf%id_file, file = c_buf%file_name)
-      call write_control_block(c_buf%id_file, ctl_item_c, c_buf)
+      call write_control_block(ctl_item_c, c_buf)
       close(c_buf%id_file)
 !
       end subroutine write_control_file

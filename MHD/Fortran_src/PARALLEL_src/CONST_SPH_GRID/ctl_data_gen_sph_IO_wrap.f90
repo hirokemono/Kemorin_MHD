@@ -9,7 +9,6 @@
 !!@verbatim
 !!      subroutine sel_read_ctl_block_sph_grids(hd_block, file_name,    &
 !!     &                                        psph_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(parallel_sph_shell_control),                             &
@@ -92,8 +91,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, c_buf%id_file, hd_block,   &
-     &                               file_name, c_loc(psph_ctl), c_buf, &
+      call select_read_control_block(iminus, hd_block, file_name,       &
+     &                               c_loc(psph_ctl), c_buf,            &
      &                               read_ctl_file_gen_sph_grids_c,     &
      &                               read_ctl_block_gen_sph_grids_c)
 !
@@ -114,8 +113,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(iminus, c_buf%id_file, hd_block,   &
-    &                                file_name, c_loc(psph_ctl), c_buf, &
+     call select_write_control_block(iminus, hd_block, file_name,       &
+    &                                c_loc(psph_ctl), c_buf,            &
     &                                write_gen_sph_grids_ctl_items_c,   &
     &                                exit_gen_sph_grids_ctl_flag_c)
 !
@@ -144,24 +143,21 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_blk_gen_sph_grids_def(id_ctl, hd_block,       &
+      subroutine read_ctl_blk_gen_sph_grids_def(hd_block,               &
      &                                          blk_ptr, c_buf)
 !
       use control_block_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_ctl_block_gen_sph_grids_c(c_buf%id_file, hd_block,      &
-     &                                          blk_ptr, c_buf)
+      call read_ctl_block_gen_sph_grids_c(hd_block, blk_ptr, c_buf)
       if(c_buf%error_file) return
 !
-      call read_control_block_loop(c_buf%id_file, hd_sph_shell,         &
-     &                             blk_ptr, c_buf,                      &
+      call read_control_block_loop(hd_sph_shell, blk_ptr, c_buf,        &
      &                             read_gen_sph_grids_ctl_items_c,      &
      &                             set_gen_sph_grids_ctl_flag_c,        &
      &                             exit_gen_sph_grids_ctl_flag_c)
@@ -170,19 +166,18 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_block_gen_sph_grids_c(id_ctl, hd_block,       &
+      subroutine read_ctl_block_gen_sph_grids_c(hd_block,               &
      &                                          blk_ptr, c_buf)
 !
       use control_block_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_block_loop(id_ctl, hd_block, blk_ptr, c_buf,    &
+      call read_control_block_loop(hd_block, blk_ptr, c_buf,            &
      &                             read_gen_sph_grids_ctl_items_c,      &
      &                             set_gen_sph_grids_ctl_flag_c,        &
      &                             exit_gen_sph_grids_ctl_flag_c)
@@ -218,10 +213,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_gen_sph_grids_ctl_items_c(id_control,             &
-     &                                          blk_ptr, c_buf)
+      subroutine read_gen_sph_grids_ctl_items_c(blk_ptr, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
@@ -234,10 +227,8 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_gen_sph_grids_ctl_items_c(id_control,            &
-     &                                           blk_ptr, c_buf)
+      subroutine write_gen_sph_grids_ctl_items_c(blk_ptr, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !

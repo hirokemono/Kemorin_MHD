@@ -127,10 +127,10 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(icount, c_buf%id_file, hd_block,   &
-     &                              file_name, c_loc(pvr_ctl), c_buf,   &
-     &                              read_ctl_file_each_pvr_c,           &
-     &                              read_ctl_data_each_pvr_c)
+      call select_read_control_block(icount, hd_block, file_name,       &
+     &                               c_loc(pvr_ctl), c_buf,             &
+     &                               read_ctl_file_each_pvr_c,          &
+     &                               read_ctl_data_each_pvr_c)
 !
       end subroutine sel_read_ctl_block_each_pvr
 !
@@ -149,10 +149,10 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(icount, c_buf%id_file, hd_block,   &
-    &                               file_name, c_loc(pvr_ctl), c_buf,   &
-    &                               write_pvr_ctl_c,                    &
-    &                               exit_pvr_ctl_flag_c)
+     call select_write_control_block(icount, hd_block, file_name,       &
+    &                                c_loc(pvr_ctl), c_buf,             &
+    &                                write_pvr_ctl_c,                   &
+    &                                exit_pvr_ctl_flag_c)
 !
       end subroutine sel_write_ctl_block_each_pvr
 !
@@ -193,20 +193,17 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_data_each_pvr_c(id_ctl, hd_block,             &
-     &                                       blk_ptr, c_buf)
+      subroutine read_ctl_data_each_pvr_c(hd_block, blk_ptr, c_buf)
 !
       use control_block_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_block_loop(id_ctl, hd_block,                    &
-     &                             blk_ptr, c_buf,                      &
+      call read_control_block_loop(hd_block, blk_ptr, c_buf,            &
      &                             read_pvr_ctl_items_c,                &
      &                             set_pvr_ctl_flag_c,                  &
      &                             exit_pvr_ctl_flag_c)
@@ -242,11 +239,10 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_pvr_ctl_items_c(id_ctl, blk_ptr, c_buf)
+      subroutine read_pvr_ctl_items_c(blk_ptr, c_buf)
 !
       use ctl_data_each_pvr_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
@@ -259,11 +255,10 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_pvr_ctl_c(id_ctl, blk_ptr, c_buf)
+      subroutine write_pvr_ctl_c(blk_ptr, c_buf)
 !
       use ctl_data_each_pvr_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
