@@ -163,7 +163,7 @@
       use t_ctl_data_momentum_norm
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(momentum_equation_control), intent(inout) :: mom_ctl
@@ -180,7 +180,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (mom_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(mom_ctl%i_momentum, 0)
+      call calypso_mpi_bcast_one_logical(mom_ctl%flag_momentum_ctl, 0)
 !
       end subroutine bcast_momentum_ctl
 !

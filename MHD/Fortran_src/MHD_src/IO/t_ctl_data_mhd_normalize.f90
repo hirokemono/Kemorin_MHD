@@ -144,6 +144,7 @@
 !
       subroutine read_coef_term_ctl(hd_block, eqs_ctl, c_buf)
 !
+      use ctl_block_momentum_norm_IO
       use ctl_block_termal_norm_IO
       use ctl_block_induction_norm_IO
 !
@@ -161,8 +162,7 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_thermal_eq_ctl(hd_thermal, eqs_ctl%heat_ctl, c_buf)
-        call read_momentum_ctl                                          &
-     &     (c_buf%id_file, hd_momentum, eqs_ctl%mom_ctl, c_buf)
+        call read_momentum_eq_ctl(hd_momentum, eqs_ctl%mom_ctl, c_buf)
         call read_induction_eq_ctl(hd_induction,                        &
      &                             eqs_ctl%induct_ctl, c_buf)
         call read_composition_eq_ctl(hd_dsc_diff_adv,                   &
@@ -177,6 +177,7 @@
       subroutine write_coef_term_ctl(eqs_ctl, c_buf)
 !
       use write_control_elements
+      use ctl_block_momentum_norm_IO
       use ctl_block_termal_norm_IO
       use ctl_block_induction_norm_IO
 !
@@ -189,7 +190,7 @@
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 eqs_ctl%block_name)
       call write_advection_eq_ctl(eqs_ctl%heat_ctl, c_buf)
-      call write_momentum_ctl(c_buf%id_file, eqs_ctl%mom_ctl, c_buf%level)
+      call write_momentum_eq_ctl(eqs_ctl%mom_ctl, c_buf)
       call write_induction_eq_ctl(eqs_ctl%induct_ctl, c_buf)
       call write_advection_eq_ctl(eqs_ctl%comp_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &

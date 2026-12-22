@@ -54,7 +54,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(momentum_equation_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_MHD_momentum_eq_iflag = C_loc(f_ctl%i_momentum)
+      c_MHD_momentum_eq_iflag = C_loc(f_ctl%flag_momentum_ctl)
       end function c_MHD_momentum_eq_iflag
 !
 !  ---------------------------------------------------------------------
