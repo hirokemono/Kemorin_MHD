@@ -19,7 +19,6 @@
 !!        type(pvr_section_ctl), intent(inout) :: pvr_sect_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine write_pvr_section_ctl(pvr_sect_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_section_ctl), intent(inout) :: pvr_sect_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
