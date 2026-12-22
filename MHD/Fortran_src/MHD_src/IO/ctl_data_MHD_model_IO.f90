@@ -227,7 +227,7 @@
      &                     model_ctl%frc_ctl, c_buf)
       call read_dimless_ctl(c_buf%id_file, hd_dimless_ctl,              &
      &                      model_ctl%dless_ctl, c_buf)
-      call read_coef_term_ctl(c_buf%id_file, hd_coef_term_ctl,          &
+      call read_coef_term_ctl(hd_coef_term_ctl,                         &
      &                        model_ctl%eqs_ctl, c_buf)
 !
       call read_gravity_ctl(c_buf%id_file, hd_gravity_ctl,              &
@@ -289,8 +289,7 @@
      &                      model_ctl%frc_ctl, c_buf%level)
       call write_dimless_ctl(c_buf%id_file,                             &
      &                      model_ctl%dless_ctl, c_buf%level)
-      call write_coef_term_ctl(c_buf%id_file,                           &
-     &                      model_ctl%eqs_ctl, c_buf%level)
+      call write_coef_term_ctl(model_ctl%eqs_ctl, c_buf)
 !
       call write_gravity_ctl(c_buf%id_file, hd_gravity_ctl,             &
      &                       model_ctl%g_ctl, c_buf%level)

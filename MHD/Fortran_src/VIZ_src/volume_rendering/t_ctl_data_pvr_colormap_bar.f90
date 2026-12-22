@@ -124,15 +124,14 @@
 !
       subroutine read_pvr_cmap_cbar_items(cmap_cbar_c, c_buf)
 !
-      use ctl_data_pvr_colorbar_IO
-      use ctl_data_pvr_colormap_IO
+      use ctl_block_pvr_colormap_IO
+      use ctl_block_pvr_colorbar_IO
 !
       type(pvr_colormap_bar_ctl), intent(inout) :: cmap_cbar_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-      call read_pvr_colordef_ctl(c_buf%id_file, hd_colormap,            &
-     &                           cmap_cbar_c%color, c_buf)
-      call read_pvr_colorbar_ctl(c_buf%id_file, hd_pvr_colorbar,        &
+      call read_pvr_colordef_ctl(hd_colormap, cmap_cbar_c%color, c_buf)
+      call read_pvr_colorbar_ctl(hd_pvr_colorbar,                       &
      &                           cmap_cbar_c%cbar_ctl, c_buf)
 !
       end subroutine read_pvr_cmap_cbar_items
@@ -141,8 +140,8 @@
 !
       subroutine write_pvr_cmap_cbar_items(cmap_cbar_c, c_buf)
 !
-      use ctl_data_pvr_colorbar_IO
-      use ctl_data_pvr_colormap_IO
+      use ctl_block_pvr_colormap_IO
+      use ctl_block_pvr_colorbar_IO
       use write_control_elements
 !
       type(pvr_colormap_bar_ctl), intent(in) :: cmap_cbar_c
@@ -150,10 +149,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_pvr_colordef_ctl(c_buf%id_file,                        &
-     &                            cmap_cbar_c%color, c_buf%level)
-      call write_pvr_colorbar_ctl(c_buf%id_file,                        &
-     &                            cmap_cbar_c%cbar_ctl, c_buf%level)
+      call write_pvr_colordef_ctl(cmap_cbar_c%color,    c_buf)
+      call write_pvr_colorbar_ctl(cmap_cbar_c%cbar_ctl, c_buf)
 !
       end subroutine write_pvr_cmap_cbar_items
 !

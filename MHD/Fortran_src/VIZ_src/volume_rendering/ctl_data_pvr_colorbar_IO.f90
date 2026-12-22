@@ -7,19 +7,19 @@
 !> @brief colormap control data for parallel volume rendering
 !!
 !!@verbatim
+!!      integer(kind = kint)                                            &
+!!     &            function max_label_pvr_colorbar_ctl(length_base)
+!!        integer(kind = kint), intent(in) :: length_base
 !!      subroutine init_pvr_colorbar_ctl_label(hd_block, cbar_ctl)
-!!      subroutine read_pvr_colorbar_ctl                                &
-!!     &          (id_control, hd_block, cbar_ctl, c_buf)
-!!      subroutine read_pvr_colorbar_ctl_items(id_control,              &
-!!     &                                       cbar_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_colorbar_ctl), intent(inout) :: cbar_ctl
+!!      subroutine read_pvr_colorbar_ctl_items(cbar_ctl, c_buf)
+!!        type(pvr_colorbar_ctl), intent(inout) :: cbar_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_pvr_colorbar_ctl(id_control, cbar_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_pvr_colorbar_ctl_items(maxlen, cbar_ctl, c_buf)
+!!        integer(kind = kint), intent(in) :: maxlen
 !!        type(pvr_colorbar_ctl), intent(in) :: cbar_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!     example of color control for Kemo's volume rendering
 !!
@@ -89,35 +89,7 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_pvr_colorbar_ctl                                  &
-     &          (id_control, hd_block, cbar_ctl, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(pvr_colorbar_ctl), intent(inout) :: cbar_ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(cbar_ctl%flag_pvr_colorbar) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_pvr_colorbar_ctl_items(id_control, cbar_ctl, c_buf)
-      end do
-      cbar_ctl%flag_pvr_colorbar = .TRUE.
-!
-      end subroutine read_pvr_colorbar_ctl
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_pvr_colorbar_ctl_items(id_control,                &
-     &                                       cbar_ctl, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
+      subroutine read_pvr_colorbar_ctl_items(cbar_ctl, c_buf)
 !
       type(pvr_colorbar_ctl), intent(inout) :: cbar_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -154,61 +126,39 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_pvr_colorbar_ctl(id_control, cbar_ctl, level)
+      subroutine write_pvr_colorbar_ctl_items(maxlen, cbar_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
+      integer(kind = kint), intent(in) :: maxlen
       type(pvr_colorbar_ctl), intent(in) :: cbar_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(cbar_ctl%flag_pvr_colorbar .eqv. .FALSE.) return
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          cbar_ctl%colorbar_switch_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          cbar_ctl%colorbar_scale_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          cbar_ctl%colorbar_position_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          cbar_ctl%zeromarker_flag_ctl)
+      call write_real2_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          cbar_ctl%cbar_range_ctl)
 !
-      maxlen = len_trim(hd_colorbar_switch)
-      maxlen = max(maxlen, len_trim(hd_pvr_font_size))
-      maxlen = max(maxlen, len_trim(hd_pvr_numgrid_cbar))
-      maxlen = max(maxlen, len_trim(hd_colorbar_scale))
-      maxlen = max(maxlen, len_trim(hd_cbar_position))
-      maxlen = max(maxlen, len_trim(hd_zeromarker_switch))
-      maxlen = max(maxlen, len_trim(hd_axis_switch))
-      maxlen = max(maxlen, len_trim(hd_time_switch))
-      maxlen = max(maxlen, len_trim(hd_mapgrid_switch))
-      maxlen = max(maxlen, len_trim(hd_cbar_range))
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            cbar_ctl%font_size_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            cbar_ctl%ngrid_cbar_ctl)
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 cbar_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          cbar_ctl%axis_switch_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          cbar_ctl%time_switch_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          cbar_ctl%mapgrid_switch_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    cbar_ctl%colorbar_switch_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    cbar_ctl%colorbar_scale_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    cbar_ctl%colorbar_position_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    cbar_ctl%zeromarker_flag_ctl)
-      call write_real2_ctl_type(id_control, level, maxlen,              &
-     &    cbar_ctl%cbar_range_ctl)
-!
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    cbar_ctl%font_size_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    cbar_ctl%ngrid_cbar_ctl)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    cbar_ctl%axis_switch_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    cbar_ctl%time_switch_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    cbar_ctl%mapgrid_switch_ctl)
-!
-      level = write_end_flag_for_ctl(id_control, level,                 &
-     &                               cbar_ctl%block_name)
-!
-      end subroutine write_pvr_colorbar_ctl
+      end subroutine write_pvr_colorbar_ctl_items
 !
 !  ---------------------------------------------------------------------
 !
@@ -247,5 +197,28 @@
       end subroutine init_pvr_colorbar_ctl_label
 !
 !  ---------------------------------------------------------------------
+!
+      integer(kind = kint)                                              &
+     &            function max_label_pvr_colorbar_ctl(length_base)
+!
+      integer(kind = kint), intent(in) :: length_base
+      integer(kind = kint) :: maxlen
+!
+      maxlen = max(maxlen, len_trim(hd_colorbar_switch))
+      maxlen = max(maxlen, len_trim(hd_pvr_font_size))
+      maxlen = max(maxlen, len_trim(hd_pvr_numgrid_cbar))
+      maxlen = max(maxlen, len_trim(hd_colorbar_scale))
+      maxlen = max(maxlen, len_trim(hd_cbar_position))
+      maxlen = max(maxlen, len_trim(hd_zeromarker_switch))
+      maxlen = max(maxlen, len_trim(hd_axis_switch))
+      maxlen = max(maxlen, len_trim(hd_time_switch))
+      maxlen = max(maxlen, len_trim(hd_mapgrid_switch))
+      maxlen = max(maxlen, len_trim(hd_cbar_range))
+!
+      max_label_pvr_colorbar_ctl = maxlen
+!
+      end function max_label_pvr_colorbar_ctl
+!
+!   --------------------------------------------------------------------
 !
       end module ctl_data_pvr_colorbar_IO

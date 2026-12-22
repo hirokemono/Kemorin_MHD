@@ -140,7 +140,7 @@
       use t_ctl_data_termal_norm
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(heat_equation_control), intent(inout) :: heat_ctl
@@ -151,7 +151,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (heat_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(heat_ctl%i_diff_adv, 0)
+      call calypso_mpi_bcast_one_logical(heat_ctl%flag_diff_adv_ctl, 0)
 !
       end subroutine bcast_thermal_ctl
 !
@@ -191,7 +191,7 @@
       use t_ctl_data_induct_norm
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(induction_equation_control), intent(inout) :: induct_ctl
@@ -203,7 +203,8 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (induct_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(induct_ctl%i_induct_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (induct_ctl%flag_induction_ctl, 0)
 !
       end subroutine bcast_induction_ctl
 !

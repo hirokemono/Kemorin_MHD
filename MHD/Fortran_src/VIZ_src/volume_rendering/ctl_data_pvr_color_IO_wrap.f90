@@ -74,8 +74,8 @@
      &                                       cmap_cbar_c, c_buf)
 !
       use select_control_block_IO
-      use ctl_data_pvr_colormap_IO
-      use ctl_data_pvr_colorbar_IO
+      use ctl_block_pvr_colormap_IO
+      use ctl_block_pvr_colorbar_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !
@@ -93,8 +93,7 @@
       if(cmap_cbar_c%flag_cmap_cbar) return
         file_name = 'NO_FILE'
         call read_pvr_cmap_cbar_items(cmap_cbar_c, c_buf)
-!
-        call read_pvr_colordef_ctl(c_buf%id_file, hd_colormap_file,     &
+        call read_pvr_colordef_ctl(hd_colormap_file,                    &
      &                             cmap_cbar_c%color, c_buf)
 !
       end subroutine sel_read_ctl_pvr_color_file
