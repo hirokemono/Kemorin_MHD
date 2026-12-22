@@ -286,33 +286,6 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine set_time_data_ctl_flag_c(flag, blk_ptr)
-!
-      logical, intent(in) :: flag
-      type(c_ptr) :: blk_ptr
-!
-      type(time_data_control), pointer :: tctl
-!
-      call c_f_pointer(blk_ptr, tctl)
-      tctl%flag_tstep_ctl = flag
-!
-      end subroutine set_time_data_ctl_flag_c
-!
-!  ---------------------------------------------------------------------
-!
-      logical function exit_time_data_ctl_flag_c(blk_ptr)
-!
-      type(c_ptr) :: blk_ptr
-      type(time_data_control), pointer :: tctl
-!
-      call c_f_pointer(blk_ptr, tctl)
-      exit_time_data_ctl_flag_c = tctl%flag_tstep_ctl
-!
-      end function exit_time_data_ctl_flag_c
-!
-!  ---------------------------------------------------------------------
-! -----------------------------------------------------------------------
-!
       subroutine reset_ctl_data_4_time_step(tctl)
 !
       type(time_data_control), intent(inout) :: tctl
