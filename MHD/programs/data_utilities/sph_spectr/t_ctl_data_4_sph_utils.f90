@@ -192,8 +192,7 @@
      &                                       c_buf%level, hd_block)
       call write_phys_data_control(c_buf%id_file,                       &
      &                             spu_ctl%fld_ctl, c_buf%level)
-      call write_control_time_step_data(c_buf%id_file,                  &
-     &                                  spu_ctl%tstep_ctl, c_buf%level)
+      call write_control_time_step_data(spu_ctl%tstep_ctl, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         spu_ctl%buoyancy_ratio_ctl)

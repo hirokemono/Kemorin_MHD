@@ -246,8 +246,7 @@
      &                                       c_buf%level, hd_block)
       call write_control_platforms(c_buf%id_file, hd_platform,          &
      &                             part_tctl%plt, c_buf%level)
-      call write_control_time_step_data(c_buf%id_file,                  &
-     &                               part_tctl%t_viz_ctl, c_buf%level)
+      call write_control_time_step_data(part_tctl%t_viz_ctl, c_buf)
 !
       call sel_write_ctl_file_repart(hd_viz_partition,                  &
      &                               part_tctl%fname_vol_repart_ctl,    &

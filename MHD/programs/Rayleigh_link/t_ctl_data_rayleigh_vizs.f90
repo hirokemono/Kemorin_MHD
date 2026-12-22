@@ -293,8 +293,8 @@
 !
       call write_control_platforms(c_buf%id_file, hd_platform,          &
      &    rayleigh_vizs_ctl%viz_plt, c_buf%level)
-      call write_control_time_step_data                                 &
-     &   (c_buf%id_file, rayleigh_vizs_ctl%t_viz_ctl, c_buf%level)
+      call write_control_time_step_data(rayleigh_vizs_ctl%t_viz_ctl,    &
+     &                                  c_buf)
 !
       call write_phys_data_control                                      &
      &   (c_buf%id_file, rayleigh_vizs_ctl%fld_ctl, c_buf%level)

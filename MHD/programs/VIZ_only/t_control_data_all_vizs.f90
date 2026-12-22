@@ -216,8 +216,7 @@
      &                                       hd_block)
       call write_control_platforms(c_buf%id_file, hd_platform,          &
      &                             vizs_ctl%viz_plt, c_buf%level)
-      call write_control_time_step_data(c_buf%id_file,                  &
-     &                                 vizs_ctl%t_viz_ctl, c_buf%level)
+      call write_control_time_step_data(vizs_ctl%t_viz_ctl, c_buf)
 !
       call write_tracer_controls(vizs_ctl%tracer_ctls, c_buf)
       call write_viz_controls(vizs_ctl%viz_ctl_v, c_buf)

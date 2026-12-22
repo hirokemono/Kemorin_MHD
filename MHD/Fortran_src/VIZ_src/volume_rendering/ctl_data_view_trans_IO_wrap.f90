@@ -213,7 +213,7 @@
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_block_loop(hd_block, blk_ptr, c_buf,             &
+      call read_control_block_loop(hd_block, blk_ptr, c_buf,            &
      &                             read_ctl_view_transfer_item_c,       &
      &                             set_view_transfer_ctl_flag_c,        &
      &                             exit_view_transfer_ctl_flag_c)

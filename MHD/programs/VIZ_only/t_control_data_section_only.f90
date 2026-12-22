@@ -225,9 +225,7 @@
      &                                       sec_viz_ctl%block_name)
       call write_control_platforms(c_buf%id_file, hd_platform,          &
      &                             sec_viz_ctl%sect_plt, c_buf%level)
-      call write_control_time_step_data(c_buf%id_file,                  &
-     &                                  sec_viz_ctl%t_sect_ctl,         &
-     &                                  c_buf%level)
+      call write_control_time_step_data(sec_viz_ctl%t_sect_ctl, c_buf)
 !
       call write_surfacing_controls(sec_viz_ctl%surfacing_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &

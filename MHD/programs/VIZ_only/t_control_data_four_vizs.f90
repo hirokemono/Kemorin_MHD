@@ -230,8 +230,7 @@
 !
       call write_control_platforms(c_buf%id_file, hd_platform,          &
      &                             viz4_c%viz_plt, c_buf%level)
-      call write_control_time_step_data(c_buf%id_file,                  &
-     &                                  viz4_c%t_viz_ctl, c_buf%level)
+      call write_control_time_step_data(viz4_c%t_viz_ctl, c_buf)
 !
       call write_viz4_controls(viz4_c%viz4_ctl, c_buf)
       c_buf%level = write_end_flag_for_ctl(c_buf%id_file,               &

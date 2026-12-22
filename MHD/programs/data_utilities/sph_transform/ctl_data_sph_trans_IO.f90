@@ -317,8 +317,7 @@
      &                                       c_buf%level, hd_block)
       call write_phys_data_control(c_buf%id_file,                       &
      &                             spt_ctl%fld_ctl, c_buf%level)
-      call write_control_time_step_data(c_buf%id_file,                  &
-     &                                  spt_ctl%t_ctl, c_buf%level)
+      call write_control_time_step_data(spt_ctl%t_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
      &                                      c_buf%level, hd_block)
 !

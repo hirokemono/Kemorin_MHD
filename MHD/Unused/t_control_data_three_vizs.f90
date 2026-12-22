@@ -230,8 +230,7 @@
 !
       call write_control_platforms(c_buf%id_file, hd_platform,          &
      &                             viz3_c%viz_plt, c_buf%level)
-      call write_control_time_step_data(c_buf%id_file,                  &
-     &                                  viz3_c%t_viz_ctl, c_buf%level)
+      call write_control_time_step_data(viz3_c%t_viz_ctl, c_buf)
 !
       call write_viz3_controls(viz3_c%viz3_ctl, c_buf)
 !

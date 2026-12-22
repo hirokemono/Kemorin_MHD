@@ -16,12 +16,9 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(fem_mhd_control_control), intent(inout) :: fmctl_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_fem_mhd_control                                &
-!!     &         (id_control, hd_block, fmctl_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_fem_mhd_control(fmctl_ctl, level)
 !!        type(fem_mhd_control_control), intent(in) :: fmctl_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine dealloc_fem_mhd_control(fmctl_ctl)
 !!        type(fem_mhd_control_control), intent(inout) :: fmctl_ctl
@@ -120,33 +117,32 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_fem_mhd_control                                  &
-     &         (id_control, hd_block, fmctl_ctl, level)
+      subroutine write_fem_mhd_control(fmctl_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
       use ctl_data_mhd_evo_scheme_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(fem_mhd_control_control), intent(in) :: fmctl_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(fmctl_ctl%i_control .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_time_step_data                                 &
-     &   (id_control, fmctl_ctl%tctl, level)
-      call write_restart_ctl(id_control, fmctl_ctl%mrst_ctl, level)
-      call write_control_fem_int_points                                 &
-     &   (id_control, hd_int_points, fmctl_ctl%fint_ctl, level)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       fmctl_ctl%block_name)
+      call write_control_time_step_data(fmctl_ctl%tctl, c_buf)
+      call write_restart_ctl(c_buf%id_file,                             &
+     &                       fmctl_ctl%mrst_ctl, c_buf%level)
+      call write_control_fem_int_points(c_buf%id_file, hd_int_points,   &
+     &                                  fmctl_ctl%fint_ctl, c_buf%level)
 !
-      call write_CG_solver_param_ctl                                    &
-     &   (id_control, hd_solver_ctl, fmctl_ctl%CG_ctl, level)
-      call write_time_loop_ctl(id_control, fmctl_ctl%mevo_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_CG_solver_param_ctl(c_buf%id_file, hd_solver_ctl,      &
+     &                               fmctl_ctl%CG_ctl, c_buf%level)
+      call write_time_loop_ctl(c_buf%id_file,                           &
+     &                         fmctl_ctl%mevo_ctl, c_buf%level)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      fmctl_ctl%block_name)
 !
       end subroutine write_fem_mhd_control
 !

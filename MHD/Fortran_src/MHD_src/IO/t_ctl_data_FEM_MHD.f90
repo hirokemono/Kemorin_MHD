@@ -281,8 +281,7 @@
 !
       call write_sph_sgs_mhd_model(hd_model, FEM_MHD_ctl%model_ctl,     &
      &                             fMHD_add_ctl%sgs_ctl, c_buf)
-      call write_fem_mhd_control(c_buf%id_file, hd_control,             &
-     &                           FEM_MHD_ctl%fmctl_ctl, c_buf%level)
+      call write_fem_mhd_control(FEM_MHD_ctl%fmctl_ctl, c_buf)
 !
       call write_monitor_data_ctl(FEM_MHD_ctl%nmtr_ctl, c_buf)
       call write_viz_controls(fMHD_add_ctl%viz_ctls, c_buf)

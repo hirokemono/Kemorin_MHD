@@ -112,8 +112,7 @@
       c_buf%level = c_buf%level + 1
       write(*,*) 'Write control file: ', trim(c_buf%file_name)
       open(c_buf%id_file, file = c_buf%file_name)
-      call write_spectr_util_control                                    &
-     &   (c_buf%id_file, hd_control_d_sph, ctl, c_buf%level)
+      call write_spectr_util_control(hd_control_d_sph, ctl, c_buf)
       close(c_buf%id_file)
       c_buf%level = c_buf%level - 1
 !
@@ -160,31 +159,30 @@
 !
 ! -------------------------------------------------------------------
 !
-      subroutine write_spectr_util_control                              &
-     &         (id_control, hd_block, ctl, level)
+      subroutine write_spectr_util_control(hd_block, ctl, c_buf)
 !
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(spectr_data_util_ctl), intent(in) :: ctl
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(ctl%iflag .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       hd_block)
       call write_control_platforms                                      &
-     &   (id_control, hd_platform, ctl%plt, level)
-      call write_control_time_step_data                                 &
-     &   (id_control, ctl%tctl, level)
+     &   (c_buf%id_file, hd_platform, ctl%plt, c_buf%level)
+      call write_control_time_step_data(ctl%tctl, c_buf)
       call write_diff_spectr_file_control                               &
-     &   (id_control, hd_file_def, ctl%file_list, level)
+     &   (c_buf%id_file, hd_file_def, ctl%file_list, c_buf%level)
       call write_rename_spectr_control                                  &
-     &   (id_control, hd_rename_def, ctl%field_list, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &   (c_buf%id_file, hd_rename_def, ctl%field_list, c_buf%level)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      hd_block)
 !
       end subroutine write_spectr_util_control
 !
