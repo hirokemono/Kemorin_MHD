@@ -116,8 +116,8 @@
      &     (c_buf1%id_file, hd_add_ele_grp_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_control_4_add_egrp_data                               &
-     &     (c_buf1%id_file, hd_add_ele_grp_ctl, addgrp_c, c_buf1)
+        call read_control_4_add_egrp_data(hd_add_ele_grp_ctl,           &
+     &                                    addgrp_c, c_buf1)
         if(addgrp_c%i_add_ele_grp_ctl .gt. 0) exit
       end do
       close(c_buf1%id_file)
@@ -130,12 +130,11 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_control_4_add_egrp_data                           &
-     &         (id_control, hd_block, addgrp_c, c_buf)
+      subroutine read_control_4_add_egrp_data(hd_block,                 &
+     &                                        addgrp_c, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_add_ele_grp), intent(inout) :: addgrp_c
@@ -147,17 +146,17 @@
       call init_platforms_labels(hd_new_data, addgrp_c%added_plt)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, addgrp_c%source_plt, c_buf)
-        call read_control_platforms                                     &
-     &     (id_control, hd_new_data, addgrp_c%added_plt, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &                              addgrp_c%source_plt, c_buf)
+        call read_control_platforms(hd_new_data,                        &
+     &                              addgrp_c%added_plt, c_buf)
 !
-        call read_ctl_data_4_add_2d_egrp                                &
-     &     (id_control, hd_add_ele_grp_para, addgrp_c, c_buf)
+        call read_ctl_data_4_add_2d_egrp(hd_add_ele_grp_para,           &
+     &                                   addgrp_c, c_buf)
       end do
       addgrp_c%i_add_ele_grp_ctl = 1
 !
@@ -182,10 +181,8 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ctl_data_4_add_2d_egrp                            &
-     &         (id_control, hd_block, addgrp_c, c_buf)
+      subroutine read_ctl_data_4_add_2d_egrp(hd_block, addgrp_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_add_ele_grp), intent(inout) :: addgrp_c
@@ -195,17 +192,17 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(addgrp_c%i_add_ele_grp_para .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_r2(id_control,                        &
+        call read_control_array_c_r2(c_buf%id_file,                     &
      &      hd_num_r_ele_grping, addgrp_c%r_ele_grouping_ctl, c_buf)
-        call read_control_array_c_r2(id_control,                        &
+        call read_control_array_c_r2(c_buf%id_file,                     &
      &      hd_num_t_ele_grping, addgrp_c%t_ele_grouping_ctl, c_buf)
-        call read_control_array_c_r2(id_control,                        &
+        call read_control_array_c_r2(c_buf%id_file,                     &
      &      hd_num_s_ele_grping, addgrp_c%s_ele_grouping_ctl, c_buf)
-        call read_control_array_c_r2(id_control,                        &
+        call read_control_array_c_r2(c_buf%id_file,                     &
      &      hd_num_z_ele_grping, addgrp_c%z_ele_grouping_ctl, c_buf)
 !
 !

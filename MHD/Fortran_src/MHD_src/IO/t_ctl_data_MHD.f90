@@ -199,10 +199,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms(c_buf%id_file, hd_platform,           &
-     &                            MHD_ctl%plt, c_buf)
-      call read_control_platforms(c_buf%id_file, hd_org_data,           &
-     &                             MHD_ctl%org_plt, c_buf)
+      call read_control_platforms(hd_platform, MHD_ctl%plt, c_buf)
+      call read_control_platforms(hd_org_data, MHD_ctl%org_plt, c_buf)
 !
       call sel_read_ctl_block_sph_grids(hd_sph_shell,                   &
      &                                  MHD_ctl%fname_psph,             &
@@ -240,10 +238,8 @@
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       MHD_ctl%block_name)
 !
-      call write_control_platforms(c_buf%id_file, hd_platform,          &
-     &                             MHD_ctl%plt, c_buf%level)
-      call write_control_platforms(c_buf%id_file, hd_org_data,          &
-     &                             MHD_ctl%org_plt, c_buf%level)
+      call write_control_platforms(MHD_ctl%plt,     c_buf)
+      call write_control_platforms(MHD_ctl%org_plt, c_buf)
 !
       call sel_write_ctl_block_sph_grids(hd_sph_shell,                  &
      &                                   MHD_ctl%fname_psph,            &

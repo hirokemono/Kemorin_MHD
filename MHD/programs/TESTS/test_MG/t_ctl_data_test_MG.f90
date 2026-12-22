@@ -76,19 +76,23 @@
 !
       type(ctl_data_test_MG), intent(inout) :: test_MG_ctl
 !
+      type(buffer_for_control) :: c_buf1
 !
+!
+      call init_buffer_for_control(id_ctl_4_MG_test, fname_MG_test_ctl, &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        open(id_ctl_4_MG_test, file = fname_MG_test_ctl, status='old')
+        open(c_buf1%id_file, file = c_buf1%file_name, status='old')
         do
           call load_one_line_from_control                               &
-     &       (id_ctl_4_MG_test, hd_MG_test_ctl, c_buf1)
+     &       (c_buf1%id_file, hd_MG_test_ctl, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
-          call read_MG_test_data_ctl                                    &
-     &       (id_ctl_4_MG_test, hd_MG_test_ctl, test_MG_ctl, c_buf1)
+          call read_MG_test_data_ctl(hd_MG_test_ctl,                    &
+     &                               test_MG_ctl, c_buf1)
           if(test_MG_ctl%i_MG_test_ctl.gt.0) exit
         end do
-        close(id_ctl_4_MG_test)
+        close(c_buf1%id_file)
       end if
 !
       call bcast_MG_test_data_ctl(test_MG_ctl)
@@ -103,12 +107,10 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_MG_test_data_ctl                                  &
-     &         (id_control, hd_block, test_MG_ctl, c_buf)
+      subroutine read_MG_test_data_ctl(hd_block, test_MG_ctl, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_test_MG), intent(inout) :: test_MG_ctl
@@ -119,12 +121,12 @@
       call init_platforms_labels(hd_platform, MGtest_plt%MGtest_plt)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, MGtest_plt%MGtest_plt, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &                              MGtest_plt%MGtest_plt, c_buf)
       end do
       test_MG_ctl%i_MG_test_ctl = 1
 !

@@ -222,8 +222,7 @@
      &                                  hd_part_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_part_control_data(c_buf%id_file, hd_part_ctl,         &
-     &                              part_ctl, c_buf)
+        call read_part_control_data(hd_part_ctl, part_ctl, c_buf)
         if(part_ctl%i_part_ctl .gt. 0) exit
       end do
 !
@@ -235,12 +234,10 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-       subroutine read_part_control_data                                &
-     &         (id_control, hd_block, part_ctl, c_buf)
+       subroutine read_part_control_data(hd_block, part_ctl, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_4_partitioner), intent(inout) :: part_ctl
@@ -254,26 +251,26 @@
       call init_FEM_sleeve_ctl_label(hd_FEM_sleeve, part_ctl%Fsleeve_c)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, part_ctl%part_plt, c_buf)
-        call read_control_platforms                                     &
-     &     (id_control, hd_org_data, part_ctl%single_plt, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &                              part_ctl%part_plt, c_buf)
+        call read_control_platforms(hd_org_data,                        &
+     &                              part_ctl%single_plt, c_buf)
 !
         call read_FEM_mesh_control                                      &
-     &     (id_control, hd_FEM_mesh, part_ctl%part_Fmesh, c_buf)
+     &     (c_buf%id_file, hd_FEM_mesh, part_ctl%part_Fmesh, c_buf)
         call read_FEM_sleeve_control                                    &
-     &     (id_control, hd_FEM_sleeve, part_ctl%Fsleeve_c, c_buf)
+     &     (c_buf%id_file, hd_FEM_sleeve, part_ctl%Fsleeve_c, c_buf)
 !
         call read_ctl_data_4_decomp                                     &
-     &     (id_control, hd_decomp_ctl, part_ctl, c_buf)
+     &     (c_buf%id_file, hd_decomp_ctl, part_ctl, c_buf)
         call read_ctl_data_4_ele_ordeirng                               &
-     &     (id_control, hd_ele_ordering_ctl, part_ctl, c_buf)
+     &     (c_buf%id_file, hd_ele_ordering_ctl, part_ctl, c_buf)
         call read_ctl_data_4_part_ghost                                 &
-     &     (id_control, hd_part_ghost_ctl, part_ctl, c_buf)
+     &     (c_buf%id_file, hd_part_ghost_ctl, part_ctl, c_buf)
       end do
       part_ctl%i_part_ctl = 1
 !

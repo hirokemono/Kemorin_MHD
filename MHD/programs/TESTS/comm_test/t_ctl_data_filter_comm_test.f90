@@ -80,8 +80,8 @@
      &     (c_buf%id_file, hd_filter_test_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_filter_comm_test_data(c_buf%id_file,                  &
-     &      hd_filter_test_ctl, fc_test_ctl, c_buf)
+        call read_filter_comm_test_data(hd_filter_test_ctl,             &
+     &                                  fc_test_ctl, c_buf)
         if(fc_test_ctl%i_filter_test_ctl.gt.0) exit
       end do
       close(c_buf%id_file)
@@ -94,12 +94,11 @@
 !  ---------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_filter_comm_test_data                             &
-     &         (id_control, hd_block, fc_test_ctl, c_buf)
+      subroutine read_filter_comm_test_data(hd_block,                   &
+     &                                      fc_test_ctl, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_filter_comm_test), intent(inout) :: fc_test_ctl
@@ -112,14 +111,14 @@
      &    fc_test_ctl%ffile_ctest_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, fc_test_ctl%f_comm_plt, c_buf)
-        call read_filter_fnames_control(id_control, hd_filter_fnames,   &
-     &      fc_test_ctl%ffile_ctest_ctl, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &                              fc_test_ctl%f_comm_plt, c_buf)
+        call read_filter_fnames_control(hd_filter_fnames,               &
+     &                              fc_test_ctl%ffile_ctest_ctl, c_buf)
       end do
       fc_test_ctl%i_filter_test_ctl = 1
 !

@@ -182,10 +182,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms(c_buf%id_file, hd_platform,           &
-     &                            spt_ctl%plt, c_buf)
-      call read_control_platforms(c_buf%id_file, hd_org_data,           &
-     &                            spt_ctl%org_plt, c_buf)
+      call read_control_platforms(hd_platform, spt_ctl%plt, c_buf)
+      call read_control_platforms(hd_org_data, spt_ctl%org_plt, c_buf)
       call read_FEM_mesh_control(c_buf%id_file, hd_FEM_mesh,            &
      &                           spt_ctl%Fmesh_ctl, c_buf)
 !
@@ -225,10 +223,9 @@
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       hd_block)
 !
-      call write_control_platforms(c_buf%id_file, hd_platform,          &
-     &                             spt_ctl%plt, c_buf%level)
-      call write_control_platforms(c_buf%id_file, hd_org_data,          &
-     &                             spt_ctl%org_plt, c_buf%level)
+      call write_control_platforms(spt_ctl%plt,     c_buf)
+      call write_control_platforms(spt_ctl%org_plt, c_buf)
+!
       call write_FEM_mesh_control(c_buf%id_file, spt_ctl%Fmesh_ctl,     &
      &                            c_buf%level)
 !
@@ -273,6 +270,7 @@
      &         (id_control, hd_block, spt_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -303,7 +301,7 @@
 !
       subroutine write_sph_transfer_model_ctl(hd_block, spt_ctl, c_buf)
 !
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use write_control_elements
 !
       character(len=kchara), intent(in) :: hd_block

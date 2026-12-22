@@ -141,8 +141,7 @@
      &                                  hd_plane_mesh, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_plane_mesh_ctl_data(c_buf1%id_file, hd_plane_mesh,    &
-     &                                cubmesh_c, c_buf1)
+        call read_plane_mesh_ctl_data(hd_plane_mesh, cubmesh_c, c_buf1)
         if(cubmesh_c%i_plane_mesh .gt. 0) exit
       end do
       close(c_buf1%id_file)
@@ -152,13 +151,11 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_plane_mesh_ctl_data                               &
-     &         (id_control, hd_block, cubmesh_c, c_buf)
+      subroutine read_plane_mesh_ctl_data(hd_block, cubmesh_c, c_buf)
 !
       use ctl_data_platforms_IO
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_4_cub_kemo), intent(inout) :: cubmesh_c
@@ -171,19 +168,18 @@
      &                                  cubmesh_c%ffile_cub_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, cubmesh_c%cubmesh_plt, c_buf)
-        call read_filter_fnames_control(id_control, hd_filter_fnames,   &
-     &      cubmesh_c%ffile_cub_ctl, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &                              cubmesh_c%cubmesh_plt, c_buf)
+        call read_filter_fnames_control(hd_filter_fnames,               &
+     &                                  cubmesh_c%ffile_cub_ctl, c_buf)
 !
-        call read_plane_model_param_ctl(id_control, hd_plane_def,       &
+        call read_plane_model_param_ctl(c_buf%id_file, hd_plane_def,    &
      &      cubmesh_c%cube_c, c_buf)
-        call read_z_filter_mesh_ctl(id_control, hd_l_filter_ctl,        &
-     &      cubmesh_c, c_buf)
+        call read_z_filter_mesh_ctl(hd_l_filter_ctl, cubmesh_c, c_buf)
       end do
       cubmesh_c%i_plane_mesh = 1
 !
@@ -206,12 +202,10 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_z_filter_mesh_ctl                                 &
-     &         (id_control, hd_block, cubmesh_c, c_buf)
+      subroutine read_z_filter_mesh_ctl(hd_block, cubmesh_c, c_buf)
 !
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_4_cub_kemo), intent(inout) :: cubmesh_c
@@ -221,7 +215,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(cubmesh_c%i_l_filter_ctl .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !

@@ -178,10 +178,10 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms(c_buf%id_file, hd_platform,         &
-     &                           diff_udt_c%d_plt, c_buf)
-        call read_control_platforms(c_buf%id_file, hd_org_data,         &
-     &                           diff_udt_c%org_d_plt, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &                              diff_udt_c%d_plt, c_buf)
+        call read_control_platforms(hd_org_data,                        &
+     &                              diff_udt_c%org_d_plt, c_buf)
 !
         call read_diff_files_ctl(c_buf%id_file, hd_diff_files,          &
      &                           diff_udt_c%diff_ctl, c_buf)
@@ -288,7 +288,7 @@
 !
       subroutine read_diff_model_ctl_items(diff_ctl, c_buf)
 !
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
       type(diff_model_ctl), intent(inout)  :: diff_ctl
       type(buffer_for_control), intent(inout)  :: c_buf

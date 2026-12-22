@@ -246,6 +246,7 @@
       subroutine read_merge_step_data(hd_block, pcor_c, c_buf)
 !
       use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !

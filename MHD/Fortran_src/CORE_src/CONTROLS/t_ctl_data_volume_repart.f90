@@ -104,7 +104,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms(c_buf%id_file, hd_viz_platform,       &
+      call read_control_platforms(hd_viz_platform,                      &
      &                            viz_repart_c%viz_plt, c_buf)
 !
       call read_FEM_mesh_control(c_buf%id_file, hd_FEM_mesh,            &
@@ -135,8 +135,7 @@
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       viz_repart_c%block_name)
 !
-      call write_control_platforms(c_buf%id_file, hd_viz_platform,      &
-     &                             viz_repart_c%viz_plt, c_buf%level)
+      call write_control_platforms(viz_repart_c%viz_plt, c_buf)
 !
       call write_FEM_mesh_control(c_buf%id_file,                        &
      &                            viz_repart_c%Fmesh_ctl, c_buf%level)

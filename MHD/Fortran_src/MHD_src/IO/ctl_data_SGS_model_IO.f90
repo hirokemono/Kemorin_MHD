@@ -244,7 +244,7 @@
 !
         call read_3d_filtering_ctl(c_buf%id_file, hd_3d_filtering,      &
      &                             sgs_ctl%s3df_ctl, c_buf)
-        call read_filter_fnames_control(c_buf%id_file, hd_filter_fnames,&
+        call read_filter_fnames_control(hd_filter_fnames,               &
      &                                  sgs_ctl%ffile_ctl, c_buf)
         call read_ele_layers_control(c_buf%id_file, hd_dynamic_layers,  &
      &                               sgs_ctl%elayer_ctl, c_buf)
@@ -403,8 +403,7 @@
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         sgs_ctl%SGS_uxb_factor_ctl)
 !
-      call write_filter_fnames_control(c_buf%id_file, hd_filter_fnames, &
-     &                                 sgs_ctl%ffile_ctl, c_buf%level)
+      call write_filter_fnames_control(sgs_ctl%ffile_ctl, c_buf)
 !
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            sgs_ctl%istep_dynamic_ctl)

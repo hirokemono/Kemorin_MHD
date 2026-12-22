@@ -4,7 +4,8 @@
 !      Written by Kemorin on Oct., 2007
 !
 !!      subroutine read_control_data_4_refiner(refine_ctl)
-!!      subroutine read_ctl_data_4_refine_mesh(refine_ctl)
+!!      subroutine read_ctl_data_4_refine_mesh(hd_block,                &
+!!     &                                       refine_ctl, c_buf)
 !!      subroutine dealloc_control_data_4_refiner(refine_ctl)
 !
       module t_control_data_4_refine
@@ -114,8 +115,8 @@
      &                                  hd_refine_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_refine_control_data                                   &
-     &     (c_buf1%id_file, hd_refine_ctl, refine_ctl, c_buf1)
+        call read_refine_control_data(hd_refine_ctl,                    &
+     &                                refine_ctl, c_buf1)
         if(refine_ctl%i_refine_ctl .gt. 0) exit
       end do
       close(c_buf1%id_file)
@@ -147,11 +148,10 @@
 ! -----------------------------------------------------------------------
 !
       subroutine read_refine_control_data                               &
-     &         (id_control, hd_block, refine_ctl, c_buf)
+     &         (hd_block, refine_ctl, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_4_refine), intent(inout) :: refine_ctl
@@ -163,18 +163,18 @@
       call init_platforms_labels(hd_new_data, refine_ctl%refined_plt)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, refine_ctl%source_plt, c_buf)
-        call read_control_platforms                                     &
-     &     (id_control, hd_new_data, refine_ctl%refined_plt, c_buf)
-        call read_ctl_data_4_refine_mesh                                &
-     &     (id_control, hd_single_refine_files, refine_ctl, c_buf)
-        call read_ctl_data_4_refine_type                                &
-     &     (id_control, hd_refine_param, refine_ctl, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &                              refine_ctl%source_plt, c_buf)
+        call read_control_platforms(hd_new_data,                        &
+     &                              refine_ctl%refined_plt, c_buf)
+        call read_ctl_data_4_refine_mesh(hd_single_refine_files,        &
+     &                                   refine_ctl, c_buf)
+        call read_ctl_data_4_refine_type(hd_refine_param,               &
+     &                                   refine_ctl, c_buf)
       end do
       refine_ctl%i_refine_ctl = 1
 !
@@ -183,10 +183,9 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ctl_data_4_refine_mesh                            &
-     &         (id_control, hd_block, refine_ctl, c_buf)
+      subroutine read_ctl_data_4_refine_mesh(hd_block,                  &
+     &                                       refine_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_4_refine), intent(inout) :: refine_ctl
@@ -196,7 +195,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(refine_ctl%i_single_refine_files .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -216,10 +215,9 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ctl_data_4_refine_type                            &
-     &         (id_control, hd_block, refine_ctl, c_buf)
+      subroutine read_ctl_data_4_refine_type(hd_block,                  &
+     &                                       refine_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_4_refine), intent(inout) :: refine_ctl
@@ -229,15 +227,15 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(refine_ctl%i_refine_param .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c2(id_control,                          &
-     &      hd_num_ref_type, refine_ctl%refined_ele_grp_ctl, c_buf)
+        call read_control_array_c2(c_buf%id_file, hd_num_ref_type,      &
+     &                           refine_ctl%refined_ele_grp_ctl, c_buf)
 !
-        call read_control_array_c_i(id_control,                         &
-     &      hd_num_ref_code, refine_ctl%refine_i_ele_grp_ctl, c_buf)
+        call read_control_array_c_i(c_buf%id_file, hd_num_ref_code,     &
+     &                          refine_ctl%refine_i_ele_grp_ctl, c_buf)
 !
         call read_chara_ctl_type                                        &
      &     (c_buf, hd_itp_type, refine_ctl%interpolate_type_ctl)

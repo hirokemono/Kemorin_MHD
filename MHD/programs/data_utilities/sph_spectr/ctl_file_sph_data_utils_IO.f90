@@ -83,8 +83,7 @@
      &       (c_buf%id_file, hd_control_d_sph, c_buf)
           if(c_buf%iend .gt. 0) exit
 !
-          call read_spectr_util_control                                 &
-     &       (c_buf%id_file, hd_control_d_sph, ctl, c_buf)
+          call read_spectr_util_control(hd_control_d_sph, ctl, c_buf)
           if(ctl%iflag .gt. 0) exit
         end do
         close(c_buf%id_file)
@@ -121,13 +120,12 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_spectr_util_control                               &
-     &         (id_control, hd_block, ctl, c_buf)
+      subroutine read_spectr_util_control(hd_block, ctl, c_buf)
 !
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(spectr_data_util_ctl), intent(inout) :: ctl
@@ -141,17 +139,16 @@
       call init_ctl_time_step_label(hd_time_step, ctl%tctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, ctl%plt, c_buf)
+        call read_control_platforms(hd_platform, ctl%plt, c_buf)
         call read_control_time_step_data(hd_time_step, ctl%tctl, c_buf)
-        call read_diff_spectr_file_control                              &
-     &     (id_control, hd_file_def, ctl%file_list, c_buf)
-        call read_rename_spectr_control                                 &
-     &     (id_control, hd_rename_def, ctl%field_list, c_buf)
+        call read_diff_spectr_file_control(c_buf%id_file, hd_file_def,  &
+     &                                     ctl%file_list, c_buf)
+        call read_rename_spectr_control(c_buf%id_file, hd_rename_def,   &
+     &                                  ctl%field_list, c_buf)
       end do
       ctl%iflag = 1
 !
@@ -162,7 +159,7 @@
       subroutine write_spectr_util_control(hd_block, ctl, c_buf)
 !
       use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use write_control_elements
 !
       character(len=kchara), intent(in) :: hd_block
@@ -174,8 +171,7 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       hd_block)
-      call write_control_platforms                                      &
-     &   (c_buf%id_file, hd_platform, ctl%plt, c_buf%level)
+      call write_control_platforms(ctl%plt, c_buf)
       call write_control_time_step_data(ctl%tctl, c_buf)
       call write_diff_spectr_file_control                               &
      &   (c_buf%id_file, hd_file_def, ctl%file_list, c_buf%level)

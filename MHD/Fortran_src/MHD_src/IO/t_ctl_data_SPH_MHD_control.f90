@@ -97,7 +97,7 @@
 !
       subroutine read_sph_mhd_ctl_items(smctl_ctl, c_buf)
 !
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use ctl_data_mhd_evo_scheme_IO
 !
       type(sph_mhd_control_control), intent(inout) :: smctl_ctl
@@ -119,7 +119,7 @@
       subroutine write_sph_mhd_control(smctl_ctl, c_buf)
 !
       use ctl_data_mhd_evo_scheme_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use write_control_elements
 !
       type(sph_mhd_control_control), intent(in) :: smctl_ctl

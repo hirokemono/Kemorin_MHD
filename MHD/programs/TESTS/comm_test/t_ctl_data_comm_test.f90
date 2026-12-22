@@ -81,7 +81,7 @@
      &     (c_buf%id_file, hd_mesh_test_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_test_comm_ctl_data(c_buf%id_file, hd_mesh_test_ctl,   &
+        call read_test_comm_ctl_data(hd_mesh_test_ctl,                  &
      &                               comm_tctl, c_buf)
         if(comm_tctl%i_mesh_test_ctl .gt. 0) exit
       end do
@@ -95,13 +95,11 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_test_comm_ctl_data                                &
-     &         (id_control, hd_block, comm_tctl, c_buf)
+      subroutine read_test_comm_ctl_data(hd_block, comm_tctl, c_buf)
 !
       use ctl_data_platforms_IO
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(comm_test_control), intent(inout) :: comm_tctl
@@ -113,14 +111,13 @@
       call init_FEM_mesh_ctl_label(hd_FEM_mesh, comm_tctl%Fmesh_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, comm_tctl%plt, c_buf)
-        call read_FEM_mesh_control                                      &
-     &     (id_control, hd_FEM_mesh, comm_tctl%Fmesh_ctl, c_buf)
+        call read_control_platforms(hd_platform, comm_tctl%plt, c_buf)
+        call read_FEM_mesh_control(c_buf%id_file, hd_FEM_mesh,          &
+     &                             comm_tctl%Fmesh_ctl, c_buf)
       end do
       comm_tctl%i_mesh_test_ctl = 1
 !

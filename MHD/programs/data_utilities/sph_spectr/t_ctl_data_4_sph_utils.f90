@@ -148,7 +148,7 @@
       subroutine read_sph_trans_model_ctl_items(hd_block,               &
      &                                          spu_ctl, c_buf)
 !
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !
@@ -172,7 +172,7 @@
 !
       subroutine write_sph_trans_model_ctl(hd_block, spu_ctl, c_buf)
 !
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use write_control_elements
 !
       character(len=kchara), intent(in) :: hd_block

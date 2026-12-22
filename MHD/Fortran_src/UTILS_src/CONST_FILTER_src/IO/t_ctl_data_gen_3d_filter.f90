@@ -8,11 +8,11 @@
 !!      subroutine dealloc_const_filter_ctl_data(fil3_ctl)
 !!        type(ctl_data_gen_3d_filter), intent(inout) :: filter3d_ctl
 !!        type(ctl_data_gen_3d_filter), intent(inout) :: fil3_ctl
-!!      subroutine write_const_filter_ctl_data                          &
-!!      &         (id_control, filter3d_ctl, level)
+!!      subroutine write_const_filter_ctl_data(filter3d_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        type(ctl_data_gen_3d_filter), intent(in) :: filter3d_ctl
 !!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !
       module t_ctl_data_gen_3d_filter
@@ -87,7 +87,7 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      call init_buffer_for_control(id_filter_ctl_file, file_name,   &
+      call init_buffer_for_control(id_filter_ctl_file, file_name,       &
      &                             izero, c_buf1)
       open(c_buf1%id_file, file=c_buf1%file_name, status='old')
 !
@@ -96,8 +96,8 @@
      &                                  hd_filter_control, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_const_filter_ctl_data(c_buf1%id_file,                 &
-     &      hd_filter_control, filter3d_ctl, c_buf1)
+        call read_const_filter_ctl_data(hd_filter_control,              &
+     &                                  filter3d_ctl, c_buf1)
         if(filter3d_ctl%flag_filter_control) exit
       end do
       close(c_buf1%id_file)
@@ -116,7 +116,7 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      call init_buffer_for_control(id_filter_ctl_file, file_name,   &
+      call init_buffer_for_control(id_filter_ctl_file, file_name,       &
      &                             izero, c_buf1)
       open(c_buf1%id_file, file=c_buf1%file_name, status='old')
 !
@@ -125,8 +125,8 @@
      &                                  hd_filter_control, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_const_filter_ctl_data(c_buf1%id_file,                 &
-     &      hd_filter_control, filter3d_ctl, c_buf1)
+        call read_const_filter_ctl_data(hd_filter_control,              &
+     &                                  filter3d_ctl, c_buf1)
         if(filter3d_ctl%flag_filter_control) exit
       end do
       close(c_buf1%id_file)
@@ -138,14 +138,13 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_const_filter_ctl_data                             &
-     &         (id_control, hd_block, filter3d_ctl, c_buf)
+      subroutine read_const_filter_ctl_data(hd_block,                   &
+     &                                      filter3d_ctl, c_buf)
 !
       use ctl_data_platforms_IO
       use ctl_data_gen_filter_IO
       use ctl_data_3d_filter_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_gen_3d_filter), intent(inout) :: filter3d_ctl
@@ -160,26 +159,25 @@
      &    filter3d_ctl%fil3_ctl%ffile_3d_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_platforms(id_control, hd_platform,            &
-     &     filter3d_ctl%gen_filter_plt, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &                              filter3d_ctl%gen_filter_plt, c_buf)
 !
-        call read_filter_param_ctl(id_control, hd_filter_param_ctl,     &
-     &      filter3d_ctl%gen_f_ctl, c_buf)
-        call read_filter_fnames_control                                 &
-     &     (id_control, hd_filter_fnames,                               &
-     &      filter3d_ctl%fil3_ctl%ffile_3d_ctl, c_buf)
+        call read_filter_param_ctl(c_buf%id_file, hd_filter_param_ctl,  &
+     &                             filter3d_ctl%gen_f_ctl, c_buf)
+        call read_filter_fnames_control(hd_filter_fnames,               &
+     &                       filter3d_ctl%fil3_ctl%ffile_3d_ctl, c_buf)
 !
-        call read_filter_area_ctl(id_control, hd_filter_area_ctl,       &
-     &      filter3d_ctl%fil3_ctl, c_buf)
-        call read_element_size_ctl(id_control, hd_deltax_ctl,           &
-     &     filter3d_ctl%fil3_ctl, c_buf)
+        call read_filter_area_ctl(c_buf%id_file, hd_filter_area_ctl,    &
+     &                            filter3d_ctl%fil3_ctl, c_buf)
+        call read_element_size_ctl(c_buf%id_file, hd_deltax_ctl,        &
+     &                             filter3d_ctl%fil3_ctl, c_buf)
         call read_org_filter_fnames_ctl                                 &
-     &     (id_control, hd_org_filter_fnames,                           &
+     &     (c_buf%id_file, hd_org_filter_fnames,                        &
      &      filter3d_ctl%org_fil_files_ctl, c_buf)
       end do
       filter3d_ctl%flag_filter_control = .TRUE.
@@ -188,40 +186,37 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_const_filter_ctl_data                            &
-     &         (id_control, filter3d_ctl, level)
+      subroutine write_const_filter_ctl_data(filter3d_ctl, c_buf)
 !
       use ctl_data_platforms_IO
       use ctl_data_gen_filter_IO
       use ctl_data_3d_filter_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(ctl_data_gen_3d_filter), intent(in) :: filter3d_ctl
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(filter3d_ctl%flag_filter_control .eqv. .FALSE.) return
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 filter3d_ctl%block_name)
-      call write_control_platforms(id_control, hd_platform,             &
-     &   filter3d_ctl%gen_filter_plt, level)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       filter3d_ctl%block_name)
+      call write_control_platforms(filter3d_ctl%gen_filter_plt, c_buf)
 !
-      call write_filter_param_ctl(id_control, hd_filter_param_ctl,      &
-     &    filter3d_ctl%gen_f_ctl, level)
-      call write_filter_fnames_control(id_control, hd_filter_fnames,    &
-     &    filter3d_ctl%fil3_ctl%ffile_3d_ctl, level)
+      call write_filter_param_ctl(c_buf%id_file, hd_filter_param_ctl,   &
+     &                        filter3d_ctl%gen_f_ctl, c_buf%level)
+      call write_filter_fnames_control                                  &
+     &                      (filter3d_ctl%fil3_ctl%ffile_3d_ctl, c_buf)
 !
-      call write_filter_area_ctl(id_control, hd_filter_area_ctl,        &
-     &    filter3d_ctl%fil3_ctl, level)
-      call write_element_size_ctl(id_control, hd_deltax_ctl,            &
-     &   filter3d_ctl%fil3_ctl, level)
+      call write_filter_area_ctl(c_buf%id_file, hd_filter_area_ctl,     &
+     &                        filter3d_ctl%fil3_ctl, c_buf%level)
+      call write_element_size_ctl(c_buf%id_file, hd_deltax_ctl,         &
+     &                        filter3d_ctl%fil3_ctl, c_buf%level)
       call write_org_filter_fnames_ctl                                  &
-     &   (id_control, hd_org_filter_fnames,                             &
-     &    filter3d_ctl%org_fil_files_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-&                                     filter3d_ctl%block_name)
+     &   (c_buf%id_file, hd_org_filter_fnames,                          &
+     &    filter3d_ctl%org_fil_files_ctl, c_buf%level)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+&                                           filter3d_ctl%block_name)
 !
       end subroutine write_const_filter_ctl_data
 !

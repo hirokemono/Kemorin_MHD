@@ -191,14 +191,14 @@
 !
       use skip_comment_f
       use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use ctl_data_three_vizs_IO
 !
       type(control_data_three_vizs), intent(inout) :: viz3_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms(c_buf%id_file, hd_platform,           &
+      call read_control_platforms(hd_platform,                          &
      &                            viz3_c%viz_plt, c_buf)
       call read_control_time_step_data(hd_time_step,                    &
      &                                 viz3_c%t_viz_ctl, c_buf)
@@ -213,7 +213,7 @@
 !
       use skip_comment_f
       use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use ctl_data_three_vizs_IO
       use write_control_elements
 !
@@ -228,8 +228,7 @@
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
      &                                       c_buf%level, hd_block)
 !
-      call write_control_platforms(c_buf%id_file, hd_platform,          &
-     &                             viz3_c%viz_plt, c_buf%level)
+      call write_control_platforms(viz3_c%viz_plt, c_buf)
       call write_control_time_step_data(viz3_c%t_viz_ctl, c_buf)
 !
       call write_viz3_controls(viz3_c%viz3_ctl, c_buf)

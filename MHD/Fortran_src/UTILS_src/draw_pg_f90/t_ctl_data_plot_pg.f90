@@ -282,6 +282,7 @@
       subroutine read_ctl_data_draw_pgplot(hd_block, pg_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !

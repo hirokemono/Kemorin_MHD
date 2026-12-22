@@ -157,9 +157,9 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms(c_buf%id_file, hd_platform,         &
+        call read_control_platforms(hd_platform,                        &
      &                              prod_udt_c%pu_plt, c_buf)
-        call read_control_platforms(c_buf%id_file, hd_org_data,         &
+        call read_control_platforms(hd_org_data,                        &
      &                              prod_udt_c%org_pu_plt, c_buf)
 !
         call read_prod_files_ctl(hd_prod_files,                         &
@@ -236,6 +236,7 @@
       subroutine read_product_model_ctl(hd_block, prod_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !

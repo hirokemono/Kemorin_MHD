@@ -242,7 +242,7 @@
 !
       use skip_comment_f
       use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use ctl_data_four_vizs_IO
 !
       type(control_data_rayleigh_vizs), intent(inout)                   &
@@ -251,7 +251,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms(c_buf%id_file, hd_platform,           &
+      call read_control_platforms(hd_platform,                          &
      &                            rayleigh_vizs_ctl%viz_plt, c_buf)
       call read_control_time_step_data(hd_time_step,                    &
      &                              rayleigh_vizs_ctl%t_viz_ctl, c_buf)
@@ -275,7 +275,7 @@
 !
       use skip_comment_f
       use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use ctl_data_four_vizs_IO
       use write_control_elements
 !
@@ -291,8 +291,7 @@
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
      &                                       c_buf%level, hd_block)
 !
-      call write_control_platforms(c_buf%id_file, hd_platform,          &
-     &    rayleigh_vizs_ctl%viz_plt, c_buf%level)
+      call write_control_platforms(rayleigh_vizs_ctl%viz_plt, c_buf)
       call write_control_time_step_data(rayleigh_vizs_ctl%t_viz_ctl,    &
      &                                  c_buf)
 !

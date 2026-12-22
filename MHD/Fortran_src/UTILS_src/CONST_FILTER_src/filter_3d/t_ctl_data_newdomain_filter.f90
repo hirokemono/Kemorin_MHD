@@ -77,8 +77,8 @@
      &     (c_buf%id_file, hd_filter_newdomain_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_ctl_filter_newdomain_data(c_buf%id_file,              &
-     &      hd_filter_newdomain_ctl, newd_fil_ctl, c_buf)
+        call read_ctl_filter_newdomain_data(hd_filter_newdomain_ctl,    &
+     &                                      newd_fil_ctl, c_buf)
         if(newd_fil_ctl%i_filter_newdomain_ctl .gt. 0) exit
       end do
       close(c_buf%id_file)
@@ -104,8 +104,8 @@
 !
       c_buf%level = c_buf%level + 1
       open(c_buf%id_file, file=c_buf%file_name)
-      call write_ctl_filter_newdomain_data(c_buf%id_file,               &
-     &    hd_filter_newdomain_ctl, newd_fil_ctl, c_buf%level)
+      call write_ctl_filter_newdomain_data(hd_filter_newdomain_ctl,     &
+     &                                     newd_fil_ctl, c_buf)
       close(c_buf%id_file)
       c_buf%level = c_buf%level - 1
 !
@@ -114,13 +114,12 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_filter_newdomain_data                         &
-     &         (id_control, hd_block, newd_fil_ctl, c_buf)
+      subroutine read_ctl_filter_newdomain_data(hd_block,               &
+     &                                          newd_fil_ctl, c_buf)
 !
       use ctl_data_platforms_IO
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_newdomain_filter), intent(inout) :: newd_fil_ctl
@@ -136,20 +135,19 @@
      &                                  newd_fil_ctl%ffile_ndom_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_platforms(id_control, hd_platform,            &
-     &      newd_fil_ctl%org_filter_plt, c_buf)
-        call read_control_platforms(id_control, hd_new_data,            &
-     &      newd_fil_ctl%new_filter_plt, c_buf)
-        call read_filter_fnames_control                                 &
-     &     (id_control, hd_filter_fnames,                               &
-     &      newd_fil_ctl%ffile_ndom_ctl, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &                              newd_fil_ctl%org_filter_plt, c_buf)
+        call read_control_platforms(hd_new_data,                        &
+     &                              newd_fil_ctl%new_filter_plt, c_buf)
+        call read_filter_fnames_control(hd_filter_fnames,               &
+     &                              newd_fil_ctl%ffile_ndom_ctl, c_buf)
         call read_org_filter_fnames_ctl                                 &
-     &     (id_control, hd_org_filter_fnames,                           &
+     &     (c_buf%id_file, hd_org_filter_fnames,                        &
      &      newd_fil_ctl%org_filter_file_ctls, c_buf)
       end do
       newd_fil_ctl%i_filter_newdomain_ctl = 1
@@ -158,33 +156,31 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_ctl_filter_newdomain_data                        &
-     &         (id_control, hd_block, newd_fil_ctl, level)
+      subroutine write_ctl_filter_newdomain_data(hd_block,              &
+     &                                           newd_fil_ctl, c_buf)
 !
       use ctl_data_platforms_IO
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(ctl_data_newdomain_filter), intent(in) :: newd_fil_ctl
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       if(newd_fil_ctl%i_filter_newdomain_ctl .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_platforms(id_control, hd_platform,             &
-     &    newd_fil_ctl%org_filter_plt, level)
-      call write_control_platforms(id_control, hd_new_data,             &
-     &    newd_fil_ctl%new_filter_plt, level)
-      call write_filter_fnames_control                                  &
-     &   (id_control, hd_filter_fnames,                                 &
-     &    newd_fil_ctl%ffile_ndom_ctl, level)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       hd_block)
+      call write_control_platforms(newd_fil_ctl%org_filter_plt, c_buf)
+      call write_control_platforms(newd_fil_ctl%new_filter_plt, c_buf)
+      call write_filter_fnames_control(newd_fil_ctl%ffile_ndom_ctl,     &
+     &                                 c_buf)
       call write_org_filter_fnames_ctl                                  &
-     &   (id_control, hd_org_filter_fnames,                             &
-     &    newd_fil_ctl%org_filter_file_ctls, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &   (c_buf%id_file, hd_org_filter_fnames,                          &
+     &    newd_fil_ctl%org_filter_file_ctls, c_buf%level)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      hd_block)
 !
       end subroutine write_ctl_filter_newdomain_data
 !

@@ -82,7 +82,7 @@
 !
       subroutine read_fem_mhd_control(hd_block, fmctl_ctl, c_buf)
 !
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use ctl_data_mhd_evo_scheme_IO
 !
       character(len=kchara), intent(in) :: hd_block
@@ -119,7 +119,7 @@
 !
       subroutine write_fem_mhd_control(fmctl_ctl, c_buf)
 !
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use ctl_data_mhd_evo_scheme_IO
       use write_control_elements
 !

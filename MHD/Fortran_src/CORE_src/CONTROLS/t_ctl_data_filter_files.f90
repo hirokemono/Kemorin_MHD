@@ -8,18 +8,14 @@
 !!
 !!@verbatim
 !!      subroutine init_filter_fnames_ctl_label(hd_block, ffile_ctl)
-!!      subroutine read_filter_fnames_control                           &
-!!     &         (id_control, hd_block, ffile_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_filter_fnames_control(hd_block,                 &
+!!     &                                      ffile_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(filter_file_control), intent(inout) :: ffile_ctl
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_filter_fnames_control                          &
-!!     &         (id_control, hd_block, ffile_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_filter_fnames_control(ffile_ctl, c_buf)
 !!        type(filter_file_control), intent(in) :: ffile_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine reset_filter_fnames_control(ffile_ctl)
 !!        type(filter_file_control), intent(inout) :: ffile_ctl
 !!        type(buffer_for_control), intent(inout) :: c_buf
@@ -133,13 +129,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_filter_fnames_control                             &
-     &         (id_control, hd_block, ffile_ctl, c_buf)
+      subroutine read_filter_fnames_control(hd_block,                   &
+     &                                      ffile_ctl, c_buf)
 !
       use m_machine_parameter
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(filter_file_control), intent(inout) :: ffile_ctl
@@ -149,7 +144,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(ffile_ctl%i_filter_fnames .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -186,18 +181,14 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_filter_fnames_control                            &
-     &         (id_control, hd_block, ffile_ctl, level)
+      subroutine write_filter_fnames_control(ffile_ctl, c_buf)
 !
       use m_machine_parameter
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(filter_file_control), intent(in) :: ffile_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout) :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -217,33 +208,35 @@
       maxlen = max(maxlen, len_trim(hd_model_coef_rst_format))
       maxlen = max(maxlen, len_trim(hd_commute_c_rst_format))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%filter_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%filter_coef_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%filter_elen_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%filter_moms_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%filter_wide_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%model_coef_ini_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       ffile_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%filter_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%filter_coef_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%filter_elen_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%filter_moms_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%filter_wide_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%model_coef_ini_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          ffile_ctl%commute_coef_ini_head_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%filter_elen_format)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%filter_3d_format)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%filter_wide_format)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%model_coef_rst_format)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    ffile_ctl%commute_coef_rst_format)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%filter_elen_format)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%filter_3d_format)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%filter_wide_format)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%model_coef_rst_format)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          ffile_ctl%commute_coef_rst_format)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      ffile_ctl%block_name)
 !
       end subroutine write_filter_fnames_control
 !

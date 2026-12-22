@@ -186,9 +186,9 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms(c_buf%id_file, hd_platform,           &
+      call read_control_platforms(hd_platform,                          &
      &                            mgd_ctl%source_plt, c_buf)
-      call read_control_platforms(c_buf%id_file, hd_new_data,           &
+      call read_control_platforms(hd_new_data,                          &
      &                            mgd_ctl%assemble_plt, c_buf)
 !
       call read_merge_field_data(hd_model, mgd_ctl, c_buf)
@@ -275,6 +275,7 @@
       subroutine read_merge_step_data(hd_block, mgd_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !

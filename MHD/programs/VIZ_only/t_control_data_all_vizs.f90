@@ -160,7 +160,7 @@
 !
       use skip_comment_f
       use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use ctl_data_visualiser_IO
 !
       character(len=kchara), intent(in) :: hd_block
@@ -177,7 +177,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms(c_buf%id_file, hd_platform,         &
+        call read_control_platforms(hd_platform,                        &
      &                              vizs_ctl%viz_plt, c_buf)
         call read_control_time_step_data(hd_time_step,                  &
      &                                   vizs_ctl%t_viz_ctl, c_buf)
@@ -200,7 +200,7 @@
 !
       use skip_comment_f
       use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use ctl_data_visualiser_IO
       use write_control_elements
 !
@@ -214,8 +214,7 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       hd_block)
-      call write_control_platforms(c_buf%id_file, hd_platform,          &
-     &                             vizs_ctl%viz_plt, c_buf%level)
+      call write_control_platforms(vizs_ctl%viz_plt, c_buf)
       call write_control_time_step_data(vizs_ctl%t_viz_ctl, c_buf)
 !
       call write_tracer_controls(vizs_ctl%tracer_ctls, c_buf)

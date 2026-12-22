@@ -3,8 +3,8 @@
 !
 !      Written by Kemorin on Oct., 2007
 !
-!!       subroutine read_control_data_ref_para_itp(para__refine_c)
-!!        type(control_data_refine_para), intent(inout) :: para__refine_c
+!!       subroutine read_control_data_ref_para_itp(para_refine_c)
+!!        type(control_data_refine_para), intent(inout) :: para_refine_c
 !
       module t_control_data_refine_para
 !
@@ -87,9 +87,9 @@
 !
 ! -----------------------------------------------------------------------
 !
-       subroutine read_control_data_ref_para_itp(para__refine_c)
+       subroutine read_control_data_ref_para_itp(para_refine_c)
 !
-      type(control_data_refine_para), intent(inout) :: para__refine_c
+      type(control_data_refine_para), intent(inout) :: para_refine_c
 !
       type(buffer_for_control) :: c_buf1
 !
@@ -103,10 +103,9 @@
      &                                  hd_para_refine_tbl_ctl, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_ref_para_itp_ctl_data                                 &
-     &     (c_buf1%id_file, hd_para_refine_tbl_ctl,                     &
-     &      para__refine_c, c_buf1)
-        if(para__refine_c%i_para_refine_tbl_ctl .gt. 0) exit
+        call read_ref_para_itp_ctl_data(hd_para_refine_tbl_ctl,         &
+     &                                  para_refine_c, c_buf1)
+        if(para_refine_c%i_para_refine_tbl_ctl .gt. 0) exit
       end do
       close(c_buf1%id_file)
       if(c_buf1%iend .gt. 0) stop 'control file is broken'
@@ -116,47 +115,43 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ref_para_itp_ctl_data                             &
-     &         (id_control, hd_block, para__refine_c, c_buf)
+      subroutine read_ref_para_itp_ctl_data(hd_block,                   &
+     &                                      para_refine_c, c_buf)
 !
       use ctl_data_platforms_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
-      type(control_data_refine_para), intent(inout) :: para__refine_c
+      type(control_data_refine_para), intent(inout) :: para_refine_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(para__refine_c%i_para_refine_tbl_ctl .gt. 0) return
+      if(para_refine_c%i_para_refine_tbl_ctl .gt. 0) return
       call init_platforms_labels(hd_platform,                           &
-     &    para__refine_c%p_refine_ctl%para_refine_plt)
+     &    para_refine_c%p_refine_ctl%para_refine_plt)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms(id_control, hd_platform,            &
-     &      para__refine_c%p_refine_ctl%para_refine_plt, c_buf)
+        call read_control_platforms(hd_platform,                        &
+     &      para_refine_c%p_refine_ctl%para_refine_plt, c_buf)
 !
-        call read_ctl_data_4_course_mesh                                &
-     &     (id_control, hd_course_mesh_para_ctl,                        &
-     &      para__refine_c%p_refine_ctl, c_buf)
-        call read_ctl_data_4_refine_mesh                                &
-     &     (id_control, hd_single_refine_files,                         &
-     &      para__refine_c%refine_ctl, c_buf)
+        call read_ctl_data_4_course_mesh(hd_course_mesh_para_ctl,       &
+     &                               para_refine_c%p_refine_ctl, c_buf)
+        call read_ctl_data_4_refine_mesh(hd_single_refine_files,        &
+     &                                 para_refine_c%refine_ctl, c_buf)
       end do
-      para__refine_c%i_para_refine_tbl_ctl = 1
+      para_refine_c%i_para_refine_tbl_ctl = 1
 !
       end subroutine read_ref_para_itp_ctl_data
 !
 ! -----------------------------------------------------------------------
 !
-       subroutine read_ctl_data_4_course_mesh                           &
-      &         (id_control, hd_block, p_refine_ctl, c_buf)
+      subroutine read_ctl_data_4_course_mesh(hd_block,                  &
+     &                                       p_refine_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(file_ctls_refine_para), intent(inout) :: p_refine_ctl
@@ -166,7 +161,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(p_refine_ctl%i_course_mesh_para_ctl .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !

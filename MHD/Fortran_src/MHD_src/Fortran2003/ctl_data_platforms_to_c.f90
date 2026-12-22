@@ -51,7 +51,7 @@
       type(platform_data_control), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      c_plt_iflag = C_loc(f_ctl%i_platform)
+      c_plt_iflag = C_loc(f_ctl%flag_platform_ctl)
       end function c_plt_iflag
 !
 !  ---------------------------------------------------------------------

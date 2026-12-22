@@ -229,9 +229,9 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_platforms(c_buf%id_file, hd_platform,         &
+        call read_control_platforms(hd_platform,                        &
      &                              FEM_MHD_ctl%plt, c_buf)
-        call read_control_platforms(c_buf%id_file, hd_org_data,         &
+        call read_control_platforms(hd_org_data,                        &
      &                              FEM_MHD_ctl%org_plt, c_buf)
 !
         call read_sph_sgs_mhd_model(hd_model, FEM_MHD_ctl%model_ctl,    &
@@ -274,10 +274,8 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       FEM_MHD_ctl%block_name)
-      call write_control_platforms(c_buf%id_file, hd_platform,          &
-     &                             FEM_MHD_ctl%plt, c_buf%level)
-      call write_control_platforms(c_buf%id_file, hd_org_data,          &
-     &                             FEM_MHD_ctl%org_plt, c_buf%level)
+      call write_control_platforms(FEM_MHD_ctl%plt,     c_buf)
+      call write_control_platforms(FEM_MHD_ctl%org_plt, c_buf)
 !
       call write_sph_sgs_mhd_model(hd_model, FEM_MHD_ctl%model_ctl,     &
      &                             fMHD_add_ctl%sgs_ctl, c_buf)

@@ -170,8 +170,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms                                       &
-     &   (c_buf%id_file, hd_new_data, pfft_c%new_p_plt, c_buf)
+      call read_control_platforms(hd_new_data,                          &
+     &                            pfft_c%new_p_plt, c_buf)
 !
       call read_ctl_data_plane_spec_file(hd_spec_file,                  &
      &                                   pfft_c, c_buf)
@@ -217,6 +217,7 @@
        subroutine read_merge_step_data(hd_block, pfft_c, c_buf)
 !
       use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !
