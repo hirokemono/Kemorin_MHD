@@ -124,6 +124,7 @@
 !
       use ctl_data_platforms_IO
       use ctl_data_4_time_steps_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
 !
       character(len=kchara), intent(in) :: hd_block
@@ -158,7 +159,7 @@
 !
       subroutine write_spectr_util_control(hd_block, ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use write_control_elements
 !

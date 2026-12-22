@@ -167,8 +167,6 @@
 !
       module t_ctl_data_4_time_steps
 !
-      use iso_c_binding
-!
       use m_precision
       use m_machine_parameter
       use t_control_array_character

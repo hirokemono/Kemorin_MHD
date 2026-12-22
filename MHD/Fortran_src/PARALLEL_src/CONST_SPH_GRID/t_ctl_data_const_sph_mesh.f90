@@ -152,7 +152,7 @@
 !
       subroutine read_sph_shell_def_ctl_items(gen_SPH_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_sph_IO_wrap
 !
       type(sph_mesh_generation_ctl), intent(inout) :: gen_SPH_ctl
@@ -172,7 +172,7 @@
       subroutine write_sph_shell_define_ctl(hd_block,                   &
      &                                      gen_SPH_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_sph_IO_wrap
       use write_control_elements
 !

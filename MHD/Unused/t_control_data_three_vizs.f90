@@ -190,7 +190,7 @@
       subroutine read_three_vizs_ctl_items(viz3_c, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use ctl_data_three_vizs_IO
 !
@@ -212,7 +212,7 @@
       subroutine write_three_vizs_control_data(hd_block, viz3_c, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use ctl_data_three_vizs_IO
       use write_control_elements

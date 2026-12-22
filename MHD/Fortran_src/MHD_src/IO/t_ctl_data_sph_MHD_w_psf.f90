@@ -195,7 +195,7 @@
       subroutine read_sph_mhd_ctl_w_psf_items(MHD_ctl, add_SMHD_ctl,    &
      &                                        c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO
@@ -241,7 +241,7 @@
       subroutine write_sph_mhd_ctl_w_psf(MHD_ctl,                       &
      &                                  add_SMHD_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO

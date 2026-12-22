@@ -167,7 +167,7 @@
 !
       subroutine read_ctl_items_gen_sph_w_repart(gen_SPH_wP_c, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_sph_IO_wrap
 !
       type(ctl_data_gen_sph_w_repart), intent(inout) :: gen_SPH_wP_c
@@ -191,7 +191,7 @@
       subroutine write_ctl_data_gen_sph_w_repart(hd_block,              &
      &                                           gen_SPH_wP_c, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_sph_IO_wrap
       use write_control_elements
 !

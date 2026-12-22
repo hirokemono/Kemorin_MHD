@@ -241,7 +241,7 @@
      &                                        viz4_ctls, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use ctl_data_four_vizs_IO
 !
@@ -274,7 +274,7 @@
      &                                        viz4_ctls, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use ctl_data_four_vizs_IO
       use write_control_elements

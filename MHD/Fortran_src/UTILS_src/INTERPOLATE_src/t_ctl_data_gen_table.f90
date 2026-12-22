@@ -231,6 +231,7 @@
      &                                       gtbl_ctl, c_buf)
 !
       use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !
@@ -285,6 +286,7 @@
       subroutine read_control_dist_itp_data(hd_block, gtbl_ctl, c_buf)
 !
       use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !

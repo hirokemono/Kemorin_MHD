@@ -190,7 +190,7 @@
 !
       subroutine read_noviz_sph_mhd_ctl_items(MHD_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use ctl_data_gen_sph_IO_wrap
@@ -222,7 +222,7 @@
 !
       subroutine write_sph_mhd_ctl_noviz(MHD_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use ctl_data_gen_sph_IO_wrap

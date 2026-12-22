@@ -115,6 +115,7 @@
 !
       use t_read_control_elements
       use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use skip_comment_f
 !
       character(len=kchara), intent(in) :: hd_block

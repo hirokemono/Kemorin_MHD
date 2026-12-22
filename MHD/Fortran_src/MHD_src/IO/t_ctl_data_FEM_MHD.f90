@@ -211,7 +211,7 @@
       use t_ctl_data_SGS_model
 !
       use ctl_data_SGS_MHD_model_IO
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_visualiser_IO
 !
       character(len=kchara), intent(in) :: hd_block
@@ -261,7 +261,7 @@
       use t_ctl_data_SGS_model
 !
       use ctl_data_SGS_MHD_model_IO
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_visualiser_IO
       use write_control_elements
 !

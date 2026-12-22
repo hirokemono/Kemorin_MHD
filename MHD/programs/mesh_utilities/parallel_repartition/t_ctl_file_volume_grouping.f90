@@ -202,7 +202,7 @@
       subroutine read_ctl_items_new_partition(part_tctl, c_buf)
 !
       use t_read_control_elements
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use ctl_data_viz_repart_IO_wrap
       use skip_comment_f
@@ -227,7 +227,7 @@
      &                                       part_tctl, c_buf)
 !
       use t_read_control_elements
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use ctl_data_viz_repart_IO_wrap
       use write_control_elements

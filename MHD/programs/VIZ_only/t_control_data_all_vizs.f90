@@ -159,7 +159,7 @@
       subroutine read_vizs_control_data(hd_block, vizs_ctl, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use ctl_data_visualiser_IO
 !
@@ -199,7 +199,7 @@
       subroutine write_vizs_control_data(hd_block, vizs_ctl, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use ctl_data_visualiser_IO
       use write_control_elements

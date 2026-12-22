@@ -154,6 +154,7 @@
       subroutine read_plane_mesh_ctl_data(hd_block, cubmesh_c, c_buf)
 !
       use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use skip_comment_f
 !
       character(len=kchara), intent(in) :: hd_block

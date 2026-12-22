@@ -198,7 +198,7 @@
       subroutine read_sph_mhd_ctl_w_viz_items(MHD_ctl, add_VMHD_ctl,    &
      &                                        c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use ctl_data_four_vizs_IO
@@ -245,7 +245,7 @@
       subroutine write_sph_mhd_ctl_w_vizs(MHD_ctl,                      &
      &                                    add_VMHD_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use ctl_data_four_vizs_IO

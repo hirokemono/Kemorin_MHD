@@ -142,6 +142,7 @@
      &                                      filter3d_ctl, c_buf)
 !
       use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_filter_IO
       use ctl_data_3d_filter_IO
 !
@@ -188,7 +189,7 @@
 !
       subroutine write_const_filter_ctl_data(filter3d_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_filter_IO
       use ctl_data_3d_filter_IO
       use write_control_elements

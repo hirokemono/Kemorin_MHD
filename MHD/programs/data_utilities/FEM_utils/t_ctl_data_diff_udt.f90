@@ -162,6 +162,7 @@
       subroutine read_diff_control_data(hd_block, diff_udt_c, c_buf)
 !
       use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !

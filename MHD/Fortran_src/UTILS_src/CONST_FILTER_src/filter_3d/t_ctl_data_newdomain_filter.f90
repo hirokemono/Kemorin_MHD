@@ -118,6 +118,7 @@
      &                                          newd_fil_ctl, c_buf)
 !
       use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use skip_comment_f
 !
       character(len=kchara), intent(in) :: hd_block
@@ -159,9 +160,9 @@
       subroutine write_ctl_filter_newdomain_data(hd_block,              &
      &                                           newd_fil_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
-      use skip_comment_f
+      use ctl_block_platforms_IO
       use write_control_elements
+      use skip_comment_f
 !
       character(len=kchara), intent(in) :: hd_block
       type(ctl_data_newdomain_filter), intent(in) :: newd_fil_ctl

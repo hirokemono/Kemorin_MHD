@@ -179,7 +179,7 @@
 !
        subroutine read_merge_control_items(mgd_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_sph_IO_wrap
 !
       type(control_data_4_merge), intent(inout) :: mgd_ctl

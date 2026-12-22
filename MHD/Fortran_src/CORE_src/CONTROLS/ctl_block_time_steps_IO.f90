@@ -86,9 +86,12 @@
 !
       module ctl_block_time_steps_IO
 !
+      use iso_c_binding
+!
       use m_precision
       use m_constants
       use m_machine_parameter
+      use t_read_control_elements
       use t_ctl_data_4_time_steps
 !
       implicit  none
@@ -124,7 +127,6 @@
 !
       subroutine write_control_time_step_data(tctl, c_buf)
 !
-      use t_read_control_elements
       use write_control_elements
       use ctl_data_4_time_steps_IO
 !

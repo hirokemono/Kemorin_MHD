@@ -164,7 +164,7 @@
 !
       subroutine read_fft_plane_control_items(pfft_c, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
 !
       type(ctl_data_plane_fft), intent(inout) :: pfft_c
       type(buffer_for_control), intent(inout)  :: c_buf

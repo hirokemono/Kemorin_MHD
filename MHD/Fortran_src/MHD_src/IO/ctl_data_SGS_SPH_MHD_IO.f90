@@ -167,7 +167,7 @@
       subroutine read_sph_mhd_base_ctl_items(MHD_ctl, sgs_ctl, c_buf)
 !
       use ctl_data_gen_sph_IO_wrap
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
       use ctl_data_SGS_MHD_model_IO
       use ctl_data_visualiser_IO
@@ -206,7 +206,7 @@
 !
       use ctl_data_SGS_MHD_model_IO
       use ctl_data_gen_sph_IO_wrap
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
 !
       use write_control_elements

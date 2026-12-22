@@ -96,7 +96,7 @@
       subroutine read_control_vol_repart_item(viz_repart_c, c_buf)
 !
       use t_read_control_elements
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_volume_grouping_IO
       use skip_comment_f
 !
@@ -121,7 +121,7 @@
       subroutine write_control_vol_repart(viz_repart_c, c_buf)
 !
       use t_read_control_elements
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_volume_grouping_IO
       use write_control_elements
       use skip_comment_f

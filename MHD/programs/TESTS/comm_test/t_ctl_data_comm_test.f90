@@ -98,6 +98,7 @@
       subroutine read_test_comm_ctl_data(hd_block, comm_tctl, c_buf)
 !
       use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use skip_comment_f
 !
       character(len=kchara), intent(in) :: hd_block

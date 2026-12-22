@@ -186,7 +186,7 @@
       subroutine read_section_control_items(sec_viz_ctl, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use control_data_surfacing_IO
 !
@@ -209,7 +209,7 @@
       subroutine write_section_control_data(sec_viz_ctl, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_time_steps_IO
       use control_data_surfacing_IO
       use write_control_elements

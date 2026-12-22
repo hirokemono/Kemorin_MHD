@@ -155,7 +155,7 @@
 !
       subroutine read_sph_utils_ctl_items(spu_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
 !
       type(spherical_spectr_data_util_ctl), intent(inout) :: spu_ctl
@@ -181,7 +181,7 @@
 !
       subroutine write_sph_utils_control_data(hd_block, spu_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_block_sph_mntr_IO_wrap
       use write_control_elements
 !

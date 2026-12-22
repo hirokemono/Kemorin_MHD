@@ -7,13 +7,17 @@
 !> @brief Control input routine for data file headers
 !!
 !!@verbatim
+!!      integer(kind = kint)                                            &
+!!     &               function max_label_len_paltform_ctl(length_base)
+!!        integer(kind = kint), intent(in) :: length_base
+!!        integer(kind = kint) :: maxlen
 !!      subroutine init_platforms_labels(hd_block, plt)
-!!      subroutine read_control_platforms(hd_block, plt, c_buf)
 !!      subroutine read_platform_ctl_items(plt, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(platform_data_control), intent(inout) :: plt
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_control_platforms(plt, c_buf)
+!!      subroutine write_platform_ctl_items(maxlen, plt, c_buf)
+!!        integer(kind = kint), intent(in) :: maxlen
 !!        type(platform_data_control), intent(in) :: plt
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
@@ -132,34 +136,6 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_platforms(hd_block, plt, c_buf)
-!
-      use t_read_control_elements
-      use skip_comment_f
-!
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(platform_data_control), intent(inout) :: plt
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(plt%flag_platform_ctl) return
-      call init_platforms_labels(hd_block, plt)
-!
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_platform_ctl_items(plt, c_buf)
-      end do
-      plt%flag_platform_ctl = .TRUE.
-!
-      end subroutine read_control_platforms
-!
-!  ---------------------------------------------------------------------
-!
       subroutine read_platform_ctl_items(plt, c_buf)
 !
       use t_read_control_elements
@@ -229,23 +205,16 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_control_platforms(plt, c_buf)
+      subroutine write_platform_ctl_items(maxlen, plt, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
 !
+      integer(kind = kint), intent(in) :: maxlen
       type(platform_data_control), intent(in) :: plt
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint) :: maxlen = 0
 !
-!
-      if(plt%flag_platform_ctl .eqv. .FALSE.) return
-!
-      maxlen = max_label_len_paltform_ctl(izero)
-!
-      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
-     &                                       plt%block_name)
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          plt%debug_flag_ctl)
 !
@@ -303,11 +272,9 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          plt%del_org_data_ctl)
 !
-      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
-     &                                      plt%block_name)
+      end subroutine write_platform_ctl_items
 !
-      end subroutine write_control_platforms
-!
+!  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
       subroutine init_platforms_labels(hd_block, plt)

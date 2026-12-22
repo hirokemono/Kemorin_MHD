@@ -110,6 +110,7 @@
       subroutine read_MG_test_data_ctl(hd_block, test_MG_ctl, c_buf)
 !
       use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !

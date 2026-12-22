@@ -174,7 +174,7 @@
 !
       subroutine read_sph_trans_control_items(spt_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_four_vizs_IO
       use ctl_data_gen_sph_IO_wrap
 !
@@ -207,7 +207,7 @@
 !
       subroutine write_sph_trans_control_data(hd_block, spt_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_four_vizs_IO
       use ctl_data_gen_sph_IO_wrap
       use write_control_elements
