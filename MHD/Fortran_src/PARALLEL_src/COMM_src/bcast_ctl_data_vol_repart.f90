@@ -62,7 +62,7 @@
       subroutine bcast_ctl_data_new_decomp(new_part_ctl)
 !
       use t_ctl_data_volume_grouping
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
       use bcast_control_arrays
@@ -87,8 +87,8 @@
 !
       call calypso_mpi_bcast_character(new_part_ctl%block_name,         &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int                                    &
-     &   (new_part_ctl%i_new_patition_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (new_part_ctl%flag_new_patition_ctl, 0)
 !
       end subroutine bcast_ctl_data_new_decomp
 !

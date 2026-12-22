@@ -93,7 +93,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(mhd_evo_scheme_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_mhd_evo_scheme_ctl_iflag = C_loc(f_ctl%i_time_loop)
+      c_mhd_evo_scheme_ctl_iflag = C_loc(f_ctl%flag_MHD_time_evo_ctl)
       end function c_mhd_evo_scheme_ctl_iflag
 !
 !  ---------------------------------------------------------------------

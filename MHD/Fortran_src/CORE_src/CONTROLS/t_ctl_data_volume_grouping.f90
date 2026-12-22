@@ -110,7 +110,7 @@
 !>        field masking list
         type(multi_masking_ctl) :: mul_mask_c
 !
-        integer(kind = kint) :: i_new_patition_ctl = 0
+        logical :: flag_new_patition_ctl = .FALSE.
       end type new_patition_control
 !
 !   --------------------------------------------------------------------
@@ -142,7 +142,7 @@
 !
       call dealloc_mul_masking_ctl(new_part_ctl%mul_mask_c)
 !
-      new_part_ctl%i_new_patition_ctl = 0
+      new_part_ctl%flag_new_patition_ctl = .FALSE.
 !
       end subroutine dealloc_ctl_data_new_decomp
 !
@@ -184,8 +184,8 @@
      &                      new_new_part_c%ratio_of_grouping_ctl)
 !
       new_new_part_c%block_name = org_new_part_c%block_name
-      new_new_part_c%i_new_patition_ctl                                 &
-     &      = org_new_part_c%i_new_patition_ctl
+      new_new_part_c%flag_new_patition_ctl                              &
+     &      = org_new_part_c%flag_new_patition_ctl
 !
       end subroutine dup_ctl_data_new_decomp
 !

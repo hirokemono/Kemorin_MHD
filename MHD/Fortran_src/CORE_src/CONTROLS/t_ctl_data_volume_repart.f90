@@ -97,7 +97,7 @@
 !
       use t_read_control_elements
       use ctl_block_platforms_IO
-      use ctl_data_volume_grouping_IO
+      use ctl_block_volume_grping_IO
       use skip_comment_f
 !
       type(viz_repartition_ctl), intent(inout) :: viz_repart_c
@@ -109,7 +109,7 @@
 !
       call read_FEM_mesh_control(c_buf%id_file, hd_FEM_mesh,            &
      &                           viz_repart_c%Fmesh_ctl, c_buf)
-      call read_ctl_data_new_partition(c_buf%id_file, hd_new_partition, &
+      call read_ctl_data_new_partition(hd_new_partition,                &
      &                                viz_repart_c%new_part_ctl, c_buf)
       call read_FEM_sleeve_control(c_buf%id_file, hd_FEM_sleeve,        &
      &                             viz_repart_c%Fsleeve_ctl, c_buf)
@@ -122,7 +122,7 @@
 !
       use t_read_control_elements
       use ctl_block_platforms_IO
-      use ctl_data_volume_grouping_IO
+      use ctl_block_volume_grping_IO
       use write_control_elements
       use skip_comment_f
 !
@@ -139,8 +139,8 @@
 !
       call write_FEM_mesh_control(c_buf%id_file,                        &
      &                            viz_repart_c%Fmesh_ctl, c_buf%level)
-      call write_ctl_data_new_partition(c_buf%id_file,                  &
-     &    hd_new_partition, viz_repart_c%new_part_ctl, c_buf%level)
+      call write_ctl_data_new_partition(viz_repart_c%new_part_ctl,      &
+     &                                  c_buf)
       call write_FEM_sleeve_control(c_buf%id_file, hd_FEM_sleeve,       &
      &    viz_repart_c%Fsleeve_ctl, c_buf%level)
 !

@@ -83,7 +83,7 @@
       subroutine read_fem_mhd_control(hd_block, fmctl_ctl, c_buf)
 !
       use ctl_block_time_steps_IO
-      use ctl_data_mhd_evo_scheme_IO
+      use ctl_block_mhd_evo_scheme_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !
@@ -108,7 +108,7 @@
 !
         call read_CG_solver_param_ctl(c_buf%id_file, hd_solver_ctl,     &
      &                                fmctl_ctl%CG_ctl, c_buf)
-        call read_time_loop_ctl(c_buf%id_file, hd_time_loop,            &
+        call read_time_loop_ctl(hd_time_loop,                           &
      &                          fmctl_ctl%mevo_ctl, c_buf)
       end do
       fmctl_ctl%i_control = 0
@@ -120,7 +120,7 @@
       subroutine write_fem_mhd_control(fmctl_ctl, c_buf)
 !
       use ctl_block_time_steps_IO
-      use ctl_data_mhd_evo_scheme_IO
+      use ctl_block_mhd_evo_scheme_IO
       use write_control_elements
 !
       type(fem_mhd_control_control), intent(in) :: fmctl_ctl
@@ -139,8 +139,7 @@
 !
       call write_CG_solver_param_ctl(c_buf%id_file, hd_solver_ctl,      &
      &                               fmctl_ctl%CG_ctl, c_buf%level)
-      call write_time_loop_ctl(c_buf%id_file,                           &
-     &                         fmctl_ctl%mevo_ctl, c_buf%level)
+      call write_time_loop_ctl(fmctl_ctl%mevo_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      fmctl_ctl%block_name)
 !

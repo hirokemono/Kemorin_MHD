@@ -8,18 +8,18 @@
 !!
 !!@verbatim
 !!      subroutine init_ctl_label_new_partition(hd_block, new_part_ctl)
-!!      subroutine read_ctl_data_new_partition                          &
-!!     &         (id_control, hd_block, new_part_ctl, c_buf)
-!!         integer(kind = kint), intent(in) :: id_control
-!!         character(len=kchara), intent(in) :: hd_block
-!!         type(new_patition_control), intent(inout) :: new_part_ctl
-!!         type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_ctl_data_new_partition                         &
-!!     &         (id_control, hd_block, new_part_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine read_ctl_new_partition_items(new_part_ctl, c_buf)
+!!        type(new_patition_control), intent(inout) :: new_part_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!      subroutine write_ctl_new_partition_items(maxlen,                &
+!!     &                                         new_part_ctl, c_buf)
+!!        integer(kind = kint), intent(in) :: maxlen
 !!        type(new_patition_control), intent(in) :: new_part_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!
+!!      integer(kind = kint)                                            &
+!!     &            function max_label_len_vol_grouping_ctl(length_base)
+!!        integer(kind = kint), intent(in) :: length_base
 !! --------------------------------------------------------------------
 !!    Example of control block
 !!
@@ -119,127 +119,94 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_data_new_partition                            &
-     &         (id_control, hd_block, new_part_ctl, c_buf)
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
+      subroutine read_ctl_new_partition_items(new_part_ctl, c_buf)
 !
       type(new_patition_control), intent(inout) :: new_part_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(new_part_ctl%i_new_patition_ctl .gt. 0) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call read_control_array_c_i(c_buf%id_file, hd_num_es,             &
+     &                       new_part_ctl%ndomain_section_ctl, c_buf)
 !
-        call read_control_array_c_i(id_control,                         &
-     &      hd_num_es, new_part_ctl%ndomain_section_ctl, c_buf)
+      call read_integer_ctl_type(c_buf, hd_sleeve_level,                &
+     &                           new_part_ctl%sleeve_level_ctl)
+      call read_integer_ctl_type(c_buf, hd_ratio_divide,                &
+     &                           new_part_ctl%ratio_of_grouping_ctl)
 !
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_sleeve_level, new_part_ctl%sleeve_level_ctl)
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_ratio_divide, new_part_ctl%ratio_of_grouping_ctl)
+      call read_chara_ctl_type(c_buf, hd_repart_table_head,             &
+     &                         new_part_ctl%repart_table_head_ctl)
+      call read_chara_ctl_type(c_buf, hd_repart_table_fmt,              &
+     &                         new_part_ctl%repart_table_fmt_ctl)
 !
-        call read_chara_ctl_type(c_buf, hd_repart_table_head,           &
-     &                           new_part_ctl%repart_table_head_ctl)
-        call read_chara_ctl_type(c_buf, hd_repart_table_fmt,            &
-     &                           new_part_ctl%repart_table_fmt_ctl)
+      call read_chara_ctl_type(c_buf, hd_part_ref,                      &
+     &                         new_part_ctl%partition_reference_ctl)
+      call read_chara_ctl_type(c_buf, hd_trace_cnt_prefix,              &
+     &                         new_part_ctl%trace_count_head_ctl)
+      call read_chara_ctl_type(c_buf, hd_trace_count_fmt,               &
+     &                         new_part_ctl%trace_count_fmt_ctl)
 !
-        call read_chara_ctl_type(c_buf, hd_part_ref,                    &
-     &                           new_part_ctl%partition_reference_ctl)
-        call read_chara_ctl_type(c_buf, hd_trace_cnt_prefix,            &
-     &                           new_part_ctl%trace_count_head_ctl)
-        call read_chara_ctl_type(c_buf, hd_trace_count_fmt,             &
-     &                           new_part_ctl%trace_count_fmt_ctl)
+      call read_chara_ctl_type(c_buf, hd_masking_switch,                &
+     &                         new_part_ctl%masking_switch_ctl)
 !
-        call read_chara_ctl_type(c_buf, hd_masking_switch,              &
-     &                           new_part_ctl%masking_switch_ctl)
+      call read_real_ctl_type(c_buf, hd_power_of_volume,                &
+     &                        new_part_ctl%power_of_volume_ctl)
+      call read_real_ctl_type(c_buf, hd_masking_weight,                 &
+     &                        new_part_ctl%masking_weight_ctl)
+      call read_real_ctl_type(c_buf, hd_weight_to_prev,                 &
+     &                        new_part_ctl%weight_to_previous_ctl)
 !
-        call read_real_ctl_type(c_buf, hd_power_of_volume,              &
-     &                          new_part_ctl%power_of_volume_ctl)
-        call read_real_ctl_type(c_buf, hd_masking_weight,               &
-     &                          new_part_ctl%masking_weight_ctl)
-        call read_real_ctl_type(c_buf, hd_weight_to_prev,               &
-     &      new_part_ctl%weight_to_previous_ctl)
+      call read_multi_masking_ctl(c_buf%id_file, hd_masking_ctl,        &
+     &                            new_part_ctl%mul_mask_c, c_buf)
 !
-        call read_multi_masking_ctl                                     &
-     &     (id_control, hd_masking_ctl, new_part_ctl%mul_mask_c, c_buf)
-      end do
-      new_part_ctl%i_new_patition_ctl = 1
-!
-      end subroutine read_ctl_data_new_partition
+      end subroutine read_ctl_new_partition_items
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_ctl_data_new_partition                           &
-     &         (id_control, hd_block, new_part_ctl, level)
+      subroutine write_ctl_new_partition_items(maxlen,                  &
+     &                                         new_part_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
+      integer(kind = kint), intent(in) :: maxlen
       type(new_patition_control), intent(in) :: new_part_ctl
 !
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(new_part_ctl%i_new_patition_ctl .le. 0) return
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          new_part_ctl%repart_table_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          new_part_ctl%repart_table_fmt_ctl)
 !
-      maxlen = len_trim(hd_repart_table_head)
-      maxlen = max(maxlen, len_trim(hd_repart_table_fmt))
-      maxlen = max(maxlen, len_trim(hd_ratio_divide))
-      maxlen = max(maxlen, len_trim(hd_sleeve_level))
-      maxlen = max(maxlen, len_trim(hd_part_ref))
-      maxlen = max(maxlen, len_trim(hd_trace_cnt_prefix))
-      maxlen = max(maxlen, len_trim(hd_trace_count_fmt))
-      maxlen = max(maxlen, len_trim(hd_weight_to_prev))
-      maxlen = max(maxlen, len_trim(hd_power_of_volume))
-      maxlen = max(maxlen, len_trim(hd_masking_switch))
-      maxlen = max(maxlen, len_trim(hd_masking_weight))
+      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
+     &                             new_part_ctl%ndomain_section_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            new_part_ctl%ratio_of_grouping_ctl)
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    new_part_ctl%repart_table_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    new_part_ctl%repart_table_fmt_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            new_part_ctl%sleeve_level_ctl)
 !
-      call write_control_array_c_i(id_control, level,                   &
-     &    new_part_ctl%ndomain_section_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    new_part_ctl%ratio_of_grouping_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          new_part_ctl%partition_reference_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          new_part_ctl%trace_count_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          new_part_ctl%trace_count_fmt_ctl)
 !
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    new_part_ctl%sleeve_level_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         new_part_ctl%weight_to_previous_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         new_part_ctl%power_of_volume_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    new_part_ctl%partition_reference_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    new_part_ctl%trace_count_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    new_part_ctl%trace_count_fmt_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                         new_part_ctl%masking_switch_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         new_part_ctl%masking_weight_ctl)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    new_part_ctl%weight_to_previous_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    new_part_ctl%power_of_volume_ctl)
+      call write_multi_masking_ctl(c_buf%id_file,                       &
+     &                            new_part_ctl%mul_mask_c, c_buf%level)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    new_part_ctl%masking_switch_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    new_part_ctl%masking_weight_ctl)
-!
-      call write_multi_masking_ctl(id_control,                          &
-     &                             new_part_ctl%mul_mask_c, level)
-!
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
-!
-      end subroutine write_ctl_data_new_partition
+      end subroutine write_ctl_new_partition_items
 !
 ! -----------------------------------------------------------------------
 !
@@ -253,38 +220,62 @@
       new_part_ctl%mul_mask_c%block_name = hd_masking_ctl
       new_part_ctl%mul_mask_c%num_masking_ctl = 0
 !
-        call init_c_i_array_label                                       &
-     &     (hd_num_es, new_part_ctl%ndomain_section_ctl)
+      call init_c_i_array_label(hd_num_es,                              &
+     &                          new_part_ctl%ndomain_section_ctl)
 !
-        call init_int_ctl_item_label                                    &
-     &     (hd_sleeve_level, new_part_ctl%sleeve_level_ctl)
-        call init_int_ctl_item_label                                    &
-     &     (hd_ratio_divide, new_part_ctl%ratio_of_grouping_ctl)
+      call init_int_ctl_item_label(hd_sleeve_level,                     &
+     &                             new_part_ctl%sleeve_level_ctl)
+      call init_int_ctl_item_label(hd_ratio_divide,                     &
+     &                             new_part_ctl%ratio_of_grouping_ctl)
 !
-        call init_chara_ctl_item_label(hd_repart_table_head,            &
-     &                           new_part_ctl%repart_table_head_ctl)
-        call init_chara_ctl_item_label(hd_repart_table_fmt,             &
-     &                           new_part_ctl%repart_table_fmt_ctl)
+      call init_chara_ctl_item_label(hd_repart_table_head,              &
+     &                              new_part_ctl%repart_table_head_ctl)
+      call init_chara_ctl_item_label(hd_repart_table_fmt,               &
+     &                               new_part_ctl%repart_table_fmt_ctl)
 !
-        call init_chara_ctl_item_label(hd_part_ref,                     &
-     &                           new_part_ctl%partition_reference_ctl)
-        call init_chara_ctl_item_label(hd_trace_cnt_prefix,             &
-     &                           new_part_ctl%trace_count_head_ctl)
-        call init_chara_ctl_item_label(hd_trace_count_fmt,              &
-     &                           new_part_ctl%trace_count_fmt_ctl)
+      call init_chara_ctl_item_label(hd_part_ref,                       &
+     &                            new_part_ctl%partition_reference_ctl)
+      call init_chara_ctl_item_label(hd_trace_cnt_prefix,               &
+     &                               new_part_ctl%trace_count_head_ctl)
+      call init_chara_ctl_item_label(hd_trace_count_fmt,                &
+     &                               new_part_ctl%trace_count_fmt_ctl)
 !
-        call init_chara_ctl_item_label(hd_masking_switch,               &
-     &                           new_part_ctl%masking_switch_ctl)
+      call init_chara_ctl_item_label(hd_masking_switch,                 &
+     &                               new_part_ctl%masking_switch_ctl)
 !
-        call init_real_ctl_item_label(hd_power_of_volume,               &
-     &                          new_part_ctl%power_of_volume_ctl)
-        call init_real_ctl_item_label(hd_masking_weight,                &
-     &                          new_part_ctl%masking_weight_ctl)
-        call init_real_ctl_item_label(hd_weight_to_prev,                &
-     &      new_part_ctl%weight_to_previous_ctl)
+      call init_real_ctl_item_label(hd_power_of_volume,                 &
+     &                              new_part_ctl%power_of_volume_ctl)
+      call init_real_ctl_item_label(hd_masking_weight,                  &
+     &                              new_part_ctl%masking_weight_ctl)
+      call init_real_ctl_item_label(hd_weight_to_prev,                  &
+     &                             new_part_ctl%weight_to_previous_ctl)
 !
       end subroutine init_ctl_label_new_partition
 !
 ! -----------------------------------------------------------------------
+!
+      integer(kind = kint)                                              &
+     &            function max_label_len_vol_grouping_ctl(length_base)
+!
+      integer(kind = kint), intent(in) :: length_base
+      integer(kind = kint) :: maxlen
+!
+      maxlen = len_trim(hd_repart_table_head)
+      maxlen = max(maxlen, len_trim(hd_repart_table_fmt))
+      maxlen = max(maxlen, len_trim(hd_ratio_divide))
+      maxlen = max(maxlen, len_trim(hd_sleeve_level))
+      maxlen = max(maxlen, len_trim(hd_part_ref))
+      maxlen = max(maxlen, len_trim(hd_trace_cnt_prefix))
+      maxlen = max(maxlen, len_trim(hd_trace_count_fmt))
+      maxlen = max(maxlen, len_trim(hd_weight_to_prev))
+      maxlen = max(maxlen, len_trim(hd_power_of_volume))
+      maxlen = max(maxlen, len_trim(hd_masking_switch))
+      maxlen = max(maxlen, len_trim(hd_masking_weight))
+!
+      max_label_len_vol_grouping_ctl = maxlen
+!
+      end function max_label_len_vol_grouping_ctl
+!
+!   --------------------------------------------------------------------
 !
       end module ctl_data_volume_grouping_IO

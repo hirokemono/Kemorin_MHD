@@ -87,7 +87,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(new_patition_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_new_repart_ctl_iflag = C_loc(f_ctl%i_new_patition_ctl)
+      c_new_repart_ctl_iflag = C_loc(f_ctl%flag_new_patition_ctl)
       end function c_new_repart_ctl_iflag
 !
 !  ---------------------------------------------------------------------
