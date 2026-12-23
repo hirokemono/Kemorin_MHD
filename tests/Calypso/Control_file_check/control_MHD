@@ -365,6 +365,71 @@ begin MHD_control
         pick_gauss_coef_degree_ctl   3
       end array pick_gauss_coef_degree_ctl
     end gauss_coefficient_ctl
+!
+    array volume_spectrum_ctl
+      begin volume_spectrum_ctl
+        volume_average_prefix        'monitor/sph_ave_convective'
+        volume_pwr_spectr_prefix     'monitor/sph_pwr_convective'
+        volume_pwr_spectr_format     'gzip'
+!
+        degree_spectra_switch         'On'
+        order_spectra_switch          'Off'
+        diff_lm_spectra_switch        'Off'
+        axisymmetric_power_switch     'On'
+!
+        inner_radius_ctl           0.55
+        outer_radius_ctl           1.4
+      end volume_spectrum_ctl
+    end array volume_spectrum_ctl
+
+    begin layered_spectrum_ctl
+      layered_pwr_spectr_prefix    'monitor/sph_pwr_layer'
+      layered_pwr_spectr_format    'gzip'
+!
+      degree_spectra_switch         'On'
+      order_spectra_switch          'On'
+      diff_lm_spectra_switch        'Off'
+      axisymmetric_power_switch     'Off'
+!
+      array spectr_radius_ctl
+        spectr_radius_ctl    0.538461538461538
+        spectr_radius_ctl    0.838461538461538
+        spectr_radius_ctl    1.238461538461538
+        spectr_radius_ctl    1.538461538461538
+      end array spectr_radius_ctl
+    end layered_spectrum_ctl
+!
+    begin pickup_spectr_ctl
+      picked_sph_prefix     'monitor/picked_mode'
+      picked_sph_format     'gzip'
+!
+      array pick_radius_ctl
+        pick_radius_ctl     0.538461538461538
+        pick_radius_ctl     1.038461538461538
+        pick_radius_ctl     1.538461538461538
+      end array pick_radius_ctl
+!
+      array pick_sph_spectr_ctl
+        pick_sph_spectr_ctl   1   0
+        pick_sph_spectr_ctl   2   0
+      end array pick_sph_spectr_ctl
+    end pickup_spectr_ctl
+!
+    begin sph_dipolarity_ctl
+      dipolarity_file_prefix        'monitor/dipolarity'
+      dipolarity_file_format        'gzip'
+
+      array dipolarity_truncation_ctl
+        dipolarity_truncation_ctl     13
+      end array dipolarity_truncation_ctl
+    end sph_dipolarity_ctl
+!
+    begin dynamo_benchmark_data_ctl
+      dynamo_benchmark_file_prefix     'monitor/dynamobench'
+      dynamo_benchmark_file_format     'gzip'
+      nphi_mid_eq_ctl                   512
+      reference_zonal_mode_ctl            4
+    end dynamo_benchmark_data_ctl
   end sph_monitor_ctl
 !
   begin visual_control
