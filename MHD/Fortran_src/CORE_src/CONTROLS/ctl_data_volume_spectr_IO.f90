@@ -8,11 +8,8 @@
 !> @brief Monitoring section IO for Control data
 !!
 !!@verbatim
-!!      subroutine read_volume_spectr_ctl                               &
-!!     &         (id_control, hd_block, smonitor_ctl, c_buf)
-!!      subroutine write_volume_spectr_ctl                              &
-!!     &         (id_control, smonitor_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_volume_spectr_ctl(hd_block, smonitor_ctl, c_buf)
+!!      subroutine write_volume_spectr_ctl(smonitor_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -52,10 +49,8 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_volume_spectr_ctl                                 &
-     &         (id_control, hd_block, smonitor_ctl, c_buf)
+      subroutine read_volume_spectr_ctl(hd_block, smonitor_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(sph_monitor_control), intent(inout) :: smonitor_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -69,7 +64,7 @@
       call alloc_volume_spectr_control(smonitor_ctl)
 !
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_array_flag(c_buf, hd_block)) exit
 !
@@ -77,7 +72,7 @@
           n_append = smonitor_ctl%num_vspec_ctl
           call append_volume_spectr_ctls(n_append, hd_block,            &
      &                                   smonitor_ctl)
-          call read_each_vol_spectr_ctl(id_control, hd_block,           &
+          call read_each_vol_spectr_ctl(hd_block,                       &
      &        smonitor_ctl%v_pwr(smonitor_ctl%num_vspec_ctl), c_buf)
         end if
       end do
@@ -87,29 +82,25 @@
 !  ---------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine write_volume_spectr_ctl                                &
-     &         (id_control, smonitor_ctl, level)
+      subroutine write_volume_spectr_ctl(smonitor_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(sph_monitor_control), intent(in) :: smonitor_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: i
 !
 !
       if(smonitor_ctl%num_vspec_ctl .le. 0) return
 !
-      level = write_array_flag_for_ctl(id_control, level,               &
-     &                                 smonitor_ctl%v_pwr_name)
+      c_buf%level = write_array_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       smonitor_ctl%v_pwr_name)
       do i = 1, smonitor_ctl%num_vspec_ctl
-          call write_each_vol_spectr_ctl                                &
-     &       (id_control, smonitor_ctl%v_pwr(i), level)
+        call write_each_vol_spectr_ctl(smonitor_ctl%v_pwr(i), c_buf)
       end do
-      level = write_end_array_flag_for_ctl(id_control, level,           &
-     &                                     smonitor_ctl%v_pwr_name)
+      c_buf%level = write_end_array_flag_for_ctl(c_buf%id_file,         &
+     &                            c_buf%level, smonitor_ctl%v_pwr_name)
 !
       end subroutine write_volume_spectr_ctl
 !

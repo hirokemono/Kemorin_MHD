@@ -14,16 +14,13 @@
 !!
 !!      subroutine init_each_vol_spectr_labels(hd_block, v_pwr)
 !!        type(volume_spectr_control), intent(inout) :: v_pwr
-!!      subroutine read_each_vol_spectr_ctl                             &
-!!     &         (id_control, hd_block, v_pwr, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_each_vol_spectr_ctl(hd_block, v_pwr, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(volume_spectr_control), intent(inout) :: v_pwr
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_each_vol_spectr_ctl(id_control, v_pwr, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_each_vol_spectr_ctl(v_pwr, c_buf)
 !!        type(volume_spectr_control), intent(in) :: v_pwr
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine reset_volume_spectr_control(v_pwr)
 !!        type(volume_spectr_control), intent(inout) :: v_pwr
 !!
@@ -171,10 +168,8 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_each_vol_spectr_ctl                               &
-     &         (id_control, hd_block, v_pwr, c_buf)
+      subroutine read_each_vol_spectr_ctl(hd_block, v_pwr, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(volume_spectr_control), intent(inout) :: v_pwr
@@ -184,7 +179,7 @@
       if(v_pwr%i_vol_spectr_ctl .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -217,14 +212,12 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_each_vol_spectr_ctl(id_control, v_pwr, level)
+      subroutine write_each_vol_spectr_ctl(v_pwr, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(volume_spectr_control), intent(in) :: v_pwr
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout) :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -242,32 +235,32 @@
       maxlen = max(maxlen, len_trim(hd_diff_lm_spectr_switch))
       maxlen = max(maxlen, len_trim(hd_axis_spectr_switch))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 v_pwr%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    v_pwr%volume_spec_file_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    v_pwr%volume_ave_file_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    v_pwr%volume_lor_spec_file_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    v_pwr%volume_spec_format_ctl)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       v_pwr%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%volume_spec_file_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%volume_ave_file_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%volume_lor_spec_file_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%volume_spec_format_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    v_pwr%degree_v_spectra_switch)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    v_pwr%order_v_spectra_switch)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    v_pwr%diff_v_lm_spectra_switch)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    v_pwr%axis_v_power_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%degree_v_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%order_v_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%diff_v_lm_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%axis_v_power_switch)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    v_pwr%inner_radius_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    v_pwr%outer_radius_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                v_pwr%block_name)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         v_pwr%inner_radius_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         v_pwr%outer_radius_ctl)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      v_pwr%block_name)
 !
       end subroutine write_each_vol_spectr_ctl
 !

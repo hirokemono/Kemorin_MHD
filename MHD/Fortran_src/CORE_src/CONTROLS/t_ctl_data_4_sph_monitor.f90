@@ -126,7 +126,7 @@
         type(read_character_item) :: volume_pwr_spectr_prefix
 !>        Structure for volume average file prefix
         type(read_character_item) :: volume_average_prefix
-!>        Structure for volume average of work of Lorentz force file prefix
+!>        Structure for volume average work of Lorentz force file prefix
         type(read_character_item) :: volume_work_spectr_prefix
 !
 !>        Structure for volume spectrum file format

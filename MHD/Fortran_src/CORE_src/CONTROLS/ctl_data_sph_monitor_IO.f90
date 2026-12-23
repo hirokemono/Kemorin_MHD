@@ -203,7 +203,7 @@
      &                                    smonitor_ctl%mid_eq_ctls,     &
      &                                    c_buf)
 !
-      call read_volume_spectr_ctl(c_buf%id_file, hd_vol_spec_block,     &
+      call read_volume_spectr_ctl(hd_vol_spec_block,                    &
      &                            smonitor_ctl, c_buf)
 !
       call read_chara_ctl_type(c_buf, hd_thrm_Nu_file_head,             &
@@ -293,8 +293,7 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%axis_v_power_switch)
 !
-      call write_volume_spectr_ctl(c_buf%id_file,                       &
-     &                             smonitor_ctl, c_buf%level)
+      call write_volume_spectr_ctl(smonitor_ctl, c_buf)
       call write_layerd_spectr_ctl(c_buf%id_file,                       &
      &                             smonitor_ctl%lp_ctl, c_buf%level)
 !
@@ -305,11 +304,6 @@
 !
       call write_sph_dipolarity_ctl(c_buf%id_file,                      &
      &                              smonitor_ctl%fdip_ctl, c_buf%level)
-!
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &    smonitor_ctl%heat_Nusselt_file_prefix)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &    smonitor_ctl%heat_Nusselt_file_format)
 !
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%heat_Nusselt_file_prefix)
@@ -349,8 +343,8 @@
       type(sph_monitor_control), intent(inout) :: smonitor_ctl
 !
 !
-      smonitor_ctl%block_name = trim(hd_block)
-      smonitor_ctl%v_pwr_name = hd_vol_spec_block
+      smonitor_ctl%block_name =  trim(hd_block)
+      smonitor_ctl%v_pwr_name =  hd_vol_spec_block
       smonitor_ctl%d_circ_name = hd_field_on_circle_ctl
       call init_gauss_spectr_ctl_labels(hd_gauss_spec_block,            &
      &                                  smonitor_ctl%g_pwr)
@@ -362,6 +356,47 @@
      &                                   smonitor_ctl%fdip_ctl)
       call init_ctl_data_dynamobench_label(hd_dynamobench_ctl,          &
      &                                     smonitor_ctl%dbench_ctl)
+      call init_mid_equator_ctls_labels(hd_block,                       &
+     &                                  smonitor_ctl%mid_eq_ctls)
+!
+      call init_chara_ctl_item_label(hd_voume_rms_head,                 &
+     &                          smonitor_ctl%volume_pwr_spectr_prefix)
+      call init_chara_ctl_item_label(hd_voume_ave_head,                 &
+     &                          smonitor_ctl%volume_average_prefix)
+      call init_chara_ctl_item_label(hd_vol_lor_wk,                     &
+     &                          smonitor_ctl%volume_work_spectr_prefix)
+!
+      call init_chara_ctl_item_label(hd_voume_rms_format,               &
+     &                          smonitor_ctl%volume_pwr_spectr_format)
+!
+      call init_chara_ctl_item_label(hd_degree_spectr_switch,           &
+     &                          smonitor_ctl%degree_v_spectra_switch)
+      call init_chara_ctl_item_label(hd_order_spectr_switch,            &
+     &                          smonitor_ctl%order_v_spectra_switch)
+      call init_chara_ctl_item_label(hd_diff_lm_spectr_switch,          &
+     &                          smonitor_ctl%diff_v_lm_spectra_switch)
+      call init_chara_ctl_item_label(hd_axis_spectr_switch,             &
+     &                          smonitor_ctl%axis_v_power_switch)
+!
+      call init_chara_ctl_item_label(hd_thrm_Nu_file_head,              &
+     &                          smonitor_ctl%heat_Nusselt_file_prefix)
+      call init_chara_ctl_item_label(hd_thrm_Nu_file_fmt,               &
+     &                          smonitor_ctl%heat_Nusselt_file_format)
+!
+      call init_chara_ctl_item_label(hd_comp_Nu_file_head,              &
+     &                          smonitor_ctl%comp_Nusselt_file_prefix)
+      call init_chara_ctl_item_label(hd_comp_Nu_file_fmt,               &
+     &                          smonitor_ctl%comp_Nusselt_file_format)
+!
+      call init_chara_ctl_item_label(hd_typ_scale_file_head,            &
+     &                          smonitor_ctl%typ_scale_file_prefix_ctl)
+      call init_chara_ctl_item_label(hd_typ_scale_file_format,          &
+     &                          smonitor_ctl%typ_scale_file_format_ctl)
+!
+      call init_chara_ctl_item_label(hd_CMB_ave_file_prefix,            &
+     &                          smonitor_ctl%CMB_ave_file_prefix_ctl)
+      call init_chara_ctl_item_label(hd_CMB_ave_file_format,            &
+     &                          smonitor_ctl%CMB_ave_file_format_ctl)
 !
       end subroutine init_sph_monitoring_labels
 !
