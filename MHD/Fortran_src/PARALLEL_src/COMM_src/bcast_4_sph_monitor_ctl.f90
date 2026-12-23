@@ -24,7 +24,8 @@
       implicit  none
 !
       private :: bcast_pickup_spectr_ctl, bcast_gauss_spectr_ctl
-      private :: bcast_each_vol_spectr_ctl, bcast_layerd_spectr_ctl
+      private :: bcast_vol_spectr_ctl, bcast_each_vol_spectr_ctl
+      private :: bcast_layerd_spectr_ctl
       private :: bcast_mid_eq_monitor_ctl
       private :: bcast_ctl_data_dynamobench, bcast_sph_dipolarity_ctl
       private :: bcast_mid_equator_controls
@@ -79,16 +80,10 @@
       call bcast_sph_dipolarity_ctl(smonitor_ctl%fdip_ctl)
       call bcast_ctl_data_dynamobench(smonitor_ctl%dbench_ctl)
 !
+      call calypso_mpi_bcast_character(smonitor_ctl%v_pwr_name,         &
+     &                                 cast_long(kchara), 0)
 !
-      call calypso_mpi_bcast_character                                  &
-     &   (smonitor_ctl%v_pwr_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(smonitor_ctl%num_vspec_ctl, 0)
-      if(smonitor_ctl%num_vspec_ctl .gt. 0 .and. my_rank .gt. 0) then
-        allocate(smonitor_ctl%v_pwr(smonitor_ctl%num_vspec_ctl))
-      end if
-!
-      call bcast_each_vol_spectr_ctl                                    &
-     &   (smonitor_ctl%num_vspec_ctl, smonitor_ctl%v_pwr)
+      call bcast_vol_spectr_ctl(smonitor_ctl%vol_spec_ctls)
 !
       call bcast_mid_equator_controls(smonitor_ctl%mid_eq_ctls)
 !
@@ -153,37 +148,62 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine bcast_each_vol_spectr_ctl(num_vspec_ctl, v_pwr)
+      subroutine bcast_vol_spectr_ctl(vol_spec_ctls)
+!
+      use transfer_to_long_integers
+      use calypso_mpi_int
+      use calypso_mpi_char
+!
+      type(vol_spectr_controls), intent(inout) :: vol_spec_ctls
+!
+      integer(kind = kint) :: i, nitems
+!
+!
+      call calypso_mpi_bcast_character(vol_spec_ctls%block_name,        &
+     &                                 cast_long(kchara), 0)
+!
+      nitems = vol_spec_ctls%num_vspec_ctl
+      call calypso_mpi_bcast_one_int(nitems, 0)
+      if(my_rank .ne. 0) call alloc_vol_spectr_controls(nitems,         &
+     &                                                  vol_spec_ctls)
+!
+      call calypso_mpi_bcast_character(vol_spec_ctls%fname_vspec_ctl,   &
+     &                                 cast_long(nitems*kchara), 0)
+      do i = 1, vol_spec_ctls%num_vspec_ctl
+        call bcast_each_vol_spectr_ctl(vol_spec_ctls%v_pwr(i))
+      end do
+!
+      end subroutine bcast_vol_spectr_ctl
+!
+! -----------------------------------------------------------------------
+!
+      subroutine bcast_each_vol_spectr_ctl(v_pwr)
 !
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
       use t_ctl_data_sph_vol_spectr
 !
-      integer(kind = kint), intent(in) :: num_vspec_ctl
-      type(volume_spectr_control), intent(inout)                        &
-     &                            :: v_pwr(num_vspec_ctl)
+      type(volume_spectr_control), intent(inout) :: v_pwr
 !
-      integer(kind = kint) :: i
 !
-      do i = 1, num_vspec_ctl
-        call bcast_ctl_type_c1(v_pwr(i)%volume_spec_file_ctl)
-        call bcast_ctl_type_c1(v_pwr(i)%volume_ave_file_ctl)
-        call bcast_ctl_type_c1(v_pwr(i)%volume_lor_spec_file_ctl)
-        call bcast_ctl_type_c1(v_pwr(i)%volume_spec_format_ctl)
+      call bcast_ctl_type_c1(v_pwr%volume_spec_file_ctl)
+      call bcast_ctl_type_c1(v_pwr%volume_ave_file_ctl)
+      call bcast_ctl_type_c1(v_pwr%volume_lor_spec_file_ctl)
+      call bcast_ctl_type_c1(v_pwr%volume_spec_format_ctl)
 !
-        call bcast_ctl_type_c1(v_pwr(i)%degree_v_spectra_switch)
-        call bcast_ctl_type_c1(v_pwr(i)%order_v_spectra_switch)
-        call bcast_ctl_type_c1(v_pwr(i)%diff_v_lm_spectra_switch)
-        call bcast_ctl_type_c1(v_pwr(i)%axis_v_power_switch)
+      call bcast_ctl_type_c1(v_pwr%degree_v_spectra_switch)
+      call bcast_ctl_type_c1(v_pwr%order_v_spectra_switch)
+      call bcast_ctl_type_c1(v_pwr%diff_v_lm_spectra_switch)
+      call bcast_ctl_type_c1(v_pwr%axis_v_power_switch)
 !
-        call bcast_ctl_type_r1(v_pwr(i)%inner_radius_ctl)
-        call bcast_ctl_type_r1(v_pwr(i)%outer_radius_ctl)
-        call calypso_mpi_bcast_character                                &
-     &     (v_pwr(i)%block_name, cast_long(kchara), 0)
-        call calypso_mpi_bcast_one_int(v_pwr(i)%i_vol_spectr_ctl, 0)
-      end do
+      call bcast_ctl_type_r1(v_pwr%inner_radius_ctl)
+      call bcast_ctl_type_r1(v_pwr%outer_radius_ctl)
+!
+      call calypso_mpi_bcast_character(v_pwr%block_name,                &
+     &                                 cast_long(kchara), 0)
+      call calypso_mpi_bcast_one_logical(v_pwr%flag_vol_spectr_ctl, 0)
 !
       end subroutine bcast_each_vol_spectr_ctl
 !

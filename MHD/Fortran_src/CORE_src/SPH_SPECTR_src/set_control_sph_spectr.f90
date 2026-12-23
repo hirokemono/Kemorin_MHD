@@ -75,25 +75,52 @@
       type(sph_monitor_control), intent(in) :: smonitor_ctl
       type(sph_mean_squares), intent(inout) :: pwr
 !
-      integer(kind = kint) :: num_vspec, inum
+      integer(kind = kint) :: num_vspec
 !
 !
-      num_vspec = 1
-      if(smonitor_ctl%num_vspec_ctl .gt. 0) then
-        num_vspec = smonitor_ctl%num_vspec_ctl + num_vspec
-      end if
-
+      num_vspec = 1 + count_volume_spectra(smonitor_ctl%vol_spec_ctls)
       call alloc_volume_spectr_data(num_vspec, pwr)
 !
       call set_base_vol_spectr_prefix(smonitor_ctl, pwr%v_spectr(1))
       call set_ctl_prm_base_vol_spectr(smonitor_ctl, pwr%v_spectr(1))
 !
-      do inum = 1, smonitor_ctl%num_vspec_ctl
-        call set_ctl_params_vol_sph_spectr(smonitor_ctl%v_pwr(inum),    &
+      call add_volume_spectra(smonitor_ctl%vol_spec_ctls, pwr)
+!
+      end subroutine set_ctl_params_sph_spectr
+!
+! -----------------------------------------------------------------------
+! -----------------------------------------------------------------------
+!
+      integer(kind = kint) function                                     &
+     &                    count_volume_spectra(vol_spec_ctls)
+!
+      use t_ctl_array_sph_vol_spectr
+!
+      type(vol_spectr_controls), intent(in) :: vol_spec_ctls
+!
+      count_volume_spectra = vol_spec_ctls%num_vspec_ctl
+      if(count_volume_spectra .lt. 0) count_volume_spectra = 0
+ !
+      end function count_volume_spectra
+!
+! -----------------------------------------------------------------------
+!
+      subroutine add_volume_spectra(vol_spec_ctls, pwr)
+!
+      use t_ctl_array_sph_vol_spectr
+!
+      type(vol_spectr_controls), intent(in) :: vol_spec_ctls
+      type(sph_mean_squares), intent(inout) :: pwr
+!
+      integer(kind = kint) :: inum
+!
+!
+      do inum = 1, vol_spec_ctls%num_vspec_ctl
+        call set_ctl_params_vol_sph_spectr(vol_spec_ctls%v_pwr(inum),   &
      &                                     pwr%v_spectr(inum+1))
       end do
 !
-      end subroutine set_ctl_params_sph_spectr
+      end subroutine add_volume_spectra
 !
 ! -----------------------------------------------------------------------
 !

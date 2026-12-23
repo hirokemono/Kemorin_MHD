@@ -137,7 +137,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_sph_trans_model_ctl_items(hd_block, spu_ctl, c_buf)
+        call read_sph_trans_model_ctl_items(spu_ctl, c_buf)
       end do
       spu_ctl%i_sph_trans_model = 1
 !
@@ -145,12 +145,9 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_sph_trans_model_ctl_items(hd_block,               &
-     &                                          spu_ctl, c_buf)
+      subroutine read_sph_trans_model_ctl_items(spu_ctl, c_buf)
 !
       use ctl_block_time_steps_IO
-!
-      character(len=kchara), intent(in) :: hd_block
 !
       type(spherical_spectr_data_util_ctl), intent(inout) :: spu_ctl
       type(buffer_for_control), intent(inout)  :: c_buf

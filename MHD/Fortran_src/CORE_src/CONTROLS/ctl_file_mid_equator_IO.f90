@@ -178,8 +178,6 @@
 !
       subroutine read_mid_eq_monitor_ctl_item_c(blk_ptr, c_buf)
 !
-      use t_ctl_data_mid_equator
-!
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
@@ -194,8 +192,6 @@
 !
       subroutine write_mid_eq_monitor_ctl_c(blk_ptr, c_buf)
 !
-      use t_ctl_data_mid_equator
-!
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
@@ -209,8 +205,6 @@
 !  ---------------------------------------------------------------------
 !
       subroutine init_mid_eq_mntr_ctl_label_c(hd_block, blk_ptr)
-!
-      use t_ctl_data_mid_equator
 !
       character(len=kchara), intent(in) :: hd_block
       type(c_ptr) :: blk_ptr

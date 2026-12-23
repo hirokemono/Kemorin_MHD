@@ -176,7 +176,7 @@
       subroutine read_sph_monitoring_ctl_item(smonitor_ctl, c_buf)
 !
       use t_ctl_data_circles
-      use ctl_data_volume_spectr_IO
+      use ctl_array_volume_spectr_IO
       use ctl_array_mid_equator_IO
 !
       type(sph_monitor_control), intent(inout) :: smonitor_ctl
@@ -203,8 +203,9 @@
      &                                    smonitor_ctl%mid_eq_ctls,     &
      &                                    c_buf)
 !
-      call read_volume_spectr_ctl(hd_vol_spec_block,                    &
-     &                            smonitor_ctl, c_buf)
+      call sel_read_vol_spectr_ctl_array(hd_vol_spec_block,             &
+     &                                   smonitor_ctl%vol_spec_ctls,    &
+     &                                   c_buf)
 !
       call read_chara_ctl_type(c_buf, hd_thrm_Nu_file_head,             &
      &                         smonitor_ctl%heat_Nusselt_file_prefix)
@@ -261,7 +262,7 @@
 !
       use write_control_elements
       use t_ctl_data_circles
-      use ctl_data_volume_spectr_IO
+      use ctl_array_volume_spectr_IO
       use ctl_array_mid_equator_IO
 !
       type(sph_monitor_control), intent(in) :: smonitor_ctl
@@ -293,7 +294,9 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%axis_v_power_switch)
 !
-      call write_volume_spectr_ctl(smonitor_ctl, c_buf)
+      call sel_write_vol_spectr_ctl_array(hd_vol_spec_block,            &
+     &                                    smonitor_ctl%vol_spec_ctls,   &
+     &                                    c_buf)
       call write_layerd_spectr_ctl(c_buf%id_file,                       &
      &                             smonitor_ctl%lp_ctl, c_buf%level)
 !
@@ -356,6 +359,9 @@
      &                                   smonitor_ctl%fdip_ctl)
       call init_ctl_data_dynamobench_label(hd_dynamobench_ctl,          &
      &                                     smonitor_ctl%dbench_ctl)
+      call init_vol_sprctr_ctls_labels(hd_vol_spec_block,               &
+     &                                 smonitor_ctl%vol_spec_ctls)
+
       call init_mid_equator_ctls_labels(hd_block,                       &
      &                                  smonitor_ctl%mid_eq_ctls)
 !

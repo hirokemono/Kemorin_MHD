@@ -11,7 +11,6 @@
 !!      subroutine dealloc_sph_monitoring_ctl(smonitor_ctl)
 !!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
 !!
-!!      subroutine alloc_volume_spectr_control(smonitor_ctl)
 !!      subroutine dealloc_sph_monitoring_ctl(smonitor_ctl)
 !!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
 !!
@@ -78,6 +77,7 @@
 !
       use t_read_control_elements
       use t_control_array_character
+      use t_ctl_array_sph_vol_spectr
       use t_ctl_data_sph_vol_spectr
       use t_ctl_data_sph_layer_spectr
       use t_ctl_data_pick_sph_spectr
@@ -97,10 +97,8 @@
 !
 !>        array name for volume_spectr_control
         character(len=kchara) :: v_pwr_name = 'volume_spectrum_ctl'
-!>        number of volume_spectr_control
-        integer(kind = kint) :: num_vspec_ctl = 0
-!>        array for volume_spectr_control
-        type(volume_spectr_control), allocatable :: v_pwr(:)
+!>        starucuture of volume spectr control array
+        type(vol_spectr_controls) :: vol_spec_ctls
 !
 !>        array name for fields_on_circle_ctl
         character(len=kchara) :: d_circ_name = 'fields_on_circle_ctl'
@@ -174,8 +172,6 @@
 !
       type(sph_monitor_control), intent(inout) :: smonitor_ctl
 !
-      integer(kind = kint) :: i
-!
 !
       smonitor_ctl%flag_sph_monitor = .FALSE.
 !
@@ -183,6 +179,7 @@
       call dealloc_pick_spectr_control(smonitor_ctl%pspec_ctl)
       call dealloc_gauss_spectr_control(smonitor_ctl%g_pwr)
       call reset_ctl_data_dynamobench(smonitor_ctl%dbench_ctl)
+      call dealloc_vol_spectr_controls(smonitor_ctl%vol_spec_ctls)
       call dealloc_sph_dipolarity_ctl(smonitor_ctl%fdip_ctl)
 !
       smonitor_ctl%volume_average_prefix%iflag =         0
@@ -205,37 +202,10 @@
       smonitor_ctl%CMB_ave_file_prefix_ctl%iflag =   0
       smonitor_ctl%CMB_ave_file_format_ctl%iflag =   0
 !
-      do i = 1, smonitor_ctl%num_vspec_ctl
-       call reset_volume_spectr_control(smonitor_ctl%v_pwr(i))
-      end do
-      call dealloc_volume_spectr_control(smonitor_ctl)
-!
+      call dealloc_vol_spectr_controls(smonitor_ctl%vol_spec_ctls)
       call dealloc_mid_equator_controls(smonitor_ctl%mid_eq_ctls)
 !
       end subroutine dealloc_sph_monitoring_ctl
-!
-!  ---------------------------------------------------------------------
-! -----------------------------------------------------------------------
-!
-      subroutine alloc_volume_spectr_control(smonitor_ctl)
-!
-      type(sph_monitor_control), intent(inout) :: smonitor_ctl
-!
-      allocate(smonitor_ctl%v_pwr(smonitor_ctl%num_vspec_ctl))
-!
-      end subroutine alloc_volume_spectr_control
-!
-! -----------------------------------------------------------------------
-! -----------------------------------------------------------------------
-!
-      subroutine dealloc_volume_spectr_control(smonitor_ctl)
-!
-      type(sph_monitor_control), intent(inout) :: smonitor_ctl
-!
-      if(allocated(smonitor_ctl%v_pwr)) deallocate(smonitor_ctl%v_pwr)
-      smonitor_ctl%num_vspec_ctl = 0
-!
-      end subroutine dealloc_volume_spectr_control
 !
 ! -----------------------------------------------------------------------
 !

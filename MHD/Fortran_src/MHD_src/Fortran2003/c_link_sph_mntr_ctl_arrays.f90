@@ -94,7 +94,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(sph_monitor_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_sph_monitor_num_vspec_ctl = f_ctl%num_vspec_ctl
+      c_sph_monitor_num_vspec_ctl = f_ctl%vol_spec_ctls%num_vspec_ctl
       end function c_sph_monitor_num_vspec_ctl
 !
 !  ---------------------------------------------------------------------
@@ -105,7 +105,8 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(sph_monitor_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_sph_monitor_vspec_ctl = C_loc(f_ctl%v_pwr(idx_in+1))
+      c_sph_monitor_vspec_ctl                                           &
+     &               = C_loc(f_ctl%vol_spec_ctls%v_pwr(idx_in+1))
       end function c_sph_monitor_vspec_ctl
 !
 !  ---------------------------------------------------------------------
@@ -113,7 +114,7 @@
       type(c_ptr) function c_append_sph_mntr_vspec_ctl                  &
      &                   (idx, c_name, c_ctl)                           &
      &                   bind(C, NAME = 'c_append_sph_mntr_vspec_ctl')
-      use ctl_data_volume_spectr_IO
+      use ctl_array_volume_spectr_IO
 !
       integer(c_int), value, intent(in) :: idx
       character(C_char), intent(in) :: c_name(*)
@@ -121,10 +122,10 @@
       type(sph_monitor_control), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call append_volume_spectr_ctls(idx, copy_char_from_c(c_name),     &
-     &                               f_ctl)
-      c_append_sph_mntr_vspec_ctl = C_loc(f_ctl%v_pwr)
-      f_ctl%v_pwr(idx+1)%i_vol_spectr_ctl = 1
+      call append_volume_spectr_ctl(idx, copy_char_from_c(c_name),      &
+     &                               f_ctl%vol_spec_ctls)
+      c_append_sph_mntr_vspec_ctl = C_loc(f_ctl%vol_spec_ctls)
+      f_ctl%vol_spec_ctls%v_pwr(idx+1)%flag_vol_spectr_ctl = .TRUE.
 !
       end function c_append_sph_mntr_vspec_ctl
 !
@@ -132,15 +133,15 @@
 !
       type(c_ptr) function c_delete_sph_mntr_vspec_ctl(idx, c_ctl)      &
      &                   bind(C, NAME = 'c_delete_sph_mntr_vspec_ctl')
-      use ctl_data_volume_spectr_IO
+      use ctl_array_volume_spectr_IO
 !
       integer(c_int), value, intent(in) :: idx
       type(c_ptr), value, intent(in) :: c_ctl
       type(sph_monitor_control), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call delete_volume_spectr_ctls((idx+1), f_ctl)
-      c_delete_sph_mntr_vspec_ctl = C_loc(f_ctl%v_pwr)
+      call delete_volume_spectr_ctl((idx+1), f_ctl)
+      c_delete_sph_mntr_vspec_ctl = C_loc(f_ctl%vol_spec_ctls)
 !
       end function c_delete_sph_mntr_vspec_ctl
 !

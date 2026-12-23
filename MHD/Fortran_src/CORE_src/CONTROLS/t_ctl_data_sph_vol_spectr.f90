@@ -14,30 +14,27 @@
 !!
 !!      subroutine init_each_vol_spectr_labels(hd_block, v_pwr)
 !!        type(volume_spectr_control), intent(inout) :: v_pwr
+!!      subroutine read_volume_spectr_ctl_items(v_pwr, c_buf)
+!!        type(volume_spectr_control), intent(inout) :: v_pwr
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine read_each_vol_spectr_ctl(hd_block, v_pwr, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(volume_spectr_control), intent(inout) :: v_pwr
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine write_each_vol_spectr_ctl(v_pwr, c_buf)
+!!      subroutine write_vol_spectr_ctl_items(maxlen, v_pwr, c_buf)
+!!      integer(kind = kint), intent(in) :: maxlen
 !!        type(volume_spectr_control), intent(in) :: v_pwr
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine reset_volume_spectr_control(v_pwr)
 !!        type(volume_spectr_control), intent(inout) :: v_pwr
+!!      integer(kind = kint)                                            &
+!!     &             function max_label_vol_spec_ctl(length_base)
+!!        integer(kind = kint), intent(in) :: length_base
 !!
 !! -----------------------------------------------------------------
 !!
 !!      control block for pickup spherical harmonics
-!!
-!!
-!!    array volume_spectrum_ctl
-!!      begin volume_spectrum_ctl
-!!        volume_average_prefix        'sph_ave_convective'
-!!        volume_pwr_spectr_prefix     'sph_pwr_convective'
-!!        volume_work_spectr_prefix    'sph_work_convective'
-!!        volume_pwr_spectr_format     'ASCII'
-!!        inner_radius_ctl           0.55
-!!        outer_radius_ctl           1.4
-!!      end volume_spectrum_ctl
 !!
 !!      begin volume_spectrum_ctl
 !!        volume_average_prefix        'sph_ave_inner_core'
@@ -53,7 +50,6 @@
 !!        inner_radius_ctl           0.0
 !!        outer_radius_ctl           0.538
 !!      end volume_spectrum_ctl
-!!    end array volume_spectrum_ctl
 !!
 !! -----------------------------------------------------------------
 !!@endverbatim
@@ -61,6 +57,7 @@
       module t_ctl_data_sph_vol_spectr
 !
       use m_precision
+      use m_constants
 !
       use t_read_control_elements
       use t_control_array_character
@@ -97,7 +94,7 @@
 !>        Structure for outer boundary radius
         type(read_real_item) :: outer_radius_ctl
 !
-        integer (kind = kint) :: i_vol_spectr_ctl = 0
+        logical :: flag_vol_spectr_ctl = .FALSE.
       end type volume_spectr_control
 !
 !
@@ -161,7 +158,7 @@
       call copy_real_ctl(org_vpwr%outer_radius_ctl,                     &
      &                    new_vpwr%outer_radius_ctl)
 !
-      new_vpwr%i_vol_spectr_ctl = org_vpwr%i_vol_spectr_ctl
+      new_vpwr%flag_vol_spectr_ctl = org_vpwr%flag_vol_spectr_ctl
       new_vpwr%block_name = org_vpwr%block_name
 !
       end subroutine copy_volume_spectr_control
@@ -176,37 +173,16 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(v_pwr%i_vol_spectr_ctl .gt. 0) return
+      if(v_pwr%flag_vol_spectr_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_chara_ctl_type(c_buf, hd_vol_pwr,                     &
-     &                           v_pwr%volume_spec_file_ctl)
-        call read_chara_ctl_type(c_buf, hd_vol_ave,                     &
-     &                           v_pwr%volume_ave_file_ctl)
-        call read_chara_ctl_type(c_buf, hd_vol_lor_wk,                  &
-     &                           v_pwr%volume_lor_spec_file_ctl)
-        call read_chara_ctl_type(c_buf, hd_vol_fmt,                     &
-     &                           v_pwr%volume_spec_format_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_degree_spectr_switch,        &
-     &                           v_pwr%degree_v_spectra_switch)
-        call read_chara_ctl_type(c_buf, hd_order_spectr_switch,         &
-     &                           v_pwr%order_v_spectra_switch)
-        call read_chara_ctl_type(c_buf, hd_diff_lm_spectr_switch,       &
-     &                           v_pwr%diff_v_lm_spectra_switch)
-        call read_chara_ctl_type(c_buf, hd_axis_spectr_switch,          &
-     &                           v_pwr%axis_v_power_switch)
-!
-        call read_real_ctl_type(c_buf, hd_inner_r,                      &
-     &                           v_pwr%inner_radius_ctl)
-        call read_real_ctl_type(c_buf, hd_outer_r,                      &
-     &                           v_pwr%outer_radius_ctl)
+        call read_volume_spectr_ctl_items(v_pwr, c_buf)
       end do
-      v_pwr%i_vol_spectr_ctl = 1
+      v_pwr%flag_vol_spectr_ctl = .TRUE.
 !
       end subroutine read_each_vol_spectr_ctl
 !
@@ -222,9 +198,27 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(v_pwr%i_vol_spectr_ctl .le. 0) return
+      if(v_pwr%flag_vol_spectr_ctl .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_vol_pwr)
+      maxlen = max_label_vol_spec_ctl(izero)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       v_pwr%block_name)
+      call write_vol_spectr_ctl_items(maxlen, v_pwr, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      v_pwr%block_name)
+!
+      end subroutine write_each_vol_spectr_ctl
+!
+! -----------------------------------------------------------------------
+!
+      integer(kind = kint)                                              &
+     &             function max_label_vol_spec_ctl(length_base)
+!
+      integer(kind = kint), intent(in) :: length_base
+      integer(kind = kint) :: maxlen
+!
+      maxlen = length_base
+      maxlen = max(maxlen, len_trim(hd_vol_pwr))
       maxlen = max(maxlen, len_trim(hd_vol_lor_wk))
       maxlen = max(maxlen, len_trim(hd_vol_fmt))
       maxlen = max(maxlen, len_trim(hd_vol_ave))
@@ -235,36 +229,11 @@
       maxlen = max(maxlen, len_trim(hd_diff_lm_spectr_switch))
       maxlen = max(maxlen, len_trim(hd_axis_spectr_switch))
 !
-      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
-     &                                       v_pwr%block_name)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          v_pwr%volume_spec_file_ctl)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          v_pwr%volume_ave_file_ctl)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          v_pwr%volume_lor_spec_file_ctl)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          v_pwr%volume_spec_format_ctl)
+      max_label_vol_spec_ctl = maxlen
 !
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          v_pwr%degree_v_spectra_switch)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          v_pwr%order_v_spectra_switch)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          v_pwr%diff_v_lm_spectra_switch)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          v_pwr%axis_v_power_switch)
+      end function max_label_vol_spec_ctl
 !
-      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
-     &                         v_pwr%inner_radius_ctl)
-      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
-     &                         v_pwr%outer_radius_ctl)
-      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
-     &                                      v_pwr%block_name)
-!
-      end subroutine write_each_vol_spectr_ctl
-!
-! -----------------------------------------------------------------------
+!   --------------------------------------------------------------------
 !
       subroutine init_each_vol_spectr_labels(hd_block, v_pwr)
 !
@@ -301,25 +270,94 @@
       end subroutine init_each_vol_spectr_labels
 !
 ! -----------------------------------------------------------------------
+!
+      subroutine read_volume_spectr_ctl_items(v_pwr, c_buf)
+!
+      type(volume_spectr_control), intent(inout) :: v_pwr
+      type(buffer_for_control), intent(inout) :: c_buf
+!
+!
+      call read_chara_ctl_type(c_buf, hd_vol_pwr,                       &
+     &                         v_pwr%volume_spec_file_ctl)
+      call read_chara_ctl_type(c_buf, hd_vol_ave,                       &
+     &                         v_pwr%volume_ave_file_ctl)
+      call read_chara_ctl_type(c_buf, hd_vol_lor_wk,                    &
+     &                         v_pwr%volume_lor_spec_file_ctl)
+      call read_chara_ctl_type(c_buf, hd_vol_fmt,                       &
+     &                         v_pwr%volume_spec_format_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_degree_spectr_switch,          &
+     &                         v_pwr%degree_v_spectra_switch)
+      call read_chara_ctl_type(c_buf, hd_order_spectr_switch,           &
+     &                         v_pwr%order_v_spectra_switch)
+      call read_chara_ctl_type(c_buf, hd_diff_lm_spectr_switch,         &
+     &                         v_pwr%diff_v_lm_spectra_switch)
+      call read_chara_ctl_type(c_buf, hd_axis_spectr_switch,            &
+     &                         v_pwr%axis_v_power_switch)
+!
+      call read_real_ctl_type(c_buf, hd_inner_r,                        &
+     &                        v_pwr%inner_radius_ctl)
+      call read_real_ctl_type(c_buf, hd_outer_r,                        &
+     &                        v_pwr%outer_radius_ctl)
+!
+      end subroutine read_volume_spectr_ctl_items
+!
+! -----------------------------------------------------------------------
+!
+      subroutine write_vol_spectr_ctl_items(maxlen, v_pwr, c_buf)
+!
+      use write_control_elements
+!
+      integer(kind = kint), intent(in) :: maxlen
+      type(volume_spectr_control), intent(in) :: v_pwr
+      type(buffer_for_control), intent(inout) :: c_buf
+!
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%volume_spec_file_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%volume_ave_file_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%volume_lor_spec_file_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%volume_spec_format_ctl)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%degree_v_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%order_v_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%diff_v_lm_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          v_pwr%axis_v_power_switch)
+!
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         v_pwr%inner_radius_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         v_pwr%outer_radius_ctl)
+!
+      end subroutine write_vol_spectr_ctl_items
+!
+! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
       subroutine reset_volume_spectr_control(v_pwr)
 !
       type(volume_spectr_control), intent(inout) :: v_pwr
 !
-      v_pwr%volume_spec_file_ctl%iflag =   0
-      v_pwr%volume_ave_file_ctl%iflag =    0
-      v_pwr%volume_lor_spec_file_ctl%iflag =   0
-      v_pwr%volume_spec_format_ctl%iflag = 0
+      v_pwr%volume_spec_file_ctl%iflag =     0
+      v_pwr%volume_ave_file_ctl%iflag =      0
+      v_pwr%volume_lor_spec_file_ctl%iflag = 0
+      v_pwr%volume_spec_format_ctl%iflag =   0
 !
       v_pwr%degree_v_spectra_switch%iflag =  0
       v_pwr%order_v_spectra_switch%iflag =   0
       v_pwr%diff_v_lm_spectra_switch%iflag = 0
       v_pwr%axis_v_power_switch%iflag =      0
 !
-      v_pwr%inner_radius_ctl%iflag =       0
-      v_pwr%outer_radius_ctl%iflag =       0
-      v_pwr%i_vol_spectr_ctl = 0
+      v_pwr%inner_radius_ctl%iflag =         0
+      v_pwr%outer_radius_ctl%iflag =         0
+      v_pwr%flag_vol_spectr_ctl =      .FALSE.
 !
       end subroutine reset_volume_spectr_control
 !

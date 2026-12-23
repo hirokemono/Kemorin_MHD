@@ -57,10 +57,7 @@
       integer(kind = kint) :: num_vspec, inum
 !
 !
-      num_vspec = 1
-      if(smonitor_ctl%num_vspec_ctl .gt. 0) then
-        num_vspec = smonitor_ctl%num_vspec_ctl + num_vspec
-      end if
+      num_vspec = 1 + count_volume_spectra(smonitor_ctl%vol_spec_ctls)
       call cnt_ctl_params_v_spec_w_dbench                               &
      &   (smonitor_ctl%dbench_ctl, MHD_BC, num_vspec, circle, bench)
 
@@ -70,10 +67,7 @@
       call check_full_sphere_vol_spectr(MHD_BC%velo_BC,                 &
      &                                  pwr%v_spectr(1))
 !
-      do inum = 1, smonitor_ctl%num_vspec_ctl
-        call set_ctl_params_vol_sph_spectr(smonitor_ctl%v_pwr(inum),    &
-     &                                     pwr%v_spectr(inum+1))
-      end do
+      call add_volume_spectra(smonitor_ctl%vol_spec_ctls, pwr)
       call add_ctl_params_v_spec_w_dbench                               &
      &   (MHD_BC, pwr%num_vol_spectr, pwr%v_spectr, bench)
 !

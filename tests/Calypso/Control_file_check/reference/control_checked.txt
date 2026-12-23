@@ -205,16 +205,16 @@ begin  MHD_control
   end  model
   begin  control
     begin  time_step_ctl
-      elapsed_time_ctl     8.000000000000000E+004
-      i_step_init_ctl         280000000
-      i_step_finish_ctl         280000500
-      i_step_check_ctl                10
-      i_step_rst_ctl              1000
-      i_step_sectioning_ctl               200
-      i_step_isosurface_ctl               200
-      i_step_field_ctl                 0
-      dt_ctl     2.000000000000000E-006
-      time_init_ctl     0.000000000000000E+000
+      elapsed_time_ctl                   8.000000000000000E+004
+      i_step_init_ctl                        280000000
+      i_step_finish_ctl                      280000500
+      i_step_check_ctl                              10
+      i_step_rst_ctl                              1000
+      i_step_sectioning_ctl                        200
+      i_step_isosurface_ctl                        200
+      i_step_field_ctl                               0
+      dt_ctl                             2.000000000000000E-006
+      time_init_ctl                      0.000000000000000E+000
     end  time_step_ctl
     begin  restart_file_ctl
       rst_ctl      start_from_rst_file
@@ -244,10 +244,6 @@ begin  MHD_control
     end  gauss_coefficient_ctl
     nusselt_number_prefix              'monitor/Nusselt'
     nusselt_number_format              gzip
-    nusselt_number_prefix              'monitor/Nusselt'
-    nusselt_number_format              gzip
-    array  fields_on_circle_ctl
-    end  array  fields_on_circle_ctl
   end  sph_monitor_ctl
   begin  visual_control
     array  cross_section_ctl
