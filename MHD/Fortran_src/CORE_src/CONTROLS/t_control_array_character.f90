@@ -9,6 +9,8 @@
 !!@verbatim
 !!      subroutine init_chara_ctl_item_label(label, chara_item)
 !!      subroutine read_chara_ctl_type(c_buf, label, chara_item)
+!!      subroutine read_deprecate_chara_ctl_type(c_buf, label,          &
+!!     &                                         chara_item)
 !!        type(buffer_for_control), intent(in)  :: c_buf
 !!        type(read_character_item), intent(inout) :: chara_item
 !!      subroutine write_chara_ctl_type                                 &
@@ -107,7 +109,7 @@
 !
       if(chara_item%iflag .gt. 0) return
       call init_chara_ctl_item_label(label, chara_item)
-      if(c_buf%header_chara.ne.label) return
+      if(c_buf%header_chara .ne. chara_item%item_name) return
 !
       read(c_buf%ctl_buffer,*) tmpchara, chara_item%charavalue
       if (iflag_debug .gt. 0)  write(*,*) trim(c_buf%header_chara),     &
@@ -115,6 +117,30 @@
       chara_item%iflag = 1
 !
       end subroutine read_chara_ctl_type
+!
+! ----------------------------------------------------------------------
+!
+      subroutine read_deprecate_chara_ctl_type(c_buf, label,            &
+     &                                         chara_item)
+!
+      use t_read_control_elements
+!
+      type(buffer_for_control), intent(in)  :: c_buf
+      character(len=kchara), intent(in) :: label
+      type(read_character_item), intent(inout) :: chara_item
+!
+      character(len=kchara) :: tmpchara
+!
+!
+      if(chara_item%iflag .gt. 0) return
+      if(c_buf%header_chara .ne. label) return
+!
+      read(c_buf%ctl_buffer,*) tmpchara, chara_item%charavalue
+      if (iflag_debug .gt. 0)  write(*,*) trim(c_buf%header_chara),     &
+     &                       ': ', trim(chara_item%charavalue)
+      chara_item%iflag = 1
+!
+      end subroutine read_deprecate_chara_ctl_type
 !
 ! ----------------------------------------------------------------------
 !

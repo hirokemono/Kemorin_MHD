@@ -71,6 +71,7 @@
       use m_file_format_labels
       use set_control_sph_spectr
       use set_ctl_sph_spectr_w_dbench
+      use set_ctl_prm_sph_vol_spectr
       use skip_comment_f
 !
       type(MHD_BC_lists), intent(in) :: MHD_BC
@@ -187,6 +188,7 @@
       use t_multi_flag_labels
       use m_file_format_labels
 !
+      use set_ctl_prm_sph_vol_spectr
       use set_control_sph_spectr
       use skip_comment_f
 !

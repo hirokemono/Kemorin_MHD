@@ -60,7 +60,7 @@
 !!        end interface
 !!
 !!      subroutine sel_write_control_block_array                        &
-!!     &                                  (hd_block,ctl_array_c, c_buf, &
+!!     &                                  (hd_block, ctl_array_c, c_buf,&
 !!     &                                   check_multi_ctl_block_c,     &
 !!     &                                   num_control_array_c,         &
 !!     &                                   sel_write_each_control_array)
@@ -198,7 +198,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine sel_write_control_block_array                          &
-     &                                  (hd_block,ctl_array_c, c_buf,   &
+     &                                  (hd_block, ctl_array_c, c_buf,  &
      &                                   check_multi_ctl_block_c,       &
      &                                   num_control_array_c,           &
      &                                   sel_write_each_control_array)
@@ -240,6 +240,8 @@
       if(check_multi_ctl_block_c(ctl_array_c) .eqv. .FALSE.) return
       if(num_control_array_c(ctl_array_c) .le. 0) return
 !
+!
+      write(c_buf%id_file,'(a)') '! '
       c_buf%level = write_array_flag_for_ctl(c_buf%id_file,             &
      &                                       c_buf%level, hd_block)
       do i = 1, num_control_array_c(ctl_array_c)

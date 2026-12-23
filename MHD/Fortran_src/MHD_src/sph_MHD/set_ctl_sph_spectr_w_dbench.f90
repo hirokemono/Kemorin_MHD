@@ -46,6 +46,7 @@
      &         (smonitor_ctl, MHD_BC, pwr, circle, bench)
 !
       use set_control_sph_spectr
+      use set_ctl_prm_sph_vol_spectr
 !
       type(sph_monitor_control), intent(in) :: smonitor_ctl
       type(MHD_BC_lists), intent(in) :: MHD_BC

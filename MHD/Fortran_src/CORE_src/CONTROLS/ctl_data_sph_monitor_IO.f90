@@ -137,11 +137,6 @@
      &           :: hd_axis_spectr_switch = 'axisymmetric_power_switch'
 !
       character(len=kchara), parameter, private                         &
-     &           :: hd_Nusselt_file_head = 'nusselt_number_prefix'
-      character(len=kchara), parameter, private                         &
-     &           :: hd_Nusselt_file_fmt =  'nusselt_number_format'
-!
-      character(len=kchara), parameter, private                         &
      &           :: hd_typ_scale_file_head =   'typical_scale_prefix'
       character(len=kchara), parameter, private                         &
      &           :: hd_typ_scale_file_format = 'typical_scale_format'
@@ -160,10 +155,16 @@
      &    :: hd_comp_Nu_file_fmt =  'comp_Nusselt_number_format'
 !
 !     Deprecated labels
+      character(len=kchara), parameter, private                         &
+     &           :: hd_Nusselt_file_head = 'nusselt_number_prefix'
+      character(len=kchara), parameter, private                         &
+     &           :: hd_Nusselt_file_fmt =  'nusselt_number_format'
+!
        character(len=kchara), parameter, private                        &
      &    :: hd_mid_eq_monitor_ctl = 'mid_equator_monitor_ctl'
        character(len=kchara), parameter, private                        &
      &    :: hd_heat_Nu_file_head = 'heat_Nusselt_number_prefix'
+!
        character(len=kchara), parameter, private                        &
      &    :: hd_heat_Nu_file_fmt = 'heat_Nusselt_number_format'
 !
@@ -209,16 +210,16 @@
 !
       call read_chara_ctl_type(c_buf, hd_thrm_Nu_file_head,             &
      &                         smonitor_ctl%heat_Nusselt_file_prefix)
-      call read_chara_ctl_type(c_buf, hd_heat_Nu_file_head,             &
+      call read_deprecate_chara_ctl_type(c_buf, hd_heat_Nu_file_head,   &
      &                         smonitor_ctl%heat_Nusselt_file_prefix)
-      call read_chara_ctl_type(c_buf, hd_Nusselt_file_head,             &
+      call read_deprecate_chara_ctl_type(c_buf, hd_Nusselt_file_head,   &
      &                         smonitor_ctl%heat_Nusselt_file_prefix)
 !
       call read_chara_ctl_type(c_buf, hd_thrm_Nu_file_fmt,              &
      &                         smonitor_ctl%heat_Nusselt_file_format)
-      call read_chara_ctl_type(c_buf, hd_heat_Nu_file_fmt,              &
+      call read_deprecate_chara_ctl_type(c_buf, hd_heat_Nu_file_fmt,    &
      &                         smonitor_ctl%heat_Nusselt_file_format)
-      call read_chara_ctl_type(c_buf, hd_Nusselt_file_fmt,              &
+      call read_deprecate_chara_ctl_type(c_buf, hd_Nusselt_file_fmt,    &
      &                         smonitor_ctl%heat_Nusselt_file_format)
 !
       call read_chara_ctl_type(c_buf, hd_comp_Nu_file_head,             &
@@ -294,6 +295,15 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%axis_v_power_switch)
 !
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%heat_Nusselt_file_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%heat_Nusselt_file_format)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%comp_Nusselt_file_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%comp_Nusselt_file_format)
+!
       call sel_write_vol_spectr_ctl_array(hd_vol_spec_block,            &
      &                                    smonitor_ctl%vol_spec_ctls,   &
      &                                    c_buf)
@@ -307,15 +317,6 @@
 !
       call write_sph_dipolarity_ctl(c_buf%id_file,                      &
      &                              smonitor_ctl%fdip_ctl, c_buf%level)
-!
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          smonitor_ctl%heat_Nusselt_file_prefix)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          smonitor_ctl%heat_Nusselt_file_format)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          smonitor_ctl%comp_Nusselt_file_prefix)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &                          smonitor_ctl%comp_Nusselt_file_format)
 !
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%typ_scale_file_prefix_ctl)
