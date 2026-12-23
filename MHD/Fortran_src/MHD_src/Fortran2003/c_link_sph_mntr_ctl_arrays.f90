@@ -162,7 +162,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(sph_monitor_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_data_on_circles_num = f_ctl%num_circ_ctl
+      c_data_on_circles_num = f_ctl%mid_eq_ctls%num_meq_ctl
       write(*,*) 'c_data_on_circles_num', c_data_on_circles_num
       end function c_data_on_circles_num
 !
@@ -184,6 +184,7 @@
      &                   (idx, c_name, c_ctl)                           &
      &                   bind(C, NAME = 'c_append_circles_meq_ctl')
       use t_ctl_data_circles
+      use ctl_array_mid_equator_IO
 !
       integer(c_int), value, intent(in) :: idx
       character(C_char), intent(in) :: c_name(*)
@@ -191,11 +192,10 @@
       type(sph_monitor_control), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call append_data_on_circles_ctl(idx, copy_char_from_c(c_name),    &
-     &                                f_ctl)
-      c_append_circles_meq_ctl = C_loc(f_ctl%meq_ctl)
+      call append_mid_equator_ctl(idx, copy_char_from_c(c_name), f_ctl)
+      c_append_circles_meq_ctl = C_loc(f_ctl%meq_ctls)
 
-      f_ctl%meq_ctl(idx+1)%i_mid_equator_ctl = 1
+      f_ctl%meq_ctl(idx+1)%flag_mid_eq_minitor_ctl = .TRUE.
 !
       end function c_append_circles_meq_ctl
 !
@@ -210,8 +210,8 @@
       type(sph_monitor_control), pointer :: f_ctl
 !
       call c_f_pointer(c_ctl, f_ctl)
-      call delete_data_on_circles_ctl((idx+1), f_ctl)
-      c_delete_circles_meq_ctl = C_loc(f_ctl%meq_ctl)
+      call delete_mid_equator_ctl((idx+1), f_ctl)
+      c_delete_circles_meq_ctl = C_loc(f_ctl%meq_ctls)
 !
       end function c_delete_circles_meq_ctl
 !

@@ -27,6 +27,7 @@
       private :: bcast_each_vol_spectr_ctl, bcast_layerd_spectr_ctl
       private :: bcast_mid_eq_monitor_ctl
       private :: bcast_ctl_data_dynamobench, bcast_sph_dipolarity_ctl
+      private :: bcast_mid_equator_controls
 !
 ! -----------------------------------------------------------------------
 !
@@ -89,16 +90,7 @@
       call bcast_each_vol_spectr_ctl                                    &
      &   (smonitor_ctl%num_vspec_ctl, smonitor_ctl%v_pwr)
 !
-!
-      call calypso_mpi_bcast_character                                  &
-     &   (smonitor_ctl%d_circ_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(smonitor_ctl%num_circ_ctl, 0)
-      if(smonitor_ctl%num_circ_ctl .gt. 0 .and. my_rank .gt. 0) then
-        allocate(smonitor_ctl%meq_ctl(smonitor_ctl%num_circ_ctl))
-      end if
-!
-      call bcast_mid_eq_monitor_ctl(smonitor_ctl%num_circ_ctl,          &
-     &                              smonitor_ctl%meq_ctl)
+      call bcast_mid_equator_controls(smonitor_ctl%mid_eq_ctls)
 !
       end subroutine bcast_sph_monitoring_ctl
 !
@@ -252,35 +244,63 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine bcast_mid_eq_monitor_ctl(num_circ_ctl, meq_ctl)
+      subroutine bcast_mid_equator_controls(mid_eq_ctls)
 !
       use transfer_to_long_integers
+      use calypso_mpi_logical
       use calypso_mpi_int
+      use calypso_mpi_char
+!
+      type(mid_equator_controls), intent(inout) :: mid_eq_ctls
+!
+      integer(kind = kint) :: nitems
+      integer(kind = kint) :: i
+!
+!
+      nitems = mid_eq_ctls%num_meq_ctl
+      call calypso_mpi_bcast_one_int(nitems, 0)
+      if(my_rank .gt. 0) then
+        call alloc_mid_equator_controls(nitems, mid_eq_ctls)
+      end if
+!
+      do i = 1, nitems
+        call bcast_mid_eq_monitor_ctl(mid_eq_ctls%meq_ctl(1))
+      end do
+      call calypso_mpi_bcast_character(mid_eq_ctls%fname_meq_ctl,       &
+     &                                 cast_long(nitems*kchara), 0)
+!
+      call calypso_mpi_bcast_character(mid_eq_ctls%block_name,          &
+     &                                 cast_long(kchara), 0)
+!
+      end subroutine bcast_mid_equator_controls
+!
+! -----------------------------------------------------------------------
+!
+      subroutine bcast_mid_eq_monitor_ctl(meq_ctl)
+!
+      use transfer_to_long_integers
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_control_arrays
       use t_ctl_data_mid_equator
 !
-      integer(kind = kint), intent(in) :: num_circ_ctl
-      type(mid_equator_control), intent(inout) :: meq_ctl(num_circ_ctl)
-      integer(kind = kint) :: i
+      type(mid_equator_control), intent(inout) :: meq_ctl
 !
+      call bcast_ctl_type_r1(meq_ctl%pick_s_ctl)
+      call bcast_ctl_type_r1(meq_ctl%pick_z_ctl)
 !
-      do i = 1, num_circ_ctl
-        call bcast_ctl_type_r1(meq_ctl(i)%pick_s_ctl)
-        call bcast_ctl_type_r1(meq_ctl(i)%pick_z_ctl)
+      call bcast_ctl_type_i1(meq_ctl%nphi_mid_eq_ctl)
 !
-        call bcast_ctl_type_i1(meq_ctl(i)%nphi_mid_eq_ctl)
+      call bcast_ctl_type_c1(meq_ctl%pick_circle_coord_ctl)
 !
-        call bcast_ctl_type_c1(meq_ctl(i)%pick_circle_coord_ctl)
+      call bcast_ctl_type_c1(meq_ctl%circle_field_file_ctl)
+      call bcast_ctl_type_c1(meq_ctl%circle_spectr_file_ctl)
+      call bcast_ctl_type_c1(meq_ctl%circle_file_format_ctl)
 !
-        call bcast_ctl_type_c1(meq_ctl(i)%circle_field_file_ctl)
-        call bcast_ctl_type_c1(meq_ctl(i)%circle_spectr_file_ctl)
-        call bcast_ctl_type_c1(meq_ctl(i)%circle_file_format_ctl)
-!
-        call calypso_mpi_bcast_character                                &
-     &     (meq_ctl(i)%block_name, cast_long(kchara), 0)
-        call calypso_mpi_bcast_one_int(meq_ctl(i)%i_mid_equator_ctl, 0)
-      end do
+      call calypso_mpi_bcast_character(meq_ctl%block_name,              &
+     &                                 cast_long(kchara), 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (meq_ctl%flag_mid_eq_minitor_ctl, 0)
 !
       end subroutine bcast_mid_eq_monitor_ctl
 !

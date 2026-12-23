@@ -12,9 +12,7 @@
 !!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
 !!
 !!      subroutine alloc_volume_spectr_control(smonitor_ctl)
-!!      subroutine alloc_data_on_circles_ctl(smonitor_ctl)
 !!      subroutine dealloc_sph_monitoring_ctl(smonitor_ctl)
-!!      subroutine dealloc_data_on_circles_ctl(smonitor_ctl)
 !!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
 !!
 !! -----------------------------------------------------------------
@@ -87,6 +85,7 @@
       use t_ctl_data_mid_equator
       use t_ctl_data_dynamobench
       use t_ctl_data_sph_dipolarity
+      use t_ctl_data_circles
       use skip_comment_f
 !
       implicit  none
@@ -105,10 +104,8 @@
 !
 !>        array name for fields_on_circle_ctl
         character(len=kchara) :: d_circ_name = 'fields_on_circle_ctl'
-!         Nunber of circle data
-        integer(kind = kint) :: num_circ_ctl = 0
-!>        Structure for data on circle
-        type(mid_equator_control), allocatable :: meq_ctl(:)
+!>        Structures for data on circle
+        type(mid_equator_controls) :: mid_eq_ctls
 !
 !         Structure for layerd spectr
         type(layerd_spectr_control) :: lp_ctl
@@ -213,10 +210,7 @@
       end do
       call dealloc_volume_spectr_control(smonitor_ctl)
 !
-      do i = 1, smonitor_ctl%num_circ_ctl
-        call reset_mid_equator_control(smonitor_ctl%meq_ctl(i))
-      end do
-      call dealloc_data_on_circles_ctl(smonitor_ctl)
+      call dealloc_mid_equator_controls(smonitor_ctl%mid_eq_ctls)
 !
       end subroutine dealloc_sph_monitoring_ctl
 !
@@ -232,16 +226,6 @@
       end subroutine alloc_volume_spectr_control
 !
 ! -----------------------------------------------------------------------
-!
-      subroutine alloc_data_on_circles_ctl(smonitor_ctl)
-!
-      type(sph_monitor_control), intent(inout) :: smonitor_ctl
-!
-      allocate(smonitor_ctl%meq_ctl(smonitor_ctl%num_circ_ctl))
-!
-      end subroutine alloc_data_on_circles_ctl
-!
-!  ---------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
       subroutine dealloc_volume_spectr_control(smonitor_ctl)
@@ -254,18 +238,5 @@
       end subroutine dealloc_volume_spectr_control
 !
 ! -----------------------------------------------------------------------
-!
-      subroutine dealloc_data_on_circles_ctl(smonitor_ctl)
-!
-      type(sph_monitor_control), intent(inout) :: smonitor_ctl
-!
-!
-      if(allocated(smonitor_ctl%meq_ctl))                               &
-     &                    deallocate(smonitor_ctl%meq_ctl)
-      smonitor_ctl%num_circ_ctl = 0
-!
-      end subroutine dealloc_data_on_circles_ctl
-!
-!  ---------------------------------------------------------------------
 !
       end module t_ctl_data_4_sph_monitor

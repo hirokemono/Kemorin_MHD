@@ -56,7 +56,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(mid_equator_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_data_on_circle_iflag = C_loc(f_ctl%i_mid_equator_ctl)
+      c_data_on_circle_iflag = C_loc(f_ctl%flag_mid_eq_minitor_ctl)
       end function c_data_on_circle_iflag
 !
 !  ---------------------------------------------------------------------

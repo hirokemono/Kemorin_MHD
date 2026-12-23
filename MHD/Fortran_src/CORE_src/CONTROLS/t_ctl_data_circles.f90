@@ -8,23 +8,20 @@
 !>@brief control date for data ouput on circles
 !!
 !!@verbatim
-!!      subroutine read_data_on_circles_ctl                             &
-!!     &         (id_control, hd_block, smonitor_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
-!!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
-!!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_data_on_circles_ctl                            &
-!!     &         (id_control, smonitor_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        type(sph_monitor_control), intent(in) :: smonitor_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!      subroutine alloc_mid_equator_controls(num, mid_eq_ctls)
+!!        integer(kind = kint), intent(in) :: num
+!!        type(mid_equator_controls), intent(inout) :: mid_eq_ctls
+!!      subroutine dealloc_mid_equator_controls(mid_eq_ctls)
+!!        type(mid_equator_controls), intent(inout) :: mid_eq_ctls
 !!
-!!      subroutine append_data_on_circles_ctl(idx_in, hd_block,         &
-!!     &                                      smonitor_ctl)
-!!      subroutine delete_data_on_circles_ctl(idx_in, smonitor_ctl)
-!!        integer(kind = kint), intent(in) :: idx_in
-!!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
+!!      subroutine init_mid_equator_ctls_labels(hd_block, mid_eq_ctls)
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(mid_equator_controls), intent(inout) :: mid_eq_ctls
+!!      subroutine dup_mid_equator_ctls_list(ist_org, ist_new, nitem,   &
+!!     &                                     org_meq_ctls, new_meq_ctls)
+!!        integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
+!!        type(mid_equator_controls), intent(in) ::    org_meq_ctls
+!!        type(mid_equator_controls), intent(inout) :: new_meq_ctls
 !! -----------------------------------------------------------------
 !!
 !!      control block for pickup spherical harmonics
@@ -50,11 +47,22 @@
       use m_precision
 !
       use t_read_control_elements
-      use t_ctl_data_4_sph_monitor
       use t_ctl_data_mid_equator
       use skip_comment_f
 !
       implicit  none
+!
+!
+      type mid_equator_controls
+!>        Control block name
+        character(len = kchara) :: block_name = 'isosurface_ctl'
+!>        # of Structure for parameters at mid-depth in equator
+        integer(kind = kint) :: num_meq_ctl = 0
+!>        file name for parameters at mid-depth in equator
+        character(len = kchara), allocatable :: fname_meq_ctl(:)
+!>        Structure for parameters at mid-depth in equator
+        type(mid_equator_control), allocatable :: meq_ctl(:)
+      end type mid_equator_controls
 !
 ! -----------------------------------------------------------------------
 !
@@ -62,142 +70,67 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_data_on_circles_ctl                               &
-     &         (id_control, hd_block, smonitor_ctl, c_buf)
+      subroutine alloc_mid_equator_controls(num, mid_eq_ctls)
 !
-      use t_read_control_elements
-      use skip_comment_f
+      integer(kind = kint), intent(in) :: num
+      type(mid_equator_controls), intent(inout) :: mid_eq_ctls
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-      type(sph_monitor_control), intent(inout) :: smonitor_ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
+      mid_eq_ctls%num_meq_ctl = num
+      allocate(mid_eq_ctls%meq_ctl(mid_eq_ctls%num_meq_ctl))
+      allocate(mid_eq_ctls%fname_meq_ctl(mid_eq_ctls%num_meq_ctl))
 !
-      integer(kind = kint) :: n_append
+      end subroutine alloc_mid_equator_controls
 !
-      if(check_array_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(allocated(smonitor_ctl%meq_ctl)) return
-      smonitor_ctl%num_circ_ctl = 0
-      smonitor_ctl%d_circ_name = hd_block
-      call alloc_data_on_circles_ctl(smonitor_ctl)
+!  ---------------------------------------------------------------------
 !
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_array_flag(c_buf, hd_block)) exit
+      subroutine dealloc_mid_equator_controls(mid_eq_ctls)
 !
-        if(check_begin_flag(c_buf, hd_block)) then
-          n_append = smonitor_ctl%num_circ_ctl
-          call append_data_on_circles_ctl(n_append, hd_block,           &
-     &                                    smonitor_ctl)
-          write(*,'(3a,i4,a)') 'Control for ', trim(hd_block), ' No. ', &
-     &        smonitor_ctl%num_circ_ctl, ' is included'
-          call read_mid_eq_monitor_ctl(id_control, hd_block,            &
-     &        smonitor_ctl%meq_ctl(smonitor_ctl%num_circ_ctl), c_buf)
-        end if
-      end do
-!
-      end subroutine read_data_on_circles_ctl
-!
-!   --------------------------------------------------------------------
-!
-      subroutine write_data_on_circles_ctl                              &
-     &         (id_control, smonitor_ctl, level)
-!
-      use write_control_elements
-!
-      integer(kind = kint), intent(in) :: id_control
-      type(sph_monitor_control), intent(in) :: smonitor_ctl
-      integer(kind = kint), intent(inout) :: level
+      type(mid_equator_controls), intent(inout) :: mid_eq_ctls
 !
       integer(kind = kint) :: i
 !
-      level = write_array_flag_for_ctl(id_control, level,               &
-     &                                 smonitor_ctl%d_circ_name)
-      do i = 1, smonitor_ctl%num_circ_ctl
-        call write_mid_eq_monitor_ctl(id_control,                       &
-     &                                smonitor_ctl%meq_ctl(i), level)
+      if(allocated(mid_eq_ctls%meq_ctl) .eqv. .FALSE.) return
+!
+      do i = 1, mid_eq_ctls%num_meq_ctl
+        call reset_mid_equator_control(mid_eq_ctls%meq_ctl(i))
       end do
-      level = write_end_array_flag_for_ctl(id_control, level,           &
-     &                                     smonitor_ctl%d_circ_name)
+      deallocate(mid_eq_ctls%meq_ctl, mid_eq_ctls%fname_meq_ctl)
+      mid_eq_ctls%num_meq_ctl = 0
 !
-      end subroutine write_data_on_circles_ctl
+      end subroutine dealloc_mid_equator_controls
 !
-!   --------------------------------------------------------------------
-!   --------------------------------------------------------------------
+!  ---------------------------------------------------------------------
 !
-      subroutine append_data_on_circles_ctl(idx_in, hd_block,           &
-     &                                      smonitor_ctl)
+      subroutine init_mid_equator_ctls_labels(hd_block, mid_eq_ctls)
 !
-      integer(kind = kint), intent(in) :: idx_in
       character(len=kchara), intent(in) :: hd_block
-      type(sph_monitor_control), intent(inout) :: smonitor_ctl
+      type(mid_equator_controls), intent(inout) :: mid_eq_ctls
 !
-      type(mid_equator_control), allocatable :: tmp_meq_c(:)
-      integer(kind = kint) :: i, num_tmp
+      mid_eq_ctls%num_meq_ctl = 0
+      mid_eq_ctls%block_name = hd_block
 !
+      end subroutine init_mid_equator_ctls_labels
 !
-      num_tmp = smonitor_ctl%num_circ_ctl
-      allocate(tmp_meq_c(num_tmp))
-      do i = 1, num_tmp
-        call dup_mid_equator_control(smonitor_ctl%meq_ctl(i),           &
-                                     tmp_meq_c(i))
+!  ---------------------------------------------------------------------
+!
+      subroutine dup_mid_equator_ctls_list(ist_org, ist_new, nitem,     &
+     &                                     org_meq_ctls, new_meq_ctls)
+!
+      integer(kind = kint), intent(in) :: ist_org, ist_new, nitem
+      type(mid_equator_controls), intent(in) ::    org_meq_ctls
+      type(mid_equator_controls), intent(inout) :: new_meq_ctls
+!
+      integer(kind = kint) :: i
+!
+      do i = 1, nitem
+        call dup_mid_equator_control(org_meq_ctls%meq_ctl(ist_org+i),   &
+                                     new_meq_ctls%meq_ctl(ist_new+i))
+        new_meq_ctls%fname_meq_ctl(ist_new+i)                           &
+     &                        = org_meq_ctls%fname_meq_ctl(ist_org+i)
       end do
 !
-      call dealloc_data_on_circles_ctl(smonitor_ctl)
-      smonitor_ctl%num_circ_ctl = num_tmp + 1
-      call alloc_data_on_circles_ctl(smonitor_ctl)
+      end subroutine dup_mid_equator_ctls_list
 !
-      do i = 1, idx_in
-        call dup_mid_equator_control(tmp_meq_c(i),                      &
-     &                               smonitor_ctl%meq_ctl(i))
-      end do
-      call init_mid_eq_monitor_ctl_label(hd_block,                      &
-     &    smonitor_ctl%meq_ctl(idx_in+1))
-      do i = idx_in+1, num_tmp
-        call dup_mid_equator_control(tmp_meq_c(i),                      &
-     &                               smonitor_ctl%meq_ctl(i+1))
-      end do
-      deallocate(tmp_meq_c)
-!
-      end subroutine append_data_on_circles_ctl
-!
-! -----------------------------------------------------------------------
-!
-      subroutine delete_data_on_circles_ctl(idx_in, smonitor_ctl)
-!
-      integer(kind = kint), intent(in) :: idx_in
-      type(sph_monitor_control), intent(inout) :: smonitor_ctl
-!
-      type(mid_equator_control), allocatable :: tmp_meq_c(:)
-      integer(kind = kint) :: i, num_tmp
-!
-!
-      if(idx_in.le.0 .or. idx_in.gt.smonitor_ctl%num_vspec_ctl) return
-
-      num_tmp = smonitor_ctl%num_circ_ctl
-      allocate(tmp_meq_c(num_tmp))
-      do i = 1, num_tmp
-        call dup_mid_equator_control(smonitor_ctl%meq_ctl(i),           &
-                                     tmp_meq_c(i))
-      end do
-!
-      call dealloc_data_on_circles_ctl(smonitor_ctl)
-      smonitor_ctl%num_circ_ctl = num_tmp - 1
-      call alloc_data_on_circles_ctl(smonitor_ctl)
-!
-      do i = 1, idx_in-1
-        call dup_mid_equator_control(tmp_meq_c(i),                      &
-     &                               smonitor_ctl%meq_ctl(i))
-      end do
-      do i = idx_in, smonitor_ctl%num_vspec_ctl
-        call dup_mid_equator_control(tmp_meq_c(i+1),                    &
-     &                               smonitor_ctl%meq_ctl(i))
-      end do
-      deallocate(tmp_meq_c)
-!
-      end subroutine delete_data_on_circles_ctl
-!
-! -----------------------------------------------------------------------
+!  ---------------------------------------------------------------------
 !
       end module t_ctl_data_circles

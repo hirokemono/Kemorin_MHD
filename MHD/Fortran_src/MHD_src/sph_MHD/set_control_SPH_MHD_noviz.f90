@@ -154,7 +154,8 @@
      &   (smonitor_ctl%CMB_ave_file_prefix_ctl,                         &
      &    smonitor_ctl%CMB_ave_file_format_ctl, monitor%ave_CMB)
 !
-      call set_control_circles_def(smonitor_ctl, monitor%mul_circle)
+      call set_control_circles_def(smonitor_ctl%mid_eq_ctls,            &
+     &                             monitor%mul_circle)
 !
       end subroutine set_control_SPH_MHD_monitors
 !

@@ -9,8 +9,6 @@
 !!
 !!@verbatim
 !!      subroutine init_sph_monitoring_labels(hd_block, smonitor_ctl)
-!!      subroutine read_sph_monitoring_ctl(hd_block,                    &
-!!     &                                   smonitor_ctl, c_buf)
 !!      subroutine read_sph_monitoring_ctl_item(smonitor_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
@@ -85,6 +83,7 @@
       module ctl_data_sph_monitor_IO
 !
       use m_precision
+      use m_constants
 !
       use t_read_control_elements
       use t_control_array_character
@@ -174,40 +173,11 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_sph_monitoring_ctl(hd_block,                      &
-     &                                   smonitor_ctl, c_buf)
-!
-      use ctl_data_volume_spectr_IO
-      use t_ctl_data_circles
-!
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(sph_monitor_control), intent(inout) :: smonitor_ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(smonitor_ctl%flag_sph_monitor) return
-      call init_sph_monitoring_labels(hd_block, smonitor_ctl)
-!
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_sph_monitoring_ctl_item(smonitor_ctl, c_buf)
-      end do
-      smonitor_ctl%flag_sph_monitor = .TRUE.
-!
-      end subroutine read_sph_monitoring_ctl
-!
-! -----------------------------------------------------------------------
-!  ---------------------------------------------------------------------
-!
       subroutine read_sph_monitoring_ctl_item(smonitor_ctl, c_buf)
 !
-      use ctl_data_volume_spectr_IO
       use t_ctl_data_circles
+      use ctl_data_volume_spectr_IO
+      use ctl_array_mid_equator_IO
 !
       type(sph_monitor_control), intent(inout) :: smonitor_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -226,10 +196,12 @@
      &   (c_buf%id_file, hd_dynamobench_ctl,                            &
      &    smonitor_ctl%dbench_ctl, c_buf)
 !
-      call read_data_on_circles_ctl                                     &
-     &   (c_buf%id_file, hd_field_on_circle_ctl, smonitor_ctl, c_buf)
-      call read_data_on_circles_ctl                                     &
-     &   (c_buf%id_file, hd_mid_eq_monitor_ctl,  smonitor_ctl, c_buf)
+      call sel_read_mid_eq_mntr_ctl_array(hd_field_on_circle_ctl,       &
+     &                                    smonitor_ctl%mid_eq_ctls,     &
+     &                                    c_buf)
+      call sel_read_mid_eq_mntr_ctl_array(hd_mid_eq_monitor_ctl,        &
+     &                                    smonitor_ctl%mid_eq_ctls,     &
+     &                                    c_buf)
 !
       call read_volume_spectr_ctl(c_buf%id_file, hd_vol_spec_block,     &
      &                            smonitor_ctl, c_buf)
@@ -290,6 +262,7 @@
       use write_control_elements
       use t_ctl_data_circles
       use ctl_data_volume_spectr_IO
+      use ctl_array_mid_equator_IO
 !
       type(sph_monitor_control), intent(in) :: smonitor_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -299,24 +272,7 @@
 !
       if(smonitor_ctl%flag_sph_monitor .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_Nusselt_file_head)
-      maxlen = max(maxlen, len_trim(hd_Nusselt_file_fmt))
-      maxlen = max(maxlen, len_trim(hd_thrm_Nu_file_head))
-      maxlen = max(maxlen, len_trim(hd_thrm_Nu_file_fmt))
-      maxlen = max(maxlen, len_trim(hd_comp_Nu_file_head))
-      maxlen = max(maxlen, len_trim(hd_comp_Nu_file_fmt))
-      maxlen = max(maxlen, len_trim(hd_typ_scale_file_head))
-      maxlen = max(maxlen, len_trim(hd_typ_scale_file_format))
-      maxlen = max(maxlen, len_trim(hd_CMB_ave_file_prefix))
-      maxlen = max(maxlen, len_trim(hd_CMB_ave_file_format))
-      maxlen = max(maxlen, len_trim(hd_voume_ave_head))
-      maxlen = max(maxlen, len_trim(hd_voume_rms_head))
-      maxlen = max(maxlen, len_trim(hd_vol_lor_wk))
-      maxlen = max(maxlen, len_trim(hd_degree_spectr_switch))
-      maxlen = max(maxlen, len_trim(hd_order_spectr_switch))
-      maxlen = max(maxlen, len_trim(hd_diff_lm_spectr_switch))
-      maxlen = max(maxlen, len_trim(hd_axis_spectr_switch))
-!
+      maxlen = max_label_sph_monitor_ctl(izero)
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       smonitor_ctl%block_name)
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
@@ -376,8 +332,8 @@
 !
       call write_ctl_data_dynamobench(c_buf%id_file,                    &
      &                          smonitor_ctl%dbench_ctl, c_buf%level)
-      call write_data_on_circles_ctl(c_buf%id_file,                     &
-     &                               smonitor_ctl, c_buf%level)
+      call sel_write_mid_eq_mntr_ctl_array(hd_field_on_circle_ctl,      &
+     &                                 smonitor_ctl%mid_eq_ctls, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      smonitor_ctl%block_name)
@@ -410,5 +366,36 @@
       end subroutine init_sph_monitoring_labels
 !
 !  ---------------------------------------------------------------------
+!
+      integer(kind = kint)                                              &
+     &             function max_label_sph_monitor_ctl(length_base)
+!
+      integer(kind = kint), intent(in) :: length_base
+      integer(kind = kint) :: maxlen
+!
+      maxlen = length_base
+      maxlen = max(maxlen, len_trim(hd_Nusselt_file_head))
+      maxlen = max(maxlen, len_trim(hd_Nusselt_file_fmt))
+      maxlen = max(maxlen, len_trim(hd_thrm_Nu_file_head))
+      maxlen = max(maxlen, len_trim(hd_thrm_Nu_file_fmt))
+      maxlen = max(maxlen, len_trim(hd_comp_Nu_file_head))
+      maxlen = max(maxlen, len_trim(hd_comp_Nu_file_fmt))
+      maxlen = max(maxlen, len_trim(hd_typ_scale_file_head))
+      maxlen = max(maxlen, len_trim(hd_typ_scale_file_format))
+      maxlen = max(maxlen, len_trim(hd_CMB_ave_file_prefix))
+      maxlen = max(maxlen, len_trim(hd_CMB_ave_file_format))
+      maxlen = max(maxlen, len_trim(hd_voume_ave_head))
+      maxlen = max(maxlen, len_trim(hd_voume_rms_head))
+      maxlen = max(maxlen, len_trim(hd_vol_lor_wk))
+      maxlen = max(maxlen, len_trim(hd_degree_spectr_switch))
+      maxlen = max(maxlen, len_trim(hd_order_spectr_switch))
+      maxlen = max(maxlen, len_trim(hd_diff_lm_spectr_switch))
+      maxlen = max(maxlen, len_trim(hd_axis_spectr_switch))
+!
+      max_label_sph_monitor_ctl = maxlen
+!
+      end function max_label_sph_monitor_ctl
+!
+!   --------------------------------------------------------------------
 !
       end module ctl_data_sph_monitor_IO
