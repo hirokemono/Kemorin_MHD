@@ -41,6 +41,8 @@
       implicit  none
 !
       type spherical_transform_util_ctl
+        character(len = kchara) :: block_name = 'spherical_transform'
+!
 !>        Structure for file names
         type(platform_data_control) :: plt
 !>        Structure for original file names

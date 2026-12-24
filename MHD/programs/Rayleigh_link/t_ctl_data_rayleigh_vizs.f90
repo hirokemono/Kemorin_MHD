@@ -256,7 +256,7 @@
       call read_control_time_step_data(hd_time_step,                    &
      &                              rayleigh_vizs_ctl%t_viz_ctl, c_buf)
 !
-      call read_phys_data_control(c_buf%id_file, hd_phys_values,        &
+      call read_phys_data_control(hd_phys_values,                       &
      &                            rayleigh_vizs_ctl%fld_ctl, c_buf)
 !
       call read_control_shell_domain(c_buf%id_file, hd_domains_sph,     &
@@ -295,8 +295,7 @@
       call write_control_time_step_data(rayleigh_vizs_ctl%t_viz_ctl,    &
      &                                  c_buf)
 !
-      call write_phys_data_control                                      &
-     &   (c_buf%id_file, rayleigh_vizs_ctl%fld_ctl, c_buf%level)
+      call write_phys_data_control(rayleigh_vizs_ctl%fld_ctl, c_buf)
 !
       call write_control_shell_domain                                   &
      &   (c_buf%id_file, rayleigh_vizs_ctl%sdctl, c_buf%level)

@@ -156,6 +156,26 @@
       character(len=kchara), parameter, private                         &
      &      :: hd_start_surf_grp = 'start_surf_grp_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &      :: maxlen = max(len_trim(hd_fline_file_prefix),             &
+     &                      len_trim(hd_fline_output_format),           &
+     &                      len_trim(hd_tracer_rst_prefix),             &
+     &                      len_trim(hd_tracer_rst_format),             &
+     &                      len_trim(hd_field_line_field),              &
+     &                      len_trim(hd_coloring_field),                &
+     &                      len_trim(hd_coloring_comp),                 &
+     &                      len_trim(hd_line_direction),                &
+     &                      len_trim(hd_max_line_stepping),             &
+     &                      len_trim(hd_starting_type),                 &
+     &                      len_trim(hd_fline_comm_type),               &
+     &                      len_trim(hd_seed_surf_grp),                 &
+     &                      len_trim(hd_seed_ele_grp),                  &
+     &                      len_trim(hd_seed_ref_field),                &
+     &                      len_trim(hd_seed_ref_comp),                 &
+     &                      len_trim(hd_seed_file_prefix),              &
+     &                      len_trim(hd_num_fieldline),                 &
+     &                      len_trim(hd_selection_type))
+!
 !  ---------------------------------------------------------------------
 !
       contains
@@ -170,7 +190,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_fline_seeds_list_ctl(c_buf%id_file, hd_seed_lists,      &
+      call read_fline_seeds_list_ctl(hd_seed_lists,                     &
      &                               fln%seeds_ctl, c_buf)
 !
       call read_control_array_c1(c_buf%id_file,  hd_fline_grp,          &
@@ -246,29 +266,9 @@
       type(fline_ctl), intent(in) :: fln
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint) :: maxlen = 0
 !
 !
       if(fln%flag_fline_ctl .eqv. .FALSE.) return
-!
-      maxlen = len_trim(hd_fline_file_prefix)
-      maxlen = max(maxlen, len_trim(hd_fline_output_format))
-      maxlen = max(maxlen, len_trim(hd_tracer_rst_prefix))
-      maxlen = max(maxlen, len_trim(hd_tracer_rst_format))
-      maxlen = max(maxlen, len_trim(hd_field_line_field))
-      maxlen = max(maxlen, len_trim(hd_coloring_field))
-      maxlen = max(maxlen, len_trim(hd_coloring_comp))
-      maxlen = max(maxlen, len_trim(hd_line_direction))
-      maxlen = max(maxlen, len_trim(hd_max_line_stepping))
-      maxlen = max(maxlen, len_trim(hd_starting_type))
-      maxlen = max(maxlen, len_trim(hd_fline_comm_type))
-      maxlen = max(maxlen, len_trim(hd_seed_surf_grp))
-      maxlen = max(maxlen, len_trim(hd_seed_ele_grp))
-      maxlen = max(maxlen, len_trim(hd_seed_ref_field))
-      maxlen = max(maxlen, len_trim(hd_seed_ref_comp))
-      maxlen = max(maxlen, len_trim(hd_seed_file_prefix))
-      maxlen = max(maxlen, len_trim(hd_num_fieldline))
-      maxlen = max(maxlen, len_trim(hd_selection_type))
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       fln%block_name)
@@ -320,8 +320,7 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                            fln%selection_type_ctl)
 !
-      call write_fline_seeds_list_ctl(c_buf%id_file,                    &
-     &                                fln%seeds_ctl, c_buf%level)
+      call write_fline_seeds_list_ctl(fln%seeds_ctl, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      fln%block_name)

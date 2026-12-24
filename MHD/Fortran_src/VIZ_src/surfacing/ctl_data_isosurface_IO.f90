@@ -128,8 +128,7 @@
      &                                   iso_c%fld_on_iso_c, c_buf)
       if(c_buf%error_file) return
 !
-      call read_iso_define_data(c_buf%id_file, hd_iso_define,           &
-     &                          iso_c%iso_def_c, c_buf)
+      call read_iso_define_data(hd_iso_define, iso_c%iso_def_c, c_buf)
 !
       call read_chara_ctl_type(c_buf, hd_isosurf_prefix,                &
      &                         iso_c%iso_file_head_ctl)
@@ -170,8 +169,7 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          iso_c%iso_file_format_ctl)
 !
-      call write_iso_define_data(c_buf%id_file, hd_iso_define,          &
-     &                           iso_c%iso_def_c, c_buf%level)
+      call write_iso_define_data(iso_c%iso_def_c, c_buf)
       call sel_write_ctl_block_fld_on_psf(hd_field_on_iso,              &
      &                                    iso_c%fname_fld_on_iso,       &
      &                                    iso_c%fld_on_iso_c, c_buf)

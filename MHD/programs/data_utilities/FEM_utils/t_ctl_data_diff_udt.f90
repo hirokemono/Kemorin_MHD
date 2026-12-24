@@ -295,7 +295,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_phys_data_control(c_buf%id_file, hd_phys_values,        &
+      call read_phys_data_control(hd_phys_values,                       &
      &                            diff_ctl%fld_d_ctl, c_buf)
       call read_control_time_step_data(hd_time_step,                    &
      &                                 diff_ctl%t_d_ctl, c_buf)

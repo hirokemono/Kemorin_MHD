@@ -77,7 +77,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(field_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_MHD_field_ctl_iflag = C_loc(f_ctl%i_phys_values)
+      c_MHD_field_ctl_iflag = C_loc(f_ctl%flag_phys_values)
       end function c_MHD_field_ctl_iflag
 !
 !  ---------------------------------------------------------------------

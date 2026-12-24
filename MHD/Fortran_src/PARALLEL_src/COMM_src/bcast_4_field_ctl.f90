@@ -70,7 +70,7 @@
       subroutine bcast_phys_data_ctl(fld_ctl)
 !
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -83,7 +83,7 @@
       call bcast_ctl_array_ci(fld_ctl%scalar_phys)
       call bcast_ctl_array_ci3(fld_ctl%vector_phys)
 !
-      call calypso_mpi_bcast_one_int(fld_ctl%i_phys_values, 0)
+      call calypso_mpi_bcast_one_logical(fld_ctl%flag_phys_values, 0)
       call calypso_mpi_bcast_character(fld_ctl%block_name,              &
      &                                 cast_long(kchara), 0)
 !

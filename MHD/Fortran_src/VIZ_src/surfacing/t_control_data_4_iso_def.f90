@@ -13,16 +13,11 @@
 !!        type(iso_define_ctl), intent(in) :: org_iso_def_c
 !!        type(iso_define_ctl), intent(inout) :: new_iso_def_c
 !!
-!!      subroutine read_iso_define_data                                 &
-!!     &         (id_control, hd_block, iso_def_c, c_buf)
-!!         integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_iso_define_data(hd_block, iso_def_c, c_buf)
 !!         character(len=kchara), intent(in) :: hd_block
 !!         type(iso_define_ctl), intent(inout) :: iso_def_c
 !!         type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_iso_define_data                                &
-!!     &         (id_control, hd_block, iso_def_c, level)
-!!         integer(kind = kint), intent(in) :: id_control
-!!         character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_iso_define_data(iso_def_c, c_buf)
 !!         type(iso_define_ctl), intent(in) :: iso_def_c
 !!         integer(kind = kint), intent(inout) :: level
 !!
@@ -185,10 +180,8 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_iso_define_data                                   &
-     &         (id_control, hd_block, iso_def_c, c_buf)
+      subroutine read_iso_define_data(hd_block, iso_def_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(iso_define_ctl), intent(inout) :: iso_def_c
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -197,20 +190,20 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(iso_def_c%i_iso_define .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_iso_field, iso_def_c%isosurf_data_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_iso_comp, iso_def_c%isosurf_comp_ctl)
+        call read_chara_ctl_type(c_buf, hd_iso_field,                   &
+     &                           iso_def_c%isosurf_data_ctl)
+        call read_chara_ctl_type(c_buf, hd_iso_comp,                    &
+     &                           iso_def_c%isosurf_comp_ctl)
 !
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_iso_value, iso_def_c%isosurf_value_ctl)
+        call read_real_ctl_type(c_buf, hd_iso_value,                    &
+     &                          iso_def_c%isosurf_value_ctl)
 !
-        call read_control_array_c1                                      &
-     &     (id_control, hd_iso_area, iso_def_c%iso_area_ctl, c_buf)
+        call read_control_array_c1(c_buf%id_file, hd_iso_area,          &
+     &                             iso_def_c%iso_area_ctl, c_buf)
       end do
       iso_def_c%i_iso_define = 1
 !
@@ -218,15 +211,12 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_iso_define_data                                  &
-     &         (id_control, hd_block, iso_def_c, level)
+      subroutine write_iso_define_data(iso_def_c, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(iso_define_ctl), intent(in) :: iso_def_c
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -237,18 +227,20 @@
       maxlen = max(maxlen, len_trim(hd_iso_comp))
       maxlen = max(maxlen, len_trim(hd_iso_value))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    iso_def_c%isosurf_data_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    iso_def_c%isosurf_comp_ctl)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       iso_def_c%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          iso_def_c%isosurf_data_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          iso_def_c%isosurf_comp_ctl)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    iso_def_c%isosurf_value_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         iso_def_c%isosurf_value_ctl)
 !
-      call write_control_array_c1(id_control, level,                    &
-     &    iso_def_c%iso_area_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_control_array_c1(c_buf%id_file, c_buf%level,           &
+     &                            iso_def_c%iso_area_ctl)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      iso_def_c%block_name)
 !
       end subroutine write_iso_define_data
 !

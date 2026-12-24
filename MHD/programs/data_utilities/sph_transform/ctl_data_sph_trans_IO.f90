@@ -128,8 +128,7 @@
       c_buf%level = c_buf%level + 1
       write(*,*) 'Write control file: ', trim(c_buf%file_name)
       open (c_buf%id_file, file = c_buf%file_name)
-      call write_sph_trans_control_data(hd_sph_trans_ctl,               &
-     &                                  spt_ctl, c_buf)
+      call write_sph_trans_control_data(spt_ctl, c_buf)
       close(c_buf%id_file)
       c_buf%level = c_buf%level - 1
 !
@@ -192,8 +191,8 @@
      &                                  spt_ctl%psph_ctl, c_buf)
       if(c_buf%error_file) return
 !
-      call read_sph_transfer_model_ctl                                  &
-     &   (c_buf%id_file, hd_sph_trans_model, spt_ctl, c_buf)
+      call read_sph_transfer_model_ctl(hd_sph_trans_model,              &
+     &                                 spt_ctl, c_buf)
       call read_sph_trans_params_ctl                                    &
      &   (c_buf%id_file, hd_sph_trans_params, spt_ctl, c_buf)
 !
@@ -205,14 +204,13 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_sph_trans_control_data(hd_block, spt_ctl, c_buf)
+      subroutine write_sph_trans_control_data(spt_ctl, c_buf)
 !
       use ctl_block_platforms_IO
       use ctl_data_four_vizs_IO
       use ctl_data_gen_sph_IO_wrap
       use write_control_elements
 !
-      character(len=kchara), intent(in) :: hd_block
       type(spherical_transform_util_ctl), intent(in) :: spt_ctl
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -221,7 +219,7 @@
       if(spt_ctl%i_sph_trans_ctl .le. 0) return
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
-     &                                       hd_block)
+     &                                       spt_ctl%block_name)
 !
       call write_control_platforms(spt_ctl%plt,     c_buf)
       call write_control_platforms(spt_ctl%org_plt, c_buf)
@@ -241,7 +239,7 @@
       call write_viz4_controls(spt_ctl%viz4_ctls, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
-     &                                      hd_block)
+     &                                      spt_ctl%block_name)
 !
       end subroutine write_sph_trans_control_data
 !
@@ -266,13 +264,11 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_sph_transfer_model_ctl                            &
-     &         (id_control, hd_block, spt_ctl, c_buf)
+      subroutine read_sph_transfer_model_ctl(hd_block, spt_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
       use ctl_block_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
@@ -284,12 +280,12 @@
       call init_phys_data_ctl_label(hd_phys_values, spt_ctl%fld_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_phys_data_control                                     &
-     &     (id_control, hd_phys_values, spt_ctl%fld_ctl, c_buf)
+        call read_phys_data_control(hd_phys_values,                     &
+     &                              spt_ctl%fld_ctl, c_buf)
         call read_control_time_step_data(hd_time_step,                  &
      &                                   spt_ctl%t_ctl, c_buf)
       end do
@@ -313,8 +309,7 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
      &                                       c_buf%level, hd_block)
-      call write_phys_data_control(c_buf%id_file,                       &
-     &                             spt_ctl%fld_ctl, c_buf%level)
+      call write_phys_data_control(spt_ctl%fld_ctl, c_buf)
       call write_control_time_step_data(spt_ctl%t_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file,              &
      &                                      c_buf%level, hd_block)

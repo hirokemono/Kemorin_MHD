@@ -10,10 +10,8 @@
 !!      subroutine dealloc_phys_control(fld_ctl)
 !!
 !!      subroutine init_phys_data_ctl_label(hd_block, fld_ctl)
-!!      subroutine read_phys_data_control                               &
-!!     &         (id_control, hd_block, fld_ctl, c_buf)
-!!      subroutine write_phys_data_control(id_control, fld_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_phys_data_control(hd_block, fld_ctl, c_buf)
+!!      subroutine write_phys_data_control(fld_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(field_control), intent(inout) :: fld_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -105,7 +103,7 @@
 !!@n       quad_phys%c_tbl: Name of field
         type(ctl_array_ci3) :: vector_phys
 !
-        integer (kind=kint) :: i_phys_values =   0
+        logical :: flag_phys_values = .FALSE.
       end type field_control
 !
 !   4th level for fields
@@ -146,13 +144,11 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_phys_data_control                                 &
-     &         (id_control, hd_block, fld_ctl, c_buf)
+      subroutine read_phys_data_control(hd_block, fld_ctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(field_control), intent(inout) :: fld_ctl
@@ -160,56 +156,54 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(fld_ctl%i_phys_values .gt. 0) return
+      if(fld_ctl%flag_phys_values) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c3                                      &
-     &     (id_control, hd_field_list, fld_ctl%field_ctl, c_buf)
-        call read_control_array_c1                                      &
-     &     (id_control, hd_quad_field, fld_ctl%quad_phys, c_buf)
+        call read_control_array_c3(c_buf%id_file, hd_field_list,        &
+     &                             fld_ctl%field_ctl, c_buf)
+        call read_control_array_c1(c_buf%id_file, hd_quad_field,        &
+     &                             fld_ctl%quad_phys, c_buf)
 !
-        call read_control_array_c_i                                     &
-     &     (id_control, hd_scalar_field, fld_ctl%scalar_phys, c_buf)
-        call read_control_array_c_i3                                    &
-     &     (id_control, hd_vector_field, fld_ctl%vector_phys, c_buf)
+        call read_control_array_c_i(c_buf%id_file, hd_scalar_field,     &
+     &                             fld_ctl%scalar_phys, c_buf)
+        call read_control_array_c_i3(c_buf%id_file, hd_vector_field,    &
+     &                               fld_ctl%vector_phys, c_buf)
       end do
-      fld_ctl%i_phys_values = 1
+      fld_ctl%flag_phys_values = .TRUE.
 !
       end subroutine read_phys_data_control
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_phys_data_control(id_control, fld_ctl, level)
+      subroutine write_phys_data_control(fld_ctl, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(field_control), intent(in) :: fld_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint), intent(inout) :: level
 !
+      if(fld_ctl%flag_phys_values .eqv. .FALSE.) return
 !
-      if(fld_ctl%i_phys_values .le. 0) return
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       fld_ctl%block_name)
+      call write_control_array_c3(c_buf%id_file, c_buf%level,           &
+     &                            fld_ctl%field_ctl)
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 fld_ctl%block_name)
-      call write_control_array_c3                                       &
-     &   (id_control, level, fld_ctl%field_ctl)
+      call write_control_array_c1(c_buf%id_file, c_buf%level,           &
+     &                            fld_ctl%quad_phys)
 !
-      call write_control_array_c1                                       &
-     &   (id_control, level, fld_ctl%quad_phys)
+      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
+     &                             fld_ctl%scalar_phys)
+      call write_control_array_c_i3(c_buf%id_file, c_buf%level,         &
+     &                             fld_ctl%vector_phys)
 !
-      call write_control_array_c_i                                      &
-     &   (id_control, level, fld_ctl%scalar_phys)
-      call write_control_array_c_i3                                     &
-     &   (id_control, level, fld_ctl%vector_phys)
-!
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                fld_ctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      fld_ctl%block_name)
 !
       end subroutine write_phys_data_control
 !

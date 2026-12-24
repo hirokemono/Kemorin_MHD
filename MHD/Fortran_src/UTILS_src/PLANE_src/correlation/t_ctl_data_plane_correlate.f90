@@ -233,7 +233,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_phys_data_control(c_buf%id_file, hd_phys_values,      &
+        call read_phys_data_control(hd_phys_values,                     &
      &                              pcor_c%fld_pc_ctl, c_buf)
       end do
       pcor_c%i_model = 1

@@ -404,7 +404,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_phys_data_control(c_buf%id_file, hd_phys_values,      &
+        call read_phys_data_control(hd_phys_values,                     &
      &                              gtbl_ctl%fld_gt_ctl, c_buf)
         call read_control_time_step_data(hd_time_step,                  &
      &                                   gtbl_ctl%t_gt_ctl, c_buf)

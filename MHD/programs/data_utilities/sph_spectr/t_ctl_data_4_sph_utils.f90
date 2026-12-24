@@ -153,7 +153,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_phys_data_control(c_buf%id_file, hd_phys_values,        &
+      call read_phys_data_control(hd_phys_values,                       &
      &                            spu_ctl%fld_ctl, c_buf)
       call read_control_time_step_data(hd_time_step,                    &
      &                                 spu_ctl%tstep_ctl, c_buf)
@@ -187,8 +187,7 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,             &
      &                                       c_buf%level, hd_block)
-      call write_phys_data_control(c_buf%id_file,                       &
-     &                             spu_ctl%fld_ctl, c_buf%level)
+      call write_phys_data_control(spu_ctl%fld_ctl, c_buf)
       call write_control_time_step_data(spu_ctl%tstep_ctl, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &

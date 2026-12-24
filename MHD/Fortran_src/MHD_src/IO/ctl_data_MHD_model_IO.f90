@@ -208,12 +208,12 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_phys_data_control(c_buf%id_file, hd_phys_values,        &
+      call read_phys_data_control(hd_phys_values,                       &
      &                            model_ctl%fld_ctl, c_buf)
 !
       call read_mhd_time_evo_ctl(c_buf%id_file, hd_time_evo,            &
      &                           model_ctl%evo_ctl, c_buf)
-      call read_mhd_layer_ctl(c_buf%id_file, hd_layers_ctl,             &
+      call read_mhd_layer_ctl(hd_layers_ctl,                            &
      &                        model_ctl%earea_ctl, c_buf)
 !
       call read_bc_4_node_ctl(hd_boundary_condition,                    &
@@ -230,8 +230,7 @@
 !
       call read_gravity_ctl(c_buf%id_file, hd_gravity_ctl,              &
      &                      model_ctl%g_ctl, c_buf)
-      call read_coriolis_ctl(c_buf%id_file, hd_coriolis_ctl,            &
-     &                       model_ctl%cor_ctl, c_buf)
+      call read_coriolis_ctl(hd_coriolis_ctl, model_ctl%cor_ctl, c_buf)
       call read_magneto_cv_ctl(c_buf%id_file, hd_magneto_cv_ctl,        &
      &                         model_ctl%mcv_ctl, c_buf)
       call read_magnetic_scale_ctl(c_buf%id_file, hd_bscale_ctl,        &
@@ -268,13 +267,11 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_phys_data_control                                      &
-     &   (c_buf%id_file, model_ctl%fld_ctl, c_buf%level)
+      call write_phys_data_control(model_ctl%fld_ctl, c_buf)
 !
       call write_mhd_time_evo_ctl                                       &
      &   (c_buf%id_file, hd_time_evo, model_ctl%evo_ctl, c_buf%level)
-      call write_mhd_layer_ctl(c_buf%id_file, hd_layers_ctl,            &
-     &                         model_ctl%earea_ctl, c_buf%level)
+      call write_mhd_layer_ctl(model_ctl%earea_ctl, c_buf)
 !
       call write_bc_4_node_ctl(model_ctl%nbc_ctl, c_buf)
       call write_bc_4_surf_ctl(model_ctl%sbc_ctl, c_buf)
@@ -287,8 +284,7 @@
 !
       call write_gravity_ctl(c_buf%id_file, hd_gravity_ctl,             &
      &                       model_ctl%g_ctl, c_buf%level)
-      call write_coriolis_ctl(c_buf%id_file, hd_coriolis_ctl,           &
-     &                        model_ctl%cor_ctl, c_buf%level)
+      call write_coriolis_ctl(model_ctl%cor_ctl, c_buf)
       call write_magneto_cv_ctl(c_buf%id_file,                          &
      &                          model_ctl%mcv_ctl, c_buf%level)
       call write_magnetic_scale_ctl(c_buf%id_file, hd_bscale_ctl,       &
