@@ -7,19 +7,17 @@
 !>@brief  Structure for reading parameters for radial grouping
 !!
 !!@verbatim
+!!      integer(kind = kint)                                            &
+!!     &             function max_label_ele_layers_ctl(length_base)
+!!        integer(kind = kint), intent(in) :: length_base
 !!      subroutine init_ele_layers_ctl_label(hd_block, elayer_ctl)
-!!      subroutine read_ele_layers_control                              &
-!!     &         (id_control, hd_block, iflag, elayer_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_ele_layers_control(hd_block, elayer_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(layering_control), intent(inout) :: elayer_ctl
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_ele_layers_control                             &
-!!     &         (id_control, hd_block, elayer_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_ele_layers_control(elayer_ctl, c_buf)
 !!        type(layering_control), intent(in) :: elayer_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine dealloc_ctl_data_ele_layering(elayer_ctl)
 !!        type(layering_control), intent(inout) :: elayer_ctl
 !!
@@ -70,6 +68,7 @@
       module t_ctl_data_ele_layering
 !
       use m_precision
+      use m_constants
       use t_read_control_elements
       use t_control_array_character
       use t_control_array_integer
@@ -143,13 +142,11 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ele_layers_control                                &
-     &         (id_control, hd_block, elayer_ctl, c_buf)
+      subroutine read_ele_layers_control(hd_block, elayer_ctl, c_buf)
 !
       use m_machine_parameter
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(layering_control), intent(inout) :: elayer_ctl
@@ -159,15 +156,16 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(elayer_ctl%i_dynamic_layers .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c1(id_control, hd_ntotal_layer_grp_ctl, &
+        call read_control_array_c1                                      &
+     &     (c_buf%id_file, hd_ntotal_layer_grp_ctl,                     &
      &      elayer_ctl%layer_grp_name_ctl, c_buf)
 !
-        call read_control_array_i1(id_control, hd_num_layer_grp_ctl,    &
-     &      elayer_ctl%igrp_stack_layer_ctl, c_buf)
+        call read_control_array_i1(c_buf%id_file, hd_num_layer_grp_ctl, &
+     &                          elayer_ctl%igrp_stack_layer_ctl, c_buf)
 !
 !
         call read_integer_ctl_type(c_buf, hd_num_SGS_ele_grp,           &
@@ -192,55 +190,68 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_ele_layers_control                               &
-     &         (id_control, hd_block, elayer_ctl, level)
+      subroutine write_ele_layers_control(elayer_ctl, c_buf)
 !
       use m_machine_parameter
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(layering_control), intent(in) :: elayer_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout) :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
 !
       if(elayer_ctl%i_dynamic_layers .le. 0) return
 !
-      maxlen = len_trim(hd_num_SGS_ele_grp)
+      maxlen = max_label_ele_layers_ctl(izero)
+!
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       elayer_ctl%block_name)
+      call write_control_array_c1(c_buf%id_file, c_buf%level,           &
+     &                            elayer_ctl%layer_grp_name_ctl)
+!
+      call write_control_array_i1(c_buf%id_file, c_buf%level,           &
+     &                            elayer_ctl%igrp_stack_layer_ctl)
+!
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            elayer_ctl%num_layering_grp_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            elayer_ctl%num_fl_layer_grp_ctl)
+!
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            elayer_ctl%ngrp_SGS_on_sphere_ctl)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          elayer_ctl%layering_grp_type_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          elayer_ctl%start_layering_grp_name_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          elayer_ctl%start_fl_layer_grp_name_ctl)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      elayer_ctl%block_name)
+!
+      end subroutine write_ele_layers_control
+!
+!   --------------------------------------------------------------------
+!
+      integer(kind = kint)                                              &
+     &             function max_label_ele_layers_ctl(length_base)
+!
+      integer(kind = kint), intent(in) :: length_base
+      integer(kind = kint) :: maxlen
+!
+      maxlen = length_base
+      maxlen = max(maxlen, len_trim(hd_num_SGS_ele_grp))
       maxlen = max(maxlen, len_trim(hd_num_SGS_fluid_grp))
       maxlen = max(maxlen, len_trim(hd_ngrp_SGS_on_sphere))
       maxlen = max(maxlen, len_trim(hd_layering_data_ctl))
       maxlen = max(maxlen, len_trim(hd_start_SGS_ele_grp_name))
       maxlen = max(maxlen, len_trim(hd_start_SGS_fluid_grp_name))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_array_c1(id_control, level,                    &
-     &    elayer_ctl%layer_grp_name_ctl)
+      max_label_ele_layers_ctl = maxlen
 !
-      call write_control_array_i1(id_control, level,                    &
-     &    elayer_ctl%igrp_stack_layer_ctl)
-!
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    elayer_ctl%num_layering_grp_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    elayer_ctl%num_fl_layer_grp_ctl)
-!
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    elayer_ctl%ngrp_SGS_on_sphere_ctl)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    elayer_ctl%layering_grp_type_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &                          elayer_ctl%start_layering_grp_name_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &                          elayer_ctl%start_fl_layer_grp_name_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
-!
-      end subroutine write_ele_layers_control
+      end function max_label_ele_layers_ctl
 !
 !   --------------------------------------------------------------------
 !

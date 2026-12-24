@@ -193,9 +193,8 @@
       call read_sph_dipolarity_ctl                                      &
      &   (c_buf%id_file, hd_sph_dipolarity_ctl,                         &
      &    smonitor_ctl%fdip_ctl, c_buf)
-      call read_ctl_data_dynamobench                                    &
-     &   (c_buf%id_file, hd_dynamobench_ctl,                            &
-     &    smonitor_ctl%dbench_ctl, c_buf)
+      call read_ctl_data_dynamobench(hd_dynamobench_ctl,                &
+     &                               smonitor_ctl%dbench_ctl, c_buf)
 !
       call sel_read_mid_eq_mntr_ctl_array(hd_field_on_circle_ctl,       &
      &                                    smonitor_ctl%mid_eq_ctls,     &
@@ -328,8 +327,8 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%CMB_ave_file_format_ctl)
 !
-      call write_ctl_data_dynamobench(c_buf%id_file,                    &
-     &                          smonitor_ctl%dbench_ctl, c_buf%level)
+      call write_ctl_data_dynamobench(smonitor_ctl%dbench_ctl, c_buf)
+!
       call sel_write_mid_eq_mntr_ctl_array(hd_field_on_circle_ctl,      &
      &                                 smonitor_ctl%mid_eq_ctls, c_buf)
 !

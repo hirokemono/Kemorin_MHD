@@ -246,7 +246,7 @@
      &                             sgs_ctl%s3df_ctl, c_buf)
         call read_filter_fnames_control(hd_filter_fnames,               &
      &                                  sgs_ctl%ffile_ctl, c_buf)
-        call read_ele_layers_control(c_buf%id_file, hd_dynamic_layers,  &
+        call read_ele_layers_control(hd_dynamic_layers,                 &
      &                               sgs_ctl%elayer_ctl, c_buf)
 !
 !
@@ -259,69 +259,69 @@
      &                             sgs_ctl%commutate_fld_ctl, c_buf)
 !
         call read_chara_ctl_type(c_buf, hd_SGS_model,                   &
-     &      sgs_ctl%SGS_model_name_ctl)
+     &                           sgs_ctl%SGS_model_name_ctl)
         call read_chara_ctl_type(c_buf, hd_SGS_filter,                  &
-     &      sgs_ctl%SGS_filter_name_ctl)
+     &                           sgs_ctl%SGS_filter_name_ctl)
         call read_chara_ctl_type(c_buf, hd_DIFF_coefs,                  &
-     &      sgs_ctl%DIFF_model_coef_ctl)
+     &                           sgs_ctl%DIFF_model_coef_ctl)
 !
         call read_chara_ctl_type(c_buf, hd_SGS_clips,                   &
-     &      sgs_ctl%SGS_negative_clip_ctl)
+     &                           sgs_ctl%SGS_negative_clip_ctl)
         call read_chara_ctl_type(c_buf, hd_SGS_marging,                 &
-     &      sgs_ctl%SGS_marging_ctl)
+     &                           sgs_ctl%SGS_marging_ctl)
         call read_chara_ctl_type(c_buf, hd_SGS_perturbation_ctl,        &
-     &      sgs_ctl%SGS_perturbation_ctl)
+     &                           sgs_ctl%SGS_perturbation_ctl)
         call read_chara_ctl_type(c_buf, hd_model_coef_type_ctl,         &
-     &      sgs_ctl%SGS_model_coef_type_ctl)
+     &                           sgs_ctl%SGS_model_coef_type_ctl)
 !
         call read_chara_ctl_type(c_buf, hd_hf_csim_type_ctl,            &
-     &      sgs_ctl%heat_flux_csim_type_ctl)
+     &                           sgs_ctl%heat_flux_csim_type_ctl)
         call read_chara_ctl_type(c_buf, hd_cf_csim_type_ctl,            &
-     &      sgs_ctl%comp_flux_csim_type_ctl)
+     &                           sgs_ctl%comp_flux_csim_type_ctl)
         call read_chara_ctl_type(c_buf, hd_mf_csim_type_ctl,            &
-     &      sgs_ctl%mom_flux_csim_type_ctl)
+     &                           sgs_ctl%mom_flux_csim_type_ctl)
         call read_chara_ctl_type(c_buf, hd_mxwl_csim_type_ctl,          &
-     &      sgs_ctl%maxwell_csim_type_ctl)
+     &                           sgs_ctl%maxwell_csim_type_ctl)
         call read_chara_ctl_type(c_buf, hd_uxb_csim_type_ctl,           &
-     &      sgs_ctl%uxb_csim_type_ctl)
+     &                           sgs_ctl%uxb_csim_type_ctl)
         call read_chara_ctl_type(c_buf, hd_model_coef_coord_ctl,        &
-     &      sgs_ctl%SGS_model_coef_coord_ctl)
+     &                           sgs_ctl%SGS_model_coef_coord_ctl)
         call read_chara_ctl_type(c_buf, hd_SGS_buo_Csim_usage,          &
-     &      sgs_ctl%SGS_buo_Csim_usage_ctl)
+     &                           sgs_ctl%SGS_buo_Csim_usage_ctl)
 !
 !
         call read_real_ctl_type(c_buf, hd_delta_shrink_dynamic,         &
-     &      sgs_ctl%delta_to_shrink_dynamic_ctl)
+     &                          sgs_ctl%delta_to_shrink_dynamic_ctl)
         call read_real_ctl_type(c_buf, hd_SGS_clip_limit,               &
-     &      sgs_ctl%clipping_limit_ctl)
+     &                          sgs_ctl%clipping_limit_ctl)
 !
         call read_real_ctl_type(c_buf, hd_SGS_hf_factor,                &
-     &      sgs_ctl%SGS_hf_factor_ctl)
+     &                          sgs_ctl%SGS_hf_factor_ctl)
         call read_real_ctl_type(c_buf, hd_SGS_cf_factor,                &
-     &      sgs_ctl%SGS_cf_factor_ctl)
+     &                          sgs_ctl%SGS_cf_factor_ctl)
         call read_real_ctl_type(c_buf, hd_SGS_mf_factor,                &
-     &      sgs_ctl%SGS_mf_factor_ctl)
+     &                          sgs_ctl%SGS_mf_factor_ctl)
         call read_real_ctl_type(c_buf, hd_SGS_mxwl_factor,              &
-     &      sgs_ctl%SGS_mxwl_factor_ctl)
+     &                          sgs_ctl%SGS_mxwl_factor_ctl)
         call read_real_ctl_type(c_buf, hd_SGS_uxb_factor,               &
-     &      sgs_ctl%SGS_uxb_factor_ctl)
+     &                          sgs_ctl%SGS_uxb_factor_ctl)
 !
         call read_real_ctl_type(c_buf, hd_delta_extend_dynamic,         &
-     &      sgs_ctl%delta_to_extend_dynamic_ctl)
+     &                          sgs_ctl%delta_to_extend_dynamic_ctl)
         call read_real_ctl_type(c_buf, hd_stabilize_weight,             &
-     &      sgs_ctl%stabilize_weight_ctl)
+     &                          sgs_ctl%stabilize_weight_ctl)
 !
         call read_integer_ctl_type(c_buf, hd_istep_dynamic,             &
-     &      sgs_ctl%istep_dynamic_ctl)
+     &                          sgs_ctl%istep_dynamic_ctl)
         call read_integer_ctl_type(c_buf, hd_min_step_dynamic,          &
-     &      sgs_ctl%min_step_dynamic_ctl)
+     &                          sgs_ctl%min_step_dynamic_ctl)
         call read_integer_ctl_type(c_buf, hd_max_step_dynamic,          &
-     &      sgs_ctl%max_step_dynamic_ctl)
+     &                          sgs_ctl%max_step_dynamic_ctl)
 !
         call read_integer_ctl_type(c_buf, hd_r_ave_area_ctl,            &
-     &      sgs_ctl%ngrp_radial_ave_ctl)
+     &                          sgs_ctl%ngrp_radial_ave_ctl)
         call read_integer_ctl_type(c_buf, hd_med_ave_area_ctl,          &
-     &      sgs_ctl%ngrp_med_ave_ctl)
+     &                          sgs_ctl%ngrp_med_ave_ctl)
       end do
       sgs_ctl%i_sgs_ctl = 1
 !
@@ -429,8 +429,7 @@
      &                            sgs_ctl%commutate_fld_ctl)
       call write_3d_filtering_ctl(c_buf%id_file,                        &
      &                            sgs_ctl%s3df_ctl, c_buf%level)
-      call write_ele_layers_control(c_buf%id_file, hd_dynamic_layers,   &
-     &                              sgs_ctl%elayer_ctl, c_buf%level)
+      call write_ele_layers_control(sgs_ctl%elayer_ctl, c_buf)
 !
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          sgs_ctl%SGS_perturbation_ctl)

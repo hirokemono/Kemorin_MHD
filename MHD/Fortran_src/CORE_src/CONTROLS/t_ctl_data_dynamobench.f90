@@ -11,17 +11,14 @@
 !!      subroutine reset_ctl_data_dynamobench(dbench_ctl)
 !!        type(dynamobench_control), intent(inout) :: dbench_ctl
 !!      subroutine init_ctl_data_dynamobench_label(hd_block, dbench_ctl)
-!!      subroutine read_ctl_data_dynamobench                            &
-!!     &         (id_control, hd_block, dbench_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_ctl_data_dynamobench(hd_block,                  &
+!!     &                                     dbench_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(dynamobench_control), intent(inout) :: dbench_ctl
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_ctl_data_dynamobench                           &
-!!     &         (id_control, dbench_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_ctl_data_dynamobench(dbench_ctl, c_buf)
 !!        type(dynamobench_control), intent(in) :: dbench_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !! -----------------------------------------------------------------
 !!
@@ -126,10 +123,9 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ctl_data_dynamobench                              &
-     &         (id_control, hd_block, dbench_ctl, c_buf)
+      subroutine read_ctl_data_dynamobench(hd_block,                    &
+     &                                     dbench_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(dynamobench_control), intent(inout) :: dbench_ctl
@@ -140,7 +136,7 @@
       dbench_ctl%block_name = hd_block
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -167,15 +163,12 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_ctl_data_dynamobench                             &
-     &         (id_control, dbench_ctl, level)
+      subroutine write_ctl_data_dynamobench(dbench_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(dynamobench_control), intent(in) :: dbench_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout) :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -190,25 +183,25 @@
       maxlen = max(maxlen, len_trim(hd_nphi_mid_eq))
       maxlen = max(maxlen, len_trim(hd_ref_zonal_mode))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 dbench_ctl%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    dbench_ctl%dynamobench_file_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    dbench_ctl%dynamobench_format_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    dbench_ctl%detailed_dbench_file_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    dbench_ctl%dbench_field_file_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    dbench_ctl%dbench_spectr_file_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    dbench_ctl%nphi_mid_eq_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    dbench_ctl%ref_zonal_mode_ctl)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       dbench_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          dbench_ctl%dynamobench_file_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          dbench_ctl%dynamobench_format_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          dbench_ctl%detailed_dbench_file_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          dbench_ctl%dbench_field_file_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          dbench_ctl%dbench_spectr_file_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            dbench_ctl%nphi_mid_eq_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            dbench_ctl%ref_zonal_mode_ctl)
 !
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                dbench_ctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      dbench_ctl%block_name)
 !
       end subroutine write_ctl_data_dynamobench
 !
