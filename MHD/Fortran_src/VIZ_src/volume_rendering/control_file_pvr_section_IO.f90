@@ -1,5 +1,5 @@
-!>@file   ctl_data_pvr_sect_IO_wrap.f90
-!!        module ctl_data_pvr_sect_IO_wrap
+!>@file   control_file_pvr_section_IO.f90
+!!        module control_file_pvr_section_IO
 !!
 !!@author H. Matsui
 !!@date Programmed in Dec. 2026
@@ -63,7 +63,7 @@
 !! =======================================================
 !!@endverbatim
 !
-      module ctl_data_pvr_sect_IO_wrap
+      module control_file_pvr_section_IO
 !
       use iso_c_binding
 !
@@ -259,4 +259,4 @@
 !
 !  ---------------------------------------------------------------------
 !
-      end module ctl_data_pvr_sect_IO_wrap
+      end module control_file_pvr_section_IO

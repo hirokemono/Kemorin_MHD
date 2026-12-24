@@ -83,7 +83,7 @@
 !
       integer(kind = kint) :: i
 !
-     if(allocated(pvr_scts_c%pvr_sect_ctl) .eqv. .FALSE.) return
+      if(allocated(pvr_scts_c%pvr_sect_ctl) .eqv. .FALSE.) return
 !
       do i = 1, pvr_scts_c%num_pvr_sect_ctl
         call dealloc_pvr_section_ctl(pvr_scts_c%pvr_sect_ctl(i))
@@ -153,18 +153,13 @@
       type(pvr_sections_ctl), intent(in) :: org_pvr_scts_c
       type(pvr_sections_ctl), intent(inout) :: new_pvr_scts_c
 !
-      integer(kind = kint) :: i
 !
       new_pvr_scts_c%block_name =       org_pvr_scts_c%block_name
       call alloc_pvr_sections_ctl(org_pvr_scts_c%num_pvr_sect_ctl,      &
      &                            new_pvr_scts_c)
-!
-      do i = 1, org_pvr_scts_c%num_pvr_sect_ctl
-        call dup_pvr_section_ctl(org_pvr_scts_c%pvr_sect_ctl(i),        &
-     &                           new_pvr_scts_c%pvr_sect_ctl(i))
-        new_pvr_scts_c%fname_pvr_sect(i)                                &
-     &                         = org_pvr_scts_c%fname_pvr_sect(i)
-      end do
+      call dup_pvr_section_ctls_list(izero, izero,                      &
+     &                               org_pvr_scts_c%num_pvr_sect_ctl,   &
+     &                               org_pvr_scts_c, new_pvr_scts_c)
 !
       end subroutine dup_all_pvr_sections_ctl
 !

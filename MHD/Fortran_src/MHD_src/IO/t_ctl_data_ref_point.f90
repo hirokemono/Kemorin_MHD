@@ -11,30 +11,22 @@
 !!      subroutine reset_ref_value_ctl(ref_ctl)
 !!        type(reference_point_control), intent(inout) :: ref_ctl
 !!
-!!      subroutine read_ref_temp_ctl                                    &
-!!     &         (id_control, hd_block, ref_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_ref_temp_ctl(hd_block, ref_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(reference_point_control), intent(inout) :: ref_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_ref_temp_ctl                                   &
-!!     &         (id_control, hd_block, ref_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_ref_temp_ctl(ref_ctl, c_buf)
 !!        type(reference_point_control), intent(in) :: ref_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine init_ref_temp_ctl_label(hd_block, ref_ctl)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(reference_point_control), intent(inout) :: ref_ctl
 !!
-!!      subroutine read_ref_comp_ctl                                    &
-!!     &         (id_control, hd_block, ref_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_ref_comp_ctl(hd_block, ref_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(reference_point_control), intent(inout) :: ref_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_ref_comp_ctl                                   &
-!!     &         (id_control, hd_block, ref_ctl, level)
+!!      subroutine write_ref_comp_ctl(ref_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(reference_point_control), intent(in) :: ref_ctl
@@ -87,7 +79,7 @@
         type(read_real_item) :: value
         type(read_real_item) :: depth
 !
-        integer (kind=kint) :: i_referenced = 0
+        logical :: flag_ref_ctl = 0
       end type reference_point_control
 !
 !    5th level for higher temp position
@@ -96,8 +88,15 @@
      &       :: hd_position =  'depth'
       character(len=kchara), parameter, private                         &
      &       :: hd_temp_value = 'temperature'
-      character(len=kchara), parameter                                  &
+      character(len=kchara), parameter, private                         &
      &       :: hd_comp_value = 'composition'
+!
+      integer(kind = kint), parameter, private                          &
+     &       :: maxlen_t = max(len_trim(hd_position),                   &
+     &                         len_trim(hd_temp_value))
+      integer(kind = kint), parameter, private                          &
+     &       :: maxlen_c = max(len_trim(hd_position),                   &
+     &                         len_trim(hd_comp_value))
 !
 !   --------------------------------------------------------------------
 !
@@ -112,17 +111,15 @@
       ref_ctl%depth%iflag = 0
       ref_ctl%value%iflag = 0
 !
-      ref_ctl%i_referenced = 0
+      ref_ctl%flag_ref_ctl = .FALSE.
 !
       end subroutine reset_ref_value_ctl
 !
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_ref_temp_ctl                                      &
-     &         (id_control, hd_block, ref_ctl, c_buf)
+      subroutine read_ref_temp_ctl(hd_block, ref_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(reference_point_control), intent(inout) :: ref_ctl
@@ -130,46 +127,39 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(ref_ctl%i_referenced .gt. 0) return
+      if(ref_ctl%flag_ref_ctl) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_real_ctl_type(c_buf, hd_position, ref_ctl%depth)
         call read_real_ctl_type(c_buf, hd_temp_value, ref_ctl%value)
       end do
-      ref_ctl%i_referenced = 1
+      ref_ctl%flag_ref_ctl = .TRUE.
 !
       end subroutine read_ref_temp_ctl
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_ref_temp_ctl                                     &
-     &         (id_control, hd_block, ref_ctl, level)
+      subroutine write_ref_temp_ctl(ref_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(reference_point_control), intent(in) :: ref_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(ref_ctl%i_referenced .le. 0) return
+      if(ref_ctl%flag_ref_ctl .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_position)
-      maxlen = max(maxlen, len_trim(hd_temp_value))
-!
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       ref_ctl%block_name)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen_t,    &
      &    ref_ctl%depth)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen_t,    &
      &    ref_ctl%value)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      ref_ctl%block_name)
 !
       end subroutine write_ref_temp_ctl
 !
@@ -181,17 +171,15 @@
       type(reference_point_control), intent(inout) :: ref_ctl
 !
       ref_ctl%block_name = hd_block
-        call init_real_ctl_item_label(hd_position, ref_ctl%depth)
-        call init_real_ctl_item_label(hd_temp_value, ref_ctl%value)
+      call init_real_ctl_item_label(hd_position, ref_ctl%depth)
+      call init_real_ctl_item_label(hd_temp_value, ref_ctl%value)
       end subroutine init_ref_temp_ctl_label
 !
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_ref_comp_ctl                                      &
-     &         (id_control, hd_block, ref_ctl, c_buf)
+      subroutine read_ref_comp_ctl(hd_block, ref_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(reference_point_control), intent(inout) :: ref_ctl
@@ -199,46 +187,40 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(ref_ctl%i_referenced .gt. 0) return
+      if(ref_ctl%flag_ref_ctl) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_real_ctl_type(c_buf, hd_position, ref_ctl%depth)
         call read_real_ctl_type(c_buf, hd_comp_value, ref_ctl%value)
       end do
-      ref_ctl%i_referenced = 1
+      ref_ctl%flag_ref_ctl = .TRUE.
 !
       end subroutine read_ref_comp_ctl
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_ref_comp_ctl                                     &
-     &         (id_control, hd_block, ref_ctl, level)
+      subroutine write_ref_comp_ctl(ref_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(reference_point_control), intent(in) :: ref_ctl
 !
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(ref_ctl%i_referenced .le. 0) return
+      if(ref_ctl%flag_ref_ctl .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_position)
-      maxlen = max(maxlen, len_trim(hd_comp_value))
-!
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       ref_ctl%block_name)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen_c,    &
      &    ref_ctl%depth)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen_c,    &
      &    ref_ctl%value)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      ref_ctl%block_name)
 !
       end subroutine write_ref_comp_ctl
 !

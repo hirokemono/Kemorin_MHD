@@ -15,7 +15,6 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sphere_data_control), intent(inout) :: spctl
 !!      subroutine write_control_shell_define(spctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        type(sphere_data_control), intent(in) :: spctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!

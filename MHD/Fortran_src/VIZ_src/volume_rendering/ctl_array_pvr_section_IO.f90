@@ -1,5 +1,5 @@
-!>@file   ctl_array_pvr_sect_IO_wrap.f90
-!!@brief  module ctl_array_pvr_sect_IO_wrap
+!>@file   ctl_array_pvr_section_IO.f90
+!!@brief  module ctl_array_pvr_section_IO
 !!
 !!@date  Programmed by H.Matsui in Dec. 2026
 !
@@ -21,7 +21,7 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_sections_ctl), intent(inout), target :: pvr_scts_c
 !!@endverbatim
-      module ctl_array_pvr_sect_IO_wrap
+      module ctl_array_pvr_section_IO
 !
       use iso_c_binding
       use m_precision
@@ -130,7 +130,7 @@
       subroutine sel_read_each_pvr_sect_ctl_c(idx, hd_block,            &
      &                                        blk_ptr, c_buf)
 !
-      use ctl_data_pvr_sect_IO_wrap
+      use control_file_pvr_section_IO
 !
       integer(kind = kint), intent(in) :: idx
       character(len=kchara), intent(in) :: hd_block
@@ -155,7 +155,7 @@
       subroutine sel_write_each_pvr_sect_ctl_c(idx, hd_block,           &
      &                                         blk_ptr, c_buf)
 !
-      use ctl_data_pvr_sect_IO_wrap
+      use control_file_pvr_section_IO
 !
       integer(kind = kint), intent(in) :: idx
       character(len=kchara), intent(in) :: hd_block
@@ -288,4 +288,4 @@
 !
 !  ---------------------------------------------------------------------
 !
-      end module ctl_array_pvr_sect_IO_wrap
+      end module ctl_array_pvr_section_IO

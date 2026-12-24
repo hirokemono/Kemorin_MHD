@@ -261,10 +261,10 @@
       call dup_all_pvr_sections_ctl(org_pvr%pvr_scts_c,                 &
      &                              new_pvr%pvr_scts_c)
 !
-      call dup_pvr_tracers_ctl(org_pvr%pvr_flines_c,                    &
-     &                         new_pvr%pvr_flines_c)
-      call dup_pvr_tracers_ctl(org_pvr%pvr_tracers_c,                   &
-     &                         new_pvr%pvr_tracers_c)
+      call dup_all_pvr_tracers_ctl(org_pvr%pvr_flines_c,                &
+     &                             new_pvr%pvr_flines_c)
+      call dup_all_pvr_tracers_ctl(org_pvr%pvr_tracers_c,               &
+     &                             new_pvr%pvr_tracers_c)
 !
       call dup_lighting_ctl(org_pvr%light, new_pvr%light)
       call dup_pvr_cmap_cbar(org_pvr%cmap_cbar_c, new_pvr%cmap_cbar_c)

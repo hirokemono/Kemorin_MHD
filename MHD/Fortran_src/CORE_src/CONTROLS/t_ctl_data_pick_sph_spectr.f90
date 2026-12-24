@@ -10,17 +10,15 @@
 !!@verbatim
 !!      subroutine dealloc_pick_spectr_control(pspec_ctl)
 !!      subroutine init_pickup_spectr_ctl_labels(hd_block, pspec_ctl)
-!!      subroutine read_pickup_spectr_ctl                               &
-!!     &         (id_control, hd_block, pspec_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_pickup_spectr_ctl(hd_block, pspec_ctl, c_buf)
+!!      subroutine read_pickup_spectr_ctl_items(pspec_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pick_spectr_control), intent(inout) :: pspec_ctl
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_pickup_spectr_ctl(id_control, pspec_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_pickup_spectr_ctl(pspec_ctl, c_buf)
+!!      subroutine write_pickup_spectr_ctl_items(pspec_ctl, c_buf)
 !!        type(pick_spectr_control), intent(in) :: pspec_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !! -----------------------------------------------------------------
 !!
@@ -111,7 +109,7 @@
 !!@n        idx_pick_sph_m_ctl%ivec: list of order of spectr data
         type(ctl_array_int) :: idx_pick_sph_m_ctl
 !
-        integer (kind = kint) :: i_pick_sph = 0
+        logical :: flag_pick_sph = .FALSE.
       end type pick_spectr_control
 !
 !   labels for item
@@ -133,6 +131,10 @@
       character(len=kchara), parameter, private                         &
      &            :: hd_pick_sph_m =     'pick_sph_order_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &      :: maxlen = max(len_trim(hd_picked_mode_head),              &
+     &                      len_trim(hd_picked_mode_format))
+!
 ! -----------------------------------------------------------------------
 !
       contains
@@ -152,91 +154,50 @@
 !
       pspec_ctl%picked_mode_head_ctl%iflag = 0
       pspec_ctl%picked_mode_fmt_ctl%iflag =  0
-      pspec_ctl%i_pick_sph = 0
+      pspec_ctl%flag_pick_sph = .FALSE.
 !
       end subroutine dealloc_pick_spectr_control
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_pickup_spectr_ctl                                 &
-     &         (id_control, hd_block, pspec_ctl, c_buf)
+      subroutine read_pickup_spectr_ctl(hd_block, pspec_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(pick_spectr_control), intent(inout) :: pspec_ctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(pspec_ctl%i_pick_sph .gt. 0) return
+      if(pspec_ctl%flag_pick_sph) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-!
-        call read_control_array_i1(id_control,                          &
-     &      hd_pick_layer, pspec_ctl%idx_pick_layer_ctl, c_buf)
-        call read_control_array_r1(id_control,                          &
-     &      hd_pick_radius, pspec_ctl%pick_radius_ctl, c_buf)
-!
-        call read_control_array_i2(id_control,                          &
-     &      hd_pick_sph_lm, pspec_ctl%idx_pick_sph_ctl, c_buf)
-        call read_control_array_i1(id_control,                          &
-     &      hd_pick_sph_l, pspec_ctl%idx_pick_sph_l_ctl, c_buf)
-        call read_control_array_i1(id_control,                          &
-     &      hd_pick_sph_m, pspec_ctl%idx_pick_sph_m_ctl, c_buf)
-!
-        call read_chara_ctl_type(c_buf, hd_picked_mode_head,            &
-     &      pspec_ctl%picked_mode_head_ctl)
-        call read_chara_ctl_type(c_buf, hd_picked_mode_format,          &
-     &      pspec_ctl%picked_mode_fmt_ctl)
+        call read_pickup_spectr_ctl_items(pspec_ctl, c_buf)
       end do
-      pspec_ctl%i_pick_sph = 1
+      pspec_ctl%flag_pick_sph = .TRUE.
 !
       end subroutine read_pickup_spectr_ctl
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_pickup_spectr_ctl(id_control, pspec_ctl, level)
+      subroutine write_pickup_spectr_ctl(pspec_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(pick_spectr_control), intent(in) :: pspec_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(pspec_ctl%i_pick_sph .le. 0) return
+      if(pspec_ctl%flag_pick_sph .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_picked_mode_head)
-      maxlen = max(maxlen, len_trim(hd_picked_mode_format))
-!
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 pspec_ctl%block_name)
-      call write_control_array_i1(id_control, level,                    &
-     &    pspec_ctl%idx_pick_layer_ctl)
-      call write_control_array_r1(id_control, level,                    &
-     &    pspec_ctl%pick_radius_ctl)
-!
-      call write_control_array_i2(id_control, level,                    &
-     &    pspec_ctl%idx_pick_sph_ctl)
-      call write_control_array_i1(id_control, level,                    &
-     &    pspec_ctl%idx_pick_sph_l_ctl)
-      call write_control_array_i1(id_control, level,                    &
-     &    pspec_ctl%idx_pick_sph_m_ctl)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    pspec_ctl%picked_mode_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    pspec_ctl%picked_mode_fmt_ctl)
-!
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                pspec_ctl%block_name)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       pspec_ctl%block_name)
+      call write_pickup_spectr_ctl_items(pspec_ctl, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      pspec_ctl%block_name)
 !
       end subroutine write_pickup_spectr_ctl
 !
@@ -267,6 +228,62 @@
      &      pspec_ctl%picked_mode_fmt_ctl)
 !
       end subroutine  init_pickup_spectr_ctl_labels
+!
+! -----------------------------------------------------------------------
+!
+      subroutine read_pickup_spectr_ctl_items(pspec_ctl, c_buf)
+!
+      type(pick_spectr_control), intent(inout) :: pspec_ctl
+      type(buffer_for_control), intent(inout) :: c_buf
+!
+!
+      call read_control_array_i1(c_buf%id_file, hd_pick_layer,          &
+     &                           pspec_ctl%idx_pick_layer_ctl, c_buf)
+      call read_control_array_r1(c_buf%id_file, hd_pick_radius,         &
+     &                           pspec_ctl%pick_radius_ctl, c_buf)
+!
+      call read_control_array_i2(c_buf%id_file, hd_pick_sph_lm,         &
+     &                           pspec_ctl%idx_pick_sph_ctl, c_buf)
+      call read_control_array_i1(c_buf%id_file, hd_pick_sph_l,          &
+     &                           pspec_ctl%idx_pick_sph_l_ctl, c_buf)
+      call read_control_array_i1(c_buf%id_file, hd_pick_sph_m,          &
+     &                           pspec_ctl%idx_pick_sph_m_ctl, c_buf)
+!
+      call read_chara_ctl_type(c_buf, hd_picked_mode_head,              &
+     &                         pspec_ctl%picked_mode_head_ctl)
+      call read_chara_ctl_type(c_buf, hd_picked_mode_format,            &
+     &                         pspec_ctl%picked_mode_fmt_ctl)
+!
+      end subroutine read_pickup_spectr_ctl_items
+!
+! -----------------------------------------------------------------------
+!
+      subroutine write_pickup_spectr_ctl_items(pspec_ctl, c_buf)
+!
+      use write_control_elements
+!
+      type(pick_spectr_control), intent(in) :: pspec_ctl
+      type(buffer_for_control), intent(inout) :: c_buf
+!
+!
+      call write_control_array_i1(c_buf%id_file, c_buf%level,           &
+     &                            pspec_ctl%idx_pick_layer_ctl)
+      call write_control_array_r1(c_buf%id_file, c_buf%level,           &
+     &                            pspec_ctl%pick_radius_ctl)
+!
+      call write_control_array_i2(c_buf%id_file, c_buf%level,           &
+     &                            pspec_ctl%idx_pick_sph_ctl)
+      call write_control_array_i1(c_buf%id_file, c_buf%level,           &
+     &                            pspec_ctl%idx_pick_sph_l_ctl)
+      call write_control_array_i1(c_buf%id_file, c_buf%level,           &
+     &                            pspec_ctl%idx_pick_sph_m_ctl)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                            pspec_ctl%picked_mode_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                            pspec_ctl%picked_mode_fmt_ctl)
+!
+      end subroutine write_pickup_spectr_ctl_items
 !
 ! -----------------------------------------------------------------------
 !

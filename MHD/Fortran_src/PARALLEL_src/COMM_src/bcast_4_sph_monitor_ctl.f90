@@ -95,7 +95,7 @@
       subroutine bcast_pickup_spectr_ctl(pspec_ctl)
 !
       use transfer_to_long_integers
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_control_arrays
 !
@@ -114,7 +114,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (pspec_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(pspec_ctl%i_pick_sph, 0)
+      call calypso_mpi_bcast_one_logical(pspec_ctl%flag_pick_sph, 0)
 !
       end subroutine bcast_pickup_spectr_ctl
 !
@@ -124,7 +124,7 @@
 !
       use t_ctl_data_gauss_coefs
       use transfer_to_long_integers
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_control_arrays
 !
@@ -141,7 +141,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (g_pwr%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(g_pwr%i_gauss_coef_ctl, 0)
+      call calypso_mpi_bcast_one_logical(g_pwr%flag_gauss_coef_ctl, 0)
 !
       end subroutine bcast_gauss_spectr_ctl
 !
@@ -212,7 +212,7 @@
       subroutine bcast_layerd_spectr_ctl(lp_ctl)
 !
       use transfer_to_long_integers
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_control_arrays
       use t_ctl_data_sph_layer_spectr
@@ -234,7 +234,8 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (lp_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(lp_ctl%i_layer_spectr_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (lp_ctl%flag_layer_spectr_ctl, 0)
 !
       end subroutine bcast_layerd_spectr_ctl
 !
@@ -243,7 +244,7 @@
       subroutine bcast_sph_dipolarity_ctl(fdip_ctl)
 !
       use transfer_to_long_integers
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_control_arrays
       use t_ctl_data_sph_dipolarity
@@ -257,7 +258,8 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (fdip_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(fdip_ctl%i_dipolarity_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (fdip_ctl%flag_dipolarity_ctl, 0)
 !
       end subroutine bcast_sph_dipolarity_ctl
 !

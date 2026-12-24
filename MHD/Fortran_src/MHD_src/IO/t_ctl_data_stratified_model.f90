@@ -9,18 +9,13 @@
 !!
 !!@verbatim
 !!      subroutine init_takepiro_ctl_label(hd_block, takepiro_ctl)
-!!      subroutine read_takepiro_ctl                                    &
-!!     &         (id_control, hd_block, takepiro_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_takepiro_ctl(hd_block, takepiro_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(takepiro_model_control), intent(inout) :: takepiro_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_takepiro_ctl                                   &
-!!     &         (id_control, hd_block, takepiro_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_takepiro_ctl(takepiro_ctl, c_buf)
 !!        type(takepiro_model_control), intent(in) :: takepiro_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine bcast_takepiro_ctl(takepiro_ctl)
 !!      subroutine reset_takepiro_ctl(takepiro_ctl)
 !!        type(takepiro_model_control), intent(inout) :: takepiro_ctl
@@ -62,7 +57,7 @@
         type(read_real_item) :: stratified_width_ctl
         type(read_real_item) :: stratified_outer_r_ctl
 !
-        integer (kind=kint) :: i_takepiro_t_ctl = 0
+        logical :: flag_takepiro_t_ctl = .FALSE.
       end type takepiro_model_control
 !
 !   5th level for temperature define
@@ -74,16 +69,19 @@
       character(len=kchara), parameter, private                         &
      &       :: hd_strat_outer = 'stratified_outer_r_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &       :: maxlen = max(len_trim(hd_strat_sigma),                  &
+     &                       len_trim(hd_strat_width),                  &
+     &                       len_trim(hd_strat_outer))
+!
 !   --------------------------------------------------------------------
 !
       contains
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_takepiro_ctl                                      &
-     &         (id_control, hd_block, takepiro_ctl, c_buf)
+      subroutine read_takepiro_ctl(hd_block, takepiro_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(takepiro_model_control), intent(inout) :: takepiro_ctl
@@ -91,9 +89,9 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(takepiro_ctl%i_takepiro_t_ctl .gt. 0) return
+      if(takepiro_ctl%flag_takepiro_t_ctl) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -104,40 +102,32 @@
         call read_real_ctl_type(c_buf, hd_strat_outer,                  &
      &      takepiro_ctl%stratified_outer_r_ctl)
       end do
-      takepiro_ctl%i_takepiro_t_ctl = 1
+      takepiro_ctl%flag_takepiro_t_ctl = .TRUE.
 !
       end subroutine read_takepiro_ctl
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_takepiro_ctl                                     &
-     &         (id_control, hd_block, takepiro_ctl, level)
+      subroutine write_takepiro_ctl(takepiro_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(takepiro_model_control), intent(in) :: takepiro_ctl
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint) :: maxlen = 0
+      if(takepiro_ctl%flag_takepiro_t_ctl .eqv. .FALSE.) return
 !
-!
-      if(takepiro_ctl%i_takepiro_t_ctl .le. 0) return
-!
-      maxlen = len_trim(hd_strat_sigma)
-      maxlen = max(maxlen, len_trim(hd_strat_width))
-      maxlen = max(maxlen, len_trim(hd_strat_outer))
-!
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       takepiro_ctl%block_name)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    takepiro_ctl%stratified_sigma_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    takepiro_ctl%stratified_width_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    takepiro_ctl%stratified_outer_r_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      takepiro_ctl%block_name)
 !
       end subroutine write_takepiro_ctl
 !
@@ -168,7 +158,7 @@
       takepiro_ctl%stratified_width_ctl%iflag =   0
       takepiro_ctl%stratified_outer_r_ctl%iflag = 0
 !
-      takepiro_ctl%i_takepiro_t_ctl = 0
+      takepiro_ctl%flag_takepiro_t_ctl = .FALSE.
 !
       end subroutine reset_takepiro_ctl
 !

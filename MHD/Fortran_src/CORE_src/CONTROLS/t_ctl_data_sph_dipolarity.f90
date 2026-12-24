@@ -9,18 +9,15 @@
 !!
 !!@verbatim
 !!      subroutine init_sph_dipolarity_ctl_label(hd_block, fdip_ctl)
-!!      subroutine read_sph_dipolarity_ctl                              &
-!!     &         (id_control, hd_block, fdip_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_sph_dipolarity_ctl(hd_block, fdip_ctl, c_buf)
+!!      subroutine read_sph_dipolarity_ctl_items(fdip_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_dipolarity_control), intent(inout) :: fdip_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_sph_dipolarity_ctl                             &
-!!     &         (id_control, hd_block, fdip_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_sph_dipolarity_ctl(fdip_ctl, c_buf)
+!!      subroutine write_sph_dipolarity_ctl_items(fdip_ctl, c_buf)
 !!        type(sph_dipolarity_control), intent(in) :: fdip_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dealloc_sph_dipolarity_ctl(fdip_ctl)
 !!        type(sph_dipolarity_control), intent(inout) :: fdip_ctl
 !!
@@ -65,7 +62,7 @@
 !>        Structure for dipolarity file format
         type(read_character_item) :: fdip_file_format_ctl
 !
-        integer (kind = kint) :: i_dipolarity_ctl = 0
+        logical :: flag_dipolarity_ctl = .FALSE.
       end type sph_dipolarity_control
 !
 !
@@ -78,7 +75,11 @@
       character(len=kchara), parameter, private                         &
      &            :: hd_fdip_file_format = 'dipolarity_file_format'
 !
-!   labels for item
+      integer(kind = kint), parameter, private                          &
+     &            :: maxlen = max(len_trim(hd_fdip_truncation),         &
+     &                            len_trim(hd_fdip_file_prefix),        &
+     &                            len_trim(hd_fdip_file_format))
+     &                            
 !
 ! -----------------------------------------------------------------------
 !
@@ -86,65 +87,44 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_sph_dipolarity_ctl                                &
-     &         (id_control, hd_block, fdip_ctl, c_buf)
+      subroutine read_sph_dipolarity_ctl(hd_block, fdip_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(sph_dipolarity_control), intent(inout) :: fdip_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(fdip_ctl%i_dipolarity_ctl  .gt. 0) return
+      if(fdip_ctl%flag_dipolarity_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_i1(id_control, hd_fdip_truncation,      &
-     &                             fdip_ctl%fdip_truncation_ctl, c_buf)
-        call read_chara_ctl_type(c_buf, hd_fdip_file_prefix,            &
-     &      fdip_ctl%fdip_file_prefix_ctl)
-        call read_chara_ctl_type(c_buf, hd_fdip_file_format,            &
-     &      fdip_ctl%fdip_file_format_ctl)
+        call read_sph_dipolarity_ctl_items(fdip_ctl, c_buf)
       end do
-      fdip_ctl%i_dipolarity_ctl = 1
+      fdip_ctl%flag_dipolarity_ctl = .TRUE.
 !
       end subroutine read_sph_dipolarity_ctl
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_sph_dipolarity_ctl(id_control, fdip_ctl, level)
+      subroutine write_sph_dipolarity_ctl(fdip_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(sph_dipolarity_control), intent(in) :: fdip_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(fdip_ctl%i_dipolarity_ctl .le. 0) return
+      if(fdip_ctl%flag_dipolarity_ctl .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_fdip_truncation)
-      maxlen = max(maxlen, len_trim(hd_fdip_file_prefix))
-      maxlen = max(maxlen, len_trim(hd_fdip_file_format))
-!
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 fdip_ctl%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    fdip_ctl%fdip_file_prefix_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    fdip_ctl%fdip_file_format_ctl)
-
-      call write_control_array_i1(id_control, level,                    &
-     &    fdip_ctl%fdip_truncation_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                fdip_ctl%block_name)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       fdip_ctl%block_name)
+      call write_sph_dipolarity_ctl_items(fdip_ctl, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      fdip_ctl%block_name)
 !
       end subroutine write_sph_dipolarity_ctl
 !
@@ -156,14 +136,51 @@
       type(sph_dipolarity_control), intent(inout) :: fdip_ctl
 !
       fdip_ctl%block_name = hd_block
-        call init_int_ctl_array_label(hd_fdip_truncation,               &
-     &                                fdip_ctl%fdip_truncation_ctl)
-        call init_chara_ctl_item_label(hd_fdip_file_prefix,             &
-     &      fdip_ctl%fdip_file_prefix_ctl)
-        call init_chara_ctl_item_label(hd_fdip_file_format,             &
-     &      fdip_ctl%fdip_file_format_ctl)
+      call init_int_ctl_array_label(hd_fdip_truncation,                 &
+     &                              fdip_ctl%fdip_truncation_ctl)
+      call init_chara_ctl_item_label(hd_fdip_file_prefix,               &
+     &                              fdip_ctl%fdip_file_prefix_ctl)
+      call init_chara_ctl_item_label(hd_fdip_file_format,               &
+     &                               fdip_ctl%fdip_file_format_ctl)
 !
       end subroutine init_sph_dipolarity_ctl_label
+!
+! -----------------------------------------------------------------------
+!
+      subroutine read_sph_dipolarity_ctl_items(fdip_ctl, c_buf)
+!
+      type(sph_dipolarity_control), intent(inout) :: fdip_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_array_i1(c_buf%id_file, hd_fdip_truncation,     &
+     &                           fdip_ctl%fdip_truncation_ctl, c_buf)
+      call read_chara_ctl_type(c_buf, hd_fdip_file_prefix,              &
+     &                         fdip_ctl%fdip_file_prefix_ctl)
+      call read_chara_ctl_type(c_buf, hd_fdip_file_format,              &
+     &                         fdip_ctl%fdip_file_format_ctl)
+!
+      end subroutine read_sph_dipolarity_ctl_items
+!
+! -----------------------------------------------------------------------
+!
+      subroutine write_sph_dipolarity_ctl_items(fdip_ctl, c_buf)
+!
+      use write_control_elements
+!
+      type(sph_dipolarity_control), intent(in) :: fdip_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          fdip_ctl%fdip_file_prefix_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          fdip_ctl%fdip_file_format_ctl)
+
+      call write_control_array_i1(c_buf%id_file, c_buf%level,           &
+     &                            fdip_ctl%fdip_truncation_ctl)
+!
+      end subroutine write_sph_dipolarity_ctl_items
 !
 ! -----------------------------------------------------------------------
 !
@@ -172,7 +189,7 @@
       type(sph_dipolarity_control), intent(inout) :: fdip_ctl
 !
 !
-      fdip_ctl%i_dipolarity_ctl = 0
+      fdip_ctl%flag_dipolarity_ctl = .FALSE.
 !
       call dealloc_control_array_int(fdip_ctl%fdip_truncation_ctl)
       fdip_ctl%fdip_file_prefix_ctl%iflag = 0

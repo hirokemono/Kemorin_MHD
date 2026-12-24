@@ -10,7 +10,6 @@
 !!@verbatim
 !!      subroutine init_sph_monitoring_labels(hd_block, smonitor_ctl)
 !!      subroutine read_sph_monitoring_ctl_item(smonitor_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -168,6 +167,26 @@
        character(len=kchara), parameter, private                        &
      &    :: hd_heat_Nu_file_fmt = 'heat_Nusselt_number_format'
 !
+!
+      integer(kind = kint), parameter, private                          &
+     &   :: maxlen = max(len_trim(hd_Nusselt_file_head),                &
+     &                   len_trim(hd_Nusselt_file_fmt),                 &
+     &                   len_trim(hd_thrm_Nu_file_head),                &
+     &                   len_trim(hd_thrm_Nu_file_fmt),                 &
+     &                   len_trim(hd_comp_Nu_file_head),                &
+     &                   len_trim(hd_comp_Nu_file_fmt),                 &
+     &                   len_trim(hd_typ_scale_file_head),              &
+     &                   len_trim(hd_typ_scale_file_format),            &
+     &                   len_trim(hd_CMB_ave_file_prefix),              &
+     &                   len_trim(hd_CMB_ave_file_format),              &
+     &                   len_trim(hd_voume_ave_head),                   &
+     &                   len_trim(hd_voume_rms_head),                   &
+     &                   len_trim(hd_vol_lor_wk),                       &
+     &                   len_trim(hd_degree_spectr_switch),             &
+     &                   len_trim(hd_order_spectr_switch),              &
+     &                   len_trim(hd_diff_lm_spectr_switch),            &
+     &                   len_trim(hd_axis_spectr_switch))
+!
 ! -----------------------------------------------------------------------
 !
       contains
@@ -184,15 +203,14 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_gauss_spectr_ctl(c_buf%id_file, hd_gauss_spec_block,    &
+      call read_gauss_spectr_ctl(hd_gauss_spec_block,                   &
      &                           smonitor_ctl%g_pwr, c_buf)
-      call read_pickup_spectr_ctl(c_buf%id_file, hd_pick_sph_ctl,       &
+      call read_pickup_spectr_ctl(hd_pick_sph_ctl,                      &
      &                            smonitor_ctl%pspec_ctl, c_buf)
-      call read_layerd_spectr_ctl(c_buf%id_file, hd_layer_spec_block,   &
+      call read_layerd_spectr_ctl(hd_layer_spec_block,                  &
      &                            smonitor_ctl%lp_ctl, c_buf)
-      call read_sph_dipolarity_ctl                                      &
-     &   (c_buf%id_file, hd_sph_dipolarity_ctl,                         &
-     &    smonitor_ctl%fdip_ctl, c_buf)
+      call read_sph_dipolarity_ctl(hd_sph_dipolarity_ctl,               &
+     &                             smonitor_ctl%fdip_ctl, c_buf)
       call read_ctl_data_dynamobench(hd_dynamobench_ctl,                &
      &                               smonitor_ctl%dbench_ctl, c_buf)
 !
@@ -268,12 +286,9 @@
       type(sph_monitor_control), intent(in) :: smonitor_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint) :: maxlen = 0
-!
 !
       if(smonitor_ctl%flag_sph_monitor .eqv. .FALSE.) return
 !
-      maxlen = max_label_sph_monitor_ctl(izero)
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       smonitor_ctl%block_name)
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
@@ -306,16 +321,12 @@
       call sel_write_vol_spectr_ctl_array(hd_vol_spec_block,            &
      &                                    smonitor_ctl%vol_spec_ctls,   &
      &                                    c_buf)
-      call write_layerd_spectr_ctl(c_buf%id_file,                       &
-     &                             smonitor_ctl%lp_ctl, c_buf%level)
+      call write_layerd_spectr_ctl(smonitor_ctl%lp_ctl, c_buf)
 !
-      call write_pickup_spectr_ctl(c_buf%id_file,                       &
-     &                             smonitor_ctl%pspec_ctl, c_buf%level)
-      call write_gauss_spectr_ctl(c_buf%id_file,                        &
-     &                            smonitor_ctl%g_pwr, c_buf%level)
+      call write_pickup_spectr_ctl(smonitor_ctl%pspec_ctl, c_buf)
+      call write_gauss_spectr_ctl(smonitor_ctl%g_pwr, c_buf)
 !
-      call write_sph_dipolarity_ctl(c_buf%id_file,                      &
-     &                              smonitor_ctl%fdip_ctl, c_buf%level)
+      call write_sph_dipolarity_ctl(smonitor_ctl%fdip_ctl, c_buf)
 !
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%typ_scale_file_prefix_ctl)
@@ -407,36 +418,5 @@
       end subroutine init_sph_monitoring_labels
 !
 !  ---------------------------------------------------------------------
-!
-      integer(kind = kint)                                              &
-     &             function max_label_sph_monitor_ctl(length_base)
-!
-      integer(kind = kint), intent(in) :: length_base
-      integer(kind = kint) :: maxlen
-!
-      maxlen = length_base
-      maxlen = max(maxlen, len_trim(hd_Nusselt_file_head))
-      maxlen = max(maxlen, len_trim(hd_Nusselt_file_fmt))
-      maxlen = max(maxlen, len_trim(hd_thrm_Nu_file_head))
-      maxlen = max(maxlen, len_trim(hd_thrm_Nu_file_fmt))
-      maxlen = max(maxlen, len_trim(hd_comp_Nu_file_head))
-      maxlen = max(maxlen, len_trim(hd_comp_Nu_file_fmt))
-      maxlen = max(maxlen, len_trim(hd_typ_scale_file_head))
-      maxlen = max(maxlen, len_trim(hd_typ_scale_file_format))
-      maxlen = max(maxlen, len_trim(hd_CMB_ave_file_prefix))
-      maxlen = max(maxlen, len_trim(hd_CMB_ave_file_format))
-      maxlen = max(maxlen, len_trim(hd_voume_ave_head))
-      maxlen = max(maxlen, len_trim(hd_voume_rms_head))
-      maxlen = max(maxlen, len_trim(hd_vol_lor_wk))
-      maxlen = max(maxlen, len_trim(hd_degree_spectr_switch))
-      maxlen = max(maxlen, len_trim(hd_order_spectr_switch))
-      maxlen = max(maxlen, len_trim(hd_diff_lm_spectr_switch))
-      maxlen = max(maxlen, len_trim(hd_axis_spectr_switch))
-!
-      max_label_sph_monitor_ctl = maxlen
-!
-      end function max_label_sph_monitor_ctl
-!
-!   --------------------------------------------------------------------
 !
       end module ctl_data_sph_monitor_IO

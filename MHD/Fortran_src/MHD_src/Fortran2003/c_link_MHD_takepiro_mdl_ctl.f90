@@ -46,7 +46,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(takepiro_model_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_takepiro_model_ctl_iflag = C_loc(f_ctl%i_takepiro_t_ctl)
+      c_takepiro_model_ctl_iflag = C_loc(f_ctl%flag_takepiro_t_ctl)
       end function c_takepiro_model_ctl_iflag
 !
 !  ---------------------------------------------------------------------

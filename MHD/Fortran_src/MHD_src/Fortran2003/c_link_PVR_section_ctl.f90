@@ -168,7 +168,7 @@
      &                  (idx, c_name, c_ctl)                            &
      &                  bind(C, NAME = 'c_append_PVR_sections_ctls')
       use ctl_array_chara_to_c
-      use ctl_array_pvr_sect_IO_wrap
+      use ctl_array_pvr_section_IO
 !
       integer(c_int), value, intent(in) :: idx
       character(C_char), intent(in) :: c_name(*)
@@ -186,7 +186,7 @@
 !
       type(c_ptr) function c_delete_PVR_sections_ctls(idx, c_ctl)       &
      &                  bind(C, NAME = 'c_delete_PVR_sections_ctls')
-      use ctl_array_pvr_sect_IO_wrap
+      use ctl_array_pvr_section_IO
 !
       integer(c_int), value, intent(in) :: idx
       type(c_ptr), value, intent(in) :: c_ctl

@@ -67,7 +67,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(sph_dipolarity_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_dipolarity_ctl_iflag = C_loc(f_ctl%i_dipolarity_ctl)
+      c_dipolarity_ctl_iflag = C_loc(f_ctl%flag_dipolarity_ctl)
       end function c_dipolarity_ctl_iflag
 !
 !  ---------------------------------------------------------------------

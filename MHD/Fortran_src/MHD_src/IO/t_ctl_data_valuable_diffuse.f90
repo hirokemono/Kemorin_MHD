@@ -9,17 +9,14 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_val_diffuse_ctl_label(hd_block, vdiffuse_ctl)
-!!      subroutine read_val_diffuse_ctl_data                            &
-!!     &         (id_control, hd_block, vdiffuse_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_val_diffuse_ctl_data(hd_block,                  &
+!!     &                                     vdiffuse_ctl, c_buf)
 !!        character(len = kchara), intent(in) :: hd_block
 !!  `     type(val_diffuse_ctl), intent(inout) :: vdiffuse_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_val_diffuse_ctl_data                           &
-!!     &          (id_control, vdiffuse_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_val_diffuse_ctl_data(vdiffuse_ctl, c_buf)
 !!        type(val_diffuse_ctl), intent(in) :: vdiffuse_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine dealloc_val_diffuse_ctl_data(vdiffuse_ctl)
 !!        type(val_diffuse_ctl), intent(inout) :: vdiffuse_ctl
@@ -81,7 +78,7 @@
         type(read_real_item) :: ICB_reduction_width
 !
 !>        loaded flag
-        integer (kind=kint) :: i_val_diffuse = 0
+        logical :: flag_val_diffuse_ctl = .FALSE.
       end type val_diffuse_ctl
 !
 !     4th level for masking
@@ -105,16 +102,22 @@
       character(len=kchara), parameter, private                         &
      &    :: hd_diffusivity_reduction = 'ICB_diffusivity_reduction_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &       :: maxlen = max(len_trim(hd_r_variation),                  &
+     &                       len_trim(hd_val_file_name),                &
+     &                       len_trim(hd_diff_reduce_ratio),            &
+     &                       len_trim(hd_diff_reduce_width),            &
+     &                       len_trim(hd_diff_reduce_radius))
+!
 !  ---------------------------------------------------------------------
 !
       contains
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_val_diffuse_ctl_data                              &
-     &         (id_control, hd_block, vdiffuse_ctl, c_buf)
+      subroutine read_val_diffuse_ctl_data(hd_block,                    &
+     &                                     vdiffuse_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
 !
       type(val_diffuse_ctl), intent(inout) :: vdiffuse_ctl
@@ -122,9 +125,9 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(vdiffuse_ctl%i_val_diffuse .gt. 0) return
+      if(vdiffuse_ctl%flag_val_diffuse_ctl) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -134,7 +137,7 @@
         call read_chara_ctl_type(c_buf, hd_val_file_name,               &
      &                           vdiffuse_ctl%variation_file_name)
 !
-        call read_control_array_r2(id_control, hd_diffusivity_list,     &
+        call read_control_array_r2(c_buf%id_file, hd_diffusivity_list,  &
      &      vdiffuse_ctl%diffusivity_list_ctl, c_buf)
 !
         call read_real_ctl_type(c_buf, hd_diff_reduce_ratio,            &
@@ -147,51 +150,40 @@
         call read_real_ctl_type(c_buf, hd_diff_reduce_radius,           &
      &                          vdiffuse_ctl%ICB_reduction_radius)
       end do
-      vdiffuse_ctl%i_val_diffuse = 1
+      vdiffuse_ctl%flag_val_diffuse_ctl = .TRUE.
 !
       end subroutine read_val_diffuse_ctl_data
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_val_diffuse_ctl_data                             &
-     &         (id_control, vdiffuse_ctl, level)
+      subroutine write_val_diffuse_ctl_data(vdiffuse_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(val_diffuse_ctl), intent(in) :: vdiffuse_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(vdiffuse_ctl%i_val_diffuse .le. 0) return
+      if(vdiffuse_ctl%flag_val_diffuse_ctl .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_r_variation)
-      maxlen = max(maxlen, len_trim(hd_val_file_name))
-      maxlen = max(maxlen, len_trim(hd_diff_reduce_ratio))
-      maxlen = max(maxlen, len_trim(hd_diff_reduce_width))
-      maxlen = max(maxlen, len_trim(hd_diff_reduce_radius))
-!
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 vdiffuse_ctl%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       vdiffuse_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          vdiffuse_ctl%r_variation_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          vdiffuse_ctl%variation_file_name)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-&                              vdiffuse_ctl%ICB_reduction_radius)
-      call write_real_ctl_type(id_control, level, maxlen,               &
-&                              vdiffuse_ctl%ICB_reduction_ratio)
-      call write_real_ctl_type(id_control, level, maxlen,               &
-&                              vdiffuse_ctl%ICB_reduction_width)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         vdiffuse_ctl%ICB_reduction_radius)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         vdiffuse_ctl%ICB_reduction_ratio)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         vdiffuse_ctl%ICB_reduction_width)
 !
-      call write_control_array_r2(id_control, level,                    &
+      call write_control_array_r2(c_buf%id_file, c_buf%level,           &
      &                            vdiffuse_ctl%diffusivity_list_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                vdiffuse_ctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      vdiffuse_ctl%block_name)
 !
       end subroutine write_val_diffuse_ctl_data
 !
@@ -242,7 +234,7 @@
       vdiffuse_ctl%ICB_reduction_ratio%iflag =  0
       vdiffuse_ctl%ICB_reduction_width%iflag =  0
 !
-      vdiffuse_ctl%i_val_diffuse =      0
+      vdiffuse_ctl%flag_val_diffuse_ctl =      .FALSE.
 !
       end subroutine dealloc_val_diffuse_ctl_data
 !
@@ -255,8 +247,9 @@
       type(val_diffuse_ctl), intent(inout) :: new_vdiffuse_c
 !
 !
-      new_vdiffuse_c%block_name =     vdiffuse_c%block_name
-      new_vdiffuse_c%i_val_diffuse = vdiffuse_c%i_val_diffuse
+      new_vdiffuse_c%block_name = vdiffuse_c%block_name
+      new_vdiffuse_c%flag_val_diffuse_ctl                               &
+     &                          = vdiffuse_c%flag_val_diffuse_ctl
 !
       call copy_chara_ctl(vdiffuse_c%r_variation_ctl,                   &
      &                    new_vdiffuse_c%r_variation_ctl)

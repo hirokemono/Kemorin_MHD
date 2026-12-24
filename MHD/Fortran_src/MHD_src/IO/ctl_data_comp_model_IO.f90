@@ -10,18 +10,13 @@
 !!
 !!@verbatim
 !!      subroutine init_comp_model_ctl_label(hd_block, refc_ctl)
-!!      subroutine read_comp_model_ctl                                  &
-!!     &          (id_control, hd_block, refc_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_comp_model_ctl(hd_block, refc_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(reference_temperature_ctl), intent(inout) :: refc_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_comp_model_ctl                                 &
-!!     &         (id_control, hd_block, refc_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_comp_model_ctl(refc_ctl, c_buf)
 !!        type(reference_temperature_ctl), intent(in) :: refc_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!!!!!!!! model for stratification !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!
@@ -98,6 +93,12 @@
       character(len=kchara), parameter, private                         &
      &       :: hd_comp_diffusion_ctl = 'composite_diffusivity_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &       :: maxlen = max(len_trim(hd_filterd_advection),            &
+     &                       len_trim(hd_ref_comp),                     &
+     &                       len_trim(hd_start_ctl),                    &
+     &                       len_trim(hd_ref_field_file))
+!
       private :: read_ref_comp_ctl, write_ref_comp_ctl
       private :: init_ref_comp_ctl_label
 !
@@ -107,10 +108,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_comp_model_ctl                                    &
-     &          (id_control, hd_block, refc_ctl, c_buf)
+      subroutine read_comp_model_ctl(hd_block, refc_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(reference_temperature_ctl), intent(inout) :: refc_ctl
@@ -120,20 +119,18 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(refc_ctl%i_temp_def .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_ref_comp_ctl                                          &
-     &     (id_control, hd_low_comp, refc_ctl%low_ctl, c_buf)
-        call read_ref_comp_ctl                                          &
-     &     (id_control, hd_high_comp, refc_ctl%high_ctl, c_buf)
-        call read_takepiro_ctl                                          &
-     &     (id_control, hd_takepiro_ctl, refc_ctl%takepiro_ctl, c_buf)
+        call read_ref_comp_ctl(hd_low_comp, refc_ctl%low_ctl, c_buf)
+        call read_ref_comp_ctl(hd_high_comp, refc_ctl%high_ctl, c_buf)
+        call read_takepiro_ctl(hd_takepiro_ctl,                         &
+     &                         refc_ctl%takepiro_ctl, c_buf)
 !
-        call read_val_diffuse_ctl_data                                  &
-     &     (id_control, hd_comp_diffusion_ctl,                          &
-     &      refc_ctl%valuable_diffusion_ctl, c_buf)
+        call read_val_diffuse_ctl_data(hd_comp_diffusion_ctl,           &
+     &                                 refc_ctl%valuable_diffusion_ctl, &
+     &                                 c_buf)
 !
         call read_chara_ctl_type                                        &
      &     (c_buf, hd_filterd_advection, refc_ctl%filterd_advect_ctl)
@@ -150,49 +147,37 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_comp_model_ctl                                   &
-     &         (id_control, hd_block, refc_ctl, level)
+      subroutine write_comp_model_ctl(refc_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(reference_temperature_ctl), intent(in) :: refc_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(refc_ctl%i_temp_def .le. 0) return
 !
-      maxlen = len_trim(hd_filterd_advection)
-      maxlen = max(maxlen, len_trim(hd_ref_comp))
-      maxlen = max(maxlen, len_trim(hd_start_ctl))
-      maxlen = max(maxlen, len_trim(hd_ref_field_file))
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       refc_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          refc_ctl%filterd_advect_ctl)
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    refc_ctl%filterd_advect_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          refc_ctl%reference_ctl)
+      call write_ref_comp_ctl(refc_ctl%low_ctl, c_buf)
+      call write_ref_comp_ctl(refc_ctl%high_ctl, c_buf)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    refc_ctl%reference_ctl)
-      call write_ref_comp_ctl                                           &
-     &   (id_control, hd_low_comp, refc_ctl%low_ctl, level)
-      call write_ref_comp_ctl                                           &
-     &   (id_control, hd_high_comp, refc_ctl%high_ctl, level)
+      call write_val_diffuse_ctl_data(refc_ctl%valuable_diffusion_ctl,  &
+     &                                c_buf)
 !
-      call write_val_diffuse_ctl_data                                   &
-     &   (id_control, refc_ctl%valuable_diffusion_ctl, level)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          refc_ctl%stratified_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          refc_ctl%ref_file_ctl)
+      call write_takepiro_ctl(refc_ctl%takepiro_ctl, c_buf)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    refc_ctl%stratified_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    refc_ctl%ref_file_ctl)
-      call write_takepiro_ctl(id_control, hd_takepiro_ctl,              &
-     &    refc_ctl%takepiro_ctl, level)
-!
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      refc_ctl%block_name)
 !
       end subroutine write_comp_model_ctl
 !

@@ -180,7 +180,8 @@
       use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_color_IO_wrap
       use ctl_data_pvr_light_IO_wrap
-      use ctl_array_pvr_sect_IO_wrap
+      use ctl_array_pvr_section_IO
+      use ctl_array_pvr_tracers_IO
 !
       type(pvr_parameter_ctl), intent(inout) :: pvr_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -206,10 +207,10 @@
       call read_pvr_isosurfs_ctl(c_buf%id_file, hd_pvr_isosurf,         &
      &                           pvr_ctl%pvr_isos_c, c_buf)
 !
-      call read_pvr_tracers_ctl(c_buf%id_file, hd_pvr_flines,           &
-     &                          pvr_ctl%pvr_flines_c, c_buf)
-      call read_pvr_tracers_ctl(c_buf%id_file, hd_pvr_tracers,          &
-     &                          pvr_ctl%pvr_tracers_c, c_buf)
+      call sel_read_pvr_tracer_ctl_array(hd_pvr_flines,                 &
+     &                                   pvr_ctl%pvr_flines_c, c_buf)
+      call sel_read_pvr_tracer_ctl_array(hd_pvr_tracers,                &
+     &                                   pvr_ctl%pvr_tracers_c, c_buf)
 !
       call read_pvr_render_area_ctl(c_buf%id_file, hd_plot_area,        &
      &                              pvr_ctl%render_area_c, c_buf)
@@ -288,7 +289,8 @@
       use ctl_data_view_trans_IO_wrap
       use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_color_IO_wrap
-      use ctl_array_pvr_sect_IO_wrap
+      use ctl_array_pvr_section_IO
+      use ctl_array_pvr_tracers_IO
       use ctl_data_pvr_movie_IO
       use write_control_elements
 !
@@ -355,10 +357,10 @@
       call write_pvr_isosurfs_ctl(c_buf%id_file, hd_pvr_isosurf,        &
      &                            pvr_ctl%pvr_isos_c, c_buf%level)
 !
-      call write_pvr_tracers_ctl(c_buf%id_file, hd_pvr_flines,          &
-     &                           pvr_ctl%pvr_flines_c, c_buf%level)
-      call write_pvr_tracers_ctl(c_buf%id_file, hd_pvr_tracers,         &
-     &                           pvr_ctl%pvr_tracers_c, c_buf%level)
+      call sel_write_pvr_tracer_ctl_array(hd_pvr_flines,                &
+     &                                    pvr_ctl%pvr_flines_c, c_buf)
+      call sel_write_pvr_tracer_ctl_array(hd_pvr_tracers,               &
+     &                                    pvr_ctl%pvr_tracers_c, c_buf)
 !
       call write_quilt_image_ctl(pvr_ctl%quilt_c, c_buf)
       call write_pvr_rotation_ctl(pvr_ctl%movie, c_buf)

@@ -9,16 +9,15 @@
 !!
 !!@verbatim
 !!      subroutine init_layerd_spectr_ctl_labels(hd_block, lp_ctl)
-!!      subroutine read_layerd_spectr_ctl                               &
-!!     &         (id_control, hd_block, lp_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_layerd_spectr_ctl(hd_block, lp_ctl, c_buf)
+!!      subroutine read_layerd_spectr_ctl_items(lp_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(layerd_spectr_control), intent(inout) :: lp_ctl
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!      subroutine write_layerd_spectr_ctl(id_control, lp_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_layerd_spectr_ctl(lp_ctl, c_buf)
+!!      subroutine write_layerd_spectr_ctl_items(lp_ctl, c_buf)
 !!        type(layerd_spectr_control), intent(in) :: lp_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!      subroutine dealloc_num_spec_layer_ctl(lp_ctl)
 !!        type(layerd_spectr_control), intent(inout) :: lp_ctl
 !!
@@ -93,7 +92,7 @@
 !!@n        layer_radius_ctl%ivec: list of radius of spectr data
          type(ctl_array_real) :: layer_radius_ctl
 !
-        integer (kind = kint) :: i_layer_spectr_ctl = 0
+        logical :: flag_layer_spectr_ctl = .FALSE.
       end type layerd_spectr_control
 !
 !
@@ -120,104 +119,61 @@
       character(len=kchara), parameter, private                         &
      &           :: hd_axis_spectr_switch = 'axisymmetric_power_switch'
 !
+      integer(kind = kint), parameter, private                          &
+     &           :: maxlen = max(len_trim(hd_spctr_layer),              &
+     &                           len_trim(hd_spctr_radius),             &
+     &                           len_trim(hd_layer_rms_head),           &
+     &                           len_trim(hd_layer_lor_head),           &
+     &                           len_trim(hd_layer_rms_fmt),            &
+     &                           len_trim(hd_degree_spectr_switch),     &
+     &                           len_trim(hd_order_spectr_switch),      &
+     &                           len_trim(hd_diff_lm_spectr_switch),    &
+     &                           len_trim(hd_axis_spectr_switch))
+!
 ! -----------------------------------------------------------------------
 !
       contains
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_layerd_spectr_ctl                                 &
-     &         (id_control, hd_block, lp_ctl, c_buf)
+      subroutine read_layerd_spectr_ctl(hd_block, lp_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(layerd_spectr_control), intent(inout) :: lp_ctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if (lp_ctl%i_layer_spectr_ctl .gt. 0) return
+      if (lp_ctl%flag_layer_spectr_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_i1(id_control,                          &
-     &      hd_spctr_layer, lp_ctl%idx_spec_layer_ctl, c_buf)
-        call read_control_array_r1(id_control,                          &
-     &      hd_spctr_radius, lp_ctl%layer_radius_ctl, c_buf)
-!
-        call read_chara_ctl_type(c_buf, hd_layer_rms_head,              &
-     &      lp_ctl%layered_pwr_spectr_prefix)
-        call read_chara_ctl_type(c_buf, hd_layer_lor_head,              &
-     &      lp_ctl%layered_work_spectr_prefix)
-        call read_chara_ctl_type(c_buf, hd_layer_rms_fmt,               &
-     &      lp_ctl%layered_pwr_spectr_format)
-!
-        call read_chara_ctl_type(c_buf, hd_degree_spectr_switch,        &
-     &      lp_ctl%degree_spectra_switch)
-        call read_chara_ctl_type(c_buf, hd_order_spectr_switch,         &
-     &      lp_ctl%order_spectra_switch)
-        call read_chara_ctl_type(c_buf, hd_diff_lm_spectr_switch,       &
-     &      lp_ctl%diff_lm_spectra_switch)
-        call read_chara_ctl_type(c_buf, hd_axis_spectr_switch,          &
-     &      lp_ctl%axis_power_switch)
+        call read_layerd_spectr_ctl_items(lp_ctl, c_buf)
       end do
-      lp_ctl%i_layer_spectr_ctl = 1
+      lp_ctl%flag_layer_spectr_ctl = .TRUE.
 !
       end subroutine read_layerd_spectr_ctl
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_layerd_spectr_ctl(id_control, lp_ctl, level)
+      subroutine write_layerd_spectr_ctl(lp_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(layerd_spectr_control), intent(in) :: lp_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(lp_ctl%i_layer_spectr_ctl .le. 0) return
+      if(lp_ctl%flag_layer_spectr_ctl .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_spctr_layer)
-      maxlen = max(maxlen, len_trim(hd_spctr_radius))
-      maxlen = max(maxlen, len_trim(hd_layer_rms_head))
-      maxlen = max(maxlen, len_trim(hd_layer_lor_head))
-      maxlen = max(maxlen, len_trim(hd_layer_rms_fmt))
-      maxlen = max(maxlen, len_trim(hd_degree_spectr_switch))
-      maxlen = max(maxlen, len_trim(hd_order_spectr_switch))
-      maxlen = max(maxlen, len_trim(hd_diff_lm_spectr_switch))
-      maxlen = max(maxlen, len_trim(hd_axis_spectr_switch))
-!
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 lp_ctl%block_name)
-      call write_control_array_i1(id_control, level,                    &
-     &    lp_ctl%idx_spec_layer_ctl)
-      call write_control_array_r1(id_control, level,                    &
-     &    lp_ctl%layer_radius_ctl)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    lp_ctl%layered_pwr_spectr_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    lp_ctl%layered_work_spectr_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    lp_ctl%layered_pwr_spectr_format)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    lp_ctl%degree_spectra_switch)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    lp_ctl%order_spectra_switch)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    lp_ctl%diff_lm_spectra_switch)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    lp_ctl%axis_power_switch)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                lp_ctl%block_name)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                      lp_ctl%block_name)
+      call write_layerd_spectr_ctl_items(lp_ctl, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                     lp_ctl%block_name)
 !
       end subroutine write_layerd_spectr_ctl
 !
@@ -255,6 +211,70 @@
 !
 ! -----------------------------------------------------------------------
 !
+      subroutine read_layerd_spectr_ctl_items(lp_ctl, c_buf)
+!
+      type(layerd_spectr_control), intent(inout) :: lp_ctl
+      type(buffer_for_control), intent(inout) :: c_buf
+!
+!
+      call read_control_array_i1(c_buf%id_file, hd_spctr_layer,         &
+     &                           lp_ctl%idx_spec_layer_ctl, c_buf)
+      call read_control_array_r1(c_buf%id_file, hd_spctr_radius,        &
+     &                           lp_ctl%layer_radius_ctl, c_buf)
+!
+      call read_chara_ctl_type(c_buf, hd_layer_rms_head,                &
+     &                         lp_ctl%layered_pwr_spectr_prefix)
+      call read_chara_ctl_type(c_buf, hd_layer_lor_head,                &
+     &                         lp_ctl%layered_work_spectr_prefix)
+      call read_chara_ctl_type(c_buf, hd_layer_rms_fmt,                 &
+     &                         lp_ctl%layered_pwr_spectr_format)
+!
+      call read_chara_ctl_type(c_buf, hd_degree_spectr_switch,          &
+     &                         lp_ctl%degree_spectra_switch)
+      call read_chara_ctl_type(c_buf, hd_order_spectr_switch,           &
+     &                         lp_ctl%order_spectra_switch)
+      call read_chara_ctl_type(c_buf, hd_diff_lm_spectr_switch,         &
+     &                         lp_ctl%diff_lm_spectra_switch)
+      call read_chara_ctl_type(c_buf, hd_axis_spectr_switch,            &
+     &                         lp_ctl%axis_power_switch)
+!
+      end subroutine read_layerd_spectr_ctl_items
+!
+! -----------------------------------------------------------------------
+!
+      subroutine write_layerd_spectr_ctl_items(lp_ctl, c_buf)
+!
+      use write_control_elements
+!
+      type(layerd_spectr_control), intent(in) :: lp_ctl
+      type(buffer_for_control), intent(inout) :: c_buf
+!
+!
+      call write_control_array_i1(c_buf%id_file, c_buf%level,           &
+     &                            lp_ctl%idx_spec_layer_ctl)
+      call write_control_array_r1(c_buf%id_file, c_buf%level,           &
+     &                            lp_ctl%layer_radius_ctl)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          lp_ctl%layered_pwr_spectr_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          lp_ctl%layered_work_spectr_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          lp_ctl%layered_pwr_spectr_format)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          lp_ctl%degree_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          lp_ctl%order_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          lp_ctl%diff_lm_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          lp_ctl%axis_power_switch)
+!
+      end subroutine write_layerd_spectr_ctl_items
+!
+! -----------------------------------------------------------------------
+!
       subroutine dealloc_num_spec_layer_ctl(lp_ctl)
 !
       type(layerd_spectr_control), intent(inout) :: lp_ctl
@@ -270,7 +290,7 @@
       lp_ctl%order_spectra_switch%iflag =   0
       lp_ctl%diff_lm_spectra_switch%iflag = 0
       lp_ctl%axis_power_switch%iflag =    0
-      lp_ctl%i_layer_spectr_ctl = 0
+      lp_ctl%flag_layer_spectr_ctl =      .FALSE.
 !
       end subroutine dealloc_num_spec_layer_ctl
 !

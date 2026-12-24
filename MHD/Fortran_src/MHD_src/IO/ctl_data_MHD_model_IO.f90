@@ -236,19 +236,17 @@
      &                         model_ctl%mcv_ctl, c_buf)
       call read_magnetic_scale_ctl(c_buf%id_file, hd_bscale_ctl,        &
      &                             model_ctl%bscale_ctl, c_buf)
-      call read_temp_model_ctl(c_buf%id_file, hd_temp_def,              &
-     &                         model_ctl%reft_ctl, c_buf)
-      call read_comp_model_ctl(c_buf%id_file, hd_comp_def,              &
-     &                         model_ctl%refc_ctl, c_buf)
+      call read_temp_model_ctl(hd_temp_def, model_ctl%reft_ctl, c_buf)
+      call read_comp_model_ctl(hd_comp_def, model_ctl%refc_ctl, c_buf)
 !
       call read_val_density_ctl_data(c_buf%id_file, hd_polytrope_ctl,   &
      &                               model_ctl%polytrope_c, c_buf)
 !
-      call read_val_diffuse_ctl_data(c_buf%id_file, hd_viscosity_ctl,   &
+      call read_val_diffuse_ctl_data(hd_viscosity_ctl,                  &
      &                               model_ctl%val_viscous_c, c_buf)
-      call read_val_diffuse_ctl_data                                    &
-     &   (c_buf%id_file, hd_mag_diffusion_ctl,                          &
-     &    model_ctl%val_mag_diffuse_c, c_buf)
+      call read_val_diffuse_ctl_data(hd_mag_diffusion_ctl,              &
+     &                               model_ctl%val_mag_diffuse_c,       &
+     &                               c_buf)
 !
       call read_magneto_cv_ctl(c_buf%id_file, hd_induction_ctl,         &
      &                         model_ctl%mcv_ctl, c_buf)
@@ -295,18 +293,15 @@
      &                          model_ctl%mcv_ctl, c_buf%level)
       call write_magnetic_scale_ctl(c_buf%id_file, hd_bscale_ctl,       &
      &                              model_ctl%bscale_ctl, c_buf%level)
-      call write_temp_model_ctl(c_buf%id_file, hd_temp_def,             &
-     &                          model_ctl%reft_ctl, c_buf%level)
-      call write_comp_model_ctl(c_buf%id_file, hd_comp_def,             &
-     &                          model_ctl%refc_ctl, c_buf%level)
+      call write_temp_model_ctl(model_ctl%reft_ctl, c_buf)
+      call write_comp_model_ctl(model_ctl%refc_ctl, c_buf)
 !
       call write_val_density_ctl_data(c_buf%id_file,                    &
      &                              model_ctl%polytrope_c, c_buf%level)
 !
-      call write_val_diffuse_ctl_data(c_buf%id_file,                    &
-     &                        model_ctl%val_viscous_c, c_buf%level)
-      call write_val_diffuse_ctl_data(c_buf%id_file,                    &
-     &                        model_ctl%val_mag_diffuse_c, c_buf%level)
+      call write_val_diffuse_ctl_data(model_ctl%val_viscous_c, c_buf)
+      call write_val_diffuse_ctl_data(model_ctl%val_mag_diffuse_c,      &
+     &                                c_buf)
 !
       end subroutine write_sph_mhd_model_items
 !

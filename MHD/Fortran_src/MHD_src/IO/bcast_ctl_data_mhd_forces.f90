@@ -187,7 +187,7 @@
 !
       use t_ctl_data_ref_point
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -198,7 +198,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (ref_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(ref_ctl%i_referenced, 0)
+      call calypso_mpi_bcast_one_logical(ref_ctl%flag_ref_ctl, 0)
 !
       end subroutine bcast_ref_value_ctl
 !
@@ -208,7 +208,7 @@
 !
       use t_ctl_data_stratified_model
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -220,7 +220,8 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (takepiro_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(takepiro_ctl%i_takepiro_t_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (takepiro_ctl%flag_takepiro_t_ctl, 0)
 !
       end subroutine bcast_takepiro_ctl
 !
@@ -231,7 +232,7 @@
       use t_ctl_data_valuable_diffuse
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(val_diffuse_ctl), intent(inout) :: vdiffuse_ctl
@@ -247,7 +248,8 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (vdiffuse_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(vdiffuse_ctl%i_val_diffuse, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (vdiffuse_ctl%flag_val_diffuse_ctl, 0)
 !
       end subroutine bcast_val_diffuse_ctl
 !
