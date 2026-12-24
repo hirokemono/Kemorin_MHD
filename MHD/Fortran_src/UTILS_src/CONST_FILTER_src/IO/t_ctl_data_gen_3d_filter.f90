@@ -152,6 +152,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
+      call init_filter_param_ctl(hd_block, filter3d_ctl%gen_f_ctl)
+!
       if(filter3d_ctl%flag_filter_control) return
       filter3d_ctl%block_name = hd_block
       call init_platforms_labels(hd_platform,                           &
@@ -168,7 +170,7 @@
         call read_control_platforms(hd_platform,                        &
      &                              filter3d_ctl%gen_filter_plt, c_buf)
 !
-        call read_filter_param_ctl(c_buf%id_file, hd_filter_param_ctl,  &
+        call read_filter_param_ctl(hd_filter_param_ctl,                 &
      &                             filter3d_ctl%gen_f_ctl, c_buf)
         call read_filter_fnames_control(hd_filter_fnames,               &
      &                       filter3d_ctl%fil3_ctl%ffile_3d_ctl, c_buf)
@@ -204,8 +206,7 @@
      &                                       filter3d_ctl%block_name)
       call write_control_platforms(filter3d_ctl%gen_filter_plt, c_buf)
 !
-      call write_filter_param_ctl(c_buf%id_file, hd_filter_param_ctl,   &
-     &                        filter3d_ctl%gen_f_ctl, c_buf%level)
+      call write_filter_param_ctl(filter3d_ctl%gen_f_ctl, c_buf)
       call write_filter_fnames_control                                  &
      &                      (filter3d_ctl%fil3_ctl%ffile_3d_ctl, c_buf)
 !

@@ -3,10 +3,11 @@
 !
 !        programmed by H.Matsui on June, 2007
 !
-!!      subroutine read_plane_model_param_ctl                           &
-!!     &         (id_control, hd_block, cube_c, c_buf)
+!!      subroutine read_plane_model_param_ctl(hd_block, cube_c, c_buf)
 !!      subroutine reset_plane_model_param_ctl(cube_c)
+!!        character(len=kchara), intent(in) :: hd_block
 !!        type(ctl_data_4_plane_model), intent(inout) :: cube_c
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !!   --------------------------------------------------------------------
 !!    Example of control block
@@ -50,22 +51,26 @@
 !
 !   4th level for grids
 !
-      character(len=kchara), parameter                                  &
+      character(len=kchara), parameter, private                         &
      &       :: hd_nnod_plane_ctl =      'nnod_plane_ctl'
-      character(len=kchara), parameter                                  &
+      character(len=kchara), parameter, private                         &
      &       :: hd_ndomain_plane_ctl =   'ndomain_plane_ctl'
-      character(len=kchara), parameter                                  &
+      character(len=kchara), parameter, private                         &
      &       :: hd_num_of_sleeve_ctl =   'num_of_sleeve_ctl'
-      character(len=kchara), parameter                                  &
+      character(len=kchara), parameter, private                         &
      &       :: hd_plane_size_ctl =      'plane_size_ctl'
-      character(len=kchara), parameter                                  &
+      character(len=kchara), parameter, private                         &
      &       :: hd_unit_len_plane_ctl =  'unit_len_plane_ctl'
-      character(len=kchara), parameter                                  &
+      character(len=kchara), parameter, private                         &
      &       :: hd_horizontal_grid_ctl = 'horizontal_grid_ctl'
 !
-      private :: hd_nnod_plane_ctl, hd_ndomain_plane_ctl
-      private :: hd_num_of_sleeve_ctl, hd_plane_size_ctl
-      private :: hd_unit_len_plane_ctl, hd_horizontal_grid_ctl
+      integer(kind = kint), parameter, private                          &
+     &       ::  maxlen = max(len_trim(hd_nnod_plane_ctl),              &
+     &                        len_trim(hd_ndomain_plane_ctl),           &
+     &                        len_trim(hd_num_of_sleeve_ctl),           &
+     &                        len_trim(hd_plane_size_ctl),              &
+     &                        len_trim(hd_unit_len_plane_ctl),          &
+     &                        len_trim(hd_horizontal_grid_ctl))
 !
 ! -----------------------------------------------------------------------
 !
@@ -73,13 +78,11 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_plane_model_param_ctl                             &
-     &         (id_control, hd_block, cube_c, c_buf)
+      subroutine read_plane_model_param_ctl(hd_block, cube_c, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_4_plane_model), intent(inout) :: cube_c
@@ -89,7 +92,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(cube_c%i_plane_def .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !

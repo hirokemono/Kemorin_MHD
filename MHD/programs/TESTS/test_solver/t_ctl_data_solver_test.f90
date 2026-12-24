@@ -122,8 +122,8 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_CG_solver_param_ctl                                   &
-     &     (id_control, hd_solver_ctl, solvertest_c%CG_test_ctl, c_buf)
+        call read_CG_solver_param_ctl(hd_solver_ctl,                    &
+     &                                solvertest_c%CG_test_ctl, c_buf)
 !
         call read_chara_ctl_type(c_buf, hd_matrix_head_ctl,             &
      &      solvertest_c%matrix_head_ctl)

@@ -178,8 +178,8 @@
         call read_filter_fnames_control(hd_filter_fnames,               &
      &                                  cubmesh_c%ffile_cub_ctl, c_buf)
 !
-        call read_plane_model_param_ctl(c_buf%id_file, hd_plane_def,    &
-     &      cubmesh_c%cube_c, c_buf)
+        call read_plane_model_param_ctl(hd_plane_def,                   &
+     &                                  cubmesh_c%cube_c, c_buf)
         call read_z_filter_mesh_ctl(hd_l_filter_ctl, cubmesh_c, c_buf)
       end do
       cubmesh_c%i_plane_mesh = 1

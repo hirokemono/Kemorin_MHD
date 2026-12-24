@@ -19,8 +19,10 @@
 !!
 !!      subroutine alloc_control_array_i_c_r(array_icr)
 !!      subroutine dealloc_control_array_i_c_r(array_icr)
+!!      subroutine init_i_c_r_ctl_array_label(label, array_icr)
 !!      subroutine read_control_array_i_c_r                             &
 !!     &         (id_control, label, array_icr, c_buf)
+!!        character(len=kchara), intent(in) :: label
 !!        type(ctl_array_icr), intent(inout) :: array_icr
 !!        type(buffer_for_control), intent(in)  :: c_buf
 !!      subroutine write_control_array_i_c_r                            &
@@ -176,6 +178,15 @@
       end subroutine dealloc_control_array_i_c_r
 !
 !   --------------------------------------------------------------------
+!   --------------------------------------------------------------------
+!
+      subroutine init_i_c_r_ctl_array_label(label, array_icr)
+      character(len=kchara), intent(in) :: label
+      type(ctl_array_icr), intent(inout) :: array_icr
+!
+      array_icr%array_name = trim(label)
+      end subroutine init_i_c_r_ctl_array_label
+!
 !   --------------------------------------------------------------------
 !
       subroutine read_control_array_i_c_r                               &

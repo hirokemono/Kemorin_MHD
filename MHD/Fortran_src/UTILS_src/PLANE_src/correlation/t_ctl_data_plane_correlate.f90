@@ -169,11 +169,10 @@
       call read_merge_field_data(hd_model, pcor_c, c_buf)
       call read_merge_step_data(hd_control, pcor_c, c_buf)
 !
-      call read_plane_model_param_ctl                                   &
-     &     (c_buf%id_file, hd_plane_def, pcor_c%cube_c_corr, c_buf)
-      call read_plane_model_param_ctl                                   &
-     &     (c_buf%id_file, hd_ref_plane_mesh_ctl,                       &
-     &      pcor_c%cube2nd_c, c_buf)
+      call read_plane_model_param_ctl(hd_plane_def,                     &
+     &                                pcor_c%cube_c_corr, c_buf)
+      call read_plane_model_param_ctl(hd_ref_plane_mesh_ctl,            &
+     &                                pcor_c%cube2nd_c, c_buf)
 !
       end subroutine read_cor_plane_control_items
 !

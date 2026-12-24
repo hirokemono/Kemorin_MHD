@@ -29,7 +29,9 @@
 !
       subroutine bcast_filter_param_ctl(gen_f_ctl)
 !
-      use calypso_mpi_int
+      use transfer_to_long_integers
+      use calypso_mpi_logical
+      use calypso_mpi_char
       use bcast_control_arrays
 !
       type(ctl_data_gen_filter), intent(inout) :: gen_f_ctl
@@ -63,7 +65,10 @@
 !
       call bcast_ctl_type_c1(gen_f_ctl%f_solver_type_ctl)
 !
-      call calypso_mpi_bcast_one_int(gen_f_ctl%i_filter_param_ctl, 0)
+      call calypso_mpi_bcast_character                                  &
+     &   (gen_f_ctl%block_name, cast_long(kchara), 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (gen_f_ctl%flag_filter_param_ctl, 0)
 !
       end subroutine bcast_filter_param_ctl
 !

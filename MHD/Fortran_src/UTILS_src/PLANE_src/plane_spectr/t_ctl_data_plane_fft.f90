@@ -178,9 +178,9 @@
       call read_merge_field_data(hd_model, pfft_c, c_buf)
       call read_merge_step_data(hd_control, pfft_c, c_buf)
 !
-      call read_plane_model_param_ctl(c_buf%id_file, hd_plane_def,      &
+      call read_plane_model_param_ctl(hd_plane_def,                     &
      &                                pfft_c%cube_c_fft, c_buf)
-      call read_plane_model_param_ctl(c_buf%id_file, hd_2nd_plane_def,  &
+      call read_plane_model_param_ctl(hd_2nd_plane_def,                 &
      &                                pfft_c%cube2nd_cf, c_buf)
 !
       end subroutine read_fft_plane_control_items

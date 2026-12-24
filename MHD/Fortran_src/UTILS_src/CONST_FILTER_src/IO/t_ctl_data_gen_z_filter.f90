@@ -86,8 +86,8 @@
      &                                    hd_filter_control, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_ctl_z_filter_ctl_data(c_buf1%id_file,                 &
-     &      hd_filter_control, z_filter_ctl, c_buf1)
+        call read_ctl_z_filter_ctl_data(hd_filter_control,              &
+     &                                  z_filter_ctl, c_buf1)
         if(z_filter_ctl%flag_zfil_control) exit
       end do
       close(c_buf1%id_file)
@@ -99,32 +99,32 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_z_filter_ctl_data                             &
-     &         (id_control, hd_block, z_filter_ctl, c_buf)
+      subroutine read_ctl_z_filter_ctl_data(hd_block,                   &
+     &                                      z_filter_ctl, c_buf)
 !
       use skip_comment_f
       use ctl_data_gen_filter_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_gen_z_filter), intent(inout) :: z_filter_ctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
+      call init_filter_param_ctl(hd_block, z_filter_ctl%gen_f_ctl)
+!
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(z_filter_ctl%flag_zfil_control) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
         call read_plane_model_param_ctl                                 &
-     &     (id_control, hd_plane_def, z_filter_ctl%cube_c, c_buf)
-        call read_filter_param_ctl(id_control, hd_filter_param_ctl,     &
-     &      z_filter_ctl%gen_f_ctl, c_buf)
-!
+     &     (hd_plane_def, z_filter_ctl%cube_c, c_buf)
+        call read_filter_param_ctl(hd_filter_param_ctl,                 &
+     &                             z_filter_ctl%gen_f_ctl, c_buf)
 !
         call read_chara_ctl_type                                        &
      &     (c_buf, hd_filter_head_ctl, z_filter_ctl%z_filter_head_ctl)

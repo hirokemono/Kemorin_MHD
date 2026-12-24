@@ -10,11 +10,13 @@
 !!      subroutine dealloc_CG_solver_param_ctl(CG_ctl)
 !!
 !!      subroutine init_CG_solver_param_ctl_label(hd_block, CG_ctl)
-!!      subroutine read_CG_solver_param_ctl                             &
-!!     &         (id_control, hd_block, CG_ctl, c_buf)
-!!      subroutine write_CG_solver_param_ctl                            &
-!!     &         (id_file, hd_block, CG_ctl, level)
+!!      subroutine read_CG_solver_param_ctl(hd_block, CG_ctl, c_buf)
+!!        character(len=kchara), intent(in) :: hd_block
 !!        type(solver_control), intent(inout) :: CG_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!      subroutine write_CG_solver_param_ctl(CG_ctl, c_buf)
+!!        type(solver_control), intent(in) :: CG_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!  parameter for solver 
@@ -136,16 +138,26 @@
 !
 !   4th level for ICCG
 !
-      character(len=kchara), parameter :: hd_itr =        'itr_ctl'
-      character(len=kchara), parameter :: hd_eps =        'eps_ctl'
-      character(len=kchara), parameter :: hd_sigma =      'sigma_ctl'
-      character(len=kchara), parameter                                  &
-     &         :: hd_sigma_diag = 'sigma_diag_ctl'
-      character(len=kchara), parameter :: hd_method =     'method_ctl'
-      character(len=kchara), parameter :: hd_precond =    'precond_ctl'
+      character(len=kchara), parameter, private                         &
+     &                              :: hd_itr =        'itr_ctl'
+      character(len=kchara), parameter, private                         &
+     &                              :: hd_eps =        'eps_ctl'
+      character(len=kchara), parameter, private                         &
+     &                              :: hd_sigma =      'sigma_ctl'
+      character(len=kchara), parameter, private                         &
+     &                              :: hd_sigma_diag = 'sigma_diag_ctl'
+      character(len=kchara), parameter, private                         &
+     &                              :: hd_method =     'method_ctl'
+      character(len=kchara), parameter, private                         &
+     &                              :: hd_precond =    'precond_ctl'
 !
-      private :: hd_itr, hd_eps, hd_sigma, hd_sigma_diag
-      private :: hd_method, hd_precond
+      integer(kind = kint), parameter, private                          &
+     &       ::  maxlen = max(len_trim(hd_eps),                         &
+     &                        len_trim(hd_sigma),                       &
+     &                        len_trim(hd_sigma_diag),                  &
+     &                        len_trim(hd_itr),                         &
+     &                        len_trim(hd_method),                      &
+     &                        len_trim(hd_precond))
 !
 ! -----------------------------------------------------------------------
 !
@@ -165,14 +177,12 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_CG_solver_param_ctl                               &
-     &         (id_control, hd_block, CG_ctl, c_buf)
+      subroutine read_CG_solver_param_ctl(hd_block, CG_ctl, c_buf)
 !
       use t_read_control_elements
       use ctl_data_Multigrid_IO
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(solver_control), intent(inout) :: CG_ctl
@@ -182,16 +192,15 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(CG_ctl%i_solver_ctl .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
         call read_control_DJDS_solver                                   &
-     &     (id_control, hd_DJDS_params, CG_ctl%DJDS_ctl, c_buf)
-        call read_control_Multigrid                                     &
-     &     (id_control, hd_Multigrid_params, CG_ctl%MG_ctl, c_buf)
-!
+     &     (c_buf%id_file, hd_DJDS_params, CG_ctl%DJDS_ctl, c_buf)
+        call read_control_Multigrid(hd_Multigrid_params,                &
+     &                              CG_ctl%MG_ctl, c_buf)
 !
         call read_real_ctl_type(c_buf, hd_eps, CG_ctl%eps_ctl)
         call read_real_ctl_type(c_buf, hd_sigma, CG_ctl%sigma_ctl)
@@ -211,55 +220,41 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine write_CG_solver_param_ctl                              &
-     &         (id_control, hd_block, CG_ctl, level)
+      subroutine write_CG_solver_param_ctl(CG_ctl, c_buf)
 !
       use t_read_control_elements
       use ctl_data_Multigrid_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(solver_control), intent(in) :: CG_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(CG_ctl%i_solver_ctl .le. 0) return
 !
-      maxlen = len_trim(hd_DJDS_params)
-      maxlen = max(maxlen, len_trim(hd_Multigrid_params))
-      maxlen = max(maxlen, len_trim(hd_eps))
-      maxlen = max(maxlen, len_trim(hd_sigma))
-      maxlen = max(maxlen, len_trim(hd_sigma_diag))
-      maxlen = max(maxlen, len_trim(hd_itr))
-      maxlen = max(maxlen, len_trim(hd_method))
-      maxlen = max(maxlen, len_trim(hd_precond))
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       CG_ctl%block_name)
+      call write_control_DJDS_solver(c_buf%id_file, hd_DJDS_params,     &
+     &                               CG_ctl%DJDS_ctl, c_buf%level)
+      call write_control_Multigrid(CG_ctl%MG_ctl, c_buf)
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_DJDS_solver(id_control, hd_DJDS_params,        &
-     &    CG_ctl%DJDS_ctl, level)
-      call write_control_Multigrid(id_control, hd_Multigrid_params,     &
-     &    CG_ctl%MG_ctl, level)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         CG_ctl%eps_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         CG_ctl%sigma_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &                         CG_ctl%sigma_diag_ctl)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    CG_ctl%eps_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    CG_ctl%sigma_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
-     &    CG_ctl%sigma_diag_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            CG_ctl%itr_ctl)
 !
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    CG_ctl%itr_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          CG_ctl%method_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          CG_ctl%precond_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    CG_ctl%method_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    CG_ctl%precond_ctl)
-!
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      CG_ctl%block_name)
 !
       end subroutine write_CG_solver_param_ctl
 !

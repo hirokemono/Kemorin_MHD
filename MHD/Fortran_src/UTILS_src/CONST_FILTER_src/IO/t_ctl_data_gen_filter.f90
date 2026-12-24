@@ -29,6 +29,8 @@
 !
 !
       type ctl_data_gen_filter
+        character(len = kchara) :: block_name
+!
         type(read_integer_item) :: num_int_points_ctl
         type(read_integer_item) :: minimum_comp_ctl
         type(read_integer_item) :: num_ele_4_filter_ctl
@@ -71,7 +73,7 @@
 !
         type(read_character_item) :: f_solver_type_ctl
 !
-        integer (kind=kint) :: i_filter_param_ctl =   0
+        logical :: flag_filter_param_ctl = .FALSE.
       end type ctl_data_gen_filter
 !
 !  ---------------------------------------------------------------------
@@ -113,7 +115,7 @@
 !
       gen_f_ctl%f_solver_type_ctl%iflag = 0
 !
-      gen_f_ctl%i_filter_param_ctl = 0
+      gen_f_ctl%flag_filter_param_ctl = .FALSE.
 !
       end subroutine dealloc_filter_param_ctl
 !

@@ -106,7 +106,7 @@
         call read_control_fem_int_points(c_buf%id_file, hd_int_points,  &
      &                                   fmctl_ctl%fint_ctl, c_buf)
 !
-        call read_CG_solver_param_ctl(c_buf%id_file, hd_solver_ctl,     &
+        call read_CG_solver_param_ctl(hd_solver_ctl,                    &
      &                                fmctl_ctl%CG_ctl, c_buf)
         call read_time_loop_ctl(hd_time_loop,                           &
      &                          fmctl_ctl%mevo_ctl, c_buf)
@@ -137,8 +137,7 @@
       call write_control_fem_int_points(c_buf%id_file, hd_int_points,   &
      &                                  fmctl_ctl%fint_ctl, c_buf%level)
 !
-      call write_CG_solver_param_ctl(c_buf%id_file, hd_solver_ctl,      &
-     &                               fmctl_ctl%CG_ctl, c_buf%level)
+      call write_CG_solver_param_ctl(fmctl_ctl%CG_ctl, c_buf)
       call write_time_loop_ctl(fmctl_ctl%mevo_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      fmctl_ctl%block_name)
