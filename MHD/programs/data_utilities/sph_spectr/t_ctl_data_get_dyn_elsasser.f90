@@ -206,8 +206,8 @@
         call read_chara_ctl_type(c_buf, hd_vol_spec_m_file,             &
      &      elsasser_ctl%vol_order_spectr_file_name)
 !
-        call read_dimless_ctl                                           &
-     &     (id_control, hd_dimless_list, elsasser_ctl%dless_ctl, c_buf)
+        call read_dimless_ctl(hd_dimless_list,                          &
+     &                        elsasser_ctl%dless_ctl, c_buf)
 !
         call read_control_array_c_r(id_control, hd_mag_to_kin_ratio,    &
      &      elsasser_ctl%ME_to_KE_ctl, c_buf)

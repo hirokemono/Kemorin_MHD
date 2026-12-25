@@ -169,7 +169,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(forces_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_MHD_forces_iflag = C_loc(f_ctl%i_forces_ctl)
+      c_MHD_forces_iflag = C_loc(f_ctl%flag_forces_ctl)
       end function c_MHD_forces_iflag
 !
 !  ---------------------------------------------------------------------

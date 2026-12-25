@@ -96,7 +96,7 @@
       use t_ctl_data_dimless_numbers
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(dimless_control), intent(inout) :: dless_ctl
@@ -105,7 +105,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (dless_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(dless_ctl%i_dimless_ctl, 0)
+      call calypso_mpi_bcast_one_logical(dless_ctl%flag_dimless_ctl, 0)
 !
       end subroutine bcast_dimless_ctl
 !
@@ -216,7 +216,7 @@
       use t_ctl_data_valuable_density
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(val_density_ctl), intent(inout) :: polytrope_c
@@ -232,7 +232,8 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (polytrope_c%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(polytrope_c%i_val_density, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (polytrope_c%flag_val_density, 0)
 !
       end subroutine bcast_val_density_ctl
 !

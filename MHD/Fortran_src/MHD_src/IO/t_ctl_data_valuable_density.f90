@@ -9,15 +9,12 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine init_val_density_ctl_label(hd_block, polytrope_c)
-!!      subroutine read_val_density_ctl_data                            &
-!!     &         (id_control, hd_block, polytrope_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_val_density_ctl_data(hd_block,                  &
+!!     &                                     polytrope_c, c_buf)
 !!        character(len = kchara), intent(in) :: hd_block
 !!  `     type(val_density_ctl), intent(inout) :: polytrope_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_val_density_ctl_data                           &
-!!     &          (id_control, polytrope_c, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_val_density_ctl_data(polytrope_c, c_buf)
 !!        type(val_density_ctl), intent(in) :: polytrope_c
 !!        integer(kind = kint), intent(inout) :: level
 !!
@@ -81,7 +78,7 @@
         type(ctl_array_r2) ::   density_list_ctl
 !
 !>        loaded flag
-        integer (kind=kint) :: i_val_density = 0
+        logical :: flag_val_density = .FALSE.
       end type val_density_ctl
 !
 !     4th level for masking
@@ -101,16 +98,22 @@
       character(len=kchara), parameter, private                         &
      &                 :: hd_density_list = 'density_list_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &                 :: maxlen = max(len_trim(hd_r_variation),        &
+     &                                 len_trim(hd_val_file_name),      &
+     &                                 len_trim(hd_bottom_density),     &
+     &                                 len_trim(hd_top_density),        &
+     &                                 len_trim(hd_polytrope_index))
+!
 !  ---------------------------------------------------------------------
 !
       contains
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_val_density_ctl_data                              &
-     &         (id_control, hd_block, polytrope_c, c_buf)
+      subroutine read_val_density_ctl_data(hd_block,                    &
+     &                                     polytrope_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
 !
       type(val_density_ctl), intent(inout) :: polytrope_c
@@ -118,9 +121,9 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(polytrope_c%i_val_density .gt. 0) return
+      if(polytrope_c%flag_val_density) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -137,54 +140,43 @@
         call read_real_ctl_type(c_buf, hd_polytrope_index,              &
      &                          polytrope_c%polytrope_index_ctl)
 !
-        call read_control_array_r2(id_control, hd_density_list,         &
+        call read_control_array_r2(c_buf%id_file, hd_density_list,      &
      &      polytrope_c%density_list_ctl, c_buf)
       end do
-      polytrope_c%i_val_density = 1
+      polytrope_c%flag_val_density = .TRUE.
 !
       end subroutine read_val_density_ctl_data
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_val_density_ctl_data                             &
-     &         (id_control, polytrope_c, level)
+      subroutine write_val_density_ctl_data(polytrope_c, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(val_density_ctl), intent(in) :: polytrope_c
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(polytrope_c%i_val_density .le. 0) return
+      if(polytrope_c%flag_val_density .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_r_variation)
-      maxlen = max(maxlen, len_trim(hd_val_file_name))
-      maxlen = max(maxlen, len_trim(hd_bottom_density))
-      maxlen = max(maxlen, len_trim(hd_top_density))
-      maxlen = max(maxlen, len_trim(hd_polytrope_index))
-!
-      level = write_begin_flag_for_ctl(id_control, level,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 polytrope_c%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          polytrope_c%r_variation_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          polytrope_c%variation_file_name)
 !
-      call write_real2_ctl_type(id_control, level, maxlen,              &
+      call write_real2_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          polytrope_c%bottom_density_ctl)
-      call write_real2_ctl_type(id_control, level, maxlen,              &
+      call write_real2_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          polytrope_c%top_density_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                          polytrope_c%polytrope_index_ctl)
 !
-      call write_control_array_r2(id_control, level,                    &
+      call write_control_array_r2(c_buf%id_file, c_buf%level,           &
      &                            polytrope_c%density_list_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                polytrope_c%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      polytrope_c%block_name)
 !
       end subroutine write_val_density_ctl_data
 !
@@ -198,20 +190,20 @@
 !
       polytrope_c%block_name = hd_block
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_r_variation, polytrope_c%r_variation_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_val_file_name, polytrope_c%variation_file_name)
+      call init_chara_ctl_item_label(hd_r_variation,                    &
+     &                               polytrope_c%r_variation_ctl)
+      call init_chara_ctl_item_label(hd_val_file_name,                  &
+     &                               polytrope_c%variation_file_name)
 !
-        call init_real2_ctl_item_label                                  &
-     &     (hd_bottom_density,  polytrope_c%bottom_density_ctl)
-        call init_real2_ctl_item_label                                  &
-     &     (hd_top_density,     polytrope_c%top_density_ctl)
-        call init_real_ctl_item_label                                   &
-     &     (hd_polytrope_index, polytrope_c%polytrope_index_ctl)
+      call init_real2_ctl_item_label(hd_bottom_density,                 &
+     &                               polytrope_c%bottom_density_ctl)
+      call init_real2_ctl_item_label(hd_top_density,                    &
+     &                               polytrope_c%top_density_ctl)
+      call init_real_ctl_item_label(hd_polytrope_index,                 &
+     &                              polytrope_c%polytrope_index_ctl)
 !
-        call init_r2_ctl_array_label                                    &
-     &     (hd_density_list, polytrope_c%density_list_ctl)
+      call init_r2_ctl_array_label(hd_density_list,                     &
+     &                             polytrope_c%density_list_ctl)
 !
       end subroutine init_val_density_ctl_label
 !
@@ -236,7 +228,7 @@
       polytrope_c%density_list_ctl%num =  0
       polytrope_c%density_list_ctl%icou = 0
 !
-      polytrope_c%i_val_density =      0
+      polytrope_c%flag_val_density = .FALSE.
 !
       end subroutine dealloc_val_density_ctl_data
 !
@@ -250,8 +242,8 @@
       type(val_density_ctl), intent(inout) :: new_polytrope_c
 !
 !
-      new_polytrope_c%block_name =    polytrope_c%block_name
-      new_polytrope_c%i_val_density = polytrope_c%i_val_density
+      new_polytrope_c%block_name =       polytrope_c%block_name
+      new_polytrope_c%flag_val_density = polytrope_c%flag_val_density
 !
       call copy_chara_ctl(polytrope_c%r_variation_ctl,                  &
      &                    new_polytrope_c%r_variation_ctl)

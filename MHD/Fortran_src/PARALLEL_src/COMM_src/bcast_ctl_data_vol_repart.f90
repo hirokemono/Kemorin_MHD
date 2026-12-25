@@ -128,13 +128,14 @@
 !
       type(multi_masking_ctl), intent(inout) :: mul_mask_c
 !
-      integer(kind = kint) :: i
+      integer(kind = kint) :: i, nitems
 !
 !
+      nitems = mul_mask_c%num_masking_ctl
+      call calypso_mpi_bcast_one_int(mul_mask_c%num_masking_ctl, 0)
       call calypso_mpi_bcast_character(mul_mask_c%block_name,           &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(mul_mask_c%num_masking_ctl, 0)
-      if(my_rank .ne. 0) call alloc_mul_masking_ctl(mul_mask_c)
+      if(my_rank .ne. 0) call alloc_mul_masking_ctl(nitems, mul_mask_c)
       do i = 1, mul_mask_c%num_masking_ctl
         call bcast_masking_ctl_data(mul_mask_c%mask_ctl(i))
       end do
@@ -147,7 +148,7 @@
 !
       use t_control_data_masking
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -161,7 +162,7 @@
 !
       call calypso_mpi_bcast_character(mask_ctl%block_name,              &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(mask_ctl%i_mask_control, 0)
+      call calypso_mpi_bcast_one_logical(mask_ctl%flag_mask_ctl, 0)
 !
       end subroutine bcast_masking_ctl_data
 !

@@ -252,8 +252,8 @@
       call dup_control_vol_repart(org_lic_c%repart_ctl,                 &
      &                            new_lic_c%repart_ctl)
 !
-      call dup_mul_masking_ctl(org_lic_c%mul_mask_c,                    &
-     &                         new_lic_c%mul_mask_c)
+      call dup_all_masking_controls(org_lic_c%mul_mask_c,               &
+     &                              new_lic_c%mul_mask_c)
 !
       end subroutine dup_lic_control_data
 !

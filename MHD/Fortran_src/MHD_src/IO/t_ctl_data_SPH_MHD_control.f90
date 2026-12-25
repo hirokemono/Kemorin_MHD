@@ -14,8 +14,6 @@
 !!      subroutine init_sph_mhd_control_label(hd_block, smctl_ctl)
 !!      subroutine read_sph_mhd_control(hd_block, smctl_ctl, c_buf)
 !!      subroutine read_sph_mhd_ctl_items(smctl_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_mhd_control_control), intent(inout) :: smctl_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine write_sph_mhd_control(smctl_ctl, c_buf)

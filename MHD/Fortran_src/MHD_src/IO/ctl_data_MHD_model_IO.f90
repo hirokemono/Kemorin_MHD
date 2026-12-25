@@ -221,10 +221,8 @@
       call read_bc_4_node_ctl(hd_bc_4_node, model_ctl%nbc_ctl, c_buf)
       call read_bc_4_surf_ctl(hd_bc_4_surf, model_ctl%sbc_ctl, c_buf)
 !
-      call read_forces_ctl(c_buf%id_file, hd_forces_ctl,                &
-     &                     model_ctl%frc_ctl, c_buf)
-      call read_dimless_ctl(c_buf%id_file, hd_dimless_ctl,              &
-     &                      model_ctl%dless_ctl, c_buf)
+      call read_forces_ctl(hd_forces_ctl, model_ctl%frc_ctl, c_buf)
+      call read_dimless_ctl(hd_dimless_ctl, model_ctl%dless_ctl, c_buf)
       call read_coef_term_ctl(hd_coef_term_ctl,                         &
      &                        model_ctl%eqs_ctl, c_buf)
 !
@@ -233,12 +231,12 @@
       call read_coriolis_ctl(hd_coriolis_ctl, model_ctl%cor_ctl, c_buf)
       call read_magneto_cv_ctl(c_buf%id_file, hd_magneto_cv_ctl,        &
      &                         model_ctl%mcv_ctl, c_buf)
-      call read_magnetic_scale_ctl(c_buf%id_file, hd_bscale_ctl,        &
+      call read_magnetic_scale_ctl(hd_bscale_ctl,                       &
      &                             model_ctl%bscale_ctl, c_buf)
       call read_temp_model_ctl(hd_temp_def, model_ctl%reft_ctl, c_buf)
       call read_comp_model_ctl(hd_comp_def, model_ctl%refc_ctl, c_buf)
 !
-      call read_val_density_ctl_data(c_buf%id_file, hd_polytrope_ctl,   &
+      call read_val_density_ctl_data(hd_polytrope_ctl,                  &
      &                               model_ctl%polytrope_c, c_buf)
 !
       call read_val_diffuse_ctl_data(hd_viscosity_ctl,                  &
@@ -276,10 +274,8 @@
       call write_bc_4_node_ctl(model_ctl%nbc_ctl, c_buf)
       call write_bc_4_surf_ctl(model_ctl%sbc_ctl, c_buf)
 !
-      call write_forces_ctl(c_buf%id_file,                              &
-     &                      model_ctl%frc_ctl, c_buf%level)
-      call write_dimless_ctl(c_buf%id_file,                             &
-     &                      model_ctl%dless_ctl, c_buf%level)
+      call write_forces_ctl(model_ctl%frc_ctl, c_buf)
+      call write_dimless_ctl(model_ctl%dless_ctl, c_buf)
       call write_coef_term_ctl(model_ctl%eqs_ctl, c_buf)
 !
       call write_gravity_ctl(c_buf%id_file, hd_gravity_ctl,             &
@@ -287,13 +283,11 @@
       call write_coriolis_ctl(model_ctl%cor_ctl, c_buf)
       call write_magneto_cv_ctl(c_buf%id_file,                          &
      &                          model_ctl%mcv_ctl, c_buf%level)
-      call write_magnetic_scale_ctl(c_buf%id_file, hd_bscale_ctl,       &
-     &                              model_ctl%bscale_ctl, c_buf%level)
+      call write_magnetic_scale_ctl(model_ctl%bscale_ctl, c_buf)
       call write_temp_model_ctl(model_ctl%reft_ctl, c_buf)
       call write_comp_model_ctl(model_ctl%refc_ctl, c_buf)
 !
-      call write_val_density_ctl_data(c_buf%id_file,                    &
-     &                              model_ctl%polytrope_c, c_buf%level)
+      call write_val_density_ctl_data(model_ctl%polytrope_c, c_buf)
 !
       call write_val_diffuse_ctl_data(model_ctl%val_viscous_c, c_buf)
       call write_val_diffuse_ctl_data(model_ctl%val_mag_diffuse_c,      &

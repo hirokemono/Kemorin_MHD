@@ -9,18 +9,13 @@
 !!
 !!@verbatim
 !!      subroutine init_magnetic_scale_ctl_label(hd_block, bscale_ctl)
-!!      subroutine read_magnetic_scale_ctl                              &
-!!     &         (id_control, hd_block, bscale_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_magnetic_scale_ctl(hd_block, bscale_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(magnetic_field_scale_control), intent(inout) :: bscale_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_magnetic_scale_ctl                             &
-!!     &         (id_control, hd_block, bscale_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_magnetic_scale_ctl(bscale_ctl, c_buf)
 !!        type(magnetic_field_scale_control), intent(in) :: bscale_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dealloc_magnetic_scale_ctl(bscale_ctl)
 !!        type(magnetic_field_scale_control), intent(inout) :: bscale_ctl
 !!
@@ -62,7 +57,7 @@
 !!@n        mag_to_kin_energy_ctl%vect:   order
         type(ctl_array_cr) :: mag_to_kin_energy_ctl
 !
-        integer (kind=kint) :: i_bscale_ctl =   0
+        logical :: logical_bscale_ctl = .FALSE.
       end type magnetic_field_scale_control
 !
 !   4th level for magnetic field scaling
@@ -75,10 +70,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_magnetic_scale_ctl                                &
-     &         (id_control, hd_block, bscale_ctl, c_buf)
+      subroutine read_magnetic_scale_ctl(hd_block, bscale_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(magnetic_field_scale_control), intent(inout) :: bscale_ctl
@@ -86,39 +79,37 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(bscale_ctl%i_bscale_ctl .gt. 0) return
+      if(bscale_ctl%logical_bscale_ctl) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_r(id_control, hd_mag_to_kin_ratio,    &
+        call read_control_array_c_r(c_buf%id_file, hd_mag_to_kin_ratio, &
      &      bscale_ctl%mag_to_kin_energy_ctl, c_buf)
       end do
-      bscale_ctl%i_bscale_ctl = 1
+      bscale_ctl%logical_bscale_ctl = .TRUE.
 !
       end subroutine read_magnetic_scale_ctl
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_magnetic_scale_ctl                               &
-     &         (id_control, hd_block, bscale_ctl, level)
+      subroutine write_magnetic_scale_ctl(bscale_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(magnetic_field_scale_control), intent(in) :: bscale_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint), intent(inout) :: level
 !
+      if(bscale_ctl%logical_bscale_ctl .eqv. .FALSE.) return
 !
-      if(bscale_ctl%i_bscale_ctl .le. 0) return
-!
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_array_c_r(id_control, level,                   &
-     &    bscale_ctl%mag_to_kin_energy_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       bscale_ctl%block_name)
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             bscale_ctl%mag_to_kin_energy_ctl)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      bscale_ctl%block_name)
 !
       end subroutine write_magnetic_scale_ctl
 !
@@ -130,8 +121,8 @@
       type(magnetic_field_scale_control), intent(inout) :: bscale_ctl
 !
       bscale_ctl%block_name = hd_block
-        call init_c_r_ctl_array_label(hd_mag_to_kin_ratio,              &
-     &      bscale_ctl%mag_to_kin_energy_ctl)
+      call init_c_r_ctl_array_label(hd_mag_to_kin_ratio,                &
+     &                              bscale_ctl%mag_to_kin_energy_ctl)
       end subroutine init_magnetic_scale_ctl_label
 !
 ! -----------------------------------------------------------------------
@@ -142,7 +133,7 @@
       type(magnetic_field_scale_control), intent(inout) :: bscale_ctl
 !
       call dealloc_control_array_c_r(bscale_ctl%mag_to_kin_energy_ctl)
-      bscale_ctl%i_bscale_ctl = 0
+      bscale_ctl%logical_bscale_ctl = .FALSE.
 !
       end subroutine dealloc_magnetic_scale_ctl
 !

@@ -9,13 +9,11 @@
 !!
 !!@verbatim
 !!      subroutine init_forces_ctl_label(hd_block, frc_ctl)
-!!      subroutine read_forces_ctl(id_control, hd_block, frc_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_forces_ctl(hd_block, frc_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(forces_control), intent(inout) :: frc_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_forces_ctl(id_control, frc_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_forces_ctl(frc_ctl, c_buf)
 !!        type(forces_control), intent(in) :: frc_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!
@@ -60,7 +58,7 @@
 !!@n        force_names%c_tbl: Name of force
         type(ctl_array_chara) :: force_names
 !
-        integer (kind=kint) :: i_forces_ctl =    0
+        logical :: flag_forces_ctl = .FALSE.
       end type forces_control
 !
 !   4th level for forces
@@ -73,49 +71,46 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_forces_ctl(id_control, hd_block, frc_ctl, c_buf)
+      subroutine read_forces_ctl(hd_block, frc_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(forces_control), intent(inout) :: frc_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(frc_ctl%i_forces_ctl .gt. 0) return
+      if(frc_ctl%flag_forces_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c1(id_control, hd_num_forces,           &
-     &      frc_ctl%force_names, c_buf)
+        call read_control_array_c1(c_buf%id_file, hd_num_forces,        &
+     &                             frc_ctl%force_names, c_buf)
       end do
-      frc_ctl%i_forces_ctl = 1
+      frc_ctl%flag_forces_ctl = .TRUE.
 !
       end subroutine read_forces_ctl
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_forces_ctl(id_control, frc_ctl, level)
+      subroutine write_forces_ctl(frc_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(forces_control), intent(in) :: frc_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint), intent(inout) :: level
 !
+      if(frc_ctl%flag_forces_ctl .eqv. .FALSE.) return
 !
-      if(frc_ctl%i_forces_ctl .le. 0) return
-!
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 frc_ctl%block_name)
-      call write_control_array_c1(id_control, level,                    &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       frc_ctl%block_name)
+      call write_control_array_c1(c_buf%id_file, c_buf%level,           &
      &                            frc_ctl%force_names)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                frc_ctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      frc_ctl%block_name)
 !
       end subroutine write_forces_ctl
 !
@@ -139,7 +134,7 @@
 !
 !
       call dealloc_control_array_chara(frc_ctl%force_names)
-      frc_ctl%i_forces_ctl = 0
+      frc_ctl%flag_forces_ctl = .FALSE.
 !
       end subroutine dealloc_name_force_ctl
 !
