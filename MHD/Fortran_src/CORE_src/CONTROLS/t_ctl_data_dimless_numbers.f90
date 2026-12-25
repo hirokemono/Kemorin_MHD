@@ -9,16 +9,13 @@
 !!
 !!@verbatim
 !!      subroutine init_dimless_ctl_label(hd_block, dless_ctl)
-!!      subroutine read_dimless_ctl                                     &
-!!     &         (id_control, hd_block, dless_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_dimless_ctl(hd_block, dless_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(dimless_control), intent(inout) :: dless_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_dimless_ctl(id_control, dless_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_dimless_ctl(dless_ctl, c_buf)
 !!        type(dimless_control), intent(in) :: dless_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dealloc_dimless_ctl(dless_ctl)
 !!        type(dimless_control), intent(inout) :: dless_ctl
 !!
@@ -68,7 +65,7 @@
 !!@n        dimless%vect:   valus of each number
         type(ctl_array_cr) :: dimless
 !
-        integer (kind=kint) :: i_dimless_ctl =   0
+        logical :: flag_dimless_ctl = .FALSE.
       end type dimless_control
 !
 !   4th level for dimensionless numbers
@@ -82,51 +79,47 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_dimless_ctl                                       &
-     &         (id_control, hd_block, dless_ctl, c_buf)
+      subroutine read_dimless_ctl(hd_block, dless_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(dimless_control), intent(inout) :: dless_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(dless_ctl%i_dimless_ctl .gt. 0) return
+      if(dless_ctl%flag_dimless_ctl) return
       dless_ctl%block_name = trim(hd_block)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_r(id_control,                         &
-     &      hd_dimless, dless_ctl%dimless, c_buf)
+        call read_control_array_c_r(c_buf%id_file, hd_dimless,          &
+     &                              dless_ctl%dimless, c_buf)
       end do
-      dless_ctl%i_dimless_ctl = 1
+      dless_ctl%flag_dimless_ctl = .TRUE.
 !
       end subroutine read_dimless_ctl
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_dimless_ctl(id_control, dless_ctl, level)
+      subroutine write_dimless_ctl(dless_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(dimless_control), intent(in) :: dless_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint), intent(inout) :: level
 !
+      if(dless_ctl%flag_dimless_ctl .eqv. .FALSE.) return
 !
-      if(dless_ctl%i_dimless_ctl .le. 0) return
-!
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 dless_ctl%block_name)
-      call write_control_array_c_r(id_control, level,                   &
-     &    dless_ctl%dimless)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                dless_ctl%block_name)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       dless_ctl%block_name)
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             dless_ctl%dimless)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      dless_ctl%block_name)
 !
       end subroutine write_dimless_ctl
 !
@@ -148,7 +141,7 @@
 !
 !
       call dealloc_control_array_c_r(dless_ctl%dimless)
-      dless_ctl%i_dimless_ctl = 0
+      dless_ctl%flag_dimless_ctl = .FALSE.
 !
       end subroutine dealloc_dimless_ctl
 !

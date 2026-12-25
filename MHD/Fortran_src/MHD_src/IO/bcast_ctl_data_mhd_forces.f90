@@ -49,7 +49,7 @@
 !
       use t_ctl_data_mhd_forces
       use transfer_to_long_integers
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use bcast_control_arrays
 !
@@ -59,7 +59,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (frc_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(frc_ctl%i_forces_ctl, 0)
+      call calypso_mpi_bcast_one_logical(frc_ctl%flag_forces_ctl, 0)
 !
       end subroutine bcast_forces_ctl
 !
@@ -136,7 +136,7 @@
 !
       use t_ctl_data_magnetic_scale
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -147,7 +147,8 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (bscale_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(bscale_ctl%i_bscale_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (bscale_ctl%logical_bscale_ctl, 0)
 !
       end subroutine bcast_magnetic_scale_ctl
 !
