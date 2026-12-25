@@ -121,6 +121,8 @@
 !
       subroutine read_ctl_new_partition_items(new_part_ctl, c_buf)
 !
+      use ctl_array_masking_IO
+!
       type(new_patition_control), intent(inout) :: new_part_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
@@ -155,8 +157,8 @@
       call read_real_ctl_type(c_buf, hd_weight_to_prev,                 &
      &                        new_part_ctl%weight_to_previous_ctl)
 !
-      call read_multi_masking_ctl(c_buf%id_file, hd_masking_ctl,        &
-     &                            new_part_ctl%mul_mask_c, c_buf)
+      call sel_read_masking_ctl_array(hd_masking_ctl,                   &
+     &                                new_part_ctl%mul_mask_c, c_buf)
 !
       end subroutine read_ctl_new_partition_items
 !
@@ -166,6 +168,7 @@
      &                                         new_part_ctl, c_buf)
 !
       use write_control_elements
+      use ctl_array_masking_IO
 !
       integer(kind = kint), intent(in) :: maxlen
       type(new_patition_control), intent(in) :: new_part_ctl
@@ -203,8 +206,8 @@
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         new_part_ctl%masking_weight_ctl)
 !
-      call write_multi_masking_ctl(c_buf%id_file,                       &
-     &                            new_part_ctl%mul_mask_c, c_buf%level)
+      call sel_write_masking_ctl_array(hd_masking_ctl,                  &
+     &                                 new_part_ctl%mul_mask_c, c_buf)
 !
       end subroutine write_ctl_new_partition_items
 !

@@ -33,8 +33,8 @@
 !
       implicit  none
 !
-      private :: sel_read_ctl_file_mid_eq_c
-      private :: sel_write_ctl_file_mid_eq_c
+      private :: sel_read_ctl_file_vol_spec_c
+      private :: sel_write_ctl_file_vol_spec_c
       private :: append_volume_spectr_ctl_c
       private :: num_volume_spectr_ctls_c
       private :: check_volume_spectr_ctls_c
@@ -66,7 +66,7 @@
      &                                  num_volume_spectr_ctls_c,       &
      &                                  alloc_vol_spectr_controls_c,    &
      &                                  append_volume_spectr_ctl_c,     &
-     &                                  sel_read_ctl_file_mid_eq_c)
+     &                                  sel_read_ctl_file_vol_spec_c)
 !
       end subroutine sel_read_vol_spectr_ctl_array
 !
@@ -87,7 +87,7 @@
      &                                   c_loc(vol_spec_ctls), c_buf,   &
      &                                   check_volume_spectr_ctls_c,    &
      &                                   num_volume_spectr_ctls_c,      &
-     &                                   sel_write_ctl_file_mid_eq_c)
+     &                                   sel_write_ctl_file_vol_spec_c)
 !
       end subroutine sel_write_vol_spectr_ctl_array
 !
@@ -129,8 +129,8 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_file_mid_eq_c(idx, hd_block,              &
-     &                                      blk_ptr, c_buf)
+      subroutine sel_read_ctl_file_vol_spec_c(idx, hd_block,            &
+     &                                        blk_ptr, c_buf)
 !
       use ctl_file_volume_spectr_IO
 !
@@ -147,12 +147,12 @@
      &                              vol_spec_ctls%fname_vspec_ctl(idx), &
      &                              vol_spec_ctls%v_pwr(idx), c_buf)
 !
-      end subroutine sel_read_ctl_file_mid_eq_c
+      end subroutine sel_read_ctl_file_vol_spec_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_file_mid_eq_c(idx, hd_block,             &
-     &                                       blk_ptr, c_buf)
+      subroutine sel_write_ctl_file_vol_spec_c(idx, hd_block,           &
+     &                                         blk_ptr, c_buf)
 !
       use ctl_file_volume_spectr_IO
 !
@@ -168,7 +168,7 @@
      &                              vol_spec_ctls%fname_vspec_ctl(idx), &
      &                              vol_spec_ctls%v_pwr(idx), c_buf)
 !
-      end subroutine sel_write_ctl_file_mid_eq_c
+      end subroutine sel_write_ctl_file_vol_spec_c
 !
 !  ---------------------------------------------------------------------
 ! -----------------------------------------------------------------------

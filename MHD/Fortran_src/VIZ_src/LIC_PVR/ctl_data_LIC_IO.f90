@@ -134,6 +134,7 @@
       use ctl_data_LIC_kernel_IO_wrap
       use ctl_data_LIC_noise_IO_wrap
       use ctl_data_viz_repart_IO_wrap
+      use ctl_array_masking_IO
       use skip_comment_f
 !
       type(lic_parameter_ctl), intent(inout) :: lic_ctl
@@ -179,8 +180,8 @@
      &                                   lic_ctl%kernel_ctl, c_buf)
       if(c_buf%error_file) return
 
-      call read_multi_masking_ctl(c_buf%id_file, hd_masking_ctl,        &
-     &                        lic_ctl%mul_mask_c, c_buf)
+      call sel_read_masking_ctl_array(hd_masking_ctl,                   &
+     &                                lic_ctl%mul_mask_c, c_buf)
 !
       end subroutine read_lic_control_data_items
 !
@@ -191,6 +192,7 @@
       use ctl_data_LIC_kernel_IO_wrap
       use ctl_data_LIC_noise_IO_wrap
       use ctl_data_viz_repart_IO_wrap
+      use ctl_array_masking_IO
       use write_control_elements
       use skip_comment_f
 !
@@ -233,8 +235,8 @@
       call sel_write_ctl_file_repart(hd_lic_partition,                  &
      &                               lic_ctl%fname_vol_repart_ctl,      &
      &                               lic_ctl%repart_ctl, c_buf)
-      call write_multi_masking_ctl(c_buf%id_file,                       &
-     &                             lic_ctl%mul_mask_c, c_buf%level)
+      call sel_write_masking_ctl_array(hd_masking_ctl,                  &
+     &                                 lic_ctl%mul_mask_c, c_buf)
       call sel_write_ctl_block_lic_noise(hd_cube_noise,                 &
      &                                   lic_ctl%fname_LIC_noise_ctl,   &
      &                                   lic_ctl%noise_ctl, c_buf)

@@ -263,7 +263,7 @@
       type(c_ptr) function c_append_multi_mask_ctls                     &
      &                  (idx, c_name, c_ctl)                            &
      &                  bind(C, NAME = 'c_append_multi_mask_ctls')
-      use ctl_array_chara_to_c
+      use ctl_array_masking_IO
 !
       integer(c_int), value, intent(in) :: idx
       character(C_char), intent(in) :: c_name(*)
@@ -273,7 +273,7 @@
       call c_f_pointer(c_ctl, f_ctl)
       call append_mul_masking_ctl(idx, copy_char_from_c(c_name), f_ctl)
       c_append_multi_mask_ctls = C_loc(f_ctl%mask_ctl)
-      f_ctl%mask_ctl(idx+1)%i_mask_control = 1
+      f_ctl%mask_ctl(idx+1)%flag_mask_ctl = .TRUE.
 !
       end function c_append_multi_mask_ctls
 !
@@ -281,6 +281,8 @@
 !
       type(c_ptr) function c_delete_multi_mask_ctls(idx, c_ctl)         &
      &                  bind(C, NAME = 'c_delete_multi_mask_ctls')
+      use ctl_array_masking_IO
+!
       integer(c_int), value, intent(in) :: idx
       type(c_ptr), value, intent(in) :: c_ctl
       type(multi_masking_ctl), pointer :: f_ctl
