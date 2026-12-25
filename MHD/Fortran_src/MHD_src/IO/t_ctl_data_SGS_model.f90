@@ -148,7 +148,7 @@
 !>        array of spherical shell model filter
         type(sph_filter_ctl_type), allocatable :: sph_filter_ctl(:)
 !
-        integer (kind=kint) :: i_sgs_ctl =       0
+        logical :: flag_sgs_ctl = .FALSE.
       end type SGS_model_control
 !
 !   --------------------------------------------------------------------
@@ -231,7 +231,7 @@
       sgs_ctl%ngrp_radial_ave_ctl%iflag =  0
       sgs_ctl%ngrp_med_ave_ctl%iflag =     0
 !
-      sgs_ctl%i_sgs_ctl = 0
+      sgs_ctl%flag_sgs_ctl = .FALSE.
 !
       end subroutine dealloc_sgs_ctl
 !

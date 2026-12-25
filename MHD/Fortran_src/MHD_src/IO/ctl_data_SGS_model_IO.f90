@@ -218,6 +218,36 @@
       character(len=kchara), parameter, private                         &
      &         :: hd_model_coef_coord_ctl = 'model_coef_coordinate_ctl'
 !
+      integer(kind = kint) , parameter, private                         &
+     &         :: maxlen = max(len_trim(hd_SGS_model),                  &
+     &                         len_trim(hd_SGS_filter),                 &
+     &                         len_trim(hd_DIFF_coefs),                 &
+     &                         len_trim(hd_SGS_clips),                  &
+     &                         len_trim(hd_SGS_marging),                &
+     &                         len_trim(hd_SGS_perturbation_ctl),       &
+     &                         len_trim(hd_model_coef_type_ctl),        &
+     &                         len_trim(hd_hf_csim_type_ctl),           &
+     &                         len_trim(hd_cf_csim_type_ctl),           &
+     &                         len_trim(hd_mf_csim_type_ctl),           &
+     &                         len_trim(hd_mxwl_csim_type_ctl),         &
+     &                         len_trim(hd_uxb_csim_type_ctl),          &
+     &                         len_trim(hd_model_coef_coord_ctl),       &
+     &                         len_trim(hd_SGS_buo_Csim_usage),         &
+     &                         len_trim(hd_delta_shrink_dynamic),       &
+     &                         len_trim(hd_SGS_clip_limit),             &
+     &                         len_trim(hd_SGS_hf_factor),              &
+     &                         len_trim(hd_SGS_cf_factor),              &
+     &                         len_trim(hd_SGS_mf_factor),              &
+     &                         len_trim(hd_SGS_mxwl_factor),            &
+     &                         len_trim(hd_SGS_uxb_factor),             &
+     &                         len_trim(hd_delta_extend_dynamic),       &
+     &                         len_trim(hd_stabilize_weight),           &
+     &                         len_trim(hd_istep_dynamic),              &
+     &                         len_trim(hd_min_step_dynamic),           &
+     &                         len_trim(hd_max_step_dynamic),           &
+     &                         len_trim(hd_r_ave_area_ctl),             &
+     &                         len_trim(hd_med_ave_area_ctl))
+!
 !   --------------------------------------------------------------------
 !
       contains
@@ -235,7 +265,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(sgs_ctl%i_sgs_ctl .gt. 0) return
+      if(sgs_ctl%flag_sgs_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
@@ -323,7 +353,7 @@
         call read_integer_ctl_type(c_buf, hd_med_ave_area_ctl,          &
      &                          sgs_ctl%ngrp_med_ave_ctl)
       end do
-      sgs_ctl%i_sgs_ctl = 1
+      sgs_ctl%flag_sgs_ctl = .TRUE.
 !
       end subroutine read_sgs_ctl
 !
@@ -338,39 +368,8 @@
       type(SGS_model_control), intent(in) :: sgs_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint) :: maxlen = 0
 !
-!
-      if(sgs_ctl%i_sgs_ctl .le. 0) return
-!
-      maxlen = len_trim(hd_SGS_model)
-      maxlen = max(maxlen, len_trim(hd_SGS_filter))
-      maxlen = max(maxlen, len_trim(hd_DIFF_coefs))
-      maxlen = max(maxlen, len_trim(hd_SGS_clips))
-      maxlen = max(maxlen, len_trim(hd_SGS_marging))
-      maxlen = max(maxlen, len_trim(hd_SGS_perturbation_ctl))
-      maxlen = max(maxlen, len_trim(hd_model_coef_type_ctl))
-      maxlen = max(maxlen, len_trim(hd_hf_csim_type_ctl))
-      maxlen = max(maxlen, len_trim(hd_cf_csim_type_ctl))
-      maxlen = max(maxlen, len_trim(hd_mf_csim_type_ctl))
-      maxlen = max(maxlen, len_trim(hd_mxwl_csim_type_ctl))
-      maxlen = max(maxlen, len_trim(hd_uxb_csim_type_ctl))
-      maxlen = max(maxlen, len_trim(hd_model_coef_coord_ctl))
-      maxlen = max(maxlen, len_trim(hd_SGS_buo_Csim_usage))
-      maxlen = max(maxlen, len_trim(hd_delta_shrink_dynamic))
-      maxlen = max(maxlen, len_trim(hd_SGS_clip_limit))
-      maxlen = max(maxlen, len_trim(hd_SGS_hf_factor))
-      maxlen = max(maxlen, len_trim(hd_SGS_cf_factor))
-      maxlen = max(maxlen, len_trim(hd_SGS_mf_factor))
-      maxlen = max(maxlen, len_trim(hd_SGS_mxwl_factor))
-      maxlen = max(maxlen, len_trim(hd_SGS_uxb_factor))
-      maxlen = max(maxlen, len_trim(hd_delta_extend_dynamic))
-      maxlen = max(maxlen, len_trim(hd_stabilize_weight))
-      maxlen = max(maxlen, len_trim(hd_istep_dynamic))
-      maxlen = max(maxlen, len_trim(hd_min_step_dynamic))
-      maxlen = max(maxlen, len_trim(hd_max_step_dynamic))
-      maxlen = max(maxlen, len_trim(hd_r_ave_area_ctl))
-      maxlen = max(maxlen, len_trim(hd_med_ave_area_ctl))
+      if(sgs_ctl%flag_sgs_ctl .eqv. .FALSE.) return
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 sgs_ctl%block_name)
