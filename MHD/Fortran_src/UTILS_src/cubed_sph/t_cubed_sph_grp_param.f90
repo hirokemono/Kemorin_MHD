@@ -3,7 +3,9 @@
 !
 !      Written by H. Matsui on Apr., 2006
 !
-!!      subroutine set_cubed_sph_group_ctl(cubed_sph_c, csph_grp)
+!!      subroutine set_cubed_sph_group_ctl(cbs_grps_c, csph_grp)
+!!        type(cubed_sph_groups_ctl), intent(in) :: cbs_grps_c
+!!        type(cubed_sph_group), intent(inout) :: csph_grp
 !!      subroutine set_empty_cubed_sph_group(csph_grp)
 !!      subroutine dealloc_cubed_sph_group(csph_grp)
 !!        type(control_data_cubed_sph), intent(in) :: cubed_sph_c
@@ -39,30 +41,27 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine set_cubed_sph_group_ctl(cubed_sph_c, csph_grp)
+      subroutine set_cubed_sph_group_ctl(cbs_grps_c, csph_grp)
 !
-      use t_control_data_cubed_sph
+      use t_ctl_data_cubed_sph_grps
 !
-      type(control_data_cubed_sph), intent(in) :: cubed_sph_c
+      type(cubed_sph_groups_ctl), intent(in) :: cbs_grps_c
       type(cubed_sph_group), intent(inout) :: csph_grp
 !
 !   set node group table
-      call set_cubed_sph_node_grp_ctl                                   &
-     &  (cubed_sph_c%node_grp_name_ctl, cubed_sph_c%node_grp_layer_ctl, &
-     &   csph_grp%nlayer_ICB, csph_grp%nlayer_CMB, csph_grp%nlayer_EXT, &
-     &   csph_grp%csp_nod_grp)
+      call set_cubed_sph_node_grp_ctl(cbs_grps_c%csph_ngrp_c,           &
+     &    csph_grp%nlayer_ICB, csph_grp%nlayer_CMB,                     &
+     &    csph_grp%nlayer_EXT, csph_grp%csp_nod_grp)
 !
 !   set element group table
-      call set_cubed_sph_element_grp_ctl                                &
-     &  (cubed_sph_c%elem_grp_name_ctl, cubed_sph_c%elem_grp_layer_ctl, &
-     &   csph_grp%nlayer_ICB, csph_grp%nlayer_CMB, csph_grp%nlayer_EXT, &
-     &   csph_grp%csp_ele_grp)
+      call set_cubed_sph_element_grp_ctl(cbs_grps_c%csph_egrp_c,        &
+     &   csph_grp%nlayer_ICB, csph_grp%nlayer_CMB,                      &
+     &   csph_grp%nlayer_EXT, csph_grp%csp_ele_grp)
 !
 !   set surface group table
-      call set_cubed_sph_surface_grp_ctl                                &
-     &  (cubed_sph_c%surf_grp_name_ctl, cubed_sph_c%surf_grp_layer_ctl, &
-     &   csph_grp%nlayer_ICB, csph_grp%nlayer_CMB, csph_grp%nlayer_EXT, &
-     &   csph_grp%csp_surf_grp)
+      call set_cubed_sph_surface_grp_ctl(cbs_grps_c%csph_sgrp_c,        &
+     &    csph_grp%nlayer_ICB, csph_grp%nlayer_CMB,                     &
+     &    csph_grp%nlayer_EXT, csph_grp%csp_surf_grp)
 !
       end subroutine set_cubed_sph_group_ctl
 !
@@ -113,16 +112,14 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine set_cubed_sph_node_grp_ctl                             &
-     &         (node_grp_name_ctl, node_grp_layer_ctl,                  &
-     &          nlayer_ICB, nlayer_CMB, nlayer_EXT, csp_nod_grp)
+      subroutine set_cubed_sph_node_grp_ctl(csph_ngrp_c,                &
+     &                                      nlayer_ICB, nlayer_CMB,     &
+     &                                      nlayer_EXT, csp_nod_grp)
 !
-      use t_control_array_integer
-      use t_control_array_charaint
+      use t_ctl_data_cubed_sph_group
       use set_cubed_sph_nod_group_ctl
 !
-      type(ctl_array_ci), intent(in) :: node_grp_name_ctl
-      type(ctl_array_int), intent(in) :: node_grp_layer_ctl
+      type(cubed_sph_group_ctl), intent(in) :: csph_ngrp_c
 !
       integer(kind = kint), intent(inout) :: nlayer_ICB, nlayer_CMB
       integer(kind = kint), intent(inout) :: nlayer_EXT
@@ -133,19 +130,19 @@
 !
 !
       call set_cubed_sph_node_grp_num                                   &
-     &   (node_grp_name_ctl, node_grp_layer_ctl,                        &
+     &   (csph_ngrp_c%group_name_ctl, csph_ngrp_c%group_layer_ctl,      &
      &    nlayer_ICB, nlayer_CMB, nlayer_EXT,                           &
      &    if_CMB, if_ICB, if_EXT, csp_nod_grp)
 !
       call alloc_group_num(csp_nod_grp)
 !
-      call set_cubed_sph_node_grp_name(node_grp_name_ctl,               &
+      call set_cubed_sph_node_grp_name(csph_ngrp_c%group_name_ctl,      &
      &    if_CMB, if_ICB, if_EXT, csp_nod_grp)
 !
       call alloc_group_item(csp_nod_grp)
 !
       call set_cubed_sph_node_grp_item                                  &
-     &   (node_grp_name_ctl, node_grp_layer_ctl,                        &
+     &   (csph_ngrp_c%group_name_ctl, csph_ngrp_c%group_layer_ctl,      &
      &    nlayer_ICB, nlayer_CMB, nlayer_EXT,                           &
      &    if_CMB, if_ICB, if_EXT, csp_nod_grp)
 !
@@ -161,18 +158,16 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine set_cubed_sph_element_grp_ctl                          &
-     &         (elem_grp_name_ctl, elem_grp_layer_ctl,                  &
-     &          nlayer_ICB, nlayer_CMB, nlayer_EXT, csp_ele_grp)
+      subroutine set_cubed_sph_element_grp_ctl(csph_egrp_c,             &
+     &                                         nlayer_ICB, nlayer_CMB,  &
+     &                                         nlayer_EXT, csp_ele_grp)
 !
-      use t_control_array_integer
-      use t_control_array_charaint
+      use t_ctl_data_cubed_sph_group
       use set_cubed_sph_ele_group_ctl
 !
       integer(kind = kint), intent(in) :: nlayer_ICB, nlayer_CMB
       integer(kind = kint), intent(in) :: nlayer_EXT
-      type(ctl_array_ci), intent(in) :: elem_grp_name_ctl
-      type(ctl_array_int), intent(in) :: elem_grp_layer_ctl
+      type(cubed_sph_group_ctl), intent(in) :: csph_egrp_c
 !
       type(group_data), intent(inout) :: csp_ele_grp
 !
@@ -180,19 +175,19 @@
       integer(kind = kint) :: j, jst, jed
 !
 !
-      call set_cubed_sph_element_grp_num(elem_grp_name_ctl,             &
+      call set_cubed_sph_element_grp_num(csph_egrp_c%group_name_ctl,    &
      &    if_CMB, if_ICB, if_EXT, csp_ele_grp)
 !
       call alloc_group_num(csp_ele_grp)
 !
-      call set_cubed_sph_element_grp_name(elem_grp_name_ctl,            &
+      call set_cubed_sph_element_grp_name(csph_egrp_c%group_name_ctl,   &
      &    nlayer_ICB, nlayer_CMB, nlayer_EXT,                           &
      &    if_CMB, if_ICB, if_EXT, csp_ele_grp)
 !
       call alloc_group_item(csp_ele_grp)
 !
       call set_cubed_sph_element_grp_item                               &
-     &   (elem_grp_name_ctl, elem_grp_layer_ctl,                        &
+     &   (csph_egrp_c%group_name_ctl, csph_egrp_c%group_layer_ctl,      &
      &    nlayer_ICB, nlayer_CMB, nlayer_EXT,                           &
      &    if_CMB, if_ICB, if_EXT, csp_ele_grp)
 !
@@ -209,16 +204,15 @@
 !   --------------------------------------------------------------------
 !
       subroutine set_cubed_sph_surface_grp_ctl                          &
-     &         (surf_grp_name_ctl, surf_grp_layer_ctl,                  &
-     &          nlayer_ICB, nlayer_CMB, nlayer_EXT, csp_surf_grp)
+     &         (csph_sgrp_c, nlayer_ICB, nlayer_CMB,                    &
+     &          nlayer_EXT, csp_surf_grp)
 !
-      use t_control_array_charaint
+      use t_ctl_data_shell_surf_group
       use set_cubed_sph_sf_group_ctl
 !
       integer(kind = kint), intent(in) :: nlayer_ICB, nlayer_CMB
       integer(kind = kint), intent(in) :: nlayer_EXT
-      type(ctl_array_ci), intent(in) :: surf_grp_name_ctl
-      type(ctl_array_ci), intent(in) :: surf_grp_layer_ctl
+      type(cubed_sph_sf_grp_ctl), intent(in) :: csph_sgrp_c
 !
       type(surface_group_data), intent(inout) :: csp_surf_grp
 !
@@ -227,18 +221,20 @@
 !
 !   set surface group table
 !
-      call set_cubed_sph_surface_grp_num(surf_grp_name_ctl,             &
+      call set_cubed_sph_surface_grp_num(csph_sgrp_c%surf_grp_name_ctl, &
      &    if_CMB, if_ICB, if_EXT, csp_surf_grp)
 !
       call alloc_sf_group_num(csp_surf_grp)
 !
-      call set_cubed_sph_surface_grp_name(surf_grp_name_ctl,            &
-     &    if_CMB, if_ICB, if_EXT, csp_surf_grp)
+      call set_cubed_sph_surface_grp_name                               &
+     &   (csph_sgrp_c%surf_grp_name_ctl, if_CMB, if_ICB,                &
+     &    if_EXT, csp_surf_grp)
 !
       call alloc_sf_group_item(csp_surf_grp)
 !
       call set_cubed_sph_surface_grp_item                               &
-     &   (surf_grp_name_ctl, surf_grp_layer_ctl,                        &
+     &   (csph_sgrp_c%surf_grp_name_ctl,                                &
+     &    csph_sgrp_c%surf_grp_layer_ctl,                               &
      &    nlayer_ICB, nlayer_CMB, nlayer_EXT,                           &
      &    if_CMB, if_ICB, if_EXT, csp_surf_grp)
 !

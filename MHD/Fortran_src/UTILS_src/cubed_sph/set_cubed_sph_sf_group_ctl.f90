@@ -1,8 +1,12 @@
-!!set_cubed_sph_sf_group_ctl.f90
-!!      module set_cubed_sph_sf_group_ctl
+!>@file   set_cubed_sph_sf_group_ctl.f90
+!!        module set_cubed_sph_sf_group_ctl
 !!
-!!        programmed by H.Matsui on Apr., 2006
+!!@author H. Matsui
+!!@date Programmed in Apr., 2006
 !!
+!>@brief  Set group data for cubed sphere mesh
+!!
+!!@verbatim
 !!      subroutine set_cubed_sph_surface_grp_num(surf_grp_name_ctl,     &
 !!     &          if_CMB, if_ICB, if_EXT, csp_surf_grp)
 !!      subroutine set_cubed_sph_surface_grp_name(surf_grp_name_ctl,    &
@@ -14,6 +18,7 @@
 !!        type(ctl_array_ci), intent(in) :: surf_grp_name_ctl
 !!        type(ctl_array_ci), intent(in) :: surf_grp_layer_ctl
 !!        type(surface_group_data), intent(inout) :: csp_surf_grp
+!!@endverbatim
 !
       module set_cubed_sph_sf_group_ctl
 !

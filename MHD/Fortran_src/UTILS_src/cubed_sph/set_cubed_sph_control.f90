@@ -10,9 +10,10 @@
 !!        type(numref_cubed_sph), intent(inout) :: csph_p
 !!        type(coarse_cubed_sph), intent(inout) :: course_p
 !!        type(cubed_sph_group), intent(inout) :: csph_grp
-!!      subroutine set_cubed_sph_grid_ctl                               &
-!!     &         (cubed_sph_c, rprm_csph, csph_p, csph_grp)
-!!        type(control_data_cubed_sph), intent(in) :: cubed_sph_c
+!!      subroutine set_cubed_sph_grid_ctl(cbs_def_c, cbs_grps_c,        &
+!!     &                                  rprm_csph, csph_p, csph_grp)
+!!        type(cubed_sph_define_ctl), intent(in) :: cbs_def_c
+!!        type(cubed_sph_groups_ctl), intent(in) :: cbs_grps_c
 !!        type(cubed_sph_radius), intent(in) :: rprm_csph
 !!        type(numref_cubed_sph), intent(inout) :: csph_p
 !!        type(cubed_sph_group), intent(inout) :: csph_grp
@@ -50,8 +51,8 @@
 !
 !
       csph_p%iflag_domain_shell = 1
-!      if(cubed_sph_c%domain_shape_ctl%iflag .gt. 0) then
-!        tmpchara = cubed_sph_c%domain_shape_ctl%charavalue
+!      if(cubed_sph_c%cbs_def_c%domain_shape_ctl%iflag .gt. 0) then
+!        tmpchara = cubed_sph_c%cbs_def_c%domain_shape_ctl%charavalue
 !        if     (cmp_no_case(tmpchara, 'sphere')) then
 !          csph_p%iflag_domain_shell = 1
 !        else if(cmp_no_case(tmpchara, 'spherical_shell')) then
@@ -62,8 +63,8 @@
 !     &            trim(tmpchara)
 !
       csph_p%iflag_mesh = 2
-      if(cubed_sph_c%divide_type_ctl%iflag .gt. 0) then
-        tmpchara = cubed_sph_c%divide_type_ctl%charavalue
+      if(cubed_sph_c%cbs_def_c%divide_type_ctl%iflag .gt. 0) then
+        tmpchara = cubed_sph_c%cbs_def_c%divide_type_ctl%charavalue
         if     (cmp_no_case(tmpchara, 'cube')) then
           csph_p%iflag_mesh = 1
         else if(cmp_no_case(tmpchara, 'sphere' )) then
@@ -74,8 +75,8 @@
 !
 !
       csph_p%iflag_quad = 1
-      if(cubed_sph_c%high_ele_type_ctl%iflag .gt. 0) then
-        tmpchara = cubed_sph_c%high_ele_type_ctl%charavalue
+      if(cubed_sph_c%cbs_def_c%high_ele_type_ctl%iflag .gt. 0) then
+        tmpchara = cubed_sph_c%cbs_def_c%high_ele_type_ctl%charavalue
         if     (cmp_no_case(tmpchara, 'quad')                           &
      &     .or. cmp_no_case(tmpchara, 'quadrature')) then
           csph_p%iflag_quad = 1
@@ -87,58 +88,62 @@
 !
 !
 !   set cubed sphere dimension
-      call set_cubed_sph_radius_ctl(cubed_sph_c, rprm_csph)
+      call set_cubed_sph_radius_ctl(cubed_sph_c%cbs_def_c, rprm_csph)
       call set_cubed_sph_grid_ctl                                       &
-     &   (cubed_sph_c, rprm_csph, csph_p, csph_grp)
+     &   (cubed_sph_c%cbs_def_c, cubed_sph_c%cbs_grps_c,                &
+     &    rprm_csph, csph_p, csph_grp)
 !
 !   set group table
-      call set_cubed_sph_group_ctl(cubed_sph_c, csph_grp)
+      call set_cubed_sph_group_ctl(cubed_sph_c%cbs_grps_c, csph_grp)
 !
       call set_cubed_sph_coarsing_ctl                                   &
-     &   (cubed_sph_c%sph_coarsing_ctl, course_p)
+     &   (cubed_sph_c%coarsing_c%sph_coarsing_ctl, course_p)
       call set_cubed_rect_adjusting_ctl                                 &
-     &   (cubed_sph_c%edge_latitude_ctl, rprm_csph)
+     &   (cubed_sph_c%cbs_def_c%edge_latitude_ctl, rprm_csph)
 !
       end subroutine set_shell_paramteres
 !
 !   --------------------------------------------------------------------
 !
-      subroutine set_cubed_sph_grid_ctl                                 &
-     &         (cubed_sph_c, rprm_csph, csph_p, csph_grp)
+      subroutine set_cubed_sph_grid_ctl(cbs_def_c, cbs_grps_c,          &
+     &                                  rprm_csph, csph_p, csph_grp)
 !
+      use t_ctl_data_cubed_sphere_def
+      use t_ctl_data_cubed_sph_grps
       use t_numref_cubed_sph
       use t_control_data_cubed_sph
       use t_cubed_sph_radius
       use t_cubed_sph_grp_param
       use skip_comment_f
 !
-      type(control_data_cubed_sph), intent(in) :: cubed_sph_c
+      type(cubed_sph_define_ctl), intent(in) :: cbs_def_c
+      type(cubed_sph_groups_ctl), intent(in) :: cbs_grps_c
       type(cubed_sph_radius), intent(in) :: rprm_csph
       type(numref_cubed_sph), intent(inout) :: csph_p
       type(cubed_sph_group), intent(inout) :: csph_grp
 !
 !
       csph_p%num_hemi = 4
-      if(cubed_sph_c%numele_4_90deg%iflag .gt. 0) then
-        csph_p%num_hemi = cubed_sph_c%numele_4_90deg%intvalue
+      if(cbs_def_c%numele_4_90deg%iflag .gt. 0) then
+        csph_p%num_hemi = cbs_def_c%numele_4_90deg%intvalue
       end if
 !
       csph_p%ncube_vertical = csph_p%num_hemi
-      if(cubed_sph_c%numele_4_vertical_ctl%iflag .gt. 0) then
+      if(cbs_def_c%numele_4_vertical_ctl%iflag .gt. 0) then
         csph_p%ncube_vertical                                           &
-     &          = cubed_sph_c%numele_4_vertical_ctl%intvalue
+     &          = cbs_def_c%numele_4_vertical_ctl%intvalue
       end if
 !
 !   set ICB and CMB address
 !
-      if (cubed_sph_c%nlayer_ICB_ctl%iflag .gt. 0) then
-        csph_grp%nlayer_ICB = cubed_sph_c%nlayer_ICB_ctl%intvalue
+      if (cbs_grps_c%nlayer_ICB_ctl%iflag .gt. 0) then
+        csph_grp%nlayer_ICB = cbs_grps_c%nlayer_ICB_ctl%intvalue
       else
         csph_grp%nlayer_ICB = 1
       end if
 !
-      if (cubed_sph_c%nlayer_CMB_ctl%iflag .gt. 0) then
-        csph_grp%nlayer_CMB = cubed_sph_c%nlayer_CMB_ctl%intvalue
+      if (cbs_grps_c%nlayer_CMB_ctl%iflag .gt. 0) then
+        csph_grp%nlayer_CMB = cbs_grps_c%nlayer_CMB_ctl%intvalue
       else
         csph_grp%nlayer_CMB = rprm_csph%n_shell
       end if

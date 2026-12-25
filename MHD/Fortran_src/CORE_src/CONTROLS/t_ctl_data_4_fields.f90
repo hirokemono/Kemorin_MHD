@@ -4,7 +4,7 @@
 !!@author H. Matsui
 !!@date Programmed in March. 2006
 !!
-!>@brief  Control brog for field definition
+!>@brief  Control block for field definition
 !!
 !!@verbatim
 !!      subroutine dealloc_phys_control(fld_ctl)

@@ -1,19 +1,24 @@
-!
-!      module t_cubed_sph_radius
-!
-!      Written by H. Matsui on Apr., 2006
-!
-!!      subroutine set_cubed_sph_radius_ctl(cubed_sph_c, rprm_csph)
+!>@file   t_cubed_sph_radius.f90
+!!        module t_cubed_sph_radius
+!!
+!!@author H. Matsui
+!!@date Programmed in Apr., 2006
+!!
+!>@brief  Radial grid parameter for cubed sphere
+!!
+!!@verbatim
+!!      subroutine set_cubed_sph_radius_ctl(cbs_def_c, rprm_csph)
 !!      subroutine set_cubed_rect_adjusting_ctl                         &
 !!     &         (edge_latitude_ctl, rprm_csph)
 !!      subroutine alloc_shell_radius(rprm_csph)
-!!        type(control_data_cubed_sph), intent(in) :: cubed_sph_c
+!!        type(cubed_sph_define_ctl), intent(in) :: cbs_def_c
 !!        type(ctl_array_ir), intent(in) :: edge_latitude_ctl
 !!        type(cubed_sph_radius), intent(inout) :: rprm_csph
 !!
 !!      subroutine dealloc_shell_radius(rprm_csph)
 !!      subroutine dealloc_ref_edge_latitude(rprm_csph)
 !!        type(cubed_sph_radius), intent(inout) :: rprm_csph
+!!@endverbatim
 !
       module t_cubed_sph_radius
 !
@@ -47,27 +52,27 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine set_cubed_sph_radius_ctl(cubed_sph_c, rprm_csph)
+      subroutine set_cubed_sph_radius_ctl(cbs_def_c, rprm_csph)
 !
       use t_numref_cubed_sph
-      use t_control_data_cubed_sph
+      use t_ctl_data_cubed_sphere_def
       use skip_comment_f
 !
-      type(control_data_cubed_sph), intent(in) :: cubed_sph_c
+      type(cubed_sph_define_ctl), intent(in) :: cbs_def_c
       type(cubed_sph_radius), intent(inout) :: rprm_csph
 !
       integer(kind = kint) :: i, j
 !
 !
-      rprm_csph%n_shell = cubed_sph_c%radial_pnt_ctl%num
+      rprm_csph%n_shell = cbs_def_c%radial_pnt_ctl%num
 !
       rprm_csph%nr_adj = 1
-      if(cubed_sph_c%nend_adjust_ctl%iflag .gt. 0) then
-        rprm_csph%nr_adj =  cubed_sph_c%nend_adjust_ctl%intvalue
+      if(cbs_def_c%nend_adjust_ctl%iflag .gt. 0) then
+        rprm_csph%nr_adj =  cbs_def_c%nend_adjust_ctl%intvalue
       end if
 
-      if(cubed_sph_c%nstart_cube_ctl%iflag .gt. 0) then
-         rprm_csph%nr_back = cubed_sph_c%nstart_cube_ctl%intvalue
+      if(cbs_def_c%nstart_cube_ctl%iflag .gt. 0) then
+         rprm_csph%nr_back = cbs_def_c%nstart_cube_ctl%intvalue
       else
          rprm_csph%nr_back = rprm_csph%n_shell
       end if
@@ -75,8 +80,8 @@
       call alloc_shell_radius(rprm_csph)
 !
       do i = 1, rprm_csph%n_shell
-        j = cubed_sph_c%radial_pnt_ctl%ivec(i)
-        rprm_csph%r_nod(j) = cubed_sph_c%radial_pnt_ctl%vect(i)
+        j = cbs_def_c%radial_pnt_ctl%ivec(i)
+        rprm_csph%r_nod(j) = cbs_def_c%radial_pnt_ctl%vect(i)
       end do
 !
       write(*,*) 'n_shell', rprm_csph%n_shell
