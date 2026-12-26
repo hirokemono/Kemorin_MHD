@@ -9,10 +9,12 @@
 !!@verbatim
 !!      subroutine init_control_SGS_filter_label(hd_block, sphf_ctl)
 !!      subroutine read_control_4_SGS_filter(hd_block, sphf_ctl, c_buf)
+!!      subroutine read_control_items_SGS_filter(sphf_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_filter_ctl_type), intent(inout) :: sphf_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine write_control_4_SGS_filter(sphf_ctl, c_buf)
+!!      subroutine write_control_items_SGS_filter(sphf_ctl, c_buf)
 !!        type(sph_filter_ctl_type), intent(in) :: sphf_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!
@@ -93,7 +95,7 @@
 !>        Structure of second reference filter
         type(read_integer_item) :: second_reference_ctl
 !
-        integer(kind = kint) :: i_sph_filter_ctl = 0
+        logical :: flag_sph_filter_ctl = .FALSE.
       end type sph_filter_ctl_type
 !
 !
@@ -137,31 +139,16 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(sphf_ctl%i_sph_filter_ctl .gt. 0) return
+      if(sphf_ctl%flag_sph_filter_ctl) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_chara_ctl_type(c_buf, hd_sph_filter_type,             &
-     &      sphf_ctl%sph_filter_type_ctl)
-        call read_chara_ctl_type(c_buf, hd_radial_filter_type,          &
-     &      sphf_ctl%radial_filter_type_ctl)
-!
-        call read_integer_ctl_type(c_buf, hd_max_mom,                   &
-     &      sphf_ctl%maximum_moments_ctl)
-        call read_integer_ctl_type(c_buf, hd_1st_reference,             &
-     &      sphf_ctl%first_reference_ctl)
-        call read_integer_ctl_type(c_buf, hd_2nd_reference,             &
-     &      sphf_ctl%second_reference_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_radial_filter_w,              &
-     &      sphf_ctl%radial_filter_width_ctl)
-        call read_real_ctl_type(c_buf, hd_sphere_filter_w,              &
-     &      sphf_ctl%sphere_filter_width_ctl)
+        call read_control_items_SGS_filter(sphf_ctl, c_buf)
       end do
-      sphf_ctl%i_sph_filter_ctl = 1
+      sphf_ctl%flag_sph_filter_ctl = .TRUE.
 !
       end subroutine read_control_4_SGS_filter
 !
@@ -175,27 +162,11 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(sphf_ctl%i_sph_filter_ctl .le. 0) return
+      if(sphf_ctl%flag_sph_filter_ctl .eqv. .FALSE.) return
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       sphf_ctl%block_name)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &    sphf_ctl%sph_filter_type_ctl)
-      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
-     &    sphf_ctl%radial_filter_type_ctl)
-!
-      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
-     &    sphf_ctl%maximum_moments_ctl)
-      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
-     &    sphf_ctl%radial_filter_width_ctl)
-      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
-     &    sphf_ctl%sphere_filter_width_ctl)
-!
-      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
-     &    sphf_ctl%first_reference_ctl)
-      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
-     &    sphf_ctl%second_reference_ctl)
-!
+      call write_control_items_SGS_filter(sphf_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      sphf_ctl%block_name)
 !
@@ -255,8 +226,8 @@
       type(sph_filter_ctl_type), intent(inout) :: new_sphf_c
 !
 !
-      new_sphf_c%block_name =       org_sphf_c%block_name
-      new_sphf_c%i_sph_filter_ctl = org_sphf_c%i_sph_filter_ctl
+      new_sphf_c%block_name =          org_sphf_c%block_name
+      new_sphf_c%flag_sph_filter_ctl = org_sphf_c%flag_sph_filter_ctl
       call copy_chara_ctl(org_sphf_c%sph_filter_type_ctl,               &
      &                    new_sphf_c%sph_filter_type_ctl)
       call copy_chara_ctl(org_sphf_c%radial_filter_type_ctl,            &
@@ -271,6 +242,60 @@
      &                     new_sphf_c%radial_filter_width_ctl)
 !
       end subroutine copy_control_4_SGS_filter
+!
+!   --------------------------------------------------------------------
+!
+      subroutine read_control_items_SGS_filter(sphf_ctl, c_buf)
+!
+      type(sph_filter_ctl_type), intent(inout) :: sphf_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_chara_ctl_type(c_buf, hd_sph_filter_type,               &
+     &                         sphf_ctl%sph_filter_type_ctl)
+      call read_chara_ctl_type(c_buf, hd_radial_filter_type,            &
+     &                         sphf_ctl%radial_filter_type_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_max_mom,                     &
+     &                           sphf_ctl%maximum_moments_ctl)
+      call read_integer_ctl_type(c_buf, hd_1st_reference,               &
+     &                           sphf_ctl%first_reference_ctl)
+      call read_integer_ctl_type(c_buf, hd_2nd_reference,               &
+     &                           sphf_ctl%second_reference_ctl)
+!
+      call read_real_ctl_type(c_buf, hd_radial_filter_w,                &
+     &                        sphf_ctl%radial_filter_width_ctl)
+      call read_real_ctl_type(c_buf, hd_sphere_filter_w,                &
+     &                        sphf_ctl%sphere_filter_width_ctl)
+!
+      end subroutine read_control_items_SGS_filter
+!
+!   --------------------------------------------------------------------
+!
+      subroutine write_control_items_SGS_filter(sphf_ctl, c_buf)
+!
+      type(sph_filter_ctl_type), intent(in) :: sphf_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &    sphf_ctl%sph_filter_type_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &    sphf_ctl%radial_filter_type_ctl)
+!
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &    sphf_ctl%maximum_moments_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &    sphf_ctl%radial_filter_width_ctl)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
+     &    sphf_ctl%sphere_filter_width_ctl)
+!
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &    sphf_ctl%first_reference_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &    sphf_ctl%second_reference_ctl)
+!
+      end subroutine write_control_items_SGS_filter
 !
 !   --------------------------------------------------------------------
 !

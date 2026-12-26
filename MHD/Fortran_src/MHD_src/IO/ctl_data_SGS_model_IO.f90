@@ -257,7 +257,7 @@
       subroutine read_sgs_ctl(hd_block, sgs_ctl, c_buf)
 !
       use t_control_array_real
-      use ctl_data_SGS_filters_IO
+      use ctl_array_SGS_filter_IO
 !
       character(len=kchara), intent(in) :: hd_block
 !
@@ -280,8 +280,8 @@
      &                               sgs_ctl%elayer_ctl, c_buf)
 !
 !
-        call read_control_4_SGS_filters(c_buf%id_file, hd_sph_filter,   &
-     &                                  sgs_ctl, c_buf)
+        call sel_read_ctl_array_SGS_filter(hd_sph_filter,               &
+     &                                     sgs_ctl%sph_fil_ctls, c_buf)
 !
         call read_control_array_c1(c_buf%id_file, hd_SGS_terms,         &
      &                             sgs_ctl%SGS_terms_ctl, c_buf)
@@ -362,7 +362,7 @@
       subroutine write_sgs_ctl(sgs_ctl, c_buf)
 !
       use t_control_array_real
-      use ctl_data_SGS_filters_IO
+      use ctl_array_SGS_filter_IO
       use write_control_elements
 !
       type(SGS_model_control), intent(in) :: sgs_ctl
@@ -386,8 +386,8 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          sgs_ctl%SGS_marging_ctl)
 !
-      call write_control_4_SGS_filters(c_buf%id_file,                   &
-     &                                 sgs_ctl, c_buf%level)
+      call sel_write_ctl_array_SGS_filter(hd_sph_filter,                &
+     &                                    sgs_ctl%sph_fil_ctls, c_buf)
 !
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          sgs_ctl%SGS_buo_Csim_usage_ctl)
@@ -456,8 +456,6 @@
 !   --------------------------------------------------------------------
 !
       subroutine init_sgs_ctl_label(hd_block, sgs_ctl)
-!
-      use ctl_data_SGS_filters_IO
 !
       character(len=kchara), intent(in) :: hd_block
       type(SGS_model_control), intent(inout) :: sgs_ctl

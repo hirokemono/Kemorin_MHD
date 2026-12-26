@@ -77,7 +77,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(iminus, hd_block, file_name,       &
+      call select_read_control_block(icount, hd_block, file_name,       &
      &                               c_loc(mask_ctl), c_buf,            &
      &                               read_ctl_file_masking_c,           &
      &                               read_ctl_data_masking_c)
@@ -99,7 +99,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(iminus, hd_block, file_name,       &
+     call select_write_control_block(icount, hd_block, file_name,       &
     &                                c_loc(mask_ctl), c_buf,            &
     &                                write_masking_ctl_data_c,          &
     &                                exit_masking_ctl_flag_c)

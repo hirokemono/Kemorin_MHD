@@ -23,11 +23,44 @@
 !
       implicit none
 !
+      private :: bcast_sgs_filter_ctl
       private :: bcast_3d_filtering_ctl, bcast_control_4_SGS_filter
 !
 ! ----------------------------------------------------------------------
 !
       contains
+!
+! ----------------------------------------------------------------------
+!
+      subroutine bcast_sgs_filter_ctl(sph_fil_ctls)
+!
+      use t_ctl_array_SGS_filter
+      use calypso_mpi_char
+      use calypso_mpi_int
+      use transfer_to_long_integers
+!
+      type(sph_filter_controls), intent(inout) :: sph_fil_ctls
+!
+      integer(kind = kint) :: i, nitems
+!
+      call calypso_mpi_bcast_character(sph_fil_ctls%block_name,         &
+     &                                 cast_long(kchara), 0)
+!
+      nitems = sph_fil_ctls%num_sph_filter_ctl
+      call calypso_mpi_bcast_one_int(nitems, 0)
+      if(my_rank .ne. 0) then
+        call alloc_sgs_filter_ctl_stract(nitems, sph_fil_ctls)
+      end if
+      if(nitems .le. 0) return
+!
+      call calypso_mpi_bcast_character(sph_fil_ctls%fname_sfil_ctl,     &
+     &                                 cast_long(nitems*kchara), 0)
+      do i = 1, sph_fil_ctls%num_sph_filter_ctl
+        call bcast_control_4_SGS_filter                                 &
+     &     (sph_fil_ctls%sph_filter_ctl(i))
+      end do
+!
+      end subroutine bcast_sgs_filter_ctl
 !
 ! ----------------------------------------------------------------------
 !
@@ -51,15 +84,7 @@
       call bcast_ele_layers_control(sgs_ctl%elayer_ctl)
 !
 !
-      call calypso_mpi_bcast_one_int(sgs_ctl%num_sph_filter_ctl, 0)
-      if(my_rank .gt. 0 .and. sgs_ctl%num_sph_filter_ctl .gt. 0) then
-        call alloc_sph_filter_ctl(sgs_ctl)
-      end if
-      call calypso_mpi_barrier
-!
-      do i = 1, sgs_ctl%num_sph_filter_ctl
-        call bcast_control_4_SGS_filter(sgs_ctl%sph_filter_ctl(i))
-      end do
+      call bcast_sgs_filter_ctl(sgs_ctl%sph_fil_ctls)
 !
       call bcast_ctl_array_c1(sgs_ctl%SGS_terms_ctl)
       call bcast_ctl_array_c1(sgs_ctl%commutate_fld_ctl)
@@ -144,7 +169,7 @@
       use t_ctl_data_SGS_filter
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(sph_filter_ctl_type), intent(inout) :: sphf_ctl
@@ -162,7 +187,8 @@
 !
       call calypso_mpi_bcast_character(sphf_ctl%block_name,             &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(sphf_ctl%i_sph_filter_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (sphf_ctl%flag_sph_filter_ctl, 0)
 !
       end subroutine bcast_control_4_SGS_filter
 !

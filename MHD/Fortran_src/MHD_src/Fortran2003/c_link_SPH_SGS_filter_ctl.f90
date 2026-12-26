@@ -55,7 +55,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(sph_filter_ctl_type), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_SGS_sph_filter_ctl_iflag = C_loc(f_ctl%i_sph_filter_ctl)
+      c_SGS_sph_filter_ctl_iflag = C_loc(f_ctl%flag_sph_filter_ctl)
       end function c_SGS_sph_filter_ctl_iflag
 !
 !  ---------------------------------------------------------------------

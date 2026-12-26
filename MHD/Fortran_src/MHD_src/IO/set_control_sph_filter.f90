@@ -50,24 +50,53 @@
       type(SGS_model_control), intent(in) :: sgs_ctl
       type(dynamic_SGS_data_4_sph), intent(inout) :: dynamic_SPH
 !
+      integer(kind = kint) :: i, nitem
+!
+!
+      nitem = sgs_ctl%sph_fil_ctls%num_sph_filter_ctl
+      if     ((SGS_param%iflag_SGS .ne. id_SGS_none)                    &
+     &                          .and. (nitem .le. 0)) then
+        call calypso_mpi_abort(ierr_SGS, 'Set filter configrations')
+      else if((SGS_param%iflag_dynamic .eq. id_SGS_DYNAMIC_ON)          &
+     &                                    .and. (nitem .eq. 1)) then
+        call calypso_mpi_abort(ierr_SGS,                                &
+     &                        'Set more than two filter configrations')
+      else
+        call alloc_sph_filter_type(nitem, dynamic_SPH)
+      end if
+!
+      call set_crl_SPH_SGS_filter_list(sgs_ctl%sph_fil_ctls,            &
+     &                                 dynamic_SPH)
+!
+      if(     dynamic_SPH%sph_filters(i)%itype_sph_filter               &
+     &                     .eq. iflag_recursive_filter                  &
+     &   .or. dynamic_SPH%sph_filters(i)%itype_radial_filter            &
+     &                     .eq. iflag_recursive_filter) then
+        call calypso_mpi_abort                                          &
+     &   (ierr_SGS, 'Do not set recursive filter for the first filter')
+      end if
+!
+      end subroutine set_control_SPH_SGS_filters
+!
+! -----------------------------------------------------------------------
+!
+      subroutine set_crl_SPH_SGS_filter_list(sph_fil_ctls, dynamic_SPH)
+!
+      use t_ctl_data_SGS_filter
+      use t_ctl_array_SGS_filter
+      use t_sph_filtering_data
+      use t_sph_filtering
+      use skip_comment_f
+!
+      type(sph_filter_controls), intent(in) :: sph_fil_ctls
+      type(dynamic_SGS_data_4_sph), intent(inout) :: dynamic_SPH
+!
       integer(kind = kint) :: i
 !
 !
-      if(SGS_param%iflag_SGS .ne. id_SGS_none                           &
-     &     .and. sgs_ctl%num_sph_filter_ctl .le. 0) then
-        call calypso_mpi_abort(ierr_SGS, 'Set filter configrations')
-      else if(SGS_param%iflag_dynamic .eq. id_SGS_DYNAMIC_ON            &
-     &    .and. sgs_ctl%num_sph_filter_ctl .eq. 1) then
-        call calypso_mpi_abort                                          &
-     &     (ierr_SGS, 'Set more than two filter configrations')
-      else
-        call alloc_sph_filter_type                                      &
-     &     (sgs_ctl%num_sph_filter_ctl, dynamic_SPH)
-      end if
-!
-      do i = 1, dynamic_SPH%num_sph_filteres
+      do i = 1, sph_fil_ctls%num_sph_filter_ctl
         call set_control_SPH_SGS_1filter                                &
-     &     (sgs_ctl%sph_filter_ctl(i), dynamic_SPH%sph_filters(i))
+     &     (sph_fil_ctls%sph_filter_ctl(i), dynamic_SPH%sph_filters(i))
 !
         if(     dynamic_SPH%sph_filters(i)%itype_sph_filter             &
      &                     .eq. iflag_recursive_filter                  &
@@ -82,15 +111,7 @@
         end if
       end do
 !
-      if(     dynamic_SPH%sph_filters(i)%itype_sph_filter               &
-     &                     .eq. iflag_recursive_filter                  &
-     &   .or. dynamic_SPH%sph_filters(i)%itype_radial_filter            &
-     &                     .eq. iflag_recursive_filter) then
-        call calypso_mpi_abort                                          &
-     &   (ierr_SGS, 'Do not set recursive filter for the first filter')
-      end if
-!
-      end subroutine set_control_SPH_SGS_filters
+      end subroutine set_crl_SPH_SGS_filter_list
 !
 ! -----------------------------------------------------------------------
 !

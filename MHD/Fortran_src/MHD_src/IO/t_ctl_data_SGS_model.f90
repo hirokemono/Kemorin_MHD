@@ -7,9 +7,7 @@
 !>@brief  Structure for SGS model controls
 !!
 !!@verbatim
-!!      subroutine alloc_sph_filter_ctl(sgs_ctl)
 !!      subroutine dealloc_sgs_ctl(sgs_ctl)
-!!      subroutine dealloc_sph_filter_ctl(sgs_ctl)
 !!        type(SGS_model_control), intent(inout) :: sgs_ctl
 !!
 !!!!!!!!!  SGS Model !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -82,6 +80,7 @@
       use t_ctl_SGS_3d_filter
       use t_ctl_data_filter_files
       use t_ctl_data_ele_layering
+      use t_ctl_array_SGS_filter
 !
       implicit  none
 !
@@ -143,10 +142,8 @@
 !
 !>        Array name of spherical shell model filter
         character(len=kchara) :: sph_filters_name = 'sph_filter_ctl'
-!>        Number of array of spherical shell model filter
-        integer(kind = kint) :: num_sph_filter_ctl
 !>        array of spherical shell model filter
-        type(sph_filter_ctl_type), allocatable :: sph_filter_ctl(:)
+        type(sph_filter_controls) :: sph_fil_ctls
 !
         logical :: flag_sgs_ctl = .FALSE.
       end type SGS_model_control
@@ -157,35 +154,12 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine alloc_sph_filter_ctl(sgs_ctl)
-!
-      type(SGS_model_control), intent(inout) :: sgs_ctl
-!
-      integer(kind = kint) :: i
-!
-!
-      allocate(sgs_ctl%sph_filter_ctl(sgs_ctl%num_sph_filter_ctl))
-!
-      do i = 1, sgs_ctl%num_sph_filter_ctl
-        sgs_ctl%sph_filter_ctl(i)%maximum_moments_ctl%intvalue = 0
-        sgs_ctl%sph_filter_ctl(i)%sphere_filter_width_ctl%realvalue     &
-     &     = 0.0d0
-        sgs_ctl%sph_filter_ctl(i)%radial_filter_width_ctl%realvalue     &
-     &     = 0.0d0
-        sgs_ctl%sph_filter_ctl(i)%first_reference_ctl%intvalue = 0
-        sgs_ctl%sph_filter_ctl(i)%second_reference_ctl%intvalue = 0
-      end do
-!
-      end subroutine alloc_sph_filter_ctl
-!
-!   --------------------------------------------------------------------
-!
       subroutine dealloc_sgs_ctl(sgs_ctl)
 !
       type(SGS_model_control), intent(inout) :: sgs_ctl
 !
 !
-      call dealloc_sph_filter_ctl(sgs_ctl)
+      call dealloc_sgs_filter_ctl_stract(sgs_ctl%sph_fil_ctls)
 !
       call dealloc_3d_filtering_ctl(sgs_ctl%s3df_ctl)
 !
@@ -234,26 +208,6 @@
       sgs_ctl%flag_sgs_ctl = .FALSE.
 !
       end subroutine dealloc_sgs_ctl
-!
-!   --------------------------------------------------------------------
-!
-      subroutine dealloc_sph_filter_ctl(sgs_ctl)
-!
-      type(SGS_model_control), intent(inout) :: sgs_ctl
-!
-      integer(kind = kint) :: i
-!
-!
-      do i = 1, sgs_ctl%num_sph_filter_ctl
-        call reset_control_4_SGS_filter(sgs_ctl%sph_filter_ctl(i))
-      end do
-!
-      if(allocated(sgs_ctl%sph_filter_ctl)) then
-        deallocate(sgs_ctl%sph_filter_ctl)
-      end if
-      sgs_ctl%num_sph_filter_ctl = 0
-!
-      end subroutine dealloc_sph_filter_ctl
 !
 !   --------------------------------------------------------------------
 !
