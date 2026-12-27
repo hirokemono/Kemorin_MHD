@@ -257,7 +257,8 @@
 !
       call dup_view_transfer_ctl(org_pvr%mat, new_pvr%mat)
 !
-      call dup_pvr_isosurfs_ctl(org_pvr%pvr_isos_c, new_pvr%pvr_isos_c)
+      call dup_all_pvr_isosurfs_ctl(org_pvr%pvr_isos_c,                 &
+     &                              new_pvr%pvr_isos_c)
       call dup_all_pvr_sections_ctl(org_pvr%pvr_scts_c,                 &
      &                              new_pvr%pvr_scts_c)
 !

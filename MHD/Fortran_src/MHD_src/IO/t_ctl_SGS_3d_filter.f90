@@ -8,17 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine init_3d_filtering_ctl_label(hd_block, s3df_ctl)
-!!      subroutine read_3d_filtering_ctl                                &
-!!     &         (id_control, hd_block, s3df_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_3d_filtering_ctl(hd_block, s3df_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(SGS_3d_filter_control), intent(inout) :: s3df_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_3d_filtering_ctl(id_control, s3df_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_3d_filtering_ctl(s3df_ctl, c_buf)
 !!        type(SGS_3d_filter_control), intent(in) :: s3df_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine dealloc_3d_filtering_ctl(s3df_ctl)
 !!        type(SGS_3d_filter_control), intent(inout) :: s3df_ctl
@@ -110,16 +106,20 @@
       character(len=kchara), parameter, private                         &
      &         :: hd_comp_filter_ctl =  'composition_filter_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &         :: maxlen = max(len_trim(hd_momentum_filter_ctl),        &
+     &                         len_trim(hd_heat_filter_ctl),            &
+     &                         len_trim(hd_induction_filter_ctl),       &
+     &                         len_trim(hd_comp_filter_ctl))
+!
 !   --------------------------------------------------------------------
 !
       contains
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_3d_filtering_ctl                                  &
-     &         (id_control, hd_block, s3df_ctl, c_buf)
+      subroutine read_3d_filtering_ctl(hd_block, s3df_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(SGS_3d_filter_control), intent(inout) :: s3df_ctl
@@ -130,14 +130,14 @@
       s3df_ctl%block_name = hd_block
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c1(id_control,                          &
-     &      hd_whole_filter_grp, s3df_ctl%whole_filter_grp_ctl, c_buf)
-        call read_control_array_c1(id_control,                          &
-     &      hd_fluid_filter_grp, s3df_ctl%fluid_filter_grp_ctl, c_buf)
+        call read_control_array_c1(c_buf%id_file, hd_whole_filter_grp,  &
+     &                            s3df_ctl%whole_filter_grp_ctl, c_buf)
+        call read_control_array_c1(c_buf%id_file, hd_fluid_filter_grp,  &
+     &                            s3df_ctl%fluid_filter_grp_ctl, c_buf)
 !
         call read_chara_ctl_type(c_buf, hd_momentum_filter_ctl,         &
      &      s3df_ctl%momentum_filter_ctl)
@@ -154,42 +154,33 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_3d_filtering_ctl(id_control, s3df_ctl, level)
+      subroutine write_3d_filtering_ctl(s3df_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(SGS_3d_filter_control), intent(in) :: s3df_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(s3df_ctl%i_SGS_3d_filter_ctl .le. 0) return
 !
-      maxlen = len_trim(hd_momentum_filter_ctl)
-      maxlen = max(maxlen, len_trim(hd_heat_filter_ctl))
-      maxlen = max(maxlen, len_trim(hd_induction_filter_ctl))
-      maxlen = max(maxlen, len_trim(hd_comp_filter_ctl))
-!
-      level = write_begin_flag_for_ctl(id_control, level,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 s3df_ctl%block_name)
-      call write_control_array_c1(id_control, level,                    &
-     &    s3df_ctl%whole_filter_grp_ctl)
-      call write_control_array_c1(id_control, level,                    &
-     &    s3df_ctl%fluid_filter_grp_ctl)
+      call write_control_array_c1(c_buf%id_file, c_buf%level,           &
+     &                            s3df_ctl%whole_filter_grp_ctl)
+      call write_control_array_c1(c_buf%id_file, c_buf%level,           &
+     &                            s3df_ctl%fluid_filter_grp_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    s3df_ctl%momentum_filter_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    s3df_ctl%heat_filter_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    s3df_ctl%induction_filter_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    s3df_ctl%compostion_filter_ctl)
-      level = write_end_flag_for_ctl(id_control, level,                 &
-     &                                 s3df_ctl%block_name)
+      c_buf%level = write_end_flag_for_ctl(c_buf%id_file, c_buf%level,  &
+     &                                     s3df_ctl%block_name)
 !
       end subroutine write_3d_filtering_ctl
 !

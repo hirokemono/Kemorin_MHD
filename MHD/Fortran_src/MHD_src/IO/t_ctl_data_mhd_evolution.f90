@@ -8,18 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine init_mhd_time_evo_ctl_label(hd_block, evo_ctl)
-!!      subroutine read_mhd_time_evo_ctl                                &
-!!     &         (id_control, hd_block, evo_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_mhd_time_evo_ctl(hd_block, evo_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_evolution_control), intent(inout) :: evo_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_mhd_time_evo_ctl                               &
-!!     &         (id_control, hd_block, evo_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_mhd_time_evo_ctl(evo_ctl, c_buf)
 !!        type(mhd_evolution_control), intent(in) :: evo_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine dealloc_t_evo_name_ctl(evo_ctl)
 !!        type(mhd_evolution_control), intent(inout) :: evo_ctl
@@ -85,10 +80,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_mhd_time_evo_ctl                                  &
-     &         (id_control, hd_block, evo_ctl, c_buf)
+      subroutine read_mhd_time_evo_ctl(hd_block, evo_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(mhd_evolution_control), intent(inout) :: evo_ctl
@@ -98,12 +91,12 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(evo_ctl%i_time_evo .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c1(id_control,                          &
-     &      hd_t_evo_field, evo_ctl%t_evo_field_ctl, c_buf)
+        call read_control_array_c1(c_buf%id_file, hd_t_evo_field,       &
+     &                             evo_ctl%t_evo_field_ctl, c_buf)
       end do
       evo_ctl%i_time_evo = 1
 !
@@ -111,24 +104,22 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_mhd_time_evo_ctl                                 &
-     &         (id_control, hd_block, evo_ctl, level)
+      subroutine write_mhd_time_evo_ctl(evo_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(mhd_evolution_control), intent(in) :: evo_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(evo_ctl%i_time_evo .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_array_c1(id_control, level,                    &
-     &    evo_ctl%t_evo_field_ctl)
-      level = write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       evo_ctl%block_name)
+      call write_control_array_c1(c_buf%id_file, c_buf%level,           &
+     &                            evo_ctl%t_evo_field_ctl)
+      c_buf%level = write_end_flag_for_ctl(c_buf%id_file, c_buf%level,  &
+     &                                     evo_ctl%block_name)
 !
       end subroutine write_mhd_time_evo_ctl
 !
@@ -139,8 +130,8 @@
       type(mhd_evolution_control), intent(inout) :: evo_ctl
 !
       evo_ctl%block_name = hd_block
-        call init_chara_ctl_array_label(hd_t_evo_field,                 &
-     &                                  evo_ctl%t_evo_field_ctl)
+      call init_chara_ctl_array_label(hd_t_evo_field,                   &
+     &                                evo_ctl%t_evo_field_ctl)
       end subroutine init_mhd_time_evo_ctl_label
 !
 !   --------------------------------------------------------------------

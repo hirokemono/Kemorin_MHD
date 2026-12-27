@@ -211,8 +211,7 @@
       call read_phys_data_control(hd_phys_values,                       &
      &                            model_ctl%fld_ctl, c_buf)
 !
-      call read_mhd_time_evo_ctl(c_buf%id_file, hd_time_evo,            &
-     &                           model_ctl%evo_ctl, c_buf)
+      call read_mhd_time_evo_ctl(hd_time_evo, model_ctl%evo_ctl, c_buf)
       call read_mhd_layer_ctl(hd_layers_ctl,                            &
      &                        model_ctl%earea_ctl, c_buf)
 !
@@ -226,10 +225,9 @@
       call read_coef_term_ctl(hd_coef_term_ctl,                         &
      &                        model_ctl%eqs_ctl, c_buf)
 !
-      call read_gravity_ctl(c_buf%id_file, hd_gravity_ctl,              &
-     &                      model_ctl%g_ctl, c_buf)
+      call read_gravity_ctl(hd_gravity_ctl, model_ctl%g_ctl, c_buf)
       call read_coriolis_ctl(hd_coriolis_ctl, model_ctl%cor_ctl, c_buf)
-      call read_magneto_cv_ctl(c_buf%id_file, hd_magneto_cv_ctl,        &
+      call read_magneto_cv_ctl(hd_magneto_cv_ctl,                       &
      &                         model_ctl%mcv_ctl, c_buf)
       call read_magnetic_scale_ctl(hd_bscale_ctl,                       &
      &                             model_ctl%bscale_ctl, c_buf)
@@ -245,7 +243,7 @@
      &                               model_ctl%val_mag_diffuse_c,       &
      &                               c_buf)
 !
-      call read_magneto_cv_ctl(c_buf%id_file, hd_induction_ctl,         &
+      call read_magneto_cv_ctl(hd_induction_ctl,                        &
      &                         model_ctl%mcv_ctl, c_buf)
 !
       end subroutine read_sph_mhd_model_items
@@ -267,8 +265,7 @@
 !
       call write_phys_data_control(model_ctl%fld_ctl, c_buf)
 !
-      call write_mhd_time_evo_ctl                                       &
-     &   (c_buf%id_file, hd_time_evo, model_ctl%evo_ctl, c_buf%level)
+      call write_mhd_time_evo_ctl(model_ctl%evo_ctl, c_buf)
       call write_mhd_layer_ctl(model_ctl%earea_ctl, c_buf)
 !
       call write_bc_4_node_ctl(model_ctl%nbc_ctl, c_buf)
@@ -278,11 +275,9 @@
       call write_dimless_ctl(model_ctl%dless_ctl, c_buf)
       call write_coef_term_ctl(model_ctl%eqs_ctl, c_buf)
 !
-      call write_gravity_ctl(c_buf%id_file, hd_gravity_ctl,             &
-     &                       model_ctl%g_ctl, c_buf%level)
+      call write_gravity_ctl(model_ctl%g_ctl, c_buf)
       call write_coriolis_ctl(model_ctl%cor_ctl, c_buf)
-      call write_magneto_cv_ctl(c_buf%id_file,                          &
-     &                          model_ctl%mcv_ctl, c_buf%level)
+      call write_magneto_cv_ctl(model_ctl%mcv_ctl, c_buf)
       call write_magnetic_scale_ctl(model_ctl%bscale_ctl, c_buf)
       call write_temp_model_ctl(model_ctl%reft_ctl, c_buf)
       call write_comp_model_ctl(model_ctl%refc_ctl, c_buf)

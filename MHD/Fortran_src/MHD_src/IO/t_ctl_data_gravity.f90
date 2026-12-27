@@ -9,16 +9,13 @@
 !!
 !!@verbatim
 !!      subroutine init_gravity_ctl_label(hd_block, g_ctl)
-!!      subroutine read_gravity_ctl(id_control, hd_block, g_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_gravity_ctl(hd_block, g_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(gravity_control), intent(inout) :: g_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_gravity_ctl(id_control, hd_block, g_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_gravity_ctl(g_ctl, c_buf)
 !!        type(gravity_control), intent(in) :: g_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine dealloc_gravity_ctl(g_ctl)
 !!        type(gravity_control), intent(inout) :: g_ctl
@@ -85,15 +82,18 @@
       character(len=kchara), parameter, private                         &
      &        :: hd_gravity_vect = 'gravity_vec'
 !
+      integer(kind = kint), parameter, private                          &
+     &        :: maxlen = max(len_trim(hd_FEM_gravity_mode),            &
+     &                        len_trim(hd_gravity_type))
+!
 !   --------------------------------------------------------------------
 !
       contains
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_gravity_ctl(id_control, hd_block, g_ctl, c_buf)
+      subroutine read_gravity_ctl(hd_block, g_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(gravity_control), intent(inout) :: g_ctl
@@ -103,12 +103,12 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(g_ctl%i_gravity_ctl .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_r(id_control,                         &
-     &      hd_gravity_vect, g_ctl%gravity_vector, c_buf)
+        call read_control_array_c_r(c_buf%id_file, hd_gravity_vect,     &
+     &                              g_ctl%gravity_vector, c_buf)
 !
         call read_chara_ctl_type                                        &
      &     (c_buf, hd_gravity_type, g_ctl%gravity)
@@ -121,33 +121,27 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_gravity_ctl(id_control, hd_block, g_ctl, level)
+      subroutine write_gravity_ctl(g_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(gravity_control), intent(in) :: g_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if( g_ctl%i_gravity_ctl .le. 0) return
 !
-      maxlen = len_trim(hd_FEM_gravity_mode)
-      maxlen = max(maxlen, len_trim(hd_gravity_type))
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       g_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          g_ctl%FEM_gravity_model)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          g_ctl%gravity)
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    g_ctl%FEM_gravity_model)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    g_ctl%gravity)
-!
-      call write_control_array_c_r(id_control, level,                 &
-     &    g_ctl%gravity_vector)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             g_ctl%gravity_vector)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      g_ctl%block_name)
 !
       end subroutine write_gravity_ctl
 !

@@ -27,7 +27,6 @@
 !!        type(reference_point_control), intent(inout) :: ref_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine write_ref_comp_ctl(ref_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(reference_point_control), intent(in) :: ref_ctl
 !!        integer(kind = kint), intent(inout) :: level
@@ -79,7 +78,7 @@
         type(read_real_item) :: value
         type(read_real_item) :: depth
 !
-        logical :: flag_ref_ctl = 0
+        logical :: flag_ref_ctl = .FALSE.
       end type reference_point_control
 !
 !    5th level for higher temp position

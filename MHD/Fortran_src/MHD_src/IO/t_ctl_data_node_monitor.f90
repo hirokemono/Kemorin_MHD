@@ -10,7 +10,6 @@
 !!      subroutine init_monitor_data_ctl_label(hd_block, nmtr_ctl)
 !!      subroutine read_monitor_data_ctl(hd_block, nmtr_ctl, c_buf)
 !!      subroutine read_monitor_data_ctl_items(nmtr_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(node_monitor_control), intent(inout) :: nmtr_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf

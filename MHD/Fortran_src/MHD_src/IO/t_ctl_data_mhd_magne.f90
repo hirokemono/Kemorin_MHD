@@ -9,17 +9,13 @@
 !!
 !!@verbatim
 !!      subroutine init_magneto_cv_ctl_label(hd_block, mcv_ctl)
-!!      subroutine read_magneto_cv_ctl                                  &
-!!     &         (id_control, hd_block, mcv_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_magneto_cv_ctl(hd_block, mcv_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(magneto_convection_control), intent(inout) :: mcv_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_magneto_cv_ctl(id_control, mcv_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_magneto_cv_ctl(mcv_ctl, c_buf)
 !!        type(magneto_convection_control), intent(in) :: mcv_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine dealloc_magneto_ctl(mcv_ctl)
 !!        type(magneto_convection_control), intent(inout) :: mcv_ctl
@@ -108,16 +104,21 @@
       character(len=kchara), parameter, private                         &
      &        :: hd_ext_B_omega =  'external_ang_freq'
 !
+      integer(kind = kint), parameter, private                          &
+     &        :: maxlen = max(len_trim(hd_magneto_cv),                  &
+     &                        len_trim(hd_magneto_cv),                  &
+     &                        len_trim(hd_ext_B_prefix),                &
+     &                        len_trim(hd_ext_B_omega),                 &
+     &                        len_trim(hd_filetered_induction))
+!
 !   --------------------------------------------------------------------
 !
       contains
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_magneto_cv_ctl                                    &
-     &         (id_control, hd_block, mcv_ctl, c_buf)
+      subroutine read_magneto_cv_ctl(hd_block, mcv_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(magneto_convection_control), intent(inout) :: mcv_ctl
@@ -127,11 +128,11 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(mcv_ctl%i_magneto_ctl .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_r(id_control, hd_magne_vect,          &
+        call read_control_array_c_r(c_buf%id_file, hd_magne_vect,       &
      &                              mcv_ctl%ext_magne, c_buf)
 !
         call read_real_ctl_type(c_buf, hd_ext_B_omega,                  &
@@ -150,37 +151,27 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_magneto_cv_ctl(id_control, mcv_ctl, level)
+      subroutine write_magneto_cv_ctl(mcv_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(magneto_convection_control), intent(in) :: mcv_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(mcv_ctl%i_magneto_ctl .le. 0) return
 !
-      maxlen = len_trim(hd_magneto_cv)
-      maxlen = max(maxlen, len_trim(hd_magneto_cv))
-      maxlen = max(maxlen, len_trim(hd_ext_B_prefix))
-      maxlen = max(maxlen, len_trim(hd_ext_B_omega))
-      maxlen = max(maxlen, len_trim(hd_filetered_induction))
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       mcv_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          mcv_ctl%magneto_cv)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          mcv_ctl%filterd_induction_ctl)
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 mcv_ctl%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    mcv_ctl%magneto_cv)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    mcv_ctl%filterd_induction_ctl)
-!
-      call write_control_array_c_r                                      &
-     &   (id_control, level, mcv_ctl%ext_magne)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                mcv_ctl%block_name)
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             mcv_ctl%ext_magne)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      mcv_ctl%block_name)
 !
       end subroutine write_magneto_cv_ctl
 !

@@ -33,6 +33,8 @@
 !!     &          bind(C, NAME = 'c_VIZ_PVR_isos_block_name')
 !!      integer(c_int) function c_VIZ_PVR_num_pvr_iso_ctl(c_ctl)        &
 !!     &          bind(C, NAME = 'c_VIZ_PVR_num_pvr_iso_ctl')
+!!      type(c_ptr) function c_VIZ_PVR_isosurf_file_ctl(idx_in, c_ctl)  &
+!!     &          bind(C, NAME = 'c_VIZ_PVR_isosurf_file_ctl')
 !!      type(c_ptr) function c_VIZ_PVR_isosurface_ctl(idx_in, c_ctl)    &
 !!     &          bind(C, NAME = 'c_VIZ_PVR_isosurface_ctl')
 !!        integer(c_int), value :: idx_in
@@ -221,6 +223,18 @@
 !
 !  ---------------------------------------------------------------------
 !
+      type(c_ptr) function c_VIZ_PVR_isosurf_file_ctl(idx_in, c_ctl)    &
+     &          bind(C, NAME = 'c_VIZ_PVR_isosurf_file_ctl')
+      integer(c_int), value :: idx_in
+      type(c_ptr), value, intent(in) :: c_ctl
+      type(pvr_isosurfs_ctl), pointer :: f_ctl
+      call c_f_pointer(c_ctl, f_ctl)
+      c_VIZ_PVR_isosurf_file_ctl                                        &
+     &       = C_loc(f_ctl%fname_pvr_isosurf_ctl(idx_in+1))
+      end function c_VIZ_PVR_isosurf_file_ctl
+!
+!  ---------------------------------------------------------------------
+!
       type(c_ptr) function c_VIZ_PVR_isosurface_ctl(idx_in, c_ctl)      &
      &          bind(C, NAME = 'c_VIZ_PVR_isosurface_ctl')
       integer(c_int), value :: idx_in
@@ -236,6 +250,7 @@
      &                  (idx, c_name, c_ctl)                            &
      &                  bind(C, NAME = 'c_append_PVR_isosurface_ctls')
       use ctl_array_chara_to_c
+      use ctl_data_each_pvr_IO
 !
       integer(c_int), value, intent(in) :: idx
       character(C_char), intent(in) :: c_name(*)
@@ -245,7 +260,7 @@
       call c_f_pointer(c_ctl, f_ctl)
       call append_pvr_isosurf_ctl(idx, copy_char_from_c(c_name), f_ctl)
       c_append_PVR_isosurface_ctls = C_loc(f_ctl%pvr_iso_ctl)
-      f_ctl%pvr_iso_ctl(idx+1)%i_pvr_isosurf_ctl = 1
+      f_ctl%pvr_iso_ctl(idx+1)%flag_pvr_isosurf_ctl = .TRUE.
 !
       end function c_append_PVR_isosurface_ctls
 !
@@ -253,6 +268,8 @@
 !
       type(c_ptr) function c_delete_PVR_isosurface_ctls(idx, c_ctl)     &
      &                  bind(C, NAME = 'c_delete_PVR_isosurface_ctls')
+      use ctl_data_each_pvr_IO
+!
       integer(c_int), value, intent(in) :: idx
       type(c_ptr), value, intent(in) :: c_ctl
       type(pvr_isosurfs_ctl), pointer :: f_ctl
@@ -480,7 +497,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(pvr_isosurf_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_PVR_isosurf_ctl_iflag = C_loc(f_ctl%i_pvr_isosurf_ctl)
+      c_PVR_isosurf_ctl_iflag = C_loc(f_ctl%flag_pvr_isosurf_ctl)
       end function c_PVR_isosurf_ctl_iflag
 !
 !  ---------------------------------------------------------------------

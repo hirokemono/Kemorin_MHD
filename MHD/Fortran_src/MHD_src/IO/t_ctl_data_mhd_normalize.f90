@@ -10,8 +10,7 @@
 !!@verbatim
 !!      subroutine init_coef_term_ctl_label(hd_block, eqs_ctl)
 !!      subroutine read_coef_term_ctl(hd_block, eqs_ctl, c_buf)
-!!      subroutine write_coef_term_ctl(id_control, eqs_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_coef_term_ctl(eqs_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(equations_control), intent(in) :: eqs_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf

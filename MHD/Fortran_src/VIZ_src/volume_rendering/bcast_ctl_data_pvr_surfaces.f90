@@ -74,18 +74,22 @@
 !
       type(pvr_isosurfs_ctl), intent(inout) :: pvr_isos_c
 !
-      integer(kind = kint) :: i
+      integer(kind = kint) :: i, nitems
 !
 !
-      call calypso_mpi_bcast_one_int(pvr_isos_c%num_pvr_iso_ctl, 0)
+      nitems = pvr_isos_c%num_pvr_iso_ctl
+      call calypso_mpi_bcast_one_int(nitems, 0)
       call calypso_mpi_bcast_character                                  &
      &   (pvr_isos_c%block_name, cast_long(kchara), 0)
 !
       if(pvr_isos_c%num_pvr_iso_ctl .gt. 0 .and. my_rank .gt. 0) then
-        call alloc_pvr_isosurfs_ctl(pvr_isos_c)
+        call alloc_pvr_isosurfs_ctl(nitems, pvr_isos_c)
       end if
       call calypso_mpi_barrier
 !
+      call calypso_mpi_bcast_character                                  &
+     &   (pvr_isos_c%fname_pvr_isosurf_ctl,                             &
+     &    cast_long(nitems*kchara), 0)
       do i = 1, pvr_isos_c%num_pvr_iso_ctl
         call bcast_pvr_isosurface_ctl(pvr_isos_c%pvr_iso_ctl(i))
       end do
@@ -173,7 +177,7 @@
       subroutine bcast_pvr_isosurface_ctl(pvr_iso_ctl)
 !
       use t_ctl_data_pvr_isosurface
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
       use bcast_control_arrays
@@ -181,7 +185,8 @@
       type(pvr_isosurf_ctl), intent(inout) :: pvr_iso_ctl
 !
 !
-      call calypso_mpi_bcast_one_int(pvr_iso_ctl%i_pvr_isosurf_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (pvr_iso_ctl%flag_pvr_isosurf_ctl, 0)
       call calypso_mpi_bcast_character                                  &
      &   (pvr_iso_ctl%block_name, cast_long(kchara), 0)
 !

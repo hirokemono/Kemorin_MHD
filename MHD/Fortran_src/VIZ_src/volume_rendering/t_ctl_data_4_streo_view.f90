@@ -8,18 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine init_stereo_view_ctl_label(hd_block, streo)
-!!      subroutine read_stereo_view_ctl                                 &
-!!     &         (id_control, hd_block, streo, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_stereo_view_ctl(hd_block, streo, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(streo_view_ctl), intent(inout) :: streo
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_stereo_view_ctl                                &
-!!     &         (id_control, hd_block, streo, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_stereo_view_ctl(streo, c_buf)
 !!        type(streo_view_ctl), intent(in) :: streo
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      logical function cmp_streo_view_ctl(streo1, streo2)
 !!        type(streo_view_ctl), intent(in) :: streo1, streo2
 !!
@@ -85,18 +80,22 @@
       character(len=kchara), parameter, private                         &
      &             :: hd_focalpoint =     'focal_point_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &             :: maxlen = max(len_trim(hd_focaldistance),          &
+     &                             len_trim(hd_eye_separation),         &
+     &                             len_trim(hd_eye_sep_angle),          &
+     &                             len_trim(hd_eye_step_mode))
+!
 !  ---------------------------------------------------------------------
 !
       contains
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_stereo_view_ctl                                   &
-     &         (id_control, hd_block, streo, c_buf)
+      subroutine read_stereo_view_ctl(hd_block, streo, c_buf)
 !
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(streo_view_ctl), intent(inout) :: streo
@@ -106,7 +105,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if (streo%i_stereo_view.gt.0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -129,38 +128,29 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_stereo_view_ctl                                  &
-     &         (id_control, hd_block, streo, level)
+      subroutine write_stereo_view_ctl(streo, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(streo_view_ctl), intent(in) :: streo
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(streo%i_stereo_view .le. 0) return
 !
-      maxlen = len_trim(hd_focaldistance)
-      maxlen = max(maxlen, len_trim(hd_eye_separation))
-      maxlen = max(maxlen, len_trim(hd_eye_sep_angle))
-      maxlen = max(maxlen, len_trim(hd_eye_step_mode))
-!
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       streo%block_name)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    streo%focalpoint_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    streo%eye_separation_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    streo%eye_sep_angle_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    streo%step_eye_sep_angle_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      streo%block_name)
 !
       end subroutine write_stereo_view_ctl
 !

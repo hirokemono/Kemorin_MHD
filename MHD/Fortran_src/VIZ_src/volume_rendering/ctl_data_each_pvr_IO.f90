@@ -168,6 +168,17 @@
       character(len=kchara), parameter, private                         &
      &             :: hd_pvr_streo =    'streo_imaging'
 !
+      integer(kind = kint), parameter, private                          &
+     &             :: maxlen = max(len_trim(hd_pvr_updated),            &
+     &                             len_trim(hd_pvr_file_prefix),        &
+     &                             len_trim(hd_pvr_out_format),         &
+     &                             len_trim(hd_pvr_monitor),            &
+     &                             len_trim(hd_anaglyph_switch),        &
+     &                             len_trim(hd_pvr_stereo),             &
+     &                             len_trim(hd_pvr_quilt_3d),           &
+     &                             len_trim(hd_output_field_def),       &
+     &                             len_trim(hd_output_comp_def))
+!
 !  ---------------------------------------------------------------------
 !
       contains
@@ -181,6 +192,7 @@
       use ctl_data_pvr_color_IO_wrap
       use ctl_data_pvr_light_IO_wrap
       use ctl_array_pvr_section_IO
+      use ctl_array_pvr_isosurface_IO
       use ctl_array_pvr_tracers_IO
 !
       type(pvr_parameter_ctl), intent(inout) :: pvr_ctl
@@ -204,13 +216,16 @@
      &                                    pvr_ctl%pvr_scts_c, c_buf)
       if(c_buf%error_file) return
 !
-      call read_pvr_isosurfs_ctl(c_buf%id_file, hd_pvr_isosurf,         &
-     &                           pvr_ctl%pvr_isos_c, c_buf)
+      call sel_read_pvr_isosurf_ctl_array(hd_pvr_isosurf,               &
+     &                                    pvr_ctl%pvr_isos_c, c_buf)
+      if(c_buf%error_file) return
 !
       call sel_read_pvr_tracer_ctl_array(hd_pvr_flines,                 &
      &                                   pvr_ctl%pvr_flines_c, c_buf)
+      if(c_buf%error_file) return
       call sel_read_pvr_tracer_ctl_array(hd_pvr_tracers,                &
      &                                   pvr_ctl%pvr_tracers_c, c_buf)
+      if(c_buf%error_file) return
 !
       call read_pvr_render_area_ctl(c_buf%id_file, hd_plot_area,        &
      &                              pvr_ctl%render_area_c, c_buf)
@@ -290,6 +305,7 @@
       use ctl_data_pvr_light_IO_wrap
       use ctl_data_pvr_color_IO_wrap
       use ctl_array_pvr_section_IO
+      use ctl_array_pvr_isosurface_IO
       use ctl_array_pvr_tracers_IO
       use ctl_data_pvr_movie_IO
       use write_control_elements
@@ -298,20 +314,8 @@
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint) :: maxlen = 0
-!
 !
       if(pvr_ctl%flag_pvr_ctl .eqv. .FALSE.) return
-!
-      maxlen = len_trim(hd_pvr_updated)
-      maxlen = max(maxlen, len_trim(hd_pvr_file_prefix))
-      maxlen = max(maxlen, len_trim(hd_pvr_out_format))
-      maxlen = max(maxlen, len_trim(hd_pvr_monitor))
-      maxlen = max(maxlen, len_trim(hd_anaglyph_switch))
-      maxlen = max(maxlen, len_trim(hd_pvr_stereo))
-      maxlen = max(maxlen, len_trim(hd_pvr_quilt_3d))
-      maxlen = max(maxlen, len_trim(hd_output_field_def))
-      maxlen = max(maxlen, len_trim(hd_output_comp_def))
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       pvr_ctl%block_name)
@@ -354,8 +358,8 @@
 !
       call sel_write_pvr_section_ctl_array(hd_pvr_sections,             &
      &                                     pvr_ctl%pvr_scts_c, c_buf)
-      call write_pvr_isosurfs_ctl(c_buf%id_file, hd_pvr_isosurf,        &
-     &                            pvr_ctl%pvr_isos_c, c_buf%level)
+      call sel_write_pvr_isosurf_ctl_array(hd_pvr_isosurf,              &
+     &                                     pvr_ctl%pvr_isos_c, c_buf)
 !
       call sel_write_pvr_tracer_ctl_array(hd_pvr_flines,                &
      &                                    pvr_ctl%pvr_flines_c, c_buf)

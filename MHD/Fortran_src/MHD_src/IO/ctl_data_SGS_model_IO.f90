@@ -272,7 +272,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_3d_filtering_ctl(c_buf%id_file, hd_3d_filtering,      &
+        call read_3d_filtering_ctl(hd_3d_filtering,                     &
      &                             sgs_ctl%s3df_ctl, c_buf)
         call read_filter_fnames_control(hd_filter_fnames,               &
      &                                  sgs_ctl%ffile_ctl, c_buf)
@@ -426,8 +426,8 @@
      &                            sgs_ctl%SGS_terms_ctl)
       call write_control_array_c1(c_buf%id_file, c_buf%level,           &
      &                            sgs_ctl%commutate_fld_ctl)
-      call write_3d_filtering_ctl(c_buf%id_file,                        &
-     &                            sgs_ctl%s3df_ctl, c_buf%level)
+!
+      call write_3d_filtering_ctl(sgs_ctl%s3df_ctl, c_buf)
       call write_ele_layers_control(sgs_ctl%elayer_ctl, c_buf)
 !
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &

@@ -176,8 +176,7 @@
      &                             mat%proj, c_buf)
       call read_image_size_ctl(c_buf%id_file, hd_image_size,            &
      &                         mat%pixel, c_buf)
-      call read_stereo_view_ctl(c_buf%id_file, hd_stereo_view,          &
-     &                          mat%streo, c_buf)
+      call read_stereo_view_ctl(hd_stereo_view, mat%streo, c_buf)
 !
 !
       call read_control_array_c_r(c_buf%id_file, hd_look_point,         &
@@ -240,8 +239,7 @@
      &                              mat%proj, c_buf%level)
       call write_image_size_ctl(c_buf%id_file, hd_image_size,           &
      &                          mat%pixel, c_buf%level)
-      call write_stereo_view_ctl(c_buf%id_file, hd_stereo_view,         &
-     &                           mat%streo, c_buf%level)
+      call write_stereo_view_ctl(mat%streo, c_buf)
 !
       call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
      &                             mat%lookpoint_ctl)
