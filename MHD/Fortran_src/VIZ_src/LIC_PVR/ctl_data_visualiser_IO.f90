@@ -10,12 +10,9 @@
 !!      subroutine init_viz_ctl_label(hd_block, viz_ctls)
 !!      subroutine s_read_viz_controls(hd_block, viz_ctls, c_buf)
 !!      subroutine read_viz_ctl_items(viz_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(visualization_controls), intent(inout) :: viz_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_viz_controls(id_control, viz_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control 
+!!      subroutine write_viz_controls(viz_ctls, c_buf)
 !!        type(visualization_controls), intent(in) :: viz_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

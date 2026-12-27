@@ -84,7 +84,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(screen_pixel_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_screen_pixel_ctl_iflag = C_loc(f_ctl%i_image_size)
+      c_screen_pixel_ctl_iflag = C_loc(f_ctl%flag_image_size)
       end function c_screen_pixel_ctl_iflag
 !
 !  ---------------------------------------------------------------------
@@ -127,7 +127,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(projection_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_projection_ctl_iflag = C_loc(f_ctl%i_project_mat)
+      c_projection_ctl_iflag = C_loc(f_ctl%flag_project_mat)
       end function c_projection_ctl_iflag
 !
 !  ---------------------------------------------------------------------

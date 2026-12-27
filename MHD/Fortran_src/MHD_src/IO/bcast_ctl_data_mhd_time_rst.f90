@@ -80,7 +80,7 @@
       use t_ctl_data_mhd_restart
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(mhd_restart_control), intent(inout) :: mr_ctl
@@ -90,7 +90,7 @@
 !
       call calypso_mpi_bcast_character(mr_ctl%block_name,               &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(mr_ctl%i_restart_file, 0)
+      call calypso_mpi_bcast_one_logical(mr_ctl%flag_restart_file, 0)
 !
       end subroutine bcast_restart_ctl
 !

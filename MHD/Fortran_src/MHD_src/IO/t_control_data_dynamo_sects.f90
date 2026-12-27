@@ -132,8 +132,8 @@
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       hd_block)
 !
-      call write_crustal_filtering_ctl(c_buf%id_file,                   &
-     &    zm_sects%crust_filter_ctl, c_buf%level)
+      call write_crustal_filtering_ctl(zm_sects%crust_filter_ctl,       &
+     &                                 c_buf)
 !
       call sel_write_single_section_ctl(hd_zm_section,                  &
      &                                  zm_sects%zm_psf_ctls, c_buf)

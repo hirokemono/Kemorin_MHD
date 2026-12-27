@@ -10,7 +10,6 @@
 !!     &                                          pvr_isos_c, c_buf)
 !!      subroutine sel_write_pvr_isosurf_ctl_array(hd_block,            &
 !!     &                                           pvr_isos_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(pvr_isosurfs_ctl), intent(inout), target :: pvr_isos_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf

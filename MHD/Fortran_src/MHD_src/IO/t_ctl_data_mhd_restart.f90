@@ -8,15 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine init_restart_ctl_label(hd_block, mr_ctl)
-!!      subroutine read_restart_ctl(id_control, hd_block, mr_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_restart_ctl(hd_block, mr_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_restart_control), intent(inout) :: mr_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_restart_ctl(id_control, mr_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_restart_ctl(mr_ctl, c_buf)
 !!        type(mhd_restart_control), intent(in) :: mr_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine bcast_restart_ctl(mr_ctl)
 !!      subroutine reset_restart_ctl(mr_ctl)
@@ -60,13 +58,15 @@
 !>        Initial data type control
         type(read_character_item) :: restart_flag_ctl
 !
-        integer (kind=kint) :: i_restart_file =   0
+        logical :: flag_restart_file = .FALSE.
       end type mhd_restart_control
 !
 !    4th level for restart
 !
       character(len=kchara), parameter, private                         &
      &                     :: hd_rst_flag = 'rst_ctl'
+      integer(kind = kint), parameter, private                          &
+     &                     :: maxlen = len_trim(hd_rst_flag)
 !
 !   --------------------------------------------------------------------
 !
@@ -74,58 +74,52 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_restart_ctl(id_control, hd_block, mr_ctl, c_buf)
+      subroutine read_restart_ctl(hd_block, mr_ctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(mhd_restart_control), intent(inout) :: mr_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(mr_ctl%i_restart_file .gt. 0) return
+      if(mr_ctl%flag_restart_file) return
       mr_ctl%block_name = hd_block
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_chara_ctl_type(c_buf, hd_rst_flag,                    &
      &                           mr_ctl%restart_flag_ctl)
       end do
-      mr_ctl%i_restart_file = 1
+      mr_ctl%flag_restart_file = .TRUE.
 !
       end subroutine read_restart_ctl
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_restart_ctl(id_control, mr_ctl, level)
+      subroutine write_restart_ctl(mr_ctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(mhd_restart_control), intent(in) :: mr_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(mr_ctl%i_restart_file .le. 0) return
-      maxlen = len_trim(hd_rst_flag)
+      if(mr_ctl%flag_restart_file .eqv. .FALSE.) return
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 mr_ctl%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       mr_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          mr_ctl%restart_flag_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                mr_ctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      mr_ctl%block_name)
 !
       end subroutine write_restart_ctl
 !
@@ -139,7 +133,7 @@
 !
       mr_ctl%block_name = hd_block
         call init_chara_ctl_item_label(hd_rst_flag,                     &
-     &                           mr_ctl%restart_flag_ctl)
+     &                                 mr_ctl%restart_flag_ctl)
 !
       end subroutine init_restart_ctl_label
 !
@@ -151,7 +145,7 @@
       type(mhd_restart_control), intent(inout) :: mr_ctl
 !
       mr_ctl%restart_flag_ctl%iflag = 0
-      mr_ctl%i_restart_file = 0
+      mr_ctl%flag_restart_file = .FALSE.
 !
       end subroutine reset_restart_ctl
 !

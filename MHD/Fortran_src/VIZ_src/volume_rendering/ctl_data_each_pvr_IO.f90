@@ -227,7 +227,7 @@
      &                                   pvr_ctl%pvr_tracers_c, c_buf)
       if(c_buf%error_file) return
 !
-      call read_pvr_render_area_ctl(c_buf%id_file, hd_plot_area,        &
+      call read_pvr_render_area_ctl(hd_plot_area,                       &
      &                              pvr_ctl%render_area_c, c_buf)
       call read_quilt_image_ctl(hd_quilt_image, pvr_ctl%quilt_c, c_buf)
       if(c_buf%error_file) return
@@ -346,8 +346,7 @@
      &                                 pvr_ctl%fname_mat_ctl,           &
      &                                 pvr_ctl%mat, c_buf)
 !
-      call write_pvr_render_area_ctl(c_buf%id_file, hd_plot_area,       &
-     &    pvr_ctl%render_area_c, c_buf%level)
+      call write_pvr_render_area_ctl(pvr_ctl%render_area_c, c_buf)
 !
       call sel_write_ctl_pvr_color_file(hd_colormap_file,               &
      &                                  pvr_ctl%fname_cmap_cbar_c,      &

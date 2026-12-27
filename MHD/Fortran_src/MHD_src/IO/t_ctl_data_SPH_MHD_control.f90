@@ -104,8 +104,7 @@
 !
       call read_control_time_step_data(hd_time_step,                    &
      &                                 smctl_ctl%tctl, c_buf)
-      call read_restart_ctl(c_buf%id_file, hd_restart_file,             &
-     &                      smctl_ctl%mrst_ctl, c_buf)
+      call read_restart_ctl(hd_restart_file, smctl_ctl%mrst_ctl, c_buf)
 !
       call read_time_loop_ctl(hd_time_loop, smctl_ctl%mevo_ctl, c_buf)
 !
@@ -129,8 +128,7 @@
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       smctl_ctl%block_name)
       call write_control_time_step_data(smctl_ctl%tctl, c_buf)
-      call write_restart_ctl(c_buf%id_file,                             &
-     &                       smctl_ctl%mrst_ctl, c_buf%level)
+      call write_restart_ctl(smctl_ctl%mrst_ctl, c_buf)
 !
       call write_time_loop_ctl(smctl_ctl%mevo_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &

@@ -14,15 +14,12 @@
 !!      subroutine read_control_4_sph_MHD_noviz(file_name,              &
 !!     &                                        MHD_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: file_name
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_simulation_control), intent(inout) :: MHD_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine write_control_4_sph_MHD_noviz(MHD_ctl, c_buf)
-!!      subroutine write_sph_mhd_ctl_noviz                              &
-!!     &         (id_control, hd_block, MHD_ctl, level)
+!!      subroutine write_sph_mhd_ctl_noviz(MHD_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: file_name
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_simulation_control), intent(in) :: MHD_ctl
 !!        type(buffer_for_control), intent(inout) :: c_buf

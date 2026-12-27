@@ -9,18 +9,14 @@
 !!@verbatim
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!      subroutine int_pvr_render_area_ctl(hd_block, render_area_c)
-!!      subroutine read_pvr_render_area_ctl                             &
-!!     &         (id_control, hd_block, render_area_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_pvr_render_area_ctl(hd_block,                   &
+!!     &                                    render_area_c, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_render_area_ctl), intent(inout) :: render_area_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_pvr_render_area_ctl                            &
-!!     &         (id_control, hd_block, render_area_c, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_pvr_render_area_ctl(render_area_c, c_buf)
 !!        type(pvr_render_area_ctl), intent(in) :: render_area_c
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dup_pvr_render_area_ctl(org_rarea_c, new_rarea_c)
 !!        type(pvr_render_area_ctl), intent(in) :: org_rarea_c
 !!        type(pvr_render_area_ctl), intent(inout) :: new_rarea_c
@@ -62,7 +58,7 @@
         type(ctl_array_chara) :: pvr_area_ctl
         type(ctl_array_c2r) :: surf_enhanse_ctl
 !
-        integer(kind = kint) :: i_plot_area = 0
+        logical :: flag_plot_area = .FALSE.
       end type pvr_render_area_ctl
 !
 !     4th level for area group
@@ -78,53 +74,51 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_pvr_render_area_ctl                               &
-     &         (id_control, hd_block, render_area_c, c_buf)
+      subroutine read_pvr_render_area_ctl(hd_block,                     &
+     &                                    render_area_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(pvr_render_area_ctl), intent(inout) :: render_area_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(render_area_c%i_plot_area .gt. 0) return
+      if(render_area_c%flag_plot_area) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_array_c1(id_control, hd_plot_grp,             &
+        call read_control_array_c1(c_buf%id_file, hd_plot_grp,          &
      &      render_area_c%pvr_area_ctl, c_buf)
-        call read_control_array_c2_r(id_control, hd_sf_enhanse,         &
+        call read_control_array_c2_r(c_buf%id_file, hd_sf_enhanse,      &
      &       render_area_c%surf_enhanse_ctl, c_buf)
       end do
-      render_area_c%i_plot_area = 1
+      render_area_c%flag_plot_area = .TRUE.
 !
       end subroutine read_pvr_render_area_ctl
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_pvr_render_area_ctl                              &
-     &         (id_control, hd_block, render_area_c, level)
+      subroutine write_pvr_render_area_ctl(render_area_c, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(pvr_render_area_ctl), intent(in) :: render_area_c
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(render_area_c%i_plot_area .le. 0) return
+      if(render_area_c%flag_plot_area .eqv. .FALSE.) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_array_c1(id_control, level,                    &
-     &    render_area_c%pvr_area_ctl)
-      call write_control_array_c2_r(id_control, level,                  &
-     &    render_area_c%surf_enhanse_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       render_area_c%block_name)
+      call write_control_array_c1(c_buf%id_file, c_buf%level,           &
+     &                            render_area_c%pvr_area_ctl)
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
+     &                              render_area_c%surf_enhanse_ctl)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      render_area_c%block_name)
 !
       end subroutine write_pvr_render_area_ctl
 !
@@ -137,10 +131,10 @@
 !
 !
       render_area_c%block_name = hd_block
-        call init_chara_ctl_array_label(hd_plot_grp,                    &
-     &      render_area_c%pvr_area_ctl)
-        call init_c2_r_ctl_array_label(hd_sf_enhanse,                   &
-     &      render_area_c%surf_enhanse_ctl)
+      call init_chara_ctl_array_label(hd_plot_grp,                      &
+     &                                render_area_c%pvr_area_ctl)
+      call init_c2_r_ctl_array_label(hd_sf_enhanse,                     &
+     &                               render_area_c%surf_enhanse_ctl)
 !
       end subroutine int_pvr_render_area_ctl
 !
@@ -158,7 +152,7 @@
       call dup_control_array_c2_r(org_rarea_c%surf_enhanse_ctl,         &
      &                            new_rarea_c%surf_enhanse_ctl)
 !
-      new_rarea_c%i_plot_area = org_rarea_c%i_plot_area
+      new_rarea_c%flag_plot_area = org_rarea_c%flag_plot_area
       new_rarea_c%block_name = org_rarea_c%block_name
 !
       end subroutine dup_pvr_render_area_ctl
@@ -175,7 +169,7 @@
       render_area_c%pvr_area_ctl%icou =     0
       render_area_c%surf_enhanse_ctl%icou = 0
 !
-      render_area_c%i_plot_area = 0
+      render_area_c%flag_plot_area = .FALSE.
 !
       end subroutine dealloc_pvr_render_area_ctl
 !

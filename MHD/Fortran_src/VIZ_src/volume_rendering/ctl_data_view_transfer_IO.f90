@@ -172,11 +172,9 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_projection_mat_ctl(c_buf%id_file, hd_project_mat,       &
-     &                             mat%proj, c_buf)
-      call read_image_size_ctl(c_buf%id_file, hd_image_size,            &
-     &                         mat%pixel, c_buf)
-      call read_stereo_view_ctl(hd_stereo_view, mat%streo, c_buf)
+      call read_projection_mat_ctl(hd_project_mat, mat%proj, c_buf)
+      call read_image_size_ctl(hd_image_size,      mat%pixel, c_buf)
+      call read_stereo_view_ctl(hd_stereo_view,    mat%streo, c_buf)
 !
 !
       call read_control_array_c_r(c_buf%id_file, hd_look_point,         &
@@ -235,10 +233,8 @@
      &                                       mat%block_name)
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          mat%projection_type_ctl)
-      call write_projection_mat_ctl(c_buf%id_file, hd_project_mat,      &
-     &                              mat%proj, c_buf%level)
-      call write_image_size_ctl(c_buf%id_file, hd_image_size,           &
-     &                          mat%pixel, c_buf%level)
+      call write_projection_mat_ctl(mat%proj, c_buf)
+      call write_image_size_ctl(mat%pixel, c_buf)
       call write_stereo_view_ctl(mat%streo, c_buf)
 !
       call write_control_array_c_r(c_buf%id_file, c_buf%level,          &

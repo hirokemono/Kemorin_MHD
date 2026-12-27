@@ -936,7 +936,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(pvr_render_area_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_pvr_area_ctl_iflag = C_loc(f_ctl%i_plot_area)
+      c_pvr_area_ctl_iflag = C_loc(f_ctl%flag_plot_area)
       end function c_pvr_area_ctl_iflag
 !
 !  ---------------------------------------------------------------------

@@ -179,7 +179,7 @@
 !
       use t_ctl_data_4_screen_pixel
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -188,7 +188,7 @@
 !
       call calypso_mpi_bcast_character(pixel%block_name,                &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(pixel%i_image_size, 0)
+      call calypso_mpi_bcast_one_logical(pixel%flag_image_size, 0)
 !
       call bcast_ctl_type_i1(pixel%num_xpixel_ctl)
       call bcast_ctl_type_i1(pixel%num_ypixel_ctl)
@@ -201,7 +201,7 @@
 !
       use t_ctl_data_4_projection
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -210,7 +210,7 @@
 !
       call calypso_mpi_bcast_character(proj%block_name,                 &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(proj%i_project_mat, 0)
+      call calypso_mpi_bcast_one_logical(proj%flag_project_mat, 0)
 !
       call bcast_ctl_type_r1(proj%perspective_angle_ctl)
       call bcast_ctl_type_r1(proj%perspective_xy_ratio_ctl)

@@ -9,12 +9,10 @@
 !!@verbatim
 !!      subroutine init_psf_def_ctl_stract(hd_block, psf_def_c)
 !!      subroutine read_section_def_control_items(psf_def_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(psf_define_ctl), intent(inout) :: psf_def_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine write_section_def_control(psf_def_c, level)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        type(psf_define_ctl), intent(in) :: psf_def_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

@@ -140,7 +140,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(mhd_restart_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_MHD_restart_ctl_iflag = C_loc(f_ctl%i_restart_file)
+      c_MHD_restart_ctl_iflag = C_loc(f_ctl%flag_restart_file)
       end function c_MHD_restart_ctl_iflag
 !
 !  ---------------------------------------------------------------------

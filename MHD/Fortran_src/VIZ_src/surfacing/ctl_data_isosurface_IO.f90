@@ -7,13 +7,11 @@
 !!
 !!@verbatim
 !!      subroutine init_iso_ctl_stract(hd_block, iso_c)
-!!      subroutine read_iso_control_items(id_control, iso_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_iso_control_items(iso_c, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(iso_ctl), intent(inout) :: iso_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_iso_control_data(id_control, iso_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_iso_control_data(iso_c, c_buf)
 !!        type(iso_ctl), intent(in) :: iso_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!

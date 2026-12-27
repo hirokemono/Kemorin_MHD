@@ -11,7 +11,6 @@
 !!      subroutine init_pvr_isosurface_ctl_label(hd_block, pvr_iso_ctl)
 !!      subroutine read_pvr_isosurface_ctl(hd_block, pvr_iso_ctl, c_buf)
 !!      subroutine read_pvr_isosurface_ctl_items(pvr_iso_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(pvr_isosurf_ctl), intent(inout) :: pvr_iso_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf

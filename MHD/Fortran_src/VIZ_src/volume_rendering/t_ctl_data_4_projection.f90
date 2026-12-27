@@ -8,18 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine init_projection_mat_ctl_label(hd_block, proj)
-!!      subroutine read_projection_mat_ctl                              &
-!!     &         (id_control, hd_block, proj, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_projection_mat_ctl(hd_block, proj, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(projection_ctl), intent(inout) :: proj
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_projection_mat_ctl                             &
-!!     &         (id_control, hd_block, proj, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_projection_mat_ctl(proj, c_buf)
 !!        type(projection_ctl), intent(in) :: proj
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine reset_projection_view_ctl(proj)
 !!        type(projection_ctl), intent(inout) :: proj
 !!      subroutine copy_projection_mat_ctl(org_proj, new_proj)
@@ -75,7 +70,7 @@
 !>        Structure of vertical screen range
         type(read_real2_item) :: vertical_range_ctl
 
-        integer (kind=kint) :: i_project_mat = 0
+        logical :: flag_project_mat = .FALSE.
       end type projection_ctl
 !
 !     4th level for projection_matrix
@@ -93,18 +88,24 @@
       character(len=kchara), parameter, private                         &
      &             :: hd_vertical_range =    'vertical_range_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &             :: maxlen = max(len_trim(hd_perspect_angle),         &
+     &                             len_trim(hd_perspect_xy),            &
+     &                             len_trim(hd_perspect_near),          &
+     &                             len_trim(hd_perspect_far),           &
+     &                             len_trim(hd_horizontal_range),       &
+     &                             len_trim(hd_vertical_range))
+!
 !  ---------------------------------------------------------------------
 !
       contains
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_projection_mat_ctl                                &
-     &         (id_control, hd_block, proj, c_buf)
+      subroutine read_projection_mat_ctl(hd_block, proj, c_buf)
 !
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(projection_ctl), intent(inout) :: proj
@@ -112,9 +113,9 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if (proj%i_project_mat.gt.0) return
+      if (proj%flag_project_mat) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -132,50 +133,39 @@
         call read_real2_ctl_type(c_buf, hd_vertical_range,              &
      &      proj%vertical_range_ctl)
       end do
-      proj%i_project_mat = 1
+      proj%flag_project_mat = .TRUE.
 !
       end subroutine read_projection_mat_ctl
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_projection_mat_ctl                               &
-     &         (id_control, hd_block, proj, level)
+      subroutine write_projection_mat_ctl(proj, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(projection_ctl), intent(in) :: proj
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(proj%i_project_mat .le. 0) return
+      if(proj%flag_project_mat .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_perspect_angle)
-      maxlen = max(maxlen, len_trim(hd_perspect_xy))
-      maxlen = max(maxlen, len_trim(hd_perspect_near))
-      maxlen = max(maxlen, len_trim(hd_perspect_far))
-      maxlen = max(maxlen, len_trim(hd_horizontal_range))
-      maxlen = max(maxlen, len_trim(hd_vertical_range))
-!
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       proj%block_name)
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    proj%perspective_angle_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    proj%perspective_xy_ratio_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    proj%perspective_near_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    proj%perspective_far_ctl)
 !
-      call write_real2_ctl_type(id_control, level, maxlen,              &
+      call write_real2_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    proj%horizontal_range_ctl)
-      call write_real2_ctl_type(id_control, level, maxlen,              &
+      call write_real2_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    proj%vertical_range_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      proj%block_name)
 !
       end subroutine write_projection_mat_ctl
 !
@@ -189,19 +179,19 @@
 !
 !
       proj%block_name = hd_block
-        call init_real_ctl_item_label(hd_perspect_angle,                &
-     &      proj%perspective_angle_ctl)
-        call init_real_ctl_item_label(hd_perspect_xy,                   &
-     &      proj%perspective_xy_ratio_ctl)
-        call init_real_ctl_item_label(hd_perspect_near,                 &
-     &      proj%perspective_near_ctl)
-        call init_real_ctl_item_label(hd_perspect_far,                  &
-     &      proj%perspective_far_ctl)
+      call init_real_ctl_item_label(hd_perspect_angle,                  &
+     &                              proj%perspective_angle_ctl)
+      call init_real_ctl_item_label(hd_perspect_xy,                     &
+     &                              proj%perspective_xy_ratio_ctl)
+      call init_real_ctl_item_label(hd_perspect_near,                   &
+     &                              proj%perspective_near_ctl)
+      call init_real_ctl_item_label(hd_perspect_far,                    &
+     &                              proj%perspective_far_ctl)
 !
-        call init_real2_ctl_item_label(hd_horizontal_range,             &
-     &      proj%horizontal_range_ctl)
-        call init_real2_ctl_item_label(hd_vertical_range,               &
-     &      proj%vertical_range_ctl)
+      call init_real2_ctl_item_label(hd_horizontal_range,               &
+     &                              proj%horizontal_range_ctl)
+      call init_real2_ctl_item_label(hd_vertical_range,                 &
+     &                              proj%vertical_range_ctl)
 !
       end subroutine init_projection_mat_ctl_label
 !
@@ -214,7 +204,7 @@
       type(projection_ctl), intent(in) :: proj1, proj2
 !
       cmp_projection_ctl = .FALSE.
-      if(proj1%i_project_mat .ne. proj2%i_project_mat) return
+      if(proj1%flag_project_mat .neqv. proj2%flag_project_mat) return
       if(cmp_no_case(trim(proj1%block_name),                            &
      &               trim(proj2%block_name)) .eqv. .FALSE.) return
 !
@@ -256,7 +246,7 @@
       proj%horizontal_range_ctl%iflag =     0
       proj%vertical_range_ctl%iflag =       0
 !
-      proj%i_project_mat = 0
+      proj%flag_project_mat = .FALSE.
 !
       end subroutine reset_projection_view_ctl
 !
@@ -269,7 +259,7 @@
 !
 !
       new_proj%block_name =    org_proj%block_name
-      new_proj%i_project_mat = org_proj%i_project_mat
+      new_proj%flag_project_mat = org_proj%flag_project_mat
 !
       call copy_real_ctl(org_proj%perspective_angle_ctl,                &
      &                   new_proj%perspective_angle_ctl)

@@ -13,11 +13,9 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(clust_filtering_ctl), intent(inout) :: crust_filter_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_crustal_filtering_ctl                          &
-!!     &         (id_control, crust_filter_c, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_crustal_filtering_ctl(crust_filter_c, c_buf)
 !!        type(clust_filtering_ctl), intent(in) :: crust_filter_c
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine reset_crustal_filtering_ctl(crust_filter_c)
 !!        type(clust_filtering_ctl), intent(inout) :: crust_filter_c
 !!
@@ -51,14 +49,14 @@
 !>        Truncation dgree by crustal field
         type(read_integer_item) :: crust_truncation_ctl
 !
-        integer (kind=kint) :: i_crustal_filtering = 0
+        logical :: flag_crustal_filtering = .FALSE.
       end type clust_filtering_ctl
 !
 !
-      character(len=kchara), parameter                                  &
+      character(len=kchara), parameter, private                         &
      &             :: hd_crustal_truncation = 'truncation_degree_ctl'
-!
-      private :: hd_crustal_truncation
+      integer(kind = kint), parameter, private                          &
+     &             :: maxlen = len_trim(hd_crustal_truncation)
 !
 !   --------------------------------------------------------------------
 !
@@ -78,7 +76,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(crust_filter_c%i_crustal_filtering .gt. 0) return
+      if(crust_filter_c%flag_crustal_filtering) return
       crust_filter_c%block_name = hd_block
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
@@ -88,7 +86,7 @@
 !
          call read_crust_filtering_ctl_item(crust_filter_c, c_buf)
        end do
-       crust_filter_c%i_crustal_filtering = 1
+       crust_filter_c%flag_crustal_filtering = .TRUE.
 !
       end subroutine read_crustal_filtering_ctl
 !
@@ -109,31 +107,25 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_crustal_filtering_ctl                            &
-     &         (id_control, crust_filter_c, level)
+      subroutine write_crustal_filtering_ctl(crust_filter_c, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       type(clust_filtering_ctl), intent(in) :: crust_filter_c
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(crust_filter_c%i_crustal_filtering .le. 0) return
 !
-      maxlen = len_trim(hd_crustal_truncation)
+      if(crust_filter_c%flag_crustal_filtering .eqv. .FALSE.) return
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 crust_filter_c%block_name)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    crust_filter_c%crust_truncation_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                crust_filter_c%block_name)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       crust_filter_c%block_name)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            crust_filter_c%crust_truncation_ctl)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      crust_filter_c%block_name)
 !
       end subroutine write_crustal_filtering_ctl
 !
@@ -159,7 +151,7 @@
 !
 !
       crust_filter_c%crust_truncation_ctl%iflag = 0
-      crust_filter_c%i_crustal_filtering = 0
+      crust_filter_c%flag_crustal_filtering = .FALSE.
 !
       end subroutine reset_crustal_filtering_ctl
 !

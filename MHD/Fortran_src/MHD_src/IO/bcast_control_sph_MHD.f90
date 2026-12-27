@@ -108,7 +108,7 @@
       use t_ctl_data_crust_filter
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(clust_filtering_ctl), intent(inout) :: crust_filter_c
@@ -118,8 +118,8 @@
 !
       call calypso_mpi_bcast_character(crust_filter_c%block_name,       &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int                                    &
-     &   (crust_filter_c%i_crustal_filtering, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (crust_filter_c%flag_crustal_filtering, 0)
 !
       end subroutine bcast_crustal_filtering_ctl
 !

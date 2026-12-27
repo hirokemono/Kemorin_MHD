@@ -12,9 +12,7 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(map_section_ctl), intent(inout) :: map_sect_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_map_section_ctl(id_control,                    &
-!!     &                                 map_sect_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_map_section_ctl(map_sect_ctl, c_buf)
 !!        type(map_section_ctl), intent(inout) :: map_sect_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

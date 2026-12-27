@@ -10,7 +10,6 @@
 !!     &                                          pvr_scts_c, c_buf)
 !!      subroutine sel_write_pvr_section_ctl_array(hd_block,            &
 !!     &                                           pvr_scts_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(pvr_sections_ctl), intent(inout), target :: pvr_scts_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf

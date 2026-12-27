@@ -8,18 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine init_image_size_ctl_label(hd_block, pixel)
-!!      subroutine read_image_size_ctl                                  &
-!!     &         (id_control, hd_block, pixel, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_image_size_ctl(hd_block, pixel, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(screen_pixel_ctl), intent(inout) :: pixel
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_image_size_ctl                                 &
-!!     &         (id_control, hd_block, pixel, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_image_size_ctl(pixel, c_buf)
 !!        type(screen_pixel_ctl), intent(in) :: pixel
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      logical function cmp_screen_pixel_ctl(pixel1, pixel2)
 !!        type(screen_pixel_ctl), intent(in) :: pixel1, pixel2
 !!      subroutine reset_image_size_ctl(pixel)
@@ -61,7 +56,7 @@
         type(read_integer_item) :: num_ypixel_ctl
 !
 !     3rd level for view_transform_define
-        integer (kind=kint) :: i_image_size =  0
+        logical :: flag_image_size = .FALSE.
       end type screen_pixel_ctl
 !
 !     4th level for image size
@@ -70,18 +65,20 @@
       character(len=kchara), parameter, private                         &
      &             :: hd_y_pixel = 'y_pixel_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &             :: maxlen = max(len_trim(hd_x_pixel),                &
+     &                             len_trim(hd_y_pixel))
+!
 !  ---------------------------------------------------------------------
 !
       contains
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_image_size_ctl                                    &
-     &         (id_control, hd_block, pixel, c_buf)
+      subroutine read_image_size_ctl(hd_block, pixel, c_buf)
 !
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(screen_pixel_ctl), intent(inout) :: pixel
@@ -89,9 +86,9 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if (pixel%i_image_size.gt.0) return
+      if (pixel%flag_image_size) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -100,37 +97,30 @@
         call read_integer_ctl_type                                      &
      &     (c_buf, hd_y_pixel, pixel%num_ypixel_ctl)
       end do
-      pixel%i_image_size = 1
+      pixel%flag_image_size = .TRUE.
 !
       end subroutine read_image_size_ctl
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_image_size_ctl                                   &
-     &         (id_control, hd_block, pixel, level)
+      subroutine write_image_size_ctl(pixel, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(screen_pixel_ctl), intent(in) :: pixel
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(pixel%i_image_size .le. 0) return
+      if(pixel%flag_image_size .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_x_pixel)
-      maxlen = max(maxlen, len_trim(hd_y_pixel))
-!
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    pixel%num_xpixel_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    pixel%num_ypixel_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       pixel%block_name)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            pixel%num_xpixel_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            pixel%num_ypixel_ctl)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      pixel%block_name)
 !
       end subroutine write_image_size_ctl
 !
@@ -157,7 +147,7 @@
       type(screen_pixel_ctl), intent(in) :: pixel1, pixel2
 !
       cmp_screen_pixel_ctl = .FALSE.
-      if(pixel1%i_image_size .ne. pixel2%i_image_size) return
+      if(pixel1%flag_image_size .neqv. pixel2%flag_image_size) return
       if(cmp_no_case(trim(pixel1%block_name),                           &
      &               trim(pixel2%block_name)) .eqv. .FALSE.) return
 !
@@ -182,7 +172,7 @@
       pixel%num_xpixel_ctl%iflag = 0
       pixel%num_ypixel_ctl%iflag = 0
 !
-      pixel%i_image_size =  0
+      pixel%flag_image_size = .FALSE.
 !
       end subroutine reset_image_size_ctl
 !
@@ -194,8 +184,8 @@
       type(screen_pixel_ctl), intent(inout) :: new_pixel
 !
 !
-      new_pixel%block_name =   org_pixel%block_name
-      new_pixel%i_image_size = org_pixel%i_image_size
+      new_pixel%block_name =      org_pixel%block_name
+      new_pixel%flag_image_size = org_pixel%flag_image_size
 !
       call copy_integer_ctl(org_pixel%num_xpixel_ctl,                   &
      &                      new_pixel%num_xpixel_ctl)

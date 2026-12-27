@@ -134,7 +134,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(clust_filtering_ctl), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_clust_filter_ctl_iflag = C_loc(f_ctl%i_crustal_filtering)
+      c_clust_filter_ctl_iflag = C_loc(f_ctl%flag_crustal_filtering)
       end function c_clust_filter_ctl_iflag
 !
 !  ---------------------------------------------------------------------
