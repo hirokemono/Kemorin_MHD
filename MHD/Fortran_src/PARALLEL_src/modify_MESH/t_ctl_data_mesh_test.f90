@@ -135,8 +135,8 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_control_platforms(hd_platform, mesh_tctl%plt, c_buf)
-        call read_FEM_mesh_control                                      &
-     &     (c_buf%id_file, hd_FEM_mesh, mesh_tctl%Fmesh_ctl, c_buf)
+        call read_FEM_mesh_control(hd_FEM_mesh,                         &
+     &                             mesh_tctl%Fmesh_ctl, c_buf)
       end do
       mesh_tctl%i_mesh_test_ctl = 1
 !

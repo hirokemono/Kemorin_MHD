@@ -103,7 +103,7 @@
      &                                   fmctl_ctl%tctl, c_buf)
         call read_restart_ctl(hd_restart_file,                          &
      &                        fmctl_ctl%mrst_ctl, c_buf)
-        call read_control_fem_int_points(c_buf%id_file, hd_int_points,  &
+        call read_control_fem_int_points(hd_int_points,                 &
      &                                   fmctl_ctl%fint_ctl, c_buf)
 !
         call read_CG_solver_param_ctl(hd_solver_ctl,                    &
@@ -133,8 +133,7 @@
      &                                       fmctl_ctl%block_name)
       call write_control_time_step_data(fmctl_ctl%tctl, c_buf)
       call write_restart_ctl(fmctl_ctl%mrst_ctl, c_buf)
-      call write_control_fem_int_points(c_buf%id_file, hd_int_points,   &
-     &                                  fmctl_ctl%fint_ctl, c_buf%level)
+      call write_control_fem_int_points(fmctl_ctl%fint_ctl, c_buf)
 !
       call write_CG_solver_param_ctl(fmctl_ctl%CG_ctl, c_buf)
       call write_time_loop_ctl(fmctl_ctl%mevo_ctl, c_buf)

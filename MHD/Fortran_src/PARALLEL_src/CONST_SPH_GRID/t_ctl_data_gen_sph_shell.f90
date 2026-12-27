@@ -108,7 +108,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_FEM_mesh_control(c_buf%id_file, hd_FEM_mesh,            &
+      call read_FEM_mesh_control(hd_FEM_mesh,                           &
      &                           psph_ctl%Fmesh_ctl, c_buf)
 !
       call sel_read_ctl_file_shell_define(hd_sph_def,                   &
@@ -116,12 +116,12 @@
      &                                    psph_ctl%spctl, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_ctl_file_shell_define(hd_shell_def,                &
-     &                                    psph_ctl%spctl_file,         &
+      call sel_read_ctl_file_shell_define(hd_shell_def,                 &
+     &                                    psph_ctl%spctl_file,          &
      &                                    psph_ctl%spctl, c_buf)
       if(c_buf%error_file) return
 !
-      call read_control_shell_domain(c_buf%id_file, hd_domains_sph,     &
+      call read_control_shell_domain(hd_domains_sph,                    &
      &                               psph_ctl%sdctl, c_buf)
 !
       end subroutine read_parallel_shell_ctl_items
@@ -141,10 +141,8 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       psph_ctl%block_name)
-      call write_FEM_mesh_control                                       &
-     &   (c_buf%id_file, psph_ctl%Fmesh_ctl, c_buf%level)
-      call write_control_shell_domain                                   &
-     &   (c_buf%id_file, psph_ctl%sdctl, c_buf%level)
+      call write_FEM_mesh_control(psph_ctl%Fmesh_ctl, c_buf)
+      call write_control_shell_domain(psph_ctl%sdctl, c_buf)
       call write_control_shell_define(psph_ctl%spctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      psph_ctl%block_name)

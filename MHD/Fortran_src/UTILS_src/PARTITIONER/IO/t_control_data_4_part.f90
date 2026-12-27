@@ -261,10 +261,10 @@
         call read_control_platforms(hd_org_data,                        &
      &                              part_ctl%single_plt, c_buf)
 !
-        call read_FEM_mesh_control                                      &
-     &     (c_buf%id_file, hd_FEM_mesh, part_ctl%part_Fmesh, c_buf)
-        call read_FEM_sleeve_control                                    &
-     &     (c_buf%id_file, hd_FEM_sleeve, part_ctl%Fsleeve_c, c_buf)
+        call read_FEM_mesh_control(hd_FEM_mesh,                         &
+     &                             part_ctl%part_Fmesh, c_buf)
+        call read_FEM_sleeve_control(hd_FEM_sleeve,                     &
+     &                               part_ctl%Fsleeve_c, c_buf)
 !
         call read_ctl_data_4_decomp                                     &
      &     (c_buf%id_file, hd_decomp_ctl, part_ctl, c_buf)

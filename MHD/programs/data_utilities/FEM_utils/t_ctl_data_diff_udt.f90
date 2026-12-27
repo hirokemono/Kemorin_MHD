@@ -301,7 +301,7 @@
      &                                 diff_ctl%t_d_ctl, c_buf)
       call read_ele_layers_control(hd_dynamic_layers,                   &
      &                             diff_ctl%elayer_d_ctl, c_buf)
-      call read_control_fem_int_points(c_buf%id_file, hd_int_points,    &
+      call read_control_fem_int_points(hd_int_points,                   &
      &                                 diff_ctl%fint_d_ctl, c_buf)
 !
       call read_chara_ctl_type(c_buf, hd_prod_name,                     &

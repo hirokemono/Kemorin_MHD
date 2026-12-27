@@ -107,11 +107,11 @@
       call read_control_platforms(hd_viz_platform,                      &
      &                            viz_repart_c%viz_plt, c_buf)
 !
-      call read_FEM_mesh_control(c_buf%id_file, hd_FEM_mesh,            &
+      call read_FEM_mesh_control(hd_FEM_mesh,                           &
      &                           viz_repart_c%Fmesh_ctl, c_buf)
       call read_ctl_data_new_partition(hd_new_partition,                &
      &                                viz_repart_c%new_part_ctl, c_buf)
-      call read_FEM_sleeve_control(c_buf%id_file, hd_FEM_sleeve,        &
+      call read_FEM_sleeve_control(hd_FEM_sleeve,                       &
      &                             viz_repart_c%Fsleeve_ctl, c_buf)
 !
       end subroutine read_control_vol_repart_item
@@ -137,12 +137,10 @@
 !
       call write_control_platforms(viz_repart_c%viz_plt, c_buf)
 !
-      call write_FEM_mesh_control(c_buf%id_file,                        &
-     &                            viz_repart_c%Fmesh_ctl, c_buf%level)
+      call write_FEM_mesh_control(viz_repart_c%Fmesh_ctl, c_buf)
       call write_ctl_data_new_partition(viz_repart_c%new_part_ctl,      &
      &                                  c_buf)
-      call write_FEM_sleeve_control(c_buf%id_file, hd_FEM_sleeve,       &
-     &    viz_repart_c%Fsleeve_ctl, c_buf%level)
+      call write_FEM_sleeve_control(viz_repart_c%Fsleeve_ctl, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      viz_repart_c%block_name)

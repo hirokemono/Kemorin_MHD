@@ -164,8 +164,7 @@
 !
       call read_control_platforms(hd_platform, spu_ctl%plt, c_buf)
       call read_control_platforms(hd_org_data, spu_ctl%org_plt, c_buf)
-      call read_FEM_mesh_control(c_buf%id_file, hd_FEM_mesh,            &
-     &                           spu_ctl%Fmesh_ctl, c_buf)
+      call read_FEM_mesh_control(hd_FEM_mesh, spu_ctl%Fmesh_ctl, c_buf)
 !
       call read_sph_trans_model_ctl(hd_sph_trans_model, spu_ctl, c_buf)
       call read_sph_trans_params_ctl                                    &
@@ -196,8 +195,7 @@
      &                                       c_buf%level, hd_block)
       call write_control_platforms(spu_ctl%plt,     c_buf)
       call write_control_platforms(spu_ctl%org_plt, c_buf)
-      call write_FEM_mesh_control(c_buf%id_file,                        &
-     &                            spu_ctl%Fmesh_ctl, c_buf%level)
+      call write_FEM_mesh_control(spu_ctl%Fmesh_ctl, c_buf)
 !
       call write_sph_trans_model_ctl(hd_sph_trans_model,                &
      &                               spu_ctl, c_buf)

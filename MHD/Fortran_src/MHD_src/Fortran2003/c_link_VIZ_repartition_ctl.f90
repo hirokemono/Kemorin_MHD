@@ -129,7 +129,7 @@
       type(c_ptr), value, intent(in) :: c_ctl
       type(FEM_sleeve_control), pointer :: f_ctl
       call c_f_pointer(c_ctl, f_ctl)
-      c_FEM_sleeve_ctl_iflag = C_loc(f_ctl%i_FEM_sleeve_ctl)
+      c_FEM_sleeve_ctl_iflag = C_loc(f_ctl%flag_FEM_sleeve_ctl)
       end function c_FEM_sleeve_ctl_iflag
 !
 !  ---------------------------------------------------------------------

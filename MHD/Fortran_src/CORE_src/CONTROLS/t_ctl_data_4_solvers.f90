@@ -197,8 +197,8 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_DJDS_solver                                   &
-     &     (c_buf%id_file, hd_DJDS_params, CG_ctl%DJDS_ctl, c_buf)
+        call read_control_DJDS_solver(hd_DJDS_params,                   &
+     &                                CG_ctl%DJDS_ctl, c_buf)
         call read_control_Multigrid(hd_Multigrid_params,                &
      &                              CG_ctl%MG_ctl, c_buf)
 !
@@ -234,8 +234,7 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       CG_ctl%block_name)
-      call write_control_DJDS_solver(c_buf%id_file, hd_DJDS_params,     &
-     &                               CG_ctl%DJDS_ctl, c_buf%level)
+      call write_control_DJDS_solver(CG_ctl%DJDS_ctl, c_buf)
       call write_control_Multigrid(CG_ctl%MG_ctl, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &

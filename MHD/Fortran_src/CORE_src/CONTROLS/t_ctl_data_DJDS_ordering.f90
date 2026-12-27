@@ -8,9 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine init_ctl_DJDS_solver_label(hd_block, DJDS_ctl)
-!!      subroutine read_control_DJDS_solver(hd_block, iflag, DJDS_ctl)
-!!      subroutine write_control_DJDS_solver                            &
-!!     &         (id_file, hd_block, DJDS_ctl, level)
+!!      subroutine read_control_DJDS_solver(hd_block, DJDS_ctl, c_buf)
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(DJDS_control), intent(inout) :: DJDS_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!      subroutine write_control_DJDS_solver(DJDS_ctl, c_buf)
+!!        type(DJDS_control), intent(in) :: DJDS_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine reset_control_DJDS_solver(DJDS_ctl)
 !!        type(DJDS_control), intent(out) :: DJDS_ctl
 !!
@@ -67,19 +71,22 @@
       character(len=kchara), parameter, private                         &
      &         :: hd_mc_color =     'mc_color_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &         :: maxlen = max(len_trim(hd_min_color),                  &
+     &                         len_trim(hd_mc_color),                   &
+     &                         len_trim(hd_order_method))
+!
 ! -----------------------------------------------------------------------
 !
       contains
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_control_DJDS_solver                               &
-     &         (id_control, hd_block, DJDS_ctl, c_buf)
+      subroutine read_control_DJDS_solver(hd_block, DJDS_ctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(DJDS_control), intent(inout) :: DJDS_ctl
@@ -89,7 +96,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(DJDS_ctl%i_DJDS_params .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -108,37 +115,29 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_control_DJDS_solver                              &
-     &         (id_control, hd_block, DJDS_ctl, level)
+      subroutine write_control_DJDS_solver(DJDS_ctl, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(DJDS_control), intent(in) :: DJDS_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(DJDS_ctl%i_DJDS_params .le. 0) return
 !
-      maxlen = max(maxlen, len_trim(hd_min_color))
-      maxlen = max(maxlen, len_trim(hd_mc_color))
-      maxlen = max(maxlen, len_trim(hd_order_method))
-!
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       DJDS_ctl%block_name)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    DJDS_ctl%min_color_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    DJDS_ctl%mc_color_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    DJDS_ctl%order_method_ctl)
 !
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      DJDS_ctl%block_name)
 !
       end subroutine write_control_DJDS_solver
 !
@@ -150,13 +149,12 @@
       character(len=kchara), intent(in) :: hd_block
 !
       DJDS_ctl%block_name = hd_block
-        call init_int_ctl_item_label                                    &
-     &     (hd_min_color, DJDS_ctl%min_color_ctl)
-        call init_int_ctl_item_label                                    &
-     &     (hd_mc_color, DJDS_ctl%mc_color_ctl)
+      call init_int_ctl_item_label(hd_min_color,                        &
+     &                             DJDS_ctl%min_color_ctl)
+      call init_int_ctl_item_label(hd_mc_color, DJDS_ctl%mc_color_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_order_method, DJDS_ctl%order_method_ctl)
+      call init_chara_ctl_item_label(hd_order_method,                   &
+     &                               DJDS_ctl%order_method_ctl)
 !
       end subroutine init_ctl_DJDS_solver_label
 !

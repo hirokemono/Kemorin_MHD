@@ -10,11 +10,13 @@
 !!      subroutine dealloc_ndomain_rtp_ctl(sdctl)
 !!
 !!      subroutine init_ctl_shell_domain_label(hd_block, sdctl)
-!!      subroutine read_control_shell_domain                            &
-!!     &         (id_control, hd_block, sdctl, c_buf)
+!!      subroutine read_control_shell_domain(hd_block, sdctl, c_buf)
+!!        character(len=kchara), intent(in) :: hd_block
 !!        type(sphere_domain_control), intent(inout) :: sdctl
-!!      subroutine write_control_shell_domain(id_file, sdctl, level)
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!      subroutine write_control_shell_domain(sdctl, c_buf)
 !!        type(sphere_domain_control), intent(in) :: sdctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!  ---------------------------------------------------------------------
 !!    example of control data
@@ -147,6 +149,11 @@
       character(len=kchara), parameter, private                         &
      &       :: hd_ndomain_rj  = 'num_domain_spectr'
 !
+      integer(kind = kint), parameter, private                          &
+     &       :: maxlen = max(len_trim(hd_inner_decomp),                 &
+     &                       len_trim(hd_num_radial_domain),            &
+     &                       len_trim(hd_num_horiz_domain))
+!
 !  ---------------------------------------------------------------------
 !
       contains
@@ -167,13 +174,11 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_shell_domain                              &
-     &         (id_control, hd_block, sdctl, c_buf)
+      subroutine read_control_shell_domain(hd_block, sdctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(sphere_domain_control), intent(inout) :: sdctl
@@ -184,7 +189,7 @@
       sdctl%block_name = hd_block
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -213,11 +218,11 @@
         call read_integer_ctl_type                                      &
      &     (c_buf, hd_num_horiz_domain, sdctl%num_horiz_domain_ctl)
 !
-        call read_control_array_c_i(id_control,                         &
+        call read_control_array_c_i(c_buf%id_file,                      &
      &      hd_ndomain_rtp, sdctl%ndomain_sph_grid_ctl, c_buf)
-        call read_control_array_c_i(id_control,                         &
+        call read_control_array_c_i(c_buf%id_file,                      &
      &      hd_ndomain_rtm, sdctl%ndomain_legendre_ctl, c_buf)
-        call read_control_array_c_i(id_control,                         &
+        call read_control_array_c_i(c_buf%id_file,                      &
      &      hd_ndomain_rj, sdctl%ndomain_spectr_ctl, c_buf)
       end do
       sdctl%i_domains_sph = 1
@@ -226,43 +231,37 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_control_shell_domain(id_file, sdctl, level)
+      subroutine write_control_shell_domain(sdctl, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_file
       type(sphere_domain_control), intent(in) :: sdctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(sdctl%i_domains_sph .le. 0) return
 !
-      maxlen = len_trim(hd_inner_decomp)
-      maxlen = max(maxlen, len_trim(hd_num_radial_domain))
-      maxlen = max(maxlen, len_trim(hd_num_horiz_domain))
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       sdctl%block_name)
 !
-      level = write_begin_flag_for_ctl(id_file, level,sdctl%block_name)
-!
-      call write_chara_ctl_type(id_file, level, maxlen,                 &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    sdctl%inner_decomp_ctl)
 !
-      call write_integer_ctl_type(id_file, level, maxlen,               &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    sdctl%num_radial_domain_ctl)
-      call write_integer_ctl_type(id_file, level, maxlen,               &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    sdctl%num_horiz_domain_ctl)
 !
-      call write_control_array_c_i(id_file, level,                      &
+      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
      &    sdctl%ndomain_sph_grid_ctl)
-      call write_control_array_c_i(id_file, level,                      &
+      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
      &    sdctl%ndomain_legendre_ctl)
-      call write_control_array_c_i(id_file, level,                      &
+      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
      &    sdctl%ndomain_spectr_ctl)
 !
-      level =  write_end_flag_for_ctl(id_file, level, sdctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      sdctl%block_name)
 !
       end subroutine write_control_shell_domain
 !
@@ -276,36 +275,36 @@
 !
       sdctl%block_name = hd_block
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_inner_decomp, sdctl%inner_decomp_ctl)
+      call init_chara_ctl_item_label(hd_inner_decomp,                   &
+     &                               sdctl%inner_decomp_ctl)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_rj_inner_loop,  sdctl%rj_inner_loop_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_rlm_inner_loop, sdctl%rlm_inner_loop_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_rtm_inner_loop, sdctl%rtm_inner_loop_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_rtp_inner_loop, sdctl%rtp_inner_loop_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_indices_ordering_set, sdctl%indices_ordering_set)
+      call init_chara_ctl_item_label(hd_rj_inner_loop,                  &
+     &                               sdctl%rj_inner_loop_ctl)
+      call init_chara_ctl_item_label(hd_rlm_inner_loop,                 &
+     &                               sdctl%rlm_inner_loop_ctl)
+      call init_chara_ctl_item_label(hd_rtm_inner_loop,                 &
+     &                               sdctl%rtm_inner_loop_ctl)
+      call init_chara_ctl_item_label(hd_rtp_inner_loop,                 &
+     &                               sdctl%rtp_inner_loop_ctl)
+      call init_chara_ctl_item_label(hd_indices_ordering_set,           &
+     &                               sdctl%indices_ordering_set)
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_rlm_order_dist, sdctl%rlm_distibution_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_simple_r_decomp, sdctl%simple_r_decomp_ctl)
+      call init_chara_ctl_item_label(hd_rlm_order_dist,                 &
+     &                               sdctl%rlm_distibution_ctl)
+      call init_chara_ctl_item_label(hd_simple_r_decomp,                &
+     &                               sdctl%simple_r_decomp_ctl)
 !
-        call init_int_ctl_item_label                                    &
-     &     (hd_num_radial_domain, sdctl%num_radial_domain_ctl)
-        call init_int_ctl_item_label                                    &
-     &     (hd_num_horiz_domain, sdctl%num_horiz_domain_ctl)
+      call init_int_ctl_item_label(hd_num_radial_domain,                &
+     &                             sdctl%num_radial_domain_ctl)
+      call init_int_ctl_item_label(hd_num_horiz_domain,                 &
+     &                             sdctl%num_horiz_domain_ctl)
 !
-        call init_c_i_array_label                                       &
-     &     (hd_ndomain_rtp, sdctl%ndomain_sph_grid_ctl)
-        call init_c_i_array_label                                       &
-     &     (hd_ndomain_rtm, sdctl%ndomain_legendre_ctl)
-        call init_c_i_array_label                                       &
-     &     (hd_ndomain_rj, sdctl%ndomain_spectr_ctl)
+      call init_c_i_array_label(hd_ndomain_rtp,                         &
+     &                          sdctl%ndomain_sph_grid_ctl)
+      call init_c_i_array_label(hd_ndomain_rtm,                         &
+     &                          sdctl%ndomain_legendre_ctl)
+      call init_c_i_array_label(hd_ndomain_rj,                          &
+     &                          sdctl%ndomain_spectr_ctl)
 !
       end subroutine init_ctl_shell_domain_label
 !

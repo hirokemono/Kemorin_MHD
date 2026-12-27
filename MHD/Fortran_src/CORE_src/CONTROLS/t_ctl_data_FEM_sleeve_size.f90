@@ -8,11 +8,13 @@
 !!
 !!@verbatim
 !!      subroutine init_FEM_sleeve_ctl_label(hd_block, sleeve_ctl)
-!!      subroutine read_FEM_sleeve_control                              &
-!!     &         (id_control, hd_block, sleeve_ctl, c_buf)
+!!      subroutine read_FEM_sleeve_control(hd_block, sleeve_ctl, c_buf)
+!!        character(len=kchara), intent(in) :: hd_block
 !!        type(FEM_sleeve_control), intent(inout) :: sleeve_ctl
-!!      subroutine write_FEM_sleeve_control                             &
-!!     &         (id_file, hd_block, sleeve_ctl, level)
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!      subroutine write_FEM_sleeve_control(sleeve_ctl, c_buf)
+!!        type(FEM_sleeve_control), intent(in) :: sleeve_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dealloc_ctl_data_FEM_sleeve(sleeve_ctl)
 !!      subroutine copy_FEM_sleeve_control(org_sleeve_c, new_sleeve_c)
 !!        type(FEM_sleeve_control), intent(in) :: org_sleeve_c
@@ -55,7 +57,7 @@
 !>        Structure of reference vector field for sleeve extension
         type(read_character_item) :: ref_vector_ctl
 !
-        integer(kind=kint) :: i_FEM_sleeve_ctl =   0
+        logical :: flag_FEM_sleeve_ctl = .FALSE.
       end type FEM_sleeve_control
 !
 !   file and domain controls
@@ -69,20 +71,24 @@
       character(len=kchara), parameter, private                         &
      &       :: hd_reference_vector =        'reference_vector_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &       :: maxlen = max(len_trim(hd_sleeve_extension_mode),        &
+     &                       len_trim(hd_sleeve_level),                 &
+     &                       len_trim(hd_sleeve_size),                  &
+     &                       len_trim(hd_reference_vector))
+!
 !  ---------------------------------------------------------------------
 !
       contains
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_FEM_sleeve_control                                &
-     &         (id_control, hd_block, sleeve_ctl, c_buf)
+      subroutine read_FEM_sleeve_control(hd_block, sleeve_ctl, c_buf)
 !
       use m_machine_parameter
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(FEM_sleeve_control), intent(inout) :: sleeve_ctl
@@ -90,9 +96,9 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(sleeve_ctl%i_FEM_sleeve_ctl .gt. 0) return
+      if(sleeve_ctl%flag_FEM_sleeve_ctl) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -107,46 +113,37 @@
         call read_chara_ctl_type(c_buf, hd_reference_vector,            &
      &      sleeve_ctl%ref_vector_ctl)
        end do
-       sleeve_ctl%i_FEM_sleeve_ctl = 1
+       sleeve_ctl%flag_FEM_sleeve_ctl = .TRUE.
 !
       end subroutine read_FEM_sleeve_control
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_FEM_sleeve_control                               &
-     &         (id_file, hd_block, sleeve_ctl, level)
+      subroutine write_FEM_sleeve_control(sleeve_ctl, c_buf)
 !
       use m_machine_parameter
       use t_read_control_elements
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_file
-      character(len=kchara), intent(in) :: hd_block
       type(FEM_sleeve_control), intent(in) :: sleeve_ctl
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(sleeve_ctl%i_FEM_sleeve_ctl .le. 0) return
+      if(sleeve_ctl%flag_FEM_sleeve_ctl .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_sleeve_extension_mode)
-      maxlen = max(maxlen, len_trim(hd_sleeve_level))
-      maxlen = max(maxlen, len_trim(hd_sleeve_size))
-      maxlen = max(maxlen, len_trim(hd_reference_vector))
-!
-      level =  write_begin_flag_for_ctl(id_file, level, hd_block)
-      call write_chara_ctl_type(id_file, level, maxlen,                 &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       sleeve_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    sleeve_ctl%sleeve_extension_mode_ctl)
-      call write_integer_ctl_type(id_file, level, maxlen,               &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    sleeve_ctl%sleeve_level_ctl)
-      call write_real_ctl_type(id_file, level, maxlen,                  &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    sleeve_ctl%sleeve_size_ctl)
-      call write_chara_ctl_type(id_file, level, maxlen,                 &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    sleeve_ctl%ref_vector_ctl)
 !
-      level =  write_end_flag_for_ctl(id_file, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      sleeve_ctl%block_name)
 !
       end subroutine write_FEM_sleeve_control
 !
@@ -157,17 +154,18 @@
       character(len=kchara), intent(in) :: hd_block
       type(FEM_sleeve_control), intent(inout) :: sleeve_ctl
 !
+!
       sleeve_ctl%block_name = hd_block
 !
-        call init_int_ctl_item_label                                    &
-     &     (hd_sleeve_level, sleeve_ctl%sleeve_level_ctl)
-        call init_real_ctl_item_label                                   &
-     &     (hd_sleeve_size,  sleeve_ctl%sleeve_size_ctl)
+      call init_int_ctl_item_label(hd_sleeve_level,                     &
+     &                             sleeve_ctl%sleeve_level_ctl)
+      call init_real_ctl_item_label(hd_sleeve_size,                     &
+     &                             sleeve_ctl%sleeve_size_ctl)
 !
-        call init_chara_ctl_item_label(hd_sleeve_extension_mode,        &
-     &      sleeve_ctl%sleeve_extension_mode_ctl)
-        call init_chara_ctl_item_label(hd_reference_vector,             &
-     &      sleeve_ctl%ref_vector_ctl)
+      call init_chara_ctl_item_label(hd_sleeve_extension_mode,          &
+     &                            sleeve_ctl%sleeve_extension_mode_ctl)
+      call init_chara_ctl_item_label(hd_reference_vector,               &
+     &                               sleeve_ctl%ref_vector_ctl)
 !
       end subroutine init_FEM_sleeve_ctl_label
 !
@@ -183,7 +181,7 @@
       sleeve_ctl%sleeve_level_ctl%iflag =      0
       sleeve_ctl%sleeve_extension_mode_ctl%iflag =  0
 !
-      sleeve_ctl%i_FEM_sleeve_ctl = 0
+      sleeve_ctl%flag_FEM_sleeve_ctl = .FALSE.
 !
       end subroutine dealloc_ctl_data_FEM_sleeve
 !
@@ -206,8 +204,9 @@
       call copy_real_ctl(org_sleeve_c%sleeve_size_ctl,                  &
      &                   new_sleeve_c%sleeve_size_ctl)
 !
-      new_sleeve_c%block_name =       org_sleeve_c%block_name
-      new_sleeve_c%i_FEM_sleeve_ctl = org_sleeve_c%i_FEM_sleeve_ctl
+      new_sleeve_c%block_name = org_sleeve_c%block_name
+      new_sleeve_c%flag_FEM_sleeve_ctl                                  &
+     &                        = org_sleeve_c%flag_FEM_sleeve_ctl
 !
       end subroutine copy_FEM_sleeve_control
 !

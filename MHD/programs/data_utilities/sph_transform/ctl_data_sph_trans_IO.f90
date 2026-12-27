@@ -183,8 +183,7 @@
 !
       call read_control_platforms(hd_platform, spt_ctl%plt, c_buf)
       call read_control_platforms(hd_org_data, spt_ctl%org_plt, c_buf)
-      call read_FEM_mesh_control(c_buf%id_file, hd_FEM_mesh,            &
-     &                           spt_ctl%Fmesh_ctl, c_buf)
+      call read_FEM_mesh_control(hd_FEM_mesh, spt_ctl%Fmesh_ctl, c_buf)
 !
       call sel_read_ctl_block_sph_grids(hd_sph_shell,                   &
      &                                  spt_ctl%fname_psph,             &
@@ -224,8 +223,7 @@
       call write_control_platforms(spt_ctl%plt,     c_buf)
       call write_control_platforms(spt_ctl%org_plt, c_buf)
 !
-      call write_FEM_mesh_control(c_buf%id_file, spt_ctl%Fmesh_ctl,     &
-     &                            c_buf%level)
+      call write_FEM_mesh_control(spt_ctl%Fmesh_ctl, c_buf)
 !
       call sel_write_ctl_block_sph_grids(hd_sph_shell,                  &
      &                                   spt_ctl%fname_psph,            &

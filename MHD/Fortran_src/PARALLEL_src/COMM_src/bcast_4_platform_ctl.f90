@@ -80,7 +80,7 @@
 !
       use t_ctl_data_4_FEM_mesh
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -94,7 +94,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (Fmesh_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(Fmesh_ctl%i_FEM_mesh, 0)
+      call calypso_mpi_bcast_one_logical(Fmesh_ctl%flag_FEM_mesh, 0)
 !
       end subroutine bcast_FEM_mesh_control
 !

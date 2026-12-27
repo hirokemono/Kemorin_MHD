@@ -98,7 +98,7 @@
 !
       use t_ctl_data_FEM_sleeve_size
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -110,7 +110,8 @@
       call bcast_ctl_type_i1(sleeve_ctl%sleeve_level_ctl)
       call bcast_ctl_type_r1(sleeve_ctl%sleeve_size_ctl)
 !
-      call calypso_mpi_bcast_one_int(sleeve_ctl%i_FEM_sleeve_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (sleeve_ctl%flag_FEM_sleeve_ctl, 0)
       call calypso_mpi_bcast_character(sleeve_ctl%block_name,           &
      &                                 cast_long(kchara), 0)
 !
