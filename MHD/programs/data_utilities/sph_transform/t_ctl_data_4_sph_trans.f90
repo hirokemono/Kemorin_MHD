@@ -7,18 +7,14 @@
 !> @brief Control data structure for visualization controls
 !!
 !!@verbatim
-!!      subroutine read_sph_trans_params_ctl                            &
-!!     &         (id_control, hd_block, spt_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine init_sph_trans_params_ctl(hd_block, spt_ctl)
+!!      subroutine read_sph_trans_params_ctl(hd_block, spt_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_sph_trans_params_ctl                           &
-!!     &         (id_control, hd_block, spt_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_sph_trans_params_ctl(spt_ctl, c_buf)
 !!        type(spherical_transform_util_ctl), intent(in) :: spt_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine reset_sph_trans_params_ctl(spt_ctl)
 !!        type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
 !!@endverbatim
@@ -121,10 +117,48 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_sph_trans_params_ctl                              &
-     &         (id_control, hd_block, spt_ctl, c_buf)
+      subroutine init_sph_trans_params_ctl(hd_block, spt_ctl)
 !
-      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+      type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
+!
+!
+      spt_ctl%block_name = hd_block
+      call init_platforms_labels(hd_platform, spt_ctl%plt)
+      call init_platforms_labels(hd_org_data, spt_ctl%org_plt)
+      call init_parallel_shell_ctl_label(hd_sph_shell,                  &
+     &                                   spt_ctl%psph_ctl)
+      call init_FEM_mesh_ctl_label(hd_FEM_mesh, spt_ctl%Fmesh_ctl)
+      call init_viz4_ctl_label(hd_viz_control, spt_ctl%viz4_ctls)
+!
+      call init_int_ctl_item_label(hd_legendre_vect_len,                &
+     &                             spt_ctl%legendre_vector_len_ctl)
+!
+      call init_chara_ctl_item_label(hd_zm_sph_spec_file,               &
+     &                               spt_ctl%zm_spec_file_head_ctl)
+      call init_chara_ctl_item_label(hd_zm_field_file,                  &
+     &                               spt_ctl%zonal_udt_head_ctl)
+      call init_chara_ctl_item_label(hd_cmb_grp,                        &
+     &                               spt_ctl%cmb_radial_grp_ctl)
+      call init_chara_ctl_item_label(hd_icb_grp,                        &
+     &                               spt_ctl%icb_radial_grp_ctl)
+!
+      call init_chara_ctl_item_label(hd_sph_transform_mode,             &
+     &                               spt_ctl%Legendre_trans_loop_ctl)
+      call init_chara_ctl_item_label(hd_FFT_package,                    &
+     &                               spt_ctl%FFT_lib_ctl)
+      call init_chara_ctl_item_label(hd_import_mode,                    &
+     &                               spt_ctl%import_mode_ctl)
+!
+      call init_chara_ctl_item_label(hd_gauss_file_name,                &
+     &                               spt_ctl%gauss_sph_fhead_ctl)
+!
+      end subroutine init_sph_trans_params_ctl
+!
+! -----------------------------------------------------------------------
+!
+      subroutine read_sph_trans_params_ctl(hd_block, spt_ctl, c_buf)
+!
       character(len=kchara), intent(in) :: hd_block
 !
       type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
@@ -134,7 +168,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(spt_ctl%i_sph_trans_params .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -166,41 +200,39 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_sph_trans_params_ctl                             &
-     &         (id_control, hd_block, spt_ctl, level)
+      subroutine write_sph_trans_params_ctl(spt_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(spherical_transform_util_ctl), intent(in) :: spt_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(spt_ctl%i_sph_trans_params .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spt_ctl%zm_spec_file_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spt_ctl%zonal_udt_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spt_ctl%gauss_sph_fhead_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spt_ctl%icb_radial_grp_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spt_ctl%cmb_radial_grp_ctl)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       spt_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          spt_ctl%zm_spec_file_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          spt_ctl%zonal_udt_head_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          spt_ctl%gauss_sph_fhead_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          spt_ctl%icb_radial_grp_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          spt_ctl%cmb_radial_grp_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spt_ctl%import_mode_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spt_ctl%FFT_lib_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spt_ctl%Legendre_trans_loop_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    spt_ctl%legendre_vector_len_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          spt_ctl%import_mode_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          spt_ctl%FFT_lib_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          spt_ctl%Legendre_trans_loop_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            spt_ctl%legendre_vector_len_ctl)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      spt_ctl%block_name)
 !
       end subroutine write_sph_trans_params_ctl
 !

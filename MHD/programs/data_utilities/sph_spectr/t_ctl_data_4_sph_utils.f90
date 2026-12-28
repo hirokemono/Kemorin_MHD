@@ -15,9 +15,9 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(spherical_spectr_data_util_ctl), intent(in) :: spu_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine read_sph_trans_params_ctl                            &
+!!      subroutine read_sph_trans_utils_ctl                             &
 !!     &         (id_control, hd_block, spu_ctl, c_buf)
-!!      subroutine write_sph_trans_params_ctl                           &
+!!      subroutine write_sph_trans_utils_ctl                            &
 !!     &         (id_control, hd_block, spu_ctl, level)
 !
       module t_ctl_data_4_sph_utils
@@ -218,7 +218,7 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_sph_trans_params_ctl                              &
+      subroutine read_sph_trans_utils_ctl                               &
      &         (id_control, hd_block, spu_ctl, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
@@ -246,11 +246,11 @@
       end do
       spu_ctl%i_sph_trans_params = 1
 !
-      end subroutine read_sph_trans_params_ctl
+      end subroutine read_sph_trans_utils_ctl
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine write_sph_trans_params_ctl                             &
+      subroutine write_sph_trans_utils_ctl                              &
      &         (id_control, hd_block, spu_ctl, level)
 !
       use write_control_elements
@@ -281,7 +281,7 @@
      &                          spu_ctl%tave_ene_spec_head_ctl)
       level =  write_end_flag_for_ctl(id_control, level, hd_block)
 !
-      end subroutine write_sph_trans_params_ctl
+      end subroutine write_sph_trans_utils_ctl
 !
 ! -----------------------------------------------------------------------
 !

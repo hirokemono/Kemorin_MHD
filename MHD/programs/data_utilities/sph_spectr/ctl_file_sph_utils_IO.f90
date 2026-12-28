@@ -167,7 +167,7 @@
       call read_FEM_mesh_control(hd_FEM_mesh, spu_ctl%Fmesh_ctl, c_buf)
 !
       call read_sph_trans_model_ctl(hd_sph_trans_model, spu_ctl, c_buf)
-      call read_sph_trans_params_ctl                                    &
+      call read_sph_trans_utils_ctl                                     &
      &   (c_buf%id_file, hd_sph_trans_params, spu_ctl, c_buf)
 !
       call sel_read_ctl_block_sph_monitor(hd_pick_sph,                  &
@@ -199,7 +199,7 @@
 !
       call write_sph_trans_model_ctl(hd_sph_trans_model,                &
      &                               spu_ctl, c_buf)
-      call write_sph_trans_params_ctl(c_buf%id_file,                    &
+      call write_sph_trans_utils_ctl(c_buf%id_file,                     &
      &    hd_sph_trans_params, spu_ctl, c_buf%level)
 !
       call sel_write_ctl_block_sph_monitor(hd_pick_sph,                 &

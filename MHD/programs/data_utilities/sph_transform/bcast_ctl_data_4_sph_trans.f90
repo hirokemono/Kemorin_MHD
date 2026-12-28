@@ -22,7 +22,7 @@
       character (len = kchara), parameter, private                      &
      &                :: fname_sph_trns_ctl = 'ctl_sph_transform'
 !
-      private :: bcast_sph_trans_model_ctl, bcast_sph_trans_params_ctl
+      private :: bcast_sph_trans_params_ctl
 !
 ! -----------------------------------------------------------------------
 !
@@ -32,6 +32,7 @@
 !
       subroutine bcast_sph_trans_control_data(spt_ctl)
 !
+      use t_sph_trans_util_model_ctl
       use calypso_mpi_int
       use calypso_mpi_char
       use transfer_to_long_integers
@@ -43,7 +44,7 @@
       type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
 !
 !
-      call bcast_sph_trans_model_ctl(spt_ctl)
+      call bcast_sph_trans_model_ctl(spt_ctl%spt_model_c)
       call bcast_sph_trans_params_ctl(spt_ctl)
 !
       call bcast_ctl_data_4_platform(spt_ctl%plt)
@@ -56,24 +57,6 @@
      &   (spt_ctl%fname_psph, cast_long(kchara), 0)
 !
       end subroutine bcast_sph_trans_control_data
-!
-! -----------------------------------------------------------------------
-!
-      subroutine bcast_sph_trans_model_ctl(spt_ctl)
-!
-      use calypso_mpi_int
-      use bcast_4_field_ctl
-      use bcast_4_time_step_ctl
-!
-      type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
-!
-!
-      call bcast_phys_data_ctl(spt_ctl%fld_ctl)
-      call bcast_ctl_data_4_time_step(spt_ctl%t_ctl)
-!
-      call calypso_mpi_bcast_one_int(spt_ctl%i_sph_trans_model, 0)
-!
-      end subroutine bcast_sph_trans_model_ctl
 !
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
