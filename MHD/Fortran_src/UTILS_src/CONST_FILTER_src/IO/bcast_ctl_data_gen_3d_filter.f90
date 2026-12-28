@@ -29,7 +29,6 @@
       use bcast_control_arrays
       use bcast_4_platform_ctl
       use bcast_4_filter_files_ctl
-      use bcast_ctl_data_3d_filter
       use bcast_ctl_data_gen_filter
       use transfer_to_long_integers
 !
@@ -39,10 +38,9 @@
       call bcast_ctl_data_4_platform(filter3d_ctl%gen_filter_plt)
       call bcast_filter_param_ctl(filter3d_ctl%gen_f_ctl)
 !
-      call bcast_filter_fnames_control                                  &
-     &   (filter3d_ctl%fil3_ctl%ffile_3d_ctl)
-      call bcast_filter_area_ctl(filter3d_ctl%fil3_ctl)
-      call bcast_element_size_ctl(filter3d_ctl%fil3_ctl)
+      call bcast_filter_fnames_control(filter3d_ctl%ffile_3d_ctl)
+      call bcast_filter_area_ctl(filter3d_ctl%fil_area_c)
+      call bcast_element_size_ctl(filter3d_ctl%esize_ctl)
       call bcast_org_filter_fnames_ctl(filter3d_ctl%org_fil_files_ctl)
 !
       call calypso_mpi_bcast_character(filter3d_ctl%block_name,         &

@@ -190,19 +190,21 @@ analyzer_pickup_gauss_coefs.o \
 main_pickup_gauss_coefs.o
 
 MOD_RENAME_SPH_FLD =  \
+t_ctl_data_sph_diff_spectr.o \
+t_ctl_data_rename_sph_spec.o \
 t_ctl_data_sph_data_utils.o \
 t_ctl_param_sph_data_utils.o \
 ctl_file_sph_data_utils_IO.o \
-bcast_control_sph_data_util.o \
 \
 analyzer_rename_sph_field.o \
 main_rename_sph_field.o
 
 MOD_DIFF_SPH_SPEC =  \
+t_ctl_data_sph_diff_spectr.o \
+t_ctl_data_rename_sph_spec.o \
 t_ctl_data_sph_data_utils.o \
 t_ctl_param_sph_data_utils.o \
 ctl_file_sph_data_utils_IO.o \
-bcast_control_sph_data_util.o \
 \
 analyzer_diff_sph_spectr.o \
 main_diff_sph_spectr.o

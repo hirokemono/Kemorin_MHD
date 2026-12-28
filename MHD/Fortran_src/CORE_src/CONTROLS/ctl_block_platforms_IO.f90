@@ -106,16 +106,12 @@
       type(platform_data_control), intent(in) :: plt
       type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint) :: maxlen = 0
-!
 !
       if(plt%flag_platform_ctl .eqv. .FALSE.) return
 !
-      maxlen = max_label_len_paltform_ctl(izero)
-!
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       plt%block_name)
-      call write_platform_ctl_items(maxlen, plt, c_buf)
+      call write_platform_ctl_items(plt, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      plt%block_name)
 !

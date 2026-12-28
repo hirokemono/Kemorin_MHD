@@ -33,7 +33,7 @@
 !>        Structure for filtering files
         type(filter_file_control) :: ffile_ndom_ctl
 !
-        integer (kind=kint) :: i_filter_newdomain_ctl = 0
+        logical :: flag_filter_newdomain_ctl = .FALSE.
       end type ctl_data_newdomain_filter
 !
 !     Top level
@@ -79,7 +79,7 @@
 !
         call read_ctl_filter_newdomain_data(hd_filter_newdomain_ctl,    &
      &                                      newd_fil_ctl, c_buf)
-        if(newd_fil_ctl%i_filter_newdomain_ctl .gt. 0) exit
+        if(newd_fil_ctl%flag_filter_newdomain_ctl) exit
       end do
       close(c_buf%id_file)
 !
@@ -127,13 +127,16 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(newd_fil_ctl%i_filter_newdomain_ctl .gt. 0) return
+      if(newd_fil_ctl%flag_filter_newdomain_ctl) return
       call init_platforms_labels(hd_platform,                           &
      &                           newd_fil_ctl%org_filter_plt)
       call init_platforms_labels(hd_new_data,                           &
      &                           newd_fil_ctl%new_filter_plt)
       call init_filter_fnames_ctl_label(hd_filter_fnames,               &
      &                                  newd_fil_ctl%ffile_ndom_ctl)
+      call init_org_filter_fnames_ctl(hd_org_filter_fnames,             &
+     &                               newd_fil_ctl%org_filter_file_ctls)
+!
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
         call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
@@ -147,11 +150,10 @@
      &                              newd_fil_ctl%new_filter_plt, c_buf)
         call read_filter_fnames_control(hd_filter_fnames,               &
      &                              newd_fil_ctl%ffile_ndom_ctl, c_buf)
-        call read_org_filter_fnames_ctl                                 &
-     &     (c_buf%id_file, hd_org_filter_fnames,                        &
-     &      newd_fil_ctl%org_filter_file_ctls, c_buf)
+        call read_org_filter_fnames_ctl(hd_org_filter_fnames,           &
+     &                        newd_fil_ctl%org_filter_file_ctls, c_buf)
       end do
-      newd_fil_ctl%i_filter_newdomain_ctl = 1
+      newd_fil_ctl%flag_filter_newdomain_ctl = .TRUE.
 !
       end subroutine read_ctl_filter_newdomain_data
 !
@@ -169,7 +171,7 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(newd_fil_ctl%i_filter_newdomain_ctl .le. 0) return
+      if(newd_fil_ctl%flag_filter_newdomain_ctl .eqv. .FALSE.) return
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       hd_block)
@@ -178,8 +180,7 @@
       call write_filter_fnames_control(newd_fil_ctl%ffile_ndom_ctl,     &
      &                                 c_buf)
       call write_org_filter_fnames_ctl                                  &
-     &   (c_buf%id_file, hd_org_filter_fnames,                          &
-     &    newd_fil_ctl%org_filter_file_ctls, c_buf%level)
+     &   (newd_fil_ctl%org_filter_file_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      hd_block)
 !
@@ -198,7 +199,7 @@
       call reset_org_filter_fnames_ctl                                  &
      &   (newd_fil_ctl%org_filter_file_ctls)
 !
-      newd_fil_ctl%i_filter_newdomain_ctl = 0
+      newd_fil_ctl%flag_filter_newdomain_ctl = .FALSE.
 !
       end subroutine reset_ctl_filter_newdomain_data
 !

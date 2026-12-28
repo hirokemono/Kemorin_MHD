@@ -1,8 +1,12 @@
+!>@file   set_ctl_gen_filter.f90
+!!@brief  module set_ctl_gen_filter
+!!
+!!@author  H. Matsui
+!!@date Programmed in July, 2006
 !
-!      module set_ctl_gen_filter
-!
-!     Written by H. Matsui on July, 2006
-!
+!>@brief control data for 3D filter functions
+!!
+!!@verbatim
 !!      subroutine set_controls_gen_3dfilter(filter3d_ctl, FEM_elens,   &
 !!     &          mesh_file, gfil_p, newfil_p, ref_m, f_matrices)
 !!      subroutine set_controls_sort_3dfilter                           &
@@ -14,6 +18,7 @@
 !!        type(ctl_param_newdom_filter), intent(inout) :: newfil_p
 !!        type(matrices_4_filter), intent(inout) :: f_matrices
 !!        type(reference_moments), intent(inout) :: ref_m
+!!@endverbatim
 !
       module set_ctl_gen_filter
 !
@@ -32,6 +37,7 @@
       private :: set_ctl_params_gen_filter
       private :: set_file_heads_3d_comm_filter
       private :: set_numdomain_3d_comm_filter
+      private :: set_ctl_params_dx_solver
 !
 !   --------------------------------------------------------------------
 !
@@ -61,12 +67,12 @@
       if (iflag_debug.eq.1) write(*,*) 'set_ctl_params_gen_filter'
       call set_control_parallel_mesh(filter3d_ctl%gen_filter_plt,       &
      &                               mesh_file)
-      call set_file_heads_3d_comm_filter                                &
-     &   (filter3d_ctl%gen_f_ctl, filter3d_ctl%fil3_ctl%ffile_3d_ctl,   &
-     &    gfil_p)
-      call set_ctl_params_gen_filter                                    &
-     &   (filter3d_ctl%gen_f_ctl, filter3d_ctl%gen_filter_plt,          &
-     &    filter3d_ctl%fil3_ctl, filter3d_ctl%org_fil_files_ctl,        &
+      call set_file_heads_3d_comm_filter(filter3d_ctl%gen_f_ctl,        &
+     &                                   filter3d_ctl%ffile_3d_ctl,     &
+     &                                   gfil_p)
+      call set_ctl_params_gen_filter(filter3d_ctl%gen_f_ctl,            &
+     &    filter3d_ctl%gen_filter_plt, filter3d_ctl%fil_area_c,         &
+     &    filter3d_ctl%esize_ctl, filter3d_ctl%org_fil_files_ctl,       &
      &    newfil_p%org_filter_coef_head,                                &
      &    gfil_p, FEM_elens, f_matrices%fil_mat_crs, ref_m)
 !
@@ -88,9 +94,9 @@
 !
       call set_control_parallel_mesh(filter3d_ctl%gen_filter_plt,       &
      &                               mesh_file)
-      call set_file_heads_3d_comm_filter                                &
-     &   (filter3d_ctl%gen_f_ctl, filter3d_ctl%fil3_ctl%ffile_3d_ctl,   &
-     &    gfil_p)
+      call set_file_heads_3d_comm_filter(filter3d_ctl%gen_f_ctl,        &
+     &                                   filter3d_ctl%ffile_3d_ctl,     &
+     &                                   gfil_p)
       call set_numdomain_3d_comm_filter                                 &
      &   (filter3d_ctl%gen_filter_plt, num_pe)
 !
@@ -99,9 +105,10 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine set_ctl_params_gen_filter(gen_f_ctl, gen_filter_plt,   &
-     &          fil3_ctl, org_fil_files_ctl, org_filter_coef_head,      &
-     &          gfil_p, FEM_elens, fil_mat_crs, ref_m)
+      subroutine set_ctl_params_gen_filter                              &
+     &         (gen_f_ctl, gen_filter_plt, fil_area_c, esize_ctl,       &
+     &          org_fil_files_ctl, org_filter_coef_head, gfil_p,        &
+     &          FEM_elens, fil_mat_crs, ref_m)
 !
       use m_error_IDs
 !
@@ -115,7 +122,8 @@
 !
       type(platform_data_control), intent(in) :: gen_filter_plt
       type(ctl_data_gen_filter), intent(in) :: gen_f_ctl
-      type(ctl_data_3d_filter), intent(in) :: fil3_ctl
+      type(filter_3d_area_ctl), intent(in) :: fil_area_c
+      type(ctl_data_filter_esize), intent(in) :: esize_ctl
       type(org_filter_prefix_ctls), intent(in) :: org_fil_files_ctl
 !
       character(len=kchara), intent(inout) :: org_filter_coef_head
@@ -124,7 +132,7 @@
       type(CRS_matrix), intent(inout) :: fil_mat_crs
       type(reference_moments), intent(inout) :: ref_m
 !
-      integer(kind = kint) :: i
+      integer(kind = kint) :: i, num
       character(len=kchara) :: tmpchara
 !
 !
@@ -143,7 +151,7 @@
         gfil_p%minimum_comp = gen_f_ctl%minimum_comp_ctl%intvalue
       end if
 !
-      gfil_p%num_filtering_grp = fil3_ctl%filter_area_ctl%num
+      gfil_p%num_filtering_grp = fil_area_c%filter_area_ctl%num
       if (iflag_debug.gt.0) then
         write(*,*) 'np_smp', np_smp
         write(*,*) 'num_int_points', gfil_p%num_int_points
@@ -158,8 +166,9 @@
         gfil_p%filter_area_name(1) = 'all'
       else if(gfil_p%num_filtering_grp .gt. 0) then
         call alloc_ref_filter_area(gfil_p)
-        gfil_p%filter_area_name(1:gfil_p%num_filtering_grp)             &
-     &     = fil3_ctl%filter_area_ctl%c_tbl(1:gfil_p%num_filtering_grp)
+        num = gfil_p%num_filtering_grp
+        gfil_p%filter_area_name(1:num)                                  &
+     &     = fil_area_c%filter_area_ctl%c_tbl(1:num)
       end if
 !
       if (iflag_debug.gt.0)                                             &
@@ -353,15 +362,6 @@
       end if
 !
 !
-      gfil_p%itype_mass_matrix = 0
-      if(fil3_ctl%mass_matrix_type_ctl%iflag .gt. 0) then
-        tmpchara = fil3_ctl%mass_matrix_type_ctl%charavalue
-        if(cmp_no_case(tmpchara, 'CONSIST')) then
-          gfil_p%itype_mass_matrix = 1
-        end if
-      end if
-!
-!
       gfil_p%id_solver_type = 0
       if(gen_f_ctl%f_solver_type_ctl%iflag .gt. 0) then
         tmpchara = gen_f_ctl%f_solver_type_ctl%charavalue
@@ -410,44 +410,17 @@
         gfil_p%sigma_diag                                               &
      &        =  gen_f_ctl%CG_filter_ctl%sigma_diag_ctl%realvalue
       end if
+!!
 !
-!
-      gfil_p%method_elesize =     'GPBiCG'
-      gfil_p%precond_elesize =    'DIAG'
-      gfil_p%itr_elesize =         20000
-      gfil_p%eps_elesize =         1.0d-15
-      gfil_p%sigma_elesize =       1.0d0
-      gfil_p%sigma_diag_elesize  = 1.0d0
-!
-      if(fil3_ctl%method_esize_ctl%iflag .gt. 0) then
-        gfil_p%method_elesize = fil3_ctl%method_esize_ctl%charavalue
-      end if
-      if(fil3_ctl%precond_esize_ctl%iflag .gt. 0) then
-        gfil_p%precond_elesize = fil3_ctl%precond_esize_ctl%charavalue
-      end if
-      if(fil3_ctl%itr_esize_ctl%iflag .gt. 0) then
-        gfil_p%itr_elesize = fil3_ctl%itr_esize_ctl%intvalue
-      end if
-      if(fil3_ctl%eps_esize_ctl%iflag .gt. 0) then
-        gfil_p%eps_elesize = fil3_ctl%eps_esize_ctl%realvalue
-      end if
-      if(fil3_ctl%sigma_esize_ctl%iflag .gt. 0) then
-        gfil_p%sigma_elesize = fil3_ctl%sigma_esize_ctl%realvalue
-      end if
-      if(fil3_ctl%sigma_diag_esize_ctl%iflag .gt. 0) then
-        gfil_p%sigma_diag_elesize                                       &
-     &     = fil3_ctl%sigma_diag_esize_ctl%realvalue
-      end if
-!
-      if (iflag_debug.gt.0) then
-          write(*,*) 'id_solver_type ', gfil_p%id_solver_type
-          write(*,*) 'method ',  fil_mat_crs%METHOD_crs
-          write(*,*) 'precond ', fil_mat_crs%PRECOND_crs
-          write(*,*) 'itr ',        gfil_p%itr
-          write(*,*) 'eps ',        gfil_p%eps
-          write(*,*) 'sigma ',      gfil_p%sigma
-          write(*,*) 'sigma_diag ', gfil_p%sigma_diag
+      gfil_p%itype_mass_matrix = 0
+      if(esize_ctl%mass_matrix_type_ctl%iflag .gt. 0) then
+        tmpchara = esize_ctl%mass_matrix_type_ctl%charavalue
+        if(cmp_no_case(tmpchara, 'CONSIST')) then
+          gfil_p%itype_mass_matrix = 1
         end if
+      end if
+!
+      call set_ctl_params_dx_solver(esize_ctl%dx_fil_ctl, gfil_p)
 !
       if (gfil_p%iflag_tgt_filter_type .eq. -iflag_commutative          &
      &  .and. org_fil_files_ctl%org_filter_coef_head_ctl%iflag .eq. 0)  &
@@ -457,6 +430,57 @@
       end if
 !
       end subroutine set_ctl_params_gen_filter
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine set_ctl_params_dx_solver(dx_fil_ctl, gfil_p)
+!
+      use t_ctl_data_dx_solver
+      use skip_comment_f
+!
+      type(ctl_data_dx_solver), intent(in) :: dx_fil_ctl
+      type(ctl_params_4_gen_filter), intent(inout) :: gfil_p
+!
+!
+      gfil_p%method_elesize =     'GPBiCG'
+      gfil_p%precond_elesize =    'DIAG'
+      gfil_p%itr_elesize =         20000
+      gfil_p%eps_elesize =         1.0d-15
+      gfil_p%sigma_elesize =       1.0d0
+      gfil_p%sigma_diag_elesize  = 1.0d0
+!
+      if(dx_fil_ctl%method_esize_ctl%iflag .gt. 0) then
+        gfil_p%method_elesize = dx_fil_ctl%method_esize_ctl%charavalue
+      end if
+      if(dx_fil_ctl%precond_esize_ctl%iflag .gt. 0) then
+        gfil_p%precond_elesize                                          &
+     &                     = dx_fil_ctl%precond_esize_ctl%charavalue
+      end if
+      if(dx_fil_ctl%itr_esize_ctl%iflag .gt. 0) then
+        gfil_p%itr_elesize = dx_fil_ctl%itr_esize_ctl%intvalue
+      end if
+      if(dx_fil_ctl%eps_esize_ctl%iflag .gt. 0) then
+        gfil_p%eps_elesize = dx_fil_ctl%eps_esize_ctl%realvalue
+      end if
+      if(dx_fil_ctl%sigma_esize_ctl%iflag .gt. 0) then
+        gfil_p%sigma_elesize = dx_fil_ctl%sigma_esize_ctl%realvalue
+      end if
+      if(dx_fil_ctl%sigma_diag_esize_ctl%iflag .gt. 0) then
+        gfil_p%sigma_diag_elesize                                       &
+     &     = dx_fil_ctl%sigma_diag_esize_ctl%realvalue
+      end if
+!
+      if (iflag_debug.gt.0) then
+          write(*,*) 'id_solver_type ', gfil_p%id_solver_type
+          write(*,*) 'method ',  gfil_p%method_elesize
+          write(*,*) 'precond ', gfil_p%precond_elesize
+          write(*,*) 'itr ',        gfil_p%itr
+          write(*,*) 'eps ',        gfil_p%eps
+          write(*,*) 'sigma ',      gfil_p%sigma
+          write(*,*) 'sigma_diag ', gfil_p%sigma_diag
+        end if
+!
+      end subroutine set_ctl_params_dx_solver
 !
 !  ---------------------------------------------------------------------
 !

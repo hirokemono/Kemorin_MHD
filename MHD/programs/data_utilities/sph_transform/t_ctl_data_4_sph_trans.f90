@@ -104,6 +104,17 @@
       character(len=kchara), parameter, private                         &
      &             :: hd_gauss_file_name = 'sph_gauss_coefs_head_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &             :: maxlen = max(len_trim(hd_zm_sph_spec_file),       &
+     &                             len_trim(hd_zm_field_file),          &
+     &                             len_trim(hd_gauss_file_name),        &
+     &                             len_trim(hd_cmb_grp),                &
+     &                             len_trim(hd_icb_grp),                &
+     &                             len_trim(hd_import_mode),            &
+     &                             len_trim(hd_FFT_package),            &
+     &                             len_trim(hd_sph_transform_mode),     &
+     &                             len_trim(hd_legendre_vect_len))
+!
 ! -----------------------------------------------------------------------
 !
       contains
@@ -166,20 +177,8 @@
 !
       integer(kind = kint), intent(inout) :: level
 !
-      integer(kind = kint) :: maxlen = 0
-!
 !
       if(spt_ctl%i_sph_trans_params .le. 0) return
-!
-      maxlen = len_trim(hd_zm_sph_spec_file)
-      maxlen = max(maxlen, len_trim(hd_zm_field_file))
-      maxlen = max(maxlen, len_trim(hd_gauss_file_name))
-      maxlen = max(maxlen, len_trim(hd_cmb_grp))
-      maxlen = max(maxlen, len_trim(hd_icb_grp))
-      maxlen = max(maxlen, len_trim(hd_import_mode))
-      maxlen = max(maxlen, len_trim(hd_FFT_package))
-      maxlen = max(maxlen, len_trim(hd_sph_transform_mode))
-      maxlen = max(maxlen, len_trim(hd_legendre_vect_len))
 !
       level = write_begin_flag_for_ctl(id_control, level, hd_block)
       call write_chara_ctl_type(id_control, level, maxlen,              &

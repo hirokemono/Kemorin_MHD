@@ -43,6 +43,7 @@
       subroutine s_input_ctl_filter_newdomain                           &
      &         (ctl_file_name, nprocs_2nd, newfil_p)
 !
+      use m_error_IDs
       use t_read_control_elements
       use skip_comment_f
 !
@@ -63,8 +64,7 @@
       call bcast_ctl_filter_newdomain_data(newd_fil_ctl)
 !
       if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(newd_fil_ctl%i_filter_newdomain_ctl,     &
-     &                         trim(ctl_file_name))
+        call calypso_MPI_abort(ierr_file, trim(ctl_file_name))
       end if
 !
       if (iflag_debug.eq.1) write(*,*) 'set_control_filter_newdomain'
@@ -103,11 +103,10 @@
 !
       subroutine bcast_ctl_filter_newdomain_data(newd_fil_ctl)
 !
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
       use bcast_4_platform_ctl
       use bcast_4_filter_files_ctl
-      use bcast_ctl_data_3d_filter
 !
       type(ctl_data_newdomain_filter), intent(inout) :: newd_fil_ctl
 !
@@ -118,8 +117,8 @@
       call bcast_org_filter_fnames_ctl                                  &
      &   (newd_fil_ctl%org_filter_file_ctls)
 !
-      call calypso_mpi_bcast_one_int                                    &
-     &   (newd_fil_ctl%i_filter_newdomain_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (newd_fil_ctl%flag_filter_newdomain_ctl, 0)
 !
       end subroutine bcast_ctl_filter_newdomain_data
 !

@@ -205,6 +205,50 @@
       character(len=kchara), parameter, private                         &
      &       :: hd_i_step_iso =       'i_step_iso_ctl'
 !
+      integer(kind = kint), parameter, private                          &
+     &       :: maxlen = max(len_trim(hd_elapsed_time),                 &
+     &                       len_trim(hd_dt),                           &
+     &                       len_trim(hd_time_init),                    &
+     &                       len_trim(hd_min_delta_t),                  &
+     &                       len_trim(hd_max_delta_t),                  &
+     &                       len_trim(hd_max_eps_to_shrink),            &
+     &                       len_trim(hd_min_eps_to_expand),            &
+     &                       len_trim(hd_delta_t_check),                &
+     &                       len_trim(hd_delta_t_rst),                  &
+     &                       len_trim(hd_delta_t_section),              &
+     &                       len_trim(hd_delta_t_isosurf),              &
+     &                       len_trim(hd_delta_t_map_projection),       &
+     &                       len_trim(hd_delta_t_pvr),                  &
+     &                       len_trim(hd_delta_t_lic),                  &
+     &                       len_trim(hd_delta_t_fline),                &
+     &                       len_trim(hd_delta_t_tracer),               &
+     &                       len_trim(hd_delta_t_ucd),                  &
+     &                       len_trim(hd_delta_t_monitor),              &
+     &                       len_trim(hd_delta_t_sgs_coefs),            &
+     &                       len_trim(hd_delta_t_boundary),             &
+     &                       len_trim(hd_i_step_init),                  &
+     &                       len_trim(hd_i_step_number),                &
+     &                       len_trim(hd_i_finish_number),              &
+     &                       len_trim(hd_i_step_check),                 &
+     &                       len_trim(hd_i_step_rst),                   &
+     &                       len_trim(hd_i_step_section),               &
+     &                       len_trim(hd_i_step_isosurf),               &
+     &                       len_trim(hd_i_step_map_projection),        &
+     &                       len_trim(hd_i_step_psf),                   &
+     &                       len_trim(hd_i_step_pvr),                   &
+     &                       len_trim(hd_i_step_fline),                 &
+     &                       len_trim(hd_i_step_tracer),                &
+     &                       len_trim(hd_i_step_lic),                   &
+     &                       len_trim(hd_i_step_ucd),                   &
+     &                       len_trim(hd_i_step_monitor),               &
+     &                       len_trim(hd_i_step_sgs_coefs),             &
+     &                       len_trim(hd_i_step_boundary),              &
+     &                       len_trim(hd_i_diff_steps),                 &
+     &                       len_trim(hd_ratio_to_cfl),                 &
+     &                       len_trim(hd_start_rst_step),               &
+     &                       len_trim(hd_end_rst_step),                 &
+     &                       len_trim(hd_flexible_step))
+!
 ! -----------------------------------------------------------------------
 !
       contains
@@ -333,55 +377,8 @@
      &               function max_label_len_time_step_ctl(length_base)
 !
       integer(kind = kint), intent(in) :: length_base
-      integer(kind = kint) :: maxlen
 !
-      maxlen = length_base
-      maxlen = max(maxlen, len_trim(hd_elapsed_time))
-      maxlen = max(maxlen, len_trim(hd_elapsed_time))
-      maxlen = max(maxlen, len_trim(hd_dt))
-      maxlen = max(maxlen, len_trim(hd_time_init))
-      maxlen = max(maxlen, len_trim(hd_min_delta_t))
-      maxlen = max(maxlen, len_trim(hd_max_delta_t))
-      maxlen = max(maxlen, len_trim(hd_max_eps_to_shrink))
-      maxlen = max(maxlen, len_trim(hd_min_eps_to_expand))
-      maxlen = max(maxlen, len_trim(hd_delta_t_check))
-      maxlen = max(maxlen, len_trim(hd_delta_t_rst))
-      maxlen = max(maxlen, len_trim(hd_delta_t_section))
-      maxlen = max(maxlen, len_trim(hd_delta_t_isosurf))
-      maxlen = max(maxlen, len_trim(hd_delta_t_map_projection))
-      maxlen = max(maxlen, len_trim(hd_delta_t_pvr))
-      maxlen = max(maxlen, len_trim(hd_delta_t_lic))
-      maxlen = max(maxlen, len_trim(hd_delta_t_fline))
-      maxlen = max(maxlen, len_trim(hd_delta_t_tracer))
-!
-      maxlen = max(maxlen, len_trim(hd_delta_t_ucd))
-      maxlen = max(maxlen, len_trim(hd_delta_t_monitor))
-      maxlen = max(maxlen, len_trim(hd_delta_t_sgs_coefs))
-      maxlen = max(maxlen, len_trim(hd_delta_t_boundary))
-      maxlen = max(maxlen, len_trim(hd_i_step_init))
-      maxlen = max(maxlen, len_trim(hd_i_step_number))
-      maxlen = max(maxlen, len_trim(hd_i_finish_number))
-      maxlen = max(maxlen, len_trim(hd_i_step_check))
-      maxlen = max(maxlen, len_trim(hd_i_step_rst))
-      maxlen = max(maxlen, len_trim(hd_i_step_section))
-      maxlen = max(maxlen, len_trim(hd_i_step_isosurf))
-      maxlen = max(maxlen, len_trim(hd_i_step_map_projection))
-      maxlen = max(maxlen, len_trim(hd_i_step_psf))
-      maxlen = max(maxlen, len_trim(hd_i_step_pvr))
-      maxlen = max(maxlen, len_trim(hd_i_step_fline))
-      maxlen = max(maxlen, len_trim(hd_i_step_tracer))
-      maxlen = max(maxlen, len_trim(hd_i_step_lic))
-      maxlen = max(maxlen, len_trim(hd_i_step_ucd))
-      maxlen = max(maxlen, len_trim(hd_i_step_monitor))
-      maxlen = max(maxlen, len_trim(hd_i_step_sgs_coefs))
-      maxlen = max(maxlen, len_trim(hd_i_step_boundary))
-      maxlen = max(maxlen, len_trim(hd_i_diff_steps))
-      maxlen = max(maxlen, len_trim(hd_ratio_to_cfl))
-      maxlen = max(maxlen, len_trim(hd_start_rst_step))
-      maxlen = max(maxlen, len_trim(hd_end_rst_step))
-      maxlen = max(maxlen, len_trim(hd_flexible_step))
-!
-      max_label_len_time_step_ctl = maxlen
+      max_label_len_time_step_ctl = max(length_base, maxlen)
 !
       end function max_label_len_time_step_ctl
 !

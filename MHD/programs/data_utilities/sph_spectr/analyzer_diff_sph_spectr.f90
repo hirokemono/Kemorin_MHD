@@ -59,7 +59,7 @@
 !
       subroutine evolution_diff_sph_spectr
 !
-      use bcast_control_sph_data_util
+      use ctl_file_sph_data_utils_IO
 !
       integer(kind = kint) :: istep_fld, istart, iend, increment
 !

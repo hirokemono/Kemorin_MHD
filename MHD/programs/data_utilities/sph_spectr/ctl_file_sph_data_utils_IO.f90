@@ -7,11 +7,12 @@
 !>@brief  control data to take difference of psectr data
 !!
 !!@verbatim
-!!      subroutine read_control_file_sph_util(file_name, ctl, c_buf)
+!!      subroutine load_control_file_sph_util(control_file_name, ctl)
+!!        character(len=kchara), intent(in) :: control_file_name
 !!        type(spectr_data_util_ctl), intent(inout) :: ctl
-!!      subroutine write_control_file_sph_util(file_name, ctl)
+!!      subroutine save_control_file_sph_util(control_file_name, ctl)
+!!        character(len=kchara), intent(in) :: control_file_name
 !!        type(spectr_data_util_ctl), intent(in) :: ctl
-!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !!  begin spectr_dat_util_ctl
 !!    begin data_files_def
@@ -48,26 +49,67 @@
       use t_control_array_character
       use t_ctl_data_sph_data_utils
 !
+      integer(kind = kint), parameter, private                          &
+     &                     :: control_file_code = 11
+!
       character(len=kchara), parameter, private                         &
      &       :: hd_control_d_sph = 'spectr_dat_util_ctl'
 !
-!
-      character(len=kchara), parameter, private                         &
-     &       :: hd_file_def = 'file_definition'
-      character(len=kchara), parameter, private                         &
-     &       :: hd_rename_def = 'rename_field_ctl'
-      character(len=kchara), parameter, private                         &
-     &       :: hd_platform = 'data_files_def'
-      character(len=kchara), parameter, private                         &
-     &      :: hd_time_step = 'time_step_ctl'
-!
-      private :: read_spectr_util_control, write_spectr_util_control
+      private :: read_control_file_sph_util
+      private :: write_control_file_sph_util
 !
 ! -------------------------------------------------------------------
 !
       contains
 !
 ! -------------------------------------------------------------------
+!
+      subroutine load_control_file_sph_util(control_file_name, ctl)
+!
+      use calypso_mpi
+      use m_error_IDs
+!
+      character(len=kchara), intent(in) :: control_file_name
+      type(spectr_data_util_ctl), intent(inout) :: ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      if(my_rank .eq. 0) then
+        call init_buffer_for_control(control_file_code,                 &
+     &                               control_file_name, izero, c_buf1)
+        call read_control_file_sph_util(ctl, c_buf1)
+        if(c_buf1%iend .gt. 0) then
+          call calypso_MPI_abort(ierr_file, 'control file is broken')
+        end if
+      end if
+!
+      call bcast_spectr_util_control(ctl)
+!
+!
+      end subroutine load_control_file_sph_util
+!
+! -----------------------------------------------------------------------
+!
+      subroutine save_control_file_sph_util(control_file_name, ctl)
+!
+      use calypso_mpi
+!
+      character(len=kchara), intent(in) :: control_file_name
+      type(spectr_data_util_ctl), intent(in) :: ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      if(my_rank .ne. 0) return
+      call init_buffer_for_control(control_file_code,                   &
+     &                             control_file_name, izero, c_buf1)
+      call write_control_file_sph_util(ctl, c_buf1)
+!
+      end subroutine save_control_file_sph_util
+!
+! -----------------------------------------------------------------------
+! -----------------------------------------------------------------------
 !
       subroutine read_control_file_sph_util(ctl, c_buf)
 !
@@ -76,15 +118,17 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
+      call init_spectr_util_control(hd_control_d_sph, ctl)
+!
       c_buf%level = c_buf%level + 1
-        open(c_buf%id_file, file = c_buf%file_name)
+      open(c_buf%id_file, file = c_buf%file_name)
         do
           call load_one_line_from_control                               &
      &       (c_buf%id_file, hd_control_d_sph, c_buf)
           if(c_buf%iend .gt. 0) exit
 !
           call read_spectr_util_control(hd_control_d_sph, ctl, c_buf)
-          if(ctl%iflag .gt. 0) exit
+          if(ctl%flag_sph_data_util_ctl) exit
         end do
         close(c_buf%id_file)
 !
@@ -111,78 +155,12 @@
       c_buf%level = c_buf%level + 1
       write(*,*) 'Write control file: ', trim(c_buf%file_name)
       open(c_buf%id_file, file = c_buf%file_name)
-      call write_spectr_util_control(hd_control_d_sph, ctl, c_buf)
+      call write_spectr_util_control(ctl, c_buf)
       close(c_buf%id_file)
       c_buf%level = c_buf%level - 1
 !
       end subroutine write_control_file_sph_util
 !
 ! -----------------------------------------------------------------------
-! -----------------------------------------------------------------------
-!
-      subroutine read_spectr_util_control(hd_block, ctl, c_buf)
-!
-      use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
-      use ctl_block_platforms_IO
-      use ctl_block_time_steps_IO
-!
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(spectr_data_util_ctl), intent(inout) :: ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-!   2 begin time_step_ctl
-!
-      if(ctl%iflag .gt. 0) return
-      call init_platforms_labels(hd_platform, ctl%plt)
-      call init_ctl_time_step_label(hd_time_step, ctl%tctl)
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_control_platforms(hd_platform, ctl%plt, c_buf)
-        call read_control_time_step_data(hd_time_step, ctl%tctl, c_buf)
-        call read_diff_spectr_file_control(c_buf%id_file, hd_file_def,  &
-     &                                     ctl%file_list, c_buf)
-        call read_rename_spectr_control(c_buf%id_file, hd_rename_def,   &
-     &                                  ctl%field_list, c_buf)
-      end do
-      ctl%iflag = 1
-!
-      end subroutine read_spectr_util_control
-!
-! -------------------------------------------------------------------
-!
-      subroutine write_spectr_util_control(hd_block, ctl, c_buf)
-!
-      use ctl_block_platforms_IO
-      use ctl_block_time_steps_IO
-      use write_control_elements
-!
-      character(len=kchara), intent(in) :: hd_block
-      type(spectr_data_util_ctl), intent(in) :: ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(ctl%iflag .le. 0) return
-!
-      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
-     &                                       hd_block)
-      call write_control_platforms(ctl%plt, c_buf)
-      call write_control_time_step_data(ctl%tctl, c_buf)
-      call write_diff_spectr_file_control                               &
-     &   (c_buf%id_file, hd_file_def, ctl%file_list, c_buf%level)
-      call write_rename_spectr_control                                  &
-     &   (c_buf%id_file, hd_rename_def, ctl%field_list, c_buf%level)
-      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
-     &                                      hd_block)
-!
-      end subroutine write_spectr_util_control
-!
-! -------------------------------------------------------------------
 !
       end module  ctl_file_sph_data_utils_IO

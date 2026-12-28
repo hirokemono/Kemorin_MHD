@@ -130,6 +130,29 @@
       character(len=kchara), parameter, private                         &
      &       :: hd_del_org_data =       'delete_original_data_flag'
 !
+      integer(kind = kint), parameter, private                          &
+     &       :: maxlen = max(len_trim(hd_debug_flag_ctl),               &
+     &                       len_trim(hd_num_subdomain),                &
+     &                       len_trim(hd_num_smp),                      &
+     &                       len_trim(hd_mesh_header),                  &
+     &                       len_trim(hd_udt_header),                   &
+     &                       len_trim(hd_rst_header),                   &
+     &                       len_trim(hd_spectr_header),                &
+     &                       len_trim(hd_sph_files_header),             &
+     &                       len_trim(hd_coriolis_tri_int_name),        &
+     &                       len_trim(hd_bc_data_file_name),            &
+     &                       len_trim(hd_radial_data_file_name),        &
+     &                       len_trim(hd_itp_sph_to_fem),               &
+     &                       len_trim(hd_mesh_file_fmt),                &
+     &                       len_trim(hd_rst_files_fmt),                &
+     &                       len_trim(hd_udt_files_fmt),                &
+     &                       len_trim(hd_sph_files_fmt),                &
+     &                       len_trim(hd_itp_files_fmt),                &
+     &                       len_trim(hd_spect_field_fmt),              &
+     &                       len_trim(hd_itp_fem_to_sph),               &
+     &                       len_trim(hd_coriolis_file_fmt),            &
+     &                       len_trim(hd_del_org_data))
+!
 !  ---------------------------------------------------------------------
 !
       contains
@@ -205,12 +228,11 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_platform_ctl_items(maxlen, plt, c_buf)
+      subroutine write_platform_ctl_items(plt, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: maxlen
       type(platform_data_control), intent(in) :: plt
       type(buffer_for_control), intent(inout)  :: c_buf
 !
@@ -347,32 +369,8 @@
      &               function max_label_len_paltform_ctl(length_base)
 !
       integer(kind = kint), intent(in) :: length_base
-      integer(kind = kint) :: maxlen
 !
-      maxlen = length_base
-      maxlen = len_trim(hd_debug_flag_ctl)
-      maxlen = max(maxlen, len_trim(hd_num_subdomain))
-      maxlen = max(maxlen, len_trim(hd_num_smp))
-      maxlen = max(maxlen, len_trim(hd_mesh_header))
-      maxlen = max(maxlen, len_trim(hd_udt_header))
-      maxlen = max(maxlen, len_trim(hd_rst_header))
-      maxlen = max(maxlen, len_trim(hd_spectr_header))
-      maxlen = max(maxlen, len_trim(hd_sph_files_header))
-      maxlen = max(maxlen, len_trim(hd_coriolis_tri_int_name))
-      maxlen = max(maxlen, len_trim(hd_bc_data_file_name))
-      maxlen = max(maxlen, len_trim(hd_radial_data_file_name))
-      maxlen = max(maxlen, len_trim(hd_itp_sph_to_fem))
-      maxlen = max(maxlen, len_trim(hd_mesh_file_fmt))
-      maxlen = max(maxlen, len_trim(hd_rst_files_fmt))
-      maxlen = max(maxlen, len_trim(hd_udt_files_fmt))
-      maxlen = max(maxlen, len_trim(hd_sph_files_fmt))
-      maxlen = max(maxlen, len_trim(hd_itp_files_fmt))
-      maxlen = max(maxlen, len_trim(hd_spect_field_fmt))
-      maxlen = max(maxlen, len_trim(hd_itp_fem_to_sph))
-      maxlen = max(maxlen, len_trim(hd_coriolis_file_fmt))
-      maxlen = max(maxlen, len_trim(hd_del_org_data))
-!
-      max_label_len_paltform_ctl = maxlen
+      max_label_len_paltform_ctl = max(length_base, maxlen)
 !
       end function max_label_len_paltform_ctl
 !
