@@ -11,8 +11,6 @@
 !!      subroutine read_filter_area_ctl(hd_block, fil_area_c, c_buf)
 !!        type(filter_3d_area_ctl), intent(inout) :: fil_area_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine read_filter_area_ctl                                 &
-!!     &         (id_control, hd_block, fil_area_c, c_buf)
 !!      subroutine write_filter_area_ctl(fil_area_c, c_buf)
 !!        type(filter_3d_area_ctl), intent(in) :: fil_area_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf

@@ -30,7 +30,7 @@
      &        :: control_file_name='ctl_sph_transform'
 !
       private :: bcast_control_data_sph_utils
-      private :: bcast_sph_trans_model_ctl, bcast_sph_trans_params_ctl
+      private :: bcast_sph_trans_model_ctl
 !
 ! -----------------------------------------------------------------------
 !

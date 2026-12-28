@@ -1,5 +1,5 @@
-!>@file   t_sph_trans_util_model_ctl.f90
-!!@brief  module t_sph_trans_util_model_ctl
+!>@file   t_ctl_data_strns_util_mdl.f90
+!!@brief  module t_ctl_data_strns_util_mdl
 !!
 !!@author H. Matsui
 !!@date Programmed in Aug., 2011
@@ -20,7 +20,7 @@
 !!        type(buffer_for_control), intent(inout) :: c_buf
 !!@endverbatim
 !
-      module t_sph_trans_util_model_ctl
+      module t_ctl_data_strns_util_mdl
 !
       use m_precision
       use m_machine_parameter
@@ -162,4 +162,4 @@
 !
 ! -----------------------------------------------------------------------
 !
-      end module t_sph_trans_util_model_ctl
+      end module t_ctl_data_strns_util_mdl

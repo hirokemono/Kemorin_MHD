@@ -41,33 +41,6 @@
       character(len=kchara), parameter, private                         &
      &                    :: hd_sph_trans_ctl = 'spherical_transform'
 !
-!   1st level
-!
-      character(len=kchara), parameter, private                         &
-     &                    :: hd_sph_trans_model =  'model'
-      character(len=kchara), parameter, private                         &
-     &                    :: hd_sph_trans_params = 'sph_transform_ctl'
-
-      character(len=kchara), parameter, private                         &
-     &                    :: hd_platform = 'data_files_def'
-      character(len=kchara), parameter, private                         &
-     &                    :: hd_org_data = 'org_data_files_def'
-      character(len=kchara), parameter, private                         &
-     &                    :: hd_FEM_mesh = 'FEM_mesh_ctl'
-      character(len=kchara), parameter, private                         &
-     &                    :: hd_phys_values =  'phys_values_ctl'
-      character(len=kchara), parameter, private                         &
-     &                    :: hd_time_step = 'time_step_ctl'
-!
-      character(len=kchara), parameter, private                         &
-     &                    :: hd_sph_shell = 'spherical_shell_ctl'
-!
-      character(len=kchara), parameter, private                         &
-     &                    :: hd_viz_control = 'visual_control'
-!
-      private :: read_sph_trans_control_data
-      private :: write_sph_trans_control_data
-!
 ! -----------------------------------------------------------------------
 !
       contains
@@ -82,6 +55,8 @@
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
+      call init_sph_trans_control_data(hd_sph_trans_ctl, spt_ctl)
+!
       c_buf%level = c_buf%level + 1
       open(c_buf%id_file, file = c_buf%file_name)
       do
@@ -92,7 +67,7 @@
         call read_sph_trans_control_data(hd_sph_trans_ctl,              &
      &                                   spt_ctl, c_buf)
         if(c_buf%error_file) return
-        if(spt_ctl%i_sph_trans_ctl .gt. 0) exit
+        if(spt_ctl%flag_sph_trans_ctl) exit
       end do
       close(c_buf%id_file)
 !
@@ -130,134 +105,6 @@
       c_buf%level = c_buf%level - 1
 !
       end subroutine write_control_data_sph_trans
-!
-! -----------------------------------------------------------------------
-! -----------------------------------------------------------------------
-!
-      subroutine read_sph_trans_control_data(hd_block, spt_ctl, c_buf)
-!
-      use ctl_data_platforms_IO
-      use ctl_data_four_vizs_IO
-      use ctl_data_gen_sph_IO_wrap
-!
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(spt_ctl%i_sph_trans_ctl .gt. 0) return
-      call init_sph_transfer_model_ctl(hd_block, spt_ctl%spt_model_c)
-      call init_platforms_labels(hd_platform, spt_ctl%plt)
-      call init_platforms_labels(hd_org_data, spt_ctl%org_plt)
-      call init_parallel_shell_ctl_label(hd_sph_shell,                  &
-     &                                   spt_ctl%psph_ctl)
-      call init_FEM_mesh_ctl_label(hd_FEM_mesh, spt_ctl%Fmesh_ctl)
-      call init_viz4_ctl_label(hd_viz_control, spt_ctl%viz4_ctls)
-      call init_sph_trans_params_ctl(hd_block, spt_ctl)
-!
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_sph_trans_control_items(spt_ctl, c_buf)
-        if(c_buf%error_file) return
-      end do
-      spt_ctl%i_sph_trans_ctl = 1
-!
-      end subroutine read_sph_trans_control_data
-!
-! -----------------------------------------------------------------------
-!
-      subroutine read_sph_trans_control_items(spt_ctl, c_buf)
-!
-      use ctl_block_platforms_IO
-      use ctl_data_four_vizs_IO
-      use ctl_data_gen_sph_IO_wrap
-!
-      type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      call read_control_platforms(hd_platform, spt_ctl%plt, c_buf)
-      call read_control_platforms(hd_org_data, spt_ctl%org_plt, c_buf)
-      call read_FEM_mesh_control(hd_FEM_mesh, spt_ctl%Fmesh_ctl, c_buf)
-!
-      call sel_read_ctl_block_sph_grids(hd_sph_shell,                   &
-     &                                  spt_ctl%fname_psph,             &
-     &                                  spt_ctl%psph_ctl, c_buf)
-      if(c_buf%error_file) return
-!
-      call read_sph_transfer_model_ctl(hd_sph_trans_model,              &
-     &                                 spt_ctl%spt_model_c, c_buf)
-      call read_sph_trans_params_ctl(hd_sph_trans_params,               &
-     &                               spt_ctl, c_buf)
-!
-      call s_read_viz4_controls(hd_viz_control,                         &
-     &                          spt_ctl%viz4_ctls, c_buf)
-      if(c_buf%error_file) return
-!
-      end subroutine read_sph_trans_control_items
-!
-! -----------------------------------------------------------------------
-!
-      subroutine write_sph_trans_control_data(spt_ctl, c_buf)
-!
-      use ctl_block_platforms_IO
-      use ctl_data_four_vizs_IO
-      use ctl_data_gen_sph_IO_wrap
-      use write_control_elements
-!
-      type(spherical_transform_util_ctl), intent(in) :: spt_ctl
-!
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(spt_ctl%i_sph_trans_ctl .le. 0) return
-!
-      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
-     &                                       spt_ctl%block_name)
-!
-      call write_control_platforms(spt_ctl%plt,     c_buf)
-      call write_control_platforms(spt_ctl%org_plt, c_buf)
-!
-      call write_FEM_mesh_control(spt_ctl%Fmesh_ctl, c_buf)
-!
-      call sel_write_ctl_block_sph_grids(hd_sph_shell,                  &
-     &                                   spt_ctl%fname_psph,            &
-     &                                   spt_ctl%psph_ctl, c_buf)
-!
-      call write_sph_transfer_model_ctl(hd_sph_trans_model,             &
-     &                                  spt_ctl%spt_model_c, c_buf)
-      call write_sph_trans_params_ctl(spt_ctl, c_buf)
-!
-      call write_viz4_controls(spt_ctl%viz4_ctls, c_buf)
-!
-      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
-     &                                      spt_ctl%block_name)
-!
-      end subroutine write_sph_trans_control_data
-!
-! -----------------------------------------------------------------------
-!
-      subroutine dealloc_sph_trans_control_data(spt_ctl)
-!
-      type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
-!
-!
-      call reset_sph_trans_model_ctl(spt_ctl%spt_model_c)
-      call reset_sph_trans_params_ctl(spt_ctl)
-!
-      call reset_control_platforms(spt_ctl%plt)
-      call reset_control_platforms(spt_ctl%org_plt)
-      call reset_FEM_mesh_control(spt_ctl%Fmesh_ctl)
-!
-!
-      spt_ctl%i_sph_trans_ctl = 0
-!
-      end subroutine dealloc_sph_trans_control_data
 !
 ! -----------------------------------------------------------------------
 !

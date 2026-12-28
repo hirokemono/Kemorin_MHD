@@ -53,7 +53,6 @@
 !
       use m_error_IDs
       use ctl_data_sph_trans_IO
-      use bcast_ctl_data_4_sph_trans
 !
       character(len = kchara), intent(in) :: ctl_file_name
       type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
@@ -69,8 +68,7 @@
      &                                        "Missing control file")
       end if
       if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(spt_ctl%i_sph_trans_ctl,                 &
-     &                             'control file is broken')
+        call calypso_MPI_abort(ierr_file, 'control file is broken')
       end if
 !
       call bcast_sph_trans_control_data(spt_ctl)
@@ -148,6 +146,8 @@
       subroutine input_control_zm_trans(ctl_file_name, spt_ctl,         &
      &          time_STR, SPH_TRNS, FEM_STR, SPH_STR)
 !
+      use set_sph_trans_param_4_utils
+!
       character(len = kchara), intent(in) :: ctl_file_name
       type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
       type(time_step_param), intent(inout) :: time_STR
@@ -162,7 +162,7 @@
       if (iflag_debug.gt.0) write(*,*) 's_set_ctl_data_4_sph_trans'
       call s_set_ctl_data_4_sph_trans(spt_ctl, time_STR, SPH_TRNS,      &
      &                                FEM_STR, SPH_STR)
-      call set_ctl_data_4_zm_trans(spt_ctl, SPH_STR)
+      call set_ctl_data_4_zm_trans(spt_ctl%spt_param_c, SPH_STR)
 !
       end subroutine input_control_zm_trans
 !

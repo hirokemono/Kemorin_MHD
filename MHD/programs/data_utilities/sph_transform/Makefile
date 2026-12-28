@@ -19,6 +19,8 @@ MOD_SPH_TRANSFORM = \
 m_SPH_transforms.o \
 \
 t_ctl_data_4_sph_trans.o \
+t_ctl_data_sph_trans_params.o \
+t_ctl_data_strns_util_mdl.o \
 t_ctl_params_sph_trans.o  \
 t_phys_name_4_sph_trans.o \
 t_FEM_data_4_SPH_trans.o \
@@ -26,8 +28,8 @@ t_SPH_data_4_SPH_trans.o \
 t_global_gauss_coefs.o \
 copy_all_spec_4_sph_trans.o \
 copy_all_field_4_sph_trans.o \
+set_sph_trans_param_4_utils.o \
 ctl_data_sph_trans_IO.o \
-bcast_ctl_data_4_sph_trans.o \
 input_controls_sph_trans.o \
 sph_transfer_all_field.o
 

@@ -11,7 +11,6 @@
 !!     &          SPH_TRNS, FEM_STR, SPH_STR)
 !!      subroutine s_set_ctl_data_4_sph_trans(spt_ctl, time_STR,        &
 !!     &          SPH_TRNS, FEM_STR, SPH_STR)
-!!      subroutine set_ctl_data_4_zm_trans(spt_ctl, SPH_STR)
 !!      subroutine set_ctl_data_4_pick_zm(spt_ctl, zm_source_file_param)
 !!        type(spherical_transform_util_ctl), intent(inout) :: spt_ctl
 !!        type(time_step_param), intent(inout) :: time_STR
@@ -46,12 +45,6 @@
 !>      Increment for mean square data
       type(IO_step_param), save, private  :: rms_step_STR
 !
-!
-      character(len = kchara) :: zm_spec_file_head = 'zm_spectral'
-!      character(len = kchara) :: zonal_udt_head = 'z_mean_out'
-!
-      private :: zm_spec_file_head
-!
 ! -----------------------------------------------------------------------
 !
       contains
@@ -72,6 +65,7 @@
       use set_control_platform_data
       use set_ctl_4_shell_grids
       use parallel_ucd_IO_select
+      use set_sph_trans_param_4_utils
 !
       use sel_spherical_SRs
 !
@@ -97,24 +91,10 @@
 !
 !   setting for spherical transform
 !
-      if(spt_ctl%legendre_vector_len_ctl%iflag .gt. 0) then
-        SPH_STR%trans_p%nvector_legendre                                &
-     &           = spt_ctl%legendre_vector_len_ctl%intvalue
-      else
-        SPH_STR%trans_p%nvector_legendre = 0
-      end if
+      call set_sph_utils_legendre_trans(spt_ctl%spt_param_c,  SPH_STR)
+      call set_shell_radius_ctl_sph_util(spt_ctl%spt_param_c, SPH_STR)
 !
-      SPH_STR%WK_leg%id_legendre                                        &
-     &    = set_legendre_trans_mode_ctl                                 &
-     &    (spt_ctl%Legendre_trans_loop_ctl%iflag,                       &
-     &     spt_ctl%Legendre_trans_loop_ctl%charavalue)
-      SPH_STR%trans_p%iflag_FFT                                         &
-     &     = set_fft_library_ctl(spt_ctl%FFT_lib_ctl%iflag,             &
-     &                           spt_ctl%FFT_lib_ctl%charavalue)
-      if(spt_ctl%import_mode_ctl%iflag .gt. 0) then
-        call set_import_table_ctl                                       &
-     &    (spt_ctl%import_mode_ctl%charavalue, SPH_STR%trans_p)
-      end if
+      call set_impote_modes_for_sph_utils(spt_ctl%spt_param_c, SPH_STR)
 !
 !      stepping parameter
 !
@@ -139,20 +119,6 @@
       call set_SGS_field_control(.TRUE., spt_ctl%fld_ctl%field_ctl,     &
      &                           FEM_STR%field, ierr)
 !
-      SPH_STR%cmb_radial_grp =  'CMB'
-      if(spt_ctl%cmb_radial_grp_ctl%iflag .gt. 0) then
-        SPH_STR%cmb_radial_grp                                          &
-     &     = spt_ctl%cmb_radial_grp_ctl%charavalue
-      end if
-      SPH_STR%icb_radial_grp = 'ICB'
-      if(spt_ctl%icb_radial_grp_ctl%iflag .gt. 0) then
-        SPH_STR%icb_radial_grp                                          &
-     &     = spt_ctl%icb_radial_grp_ctl%charavalue
-      end if
-!
-      call set_ctl_4_global_gauss_coefs(spt_ctl%gauss_sph_fhead_ctl,    &
-     &                                  SPH_STR%d_gauss)
-!
 !   set spherical shell parameters
       call set_ctl_4_sph_grid_maker(nprocs, spt_ctl%psph_ctl,           &
      &    spt_ctl%plt%sph_file_prefix, SPH_STR%sph_file_param,          &
@@ -176,6 +142,7 @@
       use set_field_data_w_SGS
       use set_control_platform_item
       use set_control_platform_data
+      use set_sph_trans_param_4_utils
 !
       use m_default_file_prefix
       use skip_comment_f
@@ -210,12 +177,6 @@
      &    spt_ctl%org_plt%mesh_file_prefix,                             &
      &    spt_ctl%org_plt%mesh_file_fmt_ctl, FEM_STR%org_ucd_file_IO)
 !
-!    file header for field data
-!
-      if(spt_ctl%zm_spec_file_head_ctl%iflag .gt. 0) then
-        zm_spec_file_head = spt_ctl%zm_spec_file_head_ctl%charavalue
-      end if
-!
 !   using rstart data for spherical dynamo
 !
       iflag = SPH_STR%org_rj_file_IO%iflag_IO                           &
@@ -227,29 +188,16 @@
 !
 !   setting for spherical transform
 !
-      if(spt_ctl%legendre_vector_len_ctl%iflag .gt. 0) then
-        SPH_STR%trans_p%nvector_legendre                                &
-     &          = spt_ctl%legendre_vector_len_ctl%intvalue
-      else
-        SPH_STR%trans_p%nvector_legendre = 0
-      end if
-!
-      SPH_STR%WK_leg%id_legendre                                        &
-     &      = set_legendre_trans_mode_ctl                               &
-     &        (spt_ctl%Legendre_trans_loop_ctl%iflag,                   &
-     &         spt_ctl%Legendre_trans_loop_ctl%charavalue)
-      SPH_STR%trans_p%iflag_FFT                                         &
-     &     = set_fft_library_ctl(spt_ctl%FFT_lib_ctl%iflag,             &
-     &                           spt_ctl%FFT_lib_ctl%charavalue)
+      call set_sph_utils_legendre_trans(spt_ctl%spt_param_c,  SPH_STR)
+      call set_shell_radius_ctl_sph_util(spt_ctl%spt_param_c, SPH_STR)
 !
 !     file header for reduced data
 !
-      if(spt_ctl%zonal_udt_head_ctl%iflag .gt. 0) then
-        FEM_STR%zonal_ucd_param%file_prefix                             &
-     &       = spt_ctl%zonal_udt_head_ctl%charavalue
-      end if
-      FEM_STR%zonal_ucd_param%iflag_format                              &
-     &       = FEM_STR%ucd_file_IO%iflag_format
+      call set_ctl_sph_utils_FEM_params(spt_ctl%spt_param_c, FEM_STR)
+!
+!    file header for field data
+!
+      call set_ctl_data_4_zm_trans(spt_ctl%spt_param_c, SPH_STR)
 !
 !      stepping parameter
 !
@@ -274,20 +222,6 @@
       call set_SGS_field_control(.TRUE., spt_ctl%fld_ctl%field_ctl,     &
      &                           FEM_STR%field, ierr)
 !
-      SPH_STR%cmb_radial_grp =  'CMB'
-      if(spt_ctl%cmb_radial_grp_ctl%iflag .gt. 0) then
-        SPH_STR%cmb_radial_grp                                          &
-     &        = spt_ctl%cmb_radial_grp_ctl%charavalue
-      end if
-      SPH_STR%icb_radial_grp = 'ICB'
-      if(spt_ctl%icb_radial_grp_ctl%iflag .gt. 0) then
-        SPH_STR%icb_radial_grp                                          &
-     &         = spt_ctl%icb_radial_grp_ctl%charavalue
-      end if
-!
-      call set_ctl_4_global_gauss_coefs(spt_ctl%gauss_sph_fhead_ctl,    &
-     &                                  SPH_STR%d_gauss)
-!
 !   set spherical shell parameters
       call set_ctl_4_sph_grid_maker(nprocs, spt_ctl%psph_ctl,           &
      &    spt_ctl%plt%sph_file_prefix, SPH_STR%sph_file_param,          &
@@ -295,21 +229,6 @@
       call dealloc_phys_control(spt_ctl%fld_ctl)
 !
       end subroutine s_set_ctl_data_4_sph_trans
-!
-! -----------------------------------------------------------------------
-!
-      subroutine set_ctl_data_4_zm_trans(spt_ctl, SPH_STR)
-!
-!
-      type(spherical_transform_util_ctl), intent(in) :: spt_ctl
-      type(SPH_for_SPH_transforms), intent(inout) :: SPH_STR
-!
-!
-      if(spt_ctl%zm_spec_file_head_ctl%iflag .gt. 0) then
-        SPH_STR%fst_file_IO%file_prefix = zm_spec_file_head
-      end if
-!
-      end subroutine set_ctl_data_4_zm_trans
 !
 ! -----------------------------------------------------------------------
 !
