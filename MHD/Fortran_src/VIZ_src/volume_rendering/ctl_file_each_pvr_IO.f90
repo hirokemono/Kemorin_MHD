@@ -6,27 +6,12 @@
 !>@brief Set PVR parameters from control files
 !!
 !!@verbatim
-!!      subroutine sel_read_control_pvr(id_control, hd_pvr_ctl,         &
-!!     &          icount, fname_pvr_ctl, pvr_ctl_type, c_buf)
-!!      subroutine read_control_pvr_file(id_control, fname_pvr_ctl,     &
-!!     &          hd_pvr_ctl, pvr_ctl_type, c_buf, error_file)
 !!      subroutine read_control_pvr_update(id_control, fname_pvr_ctl,   &
 !!     &                                   hd_pvr_ctl, pvr_ctl_type)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        integer(kind = kint), intent(in) :: icount
 !!        character(len = kchara), intent(in) :: hd_pvr_ctl
 !!        character(len = kchara), intent(inout) :: fname_pvr_ctl
 !!        type(pvr_parameter_ctl), intent(inout) :: pvr_ctl_type
-!!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine sel_write_control_pvr(id_control, hd_pvr_ctl,        &
-!!     &          fname_pvr_ctl, pvr_ctl_type, c_buf)
-!!      subroutine write_control_pvr_file(id_control, fname_pvr_ctl,    &
-!!     &                                  hd_pvr_ctl, pvr_ctl_type)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len = kchara), intent(in) :: fname_pvr_ctl
-!!        character(len = kchara), intent(in) :: hd_pvr_ctl
-!!        type(pvr_parameter_ctl), intent(in) :: pvr_ctl_type
-!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!@endverbatim
 !
       module ctl_file_each_pvr_IO
