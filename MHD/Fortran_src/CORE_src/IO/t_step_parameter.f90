@@ -8,8 +8,8 @@
 !> @brief Parameteres for time steppings with restart and field file IO
 !
 !!@verbatim
-!!      subroutine set_fixed_time_step_params                           &
-!!     &         (tctl, t_param, ierr, errmsg)
+!!      subroutine set_fixed_time_step_params(tctl, t_param,            &
+!!     &                                      ierr, errmsg)
 !!        type(time_data_control), intent(in) :: tctl
 !!        type(time_step_param), intent(inout) :: t_param
 !!        integer(kind = kint), intent(inout) :: ierr
@@ -49,8 +49,8 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine set_fixed_time_step_params                             &
-     &         (tctl, t_param, ierr, errmsg)
+      subroutine set_fixed_time_step_params(tctl, t_param,              &
+     &                                      ierr, errmsg)
 !
       use t_ctl_data_4_time_steps
       use set_time_step_params

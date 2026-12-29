@@ -86,6 +86,7 @@
       real(kind = kreal) :: thermal_buo
 !
       private :: zm_sph_file_head
+      private :: set_ctl_sph_spec_utils_models
 !
 ! -----------------------------------------------------------------------
 !
@@ -100,7 +101,6 @@
       use m_machine_parameter
       use m_file_format_switch
 !
-      use set_field_data_w_SGS
       use set_control_platform_item
       use set_control_platform_data
       use set_control_4_pickup_sph
@@ -134,8 +134,8 @@
 !
 !      stepping parameter
 !
-      call set_fixed_time_step_params                                   &
-     &   (spu_ctl%tstep_ctl, time_SHR, ierr, e_message)
+      call set_fixed_time_step_params(spu_ctl%tstep_ctl, time_SHR,      &
+     &                                ierr, e_message)
       call copy_delta_t(time_SHR%init_d, time_SHR%time_d)
 !
 !    file header for field data
@@ -146,9 +146,9 @@
      &      spu_ctl%plt%restart_file_fmt_ctl, spec_fst_param)
       end if
 !
-      if(spu_ctl%zm_spec_file_head_ctl%iflag .gt. 0) then
+      if(spu_ctl%spu_file_c%zm_spec_file_head_ctl%iflag .gt. 0) then
         call set_ctl_parallel_file_w_def(zm_sph_file_head,              &
-     &      spu_ctl%zm_spec_file_head_ctl,                              &
+     &      spu_ctl%spu_file_c%zm_spec_file_head_ctl,                   &
      &      spu_ctl%plt%restart_file_fmt_ctl, zm_sph_fst_param)
       end if
 !
@@ -175,12 +175,13 @@
 !
 !     file header for reduced data
 !
-      if(spu_ctl%ene_spec_head_ctl%iflag .gt. 0) then
-        ene_spec_head = spu_ctl%ene_spec_head_ctl%charavalue
+      if(spu_ctl%spu_file_c%ene_spec_head_ctl%iflag .gt. 0) then
+        ene_spec_head = spu_ctl%spu_file_c%ene_spec_head_ctl%charavalue
       end if
 !
-      if(spu_ctl%vol_ene_spec_head_ctl%iflag .gt. 0) then
-        vol_ene_spec_head = spu_ctl%vol_ene_spec_head_ctl%charavalue
+      if(spu_ctl%spu_file_c%vol_ene_spec_head_ctl%iflag .gt. 0) then
+        vol_ene_spec_head                                               &
+     &       = spu_ctl%spu_file_c%vol_ene_spec_head_ctl%charavalue
       end if
 !
 !
@@ -203,28 +204,44 @@
       call dealloc_sph_monitoring_ctl(spu_ctl%smonitor_ctl)
 !
 !   set physical values
+      call set_ctl_sph_spec_utils_models(spu_ctl%spu_model_c, rj_fld)
+!
+!
+      end subroutine set_ctl_data_4_sph_utils
+!
+! -----------------------------------------------------------------------
+!
+      subroutine set_ctl_sph_spec_utils_models(spu_model_c, rj_fld)
+!
+      use t_ctl_data_sph_util_model
+      use set_field_data_w_SGS
+!
+      type(sph_spectr_util_model_ctl), intent(inout) :: spu_model_c
+      type(phys_data), intent(inout) :: rj_fld
+!
+      integer(kind = kint) :: ierr
+!
 !
       if(iflag_debug .ge. iflag_routine_msg) write(*,*)                 &
      &        'Spectr field data names:'
-      call set_SGS_field_control(.TRUE., spu_ctl%fld_ctl%field_ctl,     &
+      call set_SGS_field_control(.TRUE., spu_model_c%fld_ctl%field_ctl, &
      &                           rj_fld, ierr)
       if(iflag_debug .ge. iflag_routine_msg) write(*,*)                 &
      &        'Grid field data names:'
-      call set_SGS_field_control(.TRUE., spu_ctl%fld_ctl%field_ctl,     &
+      call set_SGS_field_control(.TRUE., spu_model_c%fld_ctl%field_ctl, &
      &                           nod_fld, ierr)
 !
-      if(spu_ctl%buoyancy_ratio_ctl%iflag .gt. 0) then
-        buo_ratio = spu_ctl%buoyancy_ratio_ctl%realvalue
+      if(spu_model_c%buoyancy_ratio_ctl%iflag .gt. 0) then
+        buo_ratio = spu_model_c%buoyancy_ratio_ctl%realvalue
       end if
 !
-      if(spu_ctl%thermal_buoyancy_ctl%iflag .gt. 0) then
-        thermal_buo = spu_ctl%thermal_buoyancy_ctl%realvalue
+      if(spu_model_c%thermal_buoyancy_ctl%iflag .gt. 0) then
+        thermal_buo = spu_model_c%thermal_buoyancy_ctl%realvalue
       end if
 !
-      call dealloc_phys_control(spu_ctl%fld_ctl)
-      call dealloc_sph_monitoring_ctl(spu_ctl%smonitor_ctl)
+      call dealloc_phys_control(spu_model_c%fld_ctl)
 !
-      end subroutine set_ctl_data_4_sph_utils
+      end subroutine set_ctl_sph_spec_utils_models
 !
 ! -----------------------------------------------------------------------
 !

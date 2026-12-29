@@ -71,6 +71,8 @@ SOURCES = $(shell ls *.f90 *.F90)
 
 MOD_TAVE_SPH_SPEC = \
 t_spheric_data_sph_spetr.o \
+t_ctl_data_sph_util_file.o \
+t_ctl_data_sph_util_model.o \
 t_ctl_data_4_sph_utils.o \
 ctl_file_sph_utils_IO.o \
 input_control_sph_utils.o \
@@ -83,6 +85,8 @@ main_time_ave_sph.o
 
 MOD_SPH_ENE_SPEC = \
 t_spheric_data_sph_spetr.o \
+t_ctl_data_sph_util_file.o \
+t_ctl_data_sph_util_model.o \
 t_ctl_data_4_sph_utils.o \
 ctl_file_sph_utils_IO.o \
 input_control_sph_utils.o \
@@ -94,6 +98,8 @@ main_ene_sph_shell.o
 
 MOD_SPH_ENE_LAYER = \
 t_spheric_data_sph_spetr.o \
+t_ctl_data_sph_util_file.o \
+t_ctl_data_sph_util_model.o \
 t_ctl_data_4_sph_utils.o \
 ctl_file_sph_utils_IO.o \
 input_control_sph_utils.o \
@@ -105,6 +111,8 @@ main_ene_sph_layer.o
 
 MOD_PICK_SPH_VOL_ENE = \
 t_spheric_data_sph_spetr.o \
+t_ctl_data_sph_util_file.o \
+t_ctl_data_sph_util_model.o \
 t_ctl_data_4_sph_utils.o \
 ctl_file_sph_utils_IO.o \
 input_control_sph_utils.o \
@@ -118,6 +126,8 @@ main_pick_rms_vol.o
 
 MOD_PICK_SPH_ENE = \
 t_spheric_data_sph_spetr.o \
+t_ctl_data_sph_util_file.o \
+t_ctl_data_sph_util_model.o \
 t_ctl_data_4_sph_utils.o \
 ctl_file_sph_utils_IO.o \
 input_control_sph_utils.o \
@@ -168,6 +178,8 @@ trim_each_sph_monitor_fiile.o \
 count_monitor_time_series.o
 
 MOD_PICK_SPH_SPEC = \
+t_ctl_data_sph_util_file.o \
+t_ctl_data_sph_util_model.o \
 t_ctl_data_4_sph_utils.o \
 input_control_sph_utils.o \
 ctl_file_sph_utils_IO.o \
@@ -180,6 +192,8 @@ main_pickup_mode_sph.o
 
 MOD_PICK_GAUSS_COEF = \
 t_spheric_data_sph_spetr.o \
+t_ctl_data_sph_util_file.o \
+t_ctl_data_sph_util_model.o \
 t_ctl_data_4_sph_utils.o \
 ctl_file_sph_utils_IO.o \
 input_control_sph_utils.o \
@@ -211,6 +225,8 @@ main_diff_sph_spectr.o
 
 MOD_ZM_SPH_SPEC = \
 t_spheric_data_sph_spetr.o \
+t_ctl_data_sph_util_file.o \
+t_ctl_data_sph_util_model.o \
 t_ctl_data_4_sph_utils.o \
 ctl_file_sph_utils_IO.o \
 input_control_sph_utils.o \

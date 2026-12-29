@@ -4,7 +4,7 @@
 !!@author H. Matsui
 !!@date Programmed in Aug., 2011
 !
-!> @brief Control data structure for visualization controls
+!> @brief Control data structure for spherical harmonic transforms
 !!
 !!@verbatim
 !!      subroutine dealloc_sph_trans_control_data(spt_ctl)

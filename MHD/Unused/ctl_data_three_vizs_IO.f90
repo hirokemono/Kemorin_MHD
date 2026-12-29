@@ -210,7 +210,6 @@
       use write_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control 
       type(vis3_controls), intent(in) :: viz3_ctls
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -269,7 +268,7 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          viz3_ctls%output_field_file_fmt_ctl)
 !
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      viz3_ctls%block_name)
 !
       end subroutine write_viz3_controls
