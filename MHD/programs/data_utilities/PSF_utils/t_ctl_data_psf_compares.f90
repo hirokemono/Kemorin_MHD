@@ -89,9 +89,8 @@
      &       (c_buf1%id_file, hd_compare_psf_file, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
-          call read_ctl_data_psf_compares                               &
-     &       (c_buf1%id_file, hd_compare_psf_file,                      &
-     &        psf_compares, c_buf1)
+          call read_ctl_data_psf_compares(hd_compare_psf_file,          &
+     &                                    psf_compares, c_buf1)
 !
           if(psf_compares%i_psf_compare_list .gt. 0) exit
         end do
@@ -103,13 +102,12 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_data_psf_compares                             &
-     &         (id_control, hd_block, psf_compares, c_buf)
+      subroutine read_ctl_data_psf_compares(hd_block, psf_compares,     &
+     &                                      c_buf)
 !
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(psf_compare_controls), intent(inout) :: psf_compares
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -121,7 +119,7 @@
       call alloc_psf_compares_ctl(psf_compares)
 !
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_array_flag(c_buf, hd_block)) exit
 !
@@ -130,7 +128,7 @@
 !
           call write_multi_ctl_file_message                             &
      &       (hd_block, psf_compares%num_psf_cmp, c_buf%level)
-          call read_ctl_data_psf_compare(id_control, hd_block,          &
+          call read_ctl_data_psf_compare(hd_block,                      &
      &        psf_compares%psf_cmp_ctls(psf_compares%num_psf_cmp),      &
      &        c_buf)
         end if
