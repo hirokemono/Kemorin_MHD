@@ -163,8 +163,7 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_correlate_file_heads                                    &
-     &     (c_buf%id_file, hd_hard, pcor_c, c_buf)
+      call read_correlate_file_heads(hd_hard, pcor_c, c_buf)
 !
       call read_merge_field_data(hd_model, pcor_c, c_buf)
       call read_merge_step_data(hd_control, pcor_c, c_buf)
@@ -179,10 +178,8 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-       subroutine read_correlate_file_heads                             &
-     &         (id_control, hd_block, pcor_c, c_buf)
+       subroutine read_correlate_file_heads(hd_block, pcor_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_plane_correlate), intent(inout) :: pcor_c
@@ -192,7 +189,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(pcor_c%i_hard .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !

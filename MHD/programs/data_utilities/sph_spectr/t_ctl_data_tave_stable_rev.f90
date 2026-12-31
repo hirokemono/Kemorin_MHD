@@ -68,7 +68,7 @@
 !>        lower limit of stable dipole
         type(read_real_item) :: stable_limit_g10_ctl
 !
-        integer (kind = kint) :: i_tave_stable_reverse = 0
+        logical :: flag_tave_stable_reverse = .FALSE.
       end type tave_stable_reverse_ctl
 !
 !
@@ -118,35 +118,37 @@
      &       (c_buf1%id_file, hd_tave_stable_rev, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
-          call read_ctl_tave_stable_rev(c_buf1%id_file,                 &
-     &        hd_tave_stable_rev, tave_svsr_ctl, c_buf1)
-          if(tave_svsr_ctl%i_tave_stable_reverse .gt. 0) exit
+          call read_ctl_tave_stable_rev(hd_tave_stable_rev,             &
+     &                                  tave_svsr_ctl, c_buf1)
+          if(tave_svsr_ctl%flag_tave_stable_reverse) exit
         end do
         close(c_buf1%id_file)
       end if
 !
       if(c_buf1%iend .gt. 0)                                            &
-     &              tave_svsr_ctl%i_tave_stable_reverse = c_buf1%iend
+     &              tave_svsr_ctl%flag_tave_stable_reverse = .FALSE.
 !
       end subroutine read_ctl_file_tave_stable_rev
 !
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ctl_tave_stable_rev                               &
-     &         (id_control, hd_block, tave_svsr_ctl, c_buf)
+      subroutine read_ctl_tave_stable_rev(hd_block,                     &
+     &                                    tave_svsr_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(tave_stable_reverse_ctl), intent(inout) :: tave_svsr_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
+      call init_ctl_sph_monitor_list(hd_monitor_file_list,              &
+     &                               tave_svsr_ctl%monitor_list_ctl)
+!
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(tave_svsr_ctl%i_tave_stable_reverse  .gt. 0) return
+      if(tave_svsr_ctl%flag_tave_stable_reverse) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -162,11 +164,10 @@
         call read_chara_ctl_type(c_buf, hd_old_gauss_file,              &
      &      tave_svsr_ctl%old_gauss_coefs_file_ctl)
 !
-        call read_ctl_sph_monitor_list                                  &
-     &     (id_control, hd_monitor_file_list,                           &
+        call read_ctl_sph_monitor_list(hd_monitor_file_list,            &
      &      tave_svsr_ctl%monitor_list_ctl, c_buf)
       end do
-      tave_svsr_ctl%i_tave_stable_reverse = 1
+      tave_svsr_ctl%flag_tave_stable_reverse = .TRUE.
 !
       end subroutine read_ctl_tave_stable_rev
 !
@@ -184,7 +185,7 @@
       tave_svsr_ctl%old_gauss_coefs_file_ctl%iflag = 0
       call dealloc_ctl_sph_monitor_list(tave_svsr_ctl%monitor_list_ctl)
 !
-      tave_svsr_ctl%i_tave_stable_reverse = 0
+      tave_svsr_ctl%flag_tave_stable_reverse = .FALSE.
 !
       end subroutine dealloc_ctl_tave_stable_rev
 !

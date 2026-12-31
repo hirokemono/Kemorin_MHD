@@ -9,7 +9,7 @@
 !!
 !!@verbatim
 !!      subroutine read_ctl_file_dipole_fit_ratio(my_rank, d_fit_ctl)
-!!      subroutine read_ctl_dipole_fit_ratio                            &
+!!      subroutine read_ctl_dipole_fit_ratio(hd_block, d_fit_ctl, c_buf)
 !!        type(dipole_fit_ratio_ctl), intent(inout) :: d_fit_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine reset_ctl_dipole_fit_ratio(d_fit_ctl)
@@ -54,6 +54,9 @@
 !
 !
       type dipole_fit_ratio_ctl
+        character(len = kchara) :: block_name                           &
+     &                            = 'sph_fitted_dipole_ratio'
+!
 !>        Structure for start time
         type(read_real_item) :: start_time_ctl
 !>        Structure for end time
@@ -77,7 +80,7 @@
 !>        truncation for dipolarity
         type(read_integer_item) ::   fdip_truncation_ctl
 !
-        integer (kind = kint) :: i_gen_dyn_elsasser = 0
+        logical :: flag_dipole_fit_ctl = .FALSE.
       end type dipole_fit_ratio_ctl
 !
 !
@@ -107,6 +110,9 @@
       character(len=kchara), parameter, private                         &
      &        :: hd_fdip_truncation =     'dipolarity_truncation_ctl'
 !
+      private :: init_ctl_dipole_fit_ratio
+      private :: read_ctl_dipole_fit_ratio
+!
 ! -----------------------------------------------------------------------
 !
       contains
@@ -123,6 +129,7 @@
       type(buffer_for_control) :: c_buf1
 !
 !
+      call init_ctl_dipole_fit_ratio(hd_fitted_ratio, d_fit_ctl)
       call init_buffer_for_control(id_control, fname_ctl_dipole_fit,    &
      &                             izero, c_buf1)
       if(my_rank .eq. 0) then
@@ -132,9 +139,9 @@
      &       (c_buf1%id_file, hd_fitted_ratio, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
-          call read_ctl_dipole_fit_ratio                                &
-     &       (c_buf1%id_file, hd_fitted_ratio, d_fit_ctl, c_buf1)
-          if(d_fit_ctl%i_gen_dyn_elsasser .gt. 0) exit
+          call read_ctl_dipole_fit_ratio(hd_fitted_ratio,               &
+     &                                   d_fit_ctl, c_buf1)
+          if(d_fit_ctl%flag_dipole_fit_ctl) exit
         end do
         close(c_buf1%id_file)
       end if
@@ -145,10 +152,42 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ctl_dipole_fit_ratio                              &
-     &         (id_control, hd_block, d_fit_ctl, c_buf)
+      subroutine init_ctl_dipole_fit_ratio(hd_block, d_fit_ctl)
 !
-      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+      type(dipole_fit_ratio_ctl), intent(inout) :: d_fit_ctl
+!
+!
+      d_fit_ctl%block_name = hd_block
+      call init_real_ctl_item_label(hd_start_time_ctl,                  &
+     &                              d_fit_ctl%start_time_ctl)
+      call init_real_ctl_item_label(hd_end_time_ctl,                    &
+     &                              d_fit_ctl%end_time_ctl)
+!
+      call init_chara_ctl_item_label(hd_old_format,                     &
+     &                               d_fit_ctl%old_format_ctl)
+!
+      call init_chara_ctl_item_label(hd_fitted_file,                    &
+     &    d_fit_ctl%fitted_ratio_file_name)
+!
+      call init_chara_ctl_item_label(hd_layer_spec_l_file,              &
+     &    d_fit_ctl%layer_degree_spectr_file_name)
+      call init_chara_ctl_item_label(hd_layer_spec_m_file,              &
+     &    d_fit_ctl%layer_order_spectr_file_name)
+!
+      call init_chara_ctl_item_label(hd_odd_mode_only,                  &
+     &                               d_fit_ctl%odd_mode_only_ctl)
+      call init_int_ctl_item_label(hd_fit_truncation,                   &
+     &                             d_fit_ctl%fit_truncation_ctl)
+      call init_int_ctl_item_label(hd_fdip_truncation,                  &
+     &                             d_fit_ctl%fdip_truncation_ctl)
+!
+      end subroutine init_ctl_dipole_fit_ratio
+!
+! -----------------------------------------------------------------------
+!
+      subroutine read_ctl_dipole_fit_ratio(hd_block, d_fit_ctl, c_buf)
+!
       character(len=kchara), intent(in) :: hd_block
 !
       type(dipole_fit_ratio_ctl), intent(inout) :: d_fit_ctl
@@ -156,36 +195,36 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(d_fit_ctl%i_gen_dyn_elsasser  .gt. 0) return
+      if(d_fit_ctl%flag_dipole_fit_ctl) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_start_time_ctl, d_fit_ctl%start_time_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_end_time_ctl, d_fit_ctl%end_time_ctl)
+        call read_real_ctl_type(c_buf, hd_start_time_ctl,               &
+     &                          d_fit_ctl%start_time_ctl)
+        call read_real_ctl_type(c_buf, hd_end_time_ctl,                 &
+     &                          d_fit_ctl%end_time_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_old_format, d_fit_ctl%old_format_ctl)
+        call read_chara_ctl_type(c_buf, hd_old_format,                  &
+     &                           d_fit_ctl%old_format_ctl)
 !
         call read_chara_ctl_type(c_buf, hd_fitted_file,                 &
-     &      d_fit_ctl%fitted_ratio_file_name)
+     &                           d_fit_ctl%fitted_ratio_file_name)
 !
         call read_chara_ctl_type(c_buf, hd_layer_spec_l_file,           &
-     &      d_fit_ctl%layer_degree_spectr_file_name)
+     &                         d_fit_ctl%layer_degree_spectr_file_name)
         call read_chara_ctl_type(c_buf, hd_layer_spec_m_file,           &
-     &      d_fit_ctl%layer_order_spectr_file_name)
+     &                         d_fit_ctl%layer_order_spectr_file_name)
 !
         call read_chara_ctl_type(c_buf, hd_odd_mode_only,               &
-     &      d_fit_ctl%odd_mode_only_ctl)
+     &                             d_fit_ctl%odd_mode_only_ctl)
         call read_integer_ctl_type(c_buf, hd_fit_truncation,            &
-     &      d_fit_ctl%fit_truncation_ctl)
+     &                             d_fit_ctl%fit_truncation_ctl)
         call read_integer_ctl_type(c_buf, hd_fdip_truncation,           &
-     &      d_fit_ctl%fdip_truncation_ctl)
+     &                             d_fit_ctl%fdip_truncation_ctl)
       end do
-      d_fit_ctl%i_gen_dyn_elsasser = 1
+      d_fit_ctl%flag_dipole_fit_ctl = .TRUE.
 !
       end subroutine read_ctl_dipole_fit_ratio
 !
@@ -209,7 +248,7 @@
       d_fit_ctl%fit_truncation_ctl%iflag =  0
       d_fit_ctl%fdip_truncation_ctl%iflag = 0
 !
-      d_fit_ctl%i_gen_dyn_elsasser = 0
+      d_fit_ctl%flag_dipole_fit_ctl = .FALSE.
 !
       end subroutine reset_ctl_dipole_fit_ratio
 !

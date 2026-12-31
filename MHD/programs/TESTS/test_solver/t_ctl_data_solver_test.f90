@@ -87,7 +87,7 @@
      &     (c_buf%id_file, hd_solver_test_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_ctl_data_test(c_buf%id_file, hd_solver_test_ctl,      &
+        call read_ctl_data_test(hd_solver_test_ctl,                     &
      &                          solvertest_c, c_buf)
         if(solvertest_c%i_solver_test_ctl .gt. 0) exit
       end do
@@ -101,12 +101,10 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_data_test                                     &
-     &         (id_control, hd_block, solvertest_c, c_buf)
+      subroutine read_ctl_data_test(hd_block, solvertest_c, c_buf)
 !
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_solver_test), intent(inout) :: solvertest_c
@@ -118,7 +116,7 @@
      &                                    solvertest_c%CG_test_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !

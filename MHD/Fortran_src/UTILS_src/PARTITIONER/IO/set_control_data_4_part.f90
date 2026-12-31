@@ -7,8 +7,8 @@
 !>@brief  Set parameters for partitioning
 !!
 !!@verbatim
-!!      subroutine s_set_control_data_4_part                            &
-!!     &         (part_ctl, comm_part, part_p)
+!!      subroutine s_set_control_data_4_part(part_ctl,                  &
+!!     &                                     comm_part, part_p)
 !!        type(control_data_4_partitioner), intent(in) :: part_ctl
 !!        type(partitioner_comm_tables), intent(inout) :: comm_part
 !!        type(ctl_param_partitioner), intent(inout) :: part_p
@@ -33,14 +33,16 @@
       private :: set_control_XYZ_RCB, set_control_SPH_RCB
       private :: set_radial_layer_ctl_4_EQ_SPH
 !
+      private :: set_ctl_ele_ordering_4_part
+!
 ! -----------------------------------------------------------------------
 !
       contains
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine s_set_control_data_4_part                              &
-     &         (part_ctl, comm_part, part_p)
+      subroutine s_set_control_data_4_part(part_ctl,                    &
+     &                                     comm_part, part_p)
 !
       use calypso_mpi
       use t_control_data_4_part
@@ -50,7 +52,6 @@
       use m_file_format_switch
       use set_control_platform_item
       use set_control_platform_data
-      use set_num_domain_each_dir
 !
       type(control_data_4_partitioner), intent(in) :: part_ctl
 !
@@ -77,20 +78,10 @@
       part_p%global_mesh_file%iflag_format                              &
      &     = choose_file_format(part_ctl%single_plt%mesh_file_fmt_ctl)
 !
-      part_p%nele_grp_ordering = 0
-      if (part_ctl%ele_grp_ordering_ctl%icou .eq. 1) then
-        part_p%nele_grp_ordering = part_ctl%ele_grp_ordering_ctl%num
+      call set_ctl_ele_ordering_4_part(part_ctl%p_order_c, part_p)
 !
-        call alloc_ele_grp_ordering(part_p)
-        do i = 1, part_p%nele_grp_ordering
-          part_p%ele_grp_ordering(i)                                    &
-     &       = part_ctl%ele_grp_ordering_ctl%c_tbl(i)
-        end do
-      end if
-!
-      call set_partition_method(part_ctl%part_method_ctl,               &
-     &    part_ctl%new_part_method_ctl, part_ctl%selective_ghost_ctl,   &
-     &    part_p)
+      call set_partition_method(part_ctl%part_mdl_c%part_method_ctl,    &
+     &                          part_ctl%ghost_ctl, part_p)
 !
       call set_FEM_mesh_ctl_4_part(part_ctl%part_Fmesh,                 &
      &                             comm_part, part_p)
@@ -106,65 +97,87 @@
      &          comm_part%iflag_memory_conserve
       write(*,*) 'iflag_viewer_output', part_p%iflag_viewer_output
 !
+      call set_control_partition_model(part_ctl%part_mdl_c, part_p)
+!
+      end subroutine s_set_control_data_4_part
+!
+! -----------------------------------------------------------------------
+!
+      subroutine set_control_partition_model(part_mdl_c, part_p)
+!
+      use calypso_mpi
+      use t_ctl_data_patrition_model
+      use t_partitioner_comm_table
+      use m_default_file_prefix
+      use m_file_format_switch
+!
+      use set_control_platform_item
+      use set_num_domain_each_dir
+!
+      type(patrition_model_control), intent(in) :: part_mdl_c
+!
+      type(ctl_param_partitioner), intent(inout) :: part_p
+!
 !
       if(part_p%NTYP_div .eq. iPART_RCB_XYZ) then
-        call set_control_XYZ_RCB(part_ctl%RCB_dir_ctl, part_p)
+        call set_control_XYZ_RCB(part_mdl_c%RCB_dir_ctl, part_p)
       else if(part_p%NTYP_div .eq. iPART_RCB_SPH) then
-        call set_control_SPH_RCB(part_ctl%RCB_dir_ctl, part_p)
+        call set_control_SPH_RCB(part_mdl_c%RCB_dir_ctl, part_p)
 !
       else if (part_p%NTYP_div .eq. iPART_EQ_XYZ                        &
      &    .or. part_p%NTYP_div .eq. iPART_EQV_XYZ) then
-        call set_control_EQ_XYZ(part_ctl%ndomain_section_ctl,           &
+        call set_control_EQ_XYZ(part_mdl_c%ndomain_section_ctl,         &
      &                          part_p%num_domain, part_p%ndivide_eb)
       else if (part_p%NTYP_div.eq.iPART_CUBED_SPHERE                    &
      &    .or. part_p%NTYP_div.eq.iPART_EQ_SPH                          &
      &    .or. part_p%NTYP_div.eq.iPART_LAYER_SPH) then
-        call set_control_EQ_SPH(part_ctl%ndomain_section_ctl,           &
+        call set_control_EQ_SPH(part_mdl_c%ndomain_section_ctl,         &
      &                          part_p%num_domain, part_p%ndivide_eb)
         call set_radial_layer_ctl_4_EQ_SPH                              &
-     &     (part_ctl%ele_grp_layering_ctl,                              &
-     &      part_ctl%sphere_file_name_ctl, part_p)
+     &     (part_mdl_c%ele_grp_layering_ctl,                            &
+     &      part_mdl_c%sphere_file_name_ctl, part_p)
 !
       else if (part_p%NTYP_div .eq. iPART_DECMP_MESH_TBL                &
      &    .or. part_p%NTYP_div .eq. iPART_FINE_MESH_TBL) then
-        if (part_ctl%domain_group_file_ctl%iflag .eq. 1) then
+        if (part_mdl_c%domain_group_file_ctl%iflag .eq. 1) then
           part_p%fname_subdomain                                        &
-     &        = part_ctl%domain_group_file_ctl%charavalue
+     &        = part_mdl_c%domain_group_file_ctl%charavalue
       else
         write(*,*) 'set domain table file name'
         stop
       end if
 !
       if(part_p%NTYP_div .eq. iPART_FINE_MESH_TBL) then
-        if (part_ctl%itp_tbl_head_ctl%iflag .eq. 1) then
+        if (part_mdl_c%itp_tbl_head_ctl%iflag .eq. 1) then
           part_p%itp_file_IO%file_prefix                                &
-     &          = part_ctl%itp_tbl_head_ctl%charavalue
+     &          = part_mdl_c%itp_tbl_head_ctl%charavalue
         else
           write(*,*) 'set interpolate file name'
           stop
         end if
 !
         call set_control_file_def(def_finer_mesh,                       &
-     &      part_ctl%finer_mesh_head_ctl, part_ctl%finer_mesh_fmt_ctl,  &
-     &      part_p%finer_mesh_file)
+     &                            part_mdl_c%finer_mesh_head_ctl,       &
+     &                            part_mdl_c%finer_mesh_fmt_ctl,        &
+     &                            part_p%finer_mesh_file)
 !
         part_p%itp_file_IO%iflag_format                                 &
-     &       = choose_file_format(part_ctl%itp_tbl_format_ctl)
+     &       = choose_file_format(part_mdl_c%itp_tbl_format_ctl)
       end if
 !
       else if(part_p%NTYP_div .eq. iPART_MeTiS_RSB) then
-        if (part_ctl%metis_domain_file_ctl%iflag .eq. 1) then
+        if (part_mdl_c%metis_domain_file_ctl%iflag .eq. 1) then
           part_p%metis_sdom_name                                        &
-     &           = part_ctl%metis_domain_file_ctl%charavalue
+     &           = part_mdl_c%metis_domain_file_ctl%charavalue
         else
           write(*,*) 'set MeTiS input file name'
           stop
         end if
 !
       else if (iPART_GEN_MeTiS .eq. iPART_GEN_MeTiS) then
-        if (part_ctl%metis_input_file_ctl%iflag .eq. 1) then
+        if (part_mdl_c%metis_input_file_ctl%iflag .eq. 1) then
           part_p%metis_file_name                                        &
-     &           = part_ctl%metis_input_file_ctl%charavalue
+     &           = part_mdl_c%metis_input_file_ctl%charavalue
         else
           write(*,*) 'set MeTiS domain file name'
           stop
@@ -175,7 +188,33 @@
      &       part_p%metis_file_name
       end if
 !
-      end subroutine s_set_control_data_4_part
+      end subroutine set_control_partition_model
+!
+! -----------------------------------------------------------------------
+! -----------------------------------------------------------------------
+!
+      subroutine set_ctl_ele_ordering_4_part(p_order_c, part_p)
+!
+      use t_ctl_data_part_ordering
+!
+      type(part_ordering_control), intent(in) :: p_order_c
+      type(ctl_param_partitioner), intent(inout) :: part_p
+!
+      integer(kind = kint) :: i
+!
+!
+      part_p%nele_grp_ordering = 0
+      if (p_order_c%ele_grp_ordering_ctl%icou .eq. 1) then
+        part_p%nele_grp_ordering = p_order_c%ele_grp_ordering_ctl%num
+!
+        call alloc_ele_grp_ordering(part_p)
+        do i = 1, part_p%nele_grp_ordering
+          part_p%ele_grp_ordering(i)                                    &
+     &       = p_order_c%ele_grp_ordering_ctl%c_tbl(i)
+        end do
+      end if
+!
+      end subroutine set_ctl_ele_ordering_4_part
 !
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
@@ -208,41 +247,37 @@
 !
       part_p%iflag_viewer_output = 0
       if(part_Fmesh%FEM_viewer_output_switch%iflag .gt. 0               &
-     &  .and. yes_flag(part_Fmesh%FEM_viewer_output_switch%charavalue)  &
-     &   ) then
+     &  .and. yes_flag(part_Fmesh%FEM_viewer_output_switch%charavalue)) &
         part_p%iflag_viewer_output = 1
-      end if
 !
       end subroutine set_FEM_mesh_ctl_4_part
 !
 ! -----------------------------------------------------------------------
 !
       subroutine set_partition_method(part_method_ctl,                  &
-     &          new_part_method_ctl, selective_ghost_ctl, part_p)
+     &                                ghost_ctl, part_p)
 !
+      use t_ctl_data_part_ghost
       use t_control_array_character
       use skip_comment_f
 !
       type(read_character_item), intent(in) :: part_method_ctl
-      type(read_character_item), intent(in) :: new_part_method_ctl
-      type(read_character_item), intent(in) :: selective_ghost_ctl
+      type(control_data_part_ghost), intent(in) :: ghost_ctl
 !
       type(ctl_param_partitioner), intent(inout) :: part_p
 !
 !
       part_p%iflag_LIC_partition = 0
-      if(new_part_method_ctl%iflag .gt. 0) then
-        if( cmp_no_case(new_part_method_ctl%charavalue,'YES')) then
+      if(ghost_ctl%new_part_method_ctl%iflag .gt. 0) then
+        if(cmp_no_case(ghost_ctl%new_part_method_ctl%charavalue,'YES')) &
           part_p%iflag_LIC_partition = 1
-        end if
       end if
       write(*,*) 'ifag_LIC_partition', part_p%iflag_LIC_partition
 
       part_p%iflag_new_ghost_cell = 0
-      if(selective_ghost_ctl%iflag .gt. 0) then
-        if( cmp_no_case(selective_ghost_ctl%charavalue,'YES')) then
+      if(ghost_ctl%selective_ghost_ctl%iflag .gt. 0) then
+        if(cmp_no_case(ghost_ctl%selective_ghost_ctl%charavalue,'YES')) &
           part_p%iflag_new_ghost_cell = 1
-        end if
       end if
       write(*,*) 'iflag_new_ghost_cell', part_p%iflag_new_ghost_cell
 !

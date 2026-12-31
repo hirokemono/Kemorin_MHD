@@ -115,8 +115,9 @@
 !
       call init_buffer_for_control(control_file_code,                   &
      &                             control_file_name, izero, c_buf1)
-      call read_control_data_4_part(part_ctl1, c_buf1)
-      if(part_ctl1%i_part_ctl .ne. 1) stop 'Control file is broken.'
+      call read_control_file_4_part(part_ctl1, c_buf1)
+      if(part_ctl1%flag_part_ctl .eqv. .FALSE.)                          &
+     &                          stop 'Control file is broken.'
 !
       call s_set_control_data_4_part(part_ctl1, comm_part1, part_p1)
       call dealloc_ctl_data_4_part(part_ctl1)

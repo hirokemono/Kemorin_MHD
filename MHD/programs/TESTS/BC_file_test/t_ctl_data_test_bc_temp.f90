@@ -139,8 +139,8 @@
 !
         call read_control_platforms(hd_platform,                        &
      &                             bc_temp_test_ctl%bc_test_plt, c_buf)
-        call read_ctl_data_4_temp_nod_bc                                &
-     &     (c_buf%id_file, hd_bc_def, bc_temp_test_ctl, c_buf)
+        call read_ctl_data_4_temp_nod_bc(hd_bc_def,                     &
+     &                                   bc_temp_test_ctl, c_buf)
       end do
       bc_temp_test_ctl%i_mesh_test_ctl = 1
 !
@@ -165,12 +165,11 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_data_4_temp_nod_bc                            &
-     &         (id_control, hd_block, bc_temp_test_ctl, c_buf)
+      subroutine read_ctl_data_4_temp_nod_bc(hd_block,                  &
+     &                                       bc_temp_test_ctl, c_buf)
 !
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(ctl_data_bc_temp_test), intent(inout) :: bc_temp_test_ctl
@@ -180,7 +179,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(bc_temp_test_ctl%i_bc_def .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !

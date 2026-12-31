@@ -50,7 +50,7 @@
       integer :: i
 !
       call read_ctl_file_tave_stable_rev(0, tave_svsr_ctl)
-      if(tave_svsr_ctl%i_tave_stable_reverse .ne. 1) then
+      if(tave_svsr_ctl%flag_tave_stable_reverse .eqv. .FALSE.) then
         stop 'control file is broken'
       end if
 !

@@ -125,8 +125,7 @@
      &     (c_buf%id_file, hd_pick_sph_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_pick_rayleigh_ctl(c_buf%id_file, hd_pick_sph_ctl,     &
-     &                              pick_ctl, c_buf)
+        call read_pick_rayleigh_ctl(hd_pick_sph_ctl, pick_ctl, c_buf)
         if(pick_ctl%i_pick_rayleigh_spectr .gt. 0) exit
       end do
       close(c_buf%id_file)
@@ -139,10 +138,8 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_pick_rayleigh_ctl                                 &
-     &         (id_control, hd_block, pick_ctl, c_buf)
+      subroutine read_pick_rayleigh_ctl(hd_block, pick_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(pick_rayleigh_spectr_control), intent(inout) :: pick_ctl
@@ -152,13 +149,13 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(pick_ctl%i_pick_rayleigh_spectr .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_control_array_i2(id_control,                          &
-     &      hd_pick_sph_lm, pick_ctl%idx_rayleigh_ctl, c_buf)
+        call read_control_array_i2(c_buf%id_file, hd_pick_sph_lm,       &
+     &      pick_ctl%idx_rayleigh_ctl, c_buf)
 !
         call read_chara_ctl_type(c_buf, hd_picked_data_file,            &
      &      pick_ctl%picked_data_file_name)

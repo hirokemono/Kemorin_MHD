@@ -9,7 +9,6 @@
 !!
 !!@verbatim
 !!      subroutine read_ctl_file_get_dyn_elsasser(my_rank, elsasser_ctl)
-!!      subroutine read_ctl_get_dyn_elsasser                            &
 !!        type(get_dyn_elsasser_ctl), intent(inout) :: elsasser_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dealloc_ctl_get_dyn_elsasser(elsasser_ctl)
@@ -75,6 +74,8 @@
 !
 !
       type get_dyn_elsasser_ctl
+        character(len = kchara) :: block_name
+!
 !>        Structure for start time
         type(read_real_item) :: start_time_ctl
 !>        Structure for end time
@@ -101,7 +102,7 @@
 !>        Coefficients to construct Elsasser number
         type(ctl_array_cr) :: Elsasser_coefs
 !
-        integer (kind = kint) :: i_gen_dyn_elsasser = 0
+        logical :: flag_gen_dyn_elsasser_ctl = .FALSE.
       end type get_dyn_elsasser_ctl
 !
 !
@@ -149,6 +150,7 @@
       type(buffer_for_control) :: c_buf1
 !
 !
+      call init_ctl_get_dyn_elsasser(hd_gen_elsasser, elsasser_ctl)
       call init_buffer_for_control(id_control, fname_ctl_sph_elsasser,  &
      &                             izero, c_buf1)
       if(my_rank .eq. 0) then
@@ -158,9 +160,9 @@
      &       (c_buf1%id_file, hd_gen_elsasser, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
-          call read_ctl_get_dyn_elsasser                                &
-     &       (c_buf1%id_file, hd_gen_elsasser, elsasser_ctl, c_buf1)
-          if(elsasser_ctl%i_gen_dyn_elsasser .gt. 0) exit
+          call read_ctl_get_dyn_elsasser(hd_gen_elsasser,               &
+     &                                   elsasser_ctl, c_buf1)
+          if(elsasser_ctl%flag_gen_dyn_elsasser_ctl) exit
         end do
         close(c_buf1%id_file)
       end if
@@ -171,35 +173,71 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ctl_get_dyn_elsasser                              &
-     &         (id_control, hd_block, elsasser_ctl, c_buf)
+      subroutine init_ctl_get_dyn_elsasser(hd_block, elsasser_ctl)
 !
-      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+      type(get_dyn_elsasser_ctl), intent(inout) :: elsasser_ctl
+!
+!
+      elsasser_ctl%block_name = hd_block
+      call init_real_ctl_item_label(hd_start_time_ctl,                  &
+     &                              elsasser_ctl%start_time_ctl)
+      call init_real_ctl_item_label(hd_end_time_ctl,                    &
+     &                              elsasser_ctl%end_time_ctl)
+!
+      call init_chara_ctl_item_label(hd_old_format,                     &
+     &                               elsasser_ctl%old_format_ctl)
+!
+      call init_chara_ctl_item_label(hd_Elsasser_file,                  &
+     &      elsasser_ctl%Elsasser_file_name_ctl)
+!
+      call init_chara_ctl_item_label(hd_vol_spec_l_file,                &
+     &      elsasser_ctl%vol_degree_spectr_file_name)
+      call init_chara_ctl_item_label(hd_vol_spec_m_file,                &
+     &      elsasser_ctl%vol_order_spectr_file_name)
+!
+      call init_dimless_ctl_label(hd_dimless_list,                      &
+     &                            elsasser_ctl%dless_ctl)
+!
+      call init_c_r_ctl_array_label(hd_mag_to_kin_ratio,                &
+     &                              elsasser_ctl%ME_to_KE_ctl)
+      call init_c_r_ctl_array_label(hd_mag_reynolds_coefs,              &
+     &                              elsasser_ctl%mag_Re_coefs)
+      call init_c_r_ctl_array_label(hd_elsasser_coefs,                  &
+     &                              elsasser_ctl%Elsasser_coefs)
+!
+      end subroutine init_ctl_get_dyn_elsasser
+!
+! -----------------------------------------------------------------------
+!
+      subroutine read_ctl_get_dyn_elsasser(hd_block,                    &
+     &                                     elsasser_ctl, c_buf)
+!
       character(len=kchara), intent(in) :: hd_block
 !
       type(get_dyn_elsasser_ctl), intent(inout) :: elsasser_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(elsasser_ctl%i_gen_dyn_elsasser  .gt. 0) return
+      if(elsasser_ctl%flag_gen_dyn_elsasser_ctl) return
       call init_dimless_ctl_label(hd_dimless_list,                      &
      &                            elsasser_ctl%dless_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_start_time_ctl, elsasser_ctl%start_time_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_end_time_ctl, elsasser_ctl%end_time_ctl)
+        call read_real_ctl_type(c_buf, hd_start_time_ctl,               &
+     &                          elsasser_ctl%start_time_ctl)
+        call read_real_ctl_type(c_buf, hd_end_time_ctl,                 &
+     &                          elsasser_ctl%end_time_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_old_format, elsasser_ctl%old_format_ctl)
+        call read_chara_ctl_type(c_buf, hd_old_format,                  &
+     &                           elsasser_ctl%old_format_ctl)
 !
         call read_chara_ctl_type(c_buf, hd_Elsasser_file,               &
-     &      elsasser_ctl%Elsasser_file_name_ctl)
+     &                           elsasser_ctl%Elsasser_file_name_ctl)
 !
         call read_chara_ctl_type(c_buf, hd_vol_spec_l_file,             &
      &      elsasser_ctl%vol_degree_spectr_file_name)
@@ -209,14 +247,15 @@
         call read_dimless_ctl(hd_dimless_list,                          &
      &                        elsasser_ctl%dless_ctl, c_buf)
 !
-        call read_control_array_c_r(id_control, hd_mag_to_kin_ratio,    &
-     &      elsasser_ctl%ME_to_KE_ctl, c_buf)
-        call read_control_array_c_r(id_control, hd_mag_reynolds_coefs,  &
+        call read_control_array_c_r(c_buf%id_file, hd_mag_to_kin_ratio, &
+     &                              elsasser_ctl%ME_to_KE_ctl, c_buf)
+        call read_control_array_c_r                                     &
+     &     (c_buf%id_file, hd_mag_reynolds_coefs,                       &
      &      elsasser_ctl%mag_Re_coefs, c_buf)
-        call read_control_array_c_r(id_control, hd_elsasser_coefs,      &
-     &      elsasser_ctl%Elsasser_coefs, c_buf)
+        call read_control_array_c_r(c_buf%id_file, hd_elsasser_coefs,   &
+     &                              elsasser_ctl%Elsasser_coefs, c_buf)
       end do
-      elsasser_ctl%i_gen_dyn_elsasser = 1
+      elsasser_ctl%flag_gen_dyn_elsasser_ctl = .TRUE.
 !
       end subroutine read_ctl_get_dyn_elsasser
 !
@@ -242,7 +281,7 @@
       call dealloc_control_array_c_r(elsasser_ctl%mag_Re_coefs)
       call dealloc_control_array_c_r(elsasser_ctl%Elsasser_coefs)
 !
-      elsasser_ctl%i_gen_dyn_elsasser = 0
+      elsasser_ctl%flag_gen_dyn_elsasser_ctl = .FALSE.
 !
       end subroutine dealloc_ctl_get_dyn_elsasser
 !

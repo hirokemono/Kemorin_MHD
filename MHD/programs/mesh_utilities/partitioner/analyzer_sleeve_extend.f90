@@ -59,6 +59,7 @@
 !
       subroutine initialize_sleeve_extend
 !
+      use m_error_IDs
       use m_phys_constants
       use m_default_file_prefix
 !
@@ -85,13 +86,12 @@
 !
       call init_buffer_for_control(control_file_code,                   &
      &                             control_file_name, izero, c_buf1)
-      if(my_rank .eq. 0) call read_control_data_4_part(part_ctl1,       &
+      if(my_rank .eq. 0) call read_control_file_4_part(part_ctl1,       &
      &                                                 c_buf1)
       call bcast_part_control_data(part_ctl1)
 !
-      if(part_ctl1%i_part_ctl .ne. 1) then
-        call calypso_MPI_abort(part_ctl1%i_part_ctl,                    &
-     &                         trim(control_file_name))
+      if(part_ctl1%flag_part_ctl .eqv. .FALSE.) then
+        call calypso_MPI_abort(ierr_file, trim(control_file_name))
       end if
 !
       call s_set_control_4_extend_sleeve                                &

@@ -8,8 +8,10 @@
 !> @brief Monitoring section IO for Control data
 !!
 !!@verbatim
-!!      subroutine read_ctl_sph_monitor_list                            &
-!!     &         (id_control, hd_block, monitor_list_ctl, c_buf)
+!!      subroutine init_ctl_sph_monitor_list(hd_block, monitor_list_ctl)
+!!      subroutine read_ctl_sph_monitor_list(hd_block,                  &
+!!     &                                     monitor_list_ctl, c_buf)
+!!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_monitor_files_ctl), intent(inout) :: monitor_list_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dealloc_ctl_sph_monitor_list(monitor_list_ctl)
@@ -64,6 +66,8 @@
       implicit  none
 !
       type sph_monitor_files_ctl
+        character(len = kchara) :: block_name
+!
 !>        file prefix for volume time series
         type(ctl_array_chara) :: volume_series_file_ctl
 !>        file prefix for volume spectr time series
@@ -87,7 +91,7 @@
 !>        Structure for dynamo benchmark file prefix
         type(read_character_item) :: dynamobench_file_prefix
 !
-        integer (kind = kint) :: i_time_ave_sph = 0
+        logical :: flag_sph_monitor_list_ctl = .FALSE.
       end type sph_monitor_files_ctl
 !
 !
@@ -123,10 +127,45 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_ctl_sph_monitor_list                              &
-     &         (id_control, hd_block, monitor_list_ctl, c_buf)
+      subroutine init_ctl_sph_monitor_list(hd_block, monitor_list_ctl)
 !
-      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+      type(sph_monitor_files_ctl), intent(inout) :: monitor_list_ctl
+!
+!
+      monitor_list_ctl%block_name = hd_block
+      call init_chara_ctl_item_label(hd_Nusselt_file_head,              &
+     &    monitor_list_ctl%Nusselt_file_prefix)
+      call init_chara_ctl_item_label(hd_dipolarity_file_head,           &
+     &    monitor_list_ctl%dipolarity_file_prefix)
+      call init_chara_ctl_item_label(hd_Elsasser_file_head,             &
+     &    monitor_list_ctl%Elsasser_file_prefix)
+      call init_chara_ctl_item_label(hd_dynamobench_file_head,          &
+     &    monitor_list_ctl%dynamobench_file_prefix)
+!
+      call init_chara_ctl_array_label(hd_vol_time_series,               &
+     &    monitor_list_ctl%volume_series_file_ctl)
+      call init_chara_ctl_array_label(hd_vol_spec_series,               &
+     &    monitor_list_ctl%volume_spec_file_ctl)
+!
+      call init_chara_ctl_array_label(hd_layer_time_series,             &
+     &    monitor_list_ctl%layered_series_file_ctl)
+      call init_chara_ctl_array_label(hd_layer_spec_series,             &
+     &    monitor_list_ctl%layered_spec_file_ctl)
+!
+      call init_chara_ctl_array_label(hd_picked_mode_head,              &
+     &    monitor_list_ctl%picked_mode_file_ctl)
+!
+      call init_chara_ctl_item_label(hd_gauss_coefs_head,               &
+     &    monitor_list_ctl%gauss_coefs_prefix)
+!
+      end subroutine init_ctl_sph_monitor_list
+!
+! -----------------------------------------------------------------------
+!
+      subroutine read_ctl_sph_monitor_list(hd_block,                    &
+     &                                     monitor_list_ctl, c_buf)
+!
       character(len=kchara), intent(in) :: hd_block
 !
       type(sph_monitor_files_ctl), intent(inout) :: monitor_list_ctl
@@ -134,9 +173,9 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(monitor_list_ctl%i_time_ave_sph  .gt. 0) return
+      if(monitor_list_ctl%flag_sph_monitor_list_ctl) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
@@ -149,23 +188,23 @@
         call read_chara_ctl_type(c_buf, hd_dynamobench_file_head,       &
      &      monitor_list_ctl%dynamobench_file_prefix)
 !
-        call read_control_array_c1(id_control,  hd_vol_time_series,     &
+        call read_control_array_c1(c_buf%id_file,  hd_vol_time_series,  &
      &      monitor_list_ctl%volume_series_file_ctl, c_buf)
-        call read_control_array_c1(id_control, hd_vol_spec_series,      &
+        call read_control_array_c1(c_buf%id_file, hd_vol_spec_series,   &
      &      monitor_list_ctl%volume_spec_file_ctl, c_buf)
 !
-        call read_control_array_c1(id_control,  hd_layer_time_series,   &
+        call read_control_array_c1(c_buf%id_file, hd_layer_time_series, &
      &      monitor_list_ctl%layered_series_file_ctl, c_buf)
-        call read_control_array_c1(id_control, hd_layer_spec_series,    &
+        call read_control_array_c1(c_buf%id_file, hd_layer_spec_series, &
      &      monitor_list_ctl%layered_spec_file_ctl, c_buf)
 !
-        call read_control_array_c1(id_control, hd_picked_mode_head,     &
+        call read_control_array_c1(c_buf%id_file, hd_picked_mode_head,  &
      &      monitor_list_ctl%picked_mode_file_ctl, c_buf)
 !
         call read_chara_ctl_type(c_buf, hd_gauss_coefs_head,            &
      &      monitor_list_ctl%gauss_coefs_prefix)
       end do
-      monitor_list_ctl%i_time_ave_sph = 1
+      monitor_list_ctl%flag_sph_monitor_list_ctl = .TRUE.
 !
       end subroutine read_ctl_sph_monitor_list
 !
@@ -195,7 +234,7 @@
       monitor_list_ctl%gauss_coefs_prefix%iflag =      0
       monitor_list_ctl%dynamobench_file_prefix%iflag = 0
 !
-      monitor_list_ctl%i_time_ave_sph = 0
+      monitor_list_ctl%flag_sph_monitor_list_ctl = .FALSE.
 !
       end subroutine dealloc_ctl_sph_monitor_list
 !

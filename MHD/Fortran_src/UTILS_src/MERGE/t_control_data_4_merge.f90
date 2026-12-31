@@ -193,8 +193,7 @@
 !
       call read_merge_field_data(hd_model, mgd_ctl, c_buf)
       call read_merge_step_data(hd_control, mgd_ctl, c_buf)
-      call read_newrst_control(c_buf%id_file, hd_newrst_magne,          &
-     &                         mgd_ctl, c_buf)
+      call read_newrst_control(hd_newrst_magne, mgd_ctl, c_buf)
 !
       call sel_read_ctl_block_sph_grids(hd_orgsph_shell,                &
      &                                  mgd_ctl%fname_src_psph_ctl,     &
@@ -316,10 +315,8 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_newrst_control                                    &
-     &         (id_control, hd_block, mgd_ctl, c_buf)
+      subroutine read_newrst_control(hd_block, mgd_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_4_merge), intent(inout) :: mgd_ctl
@@ -329,7 +326,7 @@
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       if(mgd_ctl%i_newrst_magne .gt. 0) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
