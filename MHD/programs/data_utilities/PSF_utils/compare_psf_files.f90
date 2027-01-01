@@ -11,6 +11,7 @@
       use m_constants
       use t_ctl_data_psf_compares
       use t_ctl_param_psf_compares
+      use ctl_array_psf_compare_IO
 !
       implicit none
 !

@@ -165,7 +165,10 @@ MOD_COMPARE_PSF = \
 compare_psf_files.o \
 t_ctl_param_psf_compares.o \
 t_ctl_data_psf_compares.o \
-t_ctl_data_psf_compare.o
+t_ctl_data_psf_compare.o \
+\
+ctl_file_psf_compare_IO.o \
+ctl_array_psf_compare_IO.o
 
 #
 #  -------------------------------------------------------------------------

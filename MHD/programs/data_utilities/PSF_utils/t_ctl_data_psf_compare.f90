@@ -1,15 +1,17 @@
 !>@file   t_ctl_data_psf_compare.f90
 !!@brief  module  
 !!
+!!@author H. Matsui
 !!@date  Programmed by H.Matsui in Jan., 2021
-!
+!!
 !>@brief control data for cross sections
 !!
 !!@verbatim
-!!      subroutine read_ctl_data_psf_compare(hd_block,                  &
-!!     &                                     psf_cmp_ctl, c_buf)
 !!      subroutine reset_ctl_data_psf_compare(psf_cmp_ctl)
+!!      subroutine init_ctl_data_psf_compare(hd_block, psf_cmp_ctl)
+!!      subroutine read_ctl_data_psf_compare_item(psf_cmp_ctl, c_buf)
 !!        type(psf_file_control), intent(inout) :: psf_cmp_ctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine copy_ctl_data_psf_compare(org_psf_cmp, new_psf_cmp)
 !!        type(psf_compare_control), intent(in) :: org_psf_cmp
 !!        type(psf_compare_control), intent(inout) :: new_psf_cmp
@@ -126,38 +128,23 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_data_psf_compare(hd_block,                    &
-     &                                     psf_cmp_ctl, c_buf)
-!
-      use t_read_control_elements
-      use skip_comment_f
-!
-      character(len=kchara), intent(in) :: hd_block
+      subroutine read_ctl_data_psf_compare_item(psf_cmp_ctl, c_buf)
 !
       type(psf_compare_control), intent(inout) :: psf_cmp_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(psf_cmp_ctl%flag_psf_compare_control) return
-      do
-        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call read_ctl_data_psf_file(hd_first_file,                        &
+     &                            psf_cmp_ctl%first_psf, c_buf)
+      call read_ctl_data_psf_file(hd_second_file,                       &
+     &                            psf_cmp_ctl%second_psf, c_buf)
 !
-        call read_ctl_data_psf_file(hd_first_file,                      &
-     &                              psf_cmp_ctl%first_psf, c_buf)
-        call read_ctl_data_psf_file(hd_second_file,                     &
-     &                              psf_cmp_ctl%second_psf, c_buf)
+      call read_integer_ctl_type(c_buf, hd_step_surface,                &
+     &                           psf_cmp_ctl%i_step_surface_ctl)
+      call read_real_ctl_type(c_buf, hd_diff_limit_ctl,                 &
+     &                        psf_cmp_ctl%diff_limit_ctl)
 !
-        call read_integer_ctl_type(c_buf, hd_step_surface,              &
-     &      psf_cmp_ctl%i_step_surface_ctl)
-        call read_real_ctl_type(c_buf, hd_diff_limit_ctl,               &
-     &      psf_cmp_ctl%diff_limit_ctl)
-      end do
-      psf_cmp_ctl%flag_psf_compare_control = .TRUE.
-!
-      end subroutine read_ctl_data_psf_compare
+      end subroutine read_ctl_data_psf_compare_item
 !
 !   --------------------------------------------------------------------
 !
