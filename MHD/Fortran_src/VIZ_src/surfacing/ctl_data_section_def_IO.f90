@@ -146,13 +146,13 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_array_c_r(c_buf%id_file, hd_coefs_ctl,          &
+      call read_control_array_c_r(hd_coefs_ctl,                         &
      &                            psf_def_c%psf_coefs_ctl, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_center_ctl,         &
+      call read_control_array_c_r(hd_center_ctl,                        &
      &                            psf_def_c%psf_center_ctl, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_normal_ctl,         &
+      call read_control_array_c_r(hd_normal_ctl,                        &
      &                            psf_def_c%psf_normal_ctl, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_axis_ctl,           &
+      call read_control_array_c_r(hd_axis_ctl,                          &
      &                            psf_def_c%psf_axis_ctl, c_buf)
 !
       call read_control_array_c1(c_buf%id_file, hd_psf_area,            &
@@ -194,16 +194,12 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          psf_def_c%section_method_ctl)
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             psf_def_c%psf_coefs_ctl)
+      call write_control_array_c_r(psf_def_c%psf_coefs_ctl, c_buf)
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             psf_def_c%psf_normal_ctl)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             psf_def_c%psf_axis_ctl)
+      call write_control_array_c_r(psf_def_c%psf_normal_ctl, c_buf)
+      call write_control_array_c_r(psf_def_c%psf_axis_ctl, c_buf)
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             psf_def_c%psf_center_ctl)
+      call write_control_array_c_r(psf_def_c%psf_center_ctl, c_buf)
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         psf_def_c%radius_psf_ctl)
 !

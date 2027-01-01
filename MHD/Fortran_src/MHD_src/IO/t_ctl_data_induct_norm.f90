@@ -102,14 +102,14 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_array_c_r(c_buf%id_file, hd_n_magne,            &
-     &                          induct_ctl%coef_4_magne_evo, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_mag_p,            &
+      call read_control_array_c_r(hd_n_magne,                           &
+     &                            induct_ctl%coef_4_magne_evo, c_buf)
+      call read_control_array_c_r(hd_n_mag_p,                           &
      &                          induct_ctl%coef_4_mag_potential, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_m_diff,           &
-     &                          induct_ctl%coef_4_mag_diffuse, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_induct,           &
-     &                          induct_ctl%coef_4_induction, c_buf)
+      call read_control_array_c_r(hd_n_m_diff,                          &
+     &                            induct_ctl%coef_4_mag_diffuse, c_buf)
+      call read_control_array_c_r(hd_n_induct,                          &
+     &                            induct_ctl%coef_4_induction, c_buf)
 !
       end subroutine read_induction_eq_ctl_items
 !
@@ -125,14 +125,12 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             induct_ctl%coef_4_magne_evo)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             induct_ctl%coef_4_mag_potential)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             induct_ctl%coef_4_mag_diffuse)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             induct_ctl%coef_4_induction)
+      call write_control_array_c_r(induct_ctl%coef_4_magne_evo, c_buf)
+      call write_control_array_c_r(induct_ctl%coef_4_mag_potential,     &
+     &                             c_buf)
+      call write_control_array_c_r(induct_ctl%coef_4_mag_diffuse,       &
+     &                             c_buf)
+      call write_control_array_c_r(induct_ctl%coef_4_induction, c_buf)
 !
       end subroutine write_induction_eq_ctl_items
 !

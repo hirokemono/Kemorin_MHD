@@ -135,7 +135,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_i(c_buf%id_file, hd_num_nod_grp,      &
+        call read_control_array_c_i(hd_num_nod_grp,                     &
      &                              csph_grp_c%group_name_ctl, c_buf)
         call read_control_array_i1(c_buf%id_file, hd_num_nod_layer,     &
      &                             csph_grp_c%group_layer_ctl, c_buf)
@@ -161,7 +161,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_i(c_buf%id_file, hd_num_ele_grp,      &
+        call read_control_array_c_i(hd_num_ele_grp,                     &
      &                              csph_grp_c%group_name_ctl, c_buf)
         call read_control_array_i1(c_buf%id_file, hd_num_ele_layer,     &
      &                             csph_grp_c%group_layer_ctl, c_buf)
@@ -185,8 +185,7 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       csph_grp_c%block_name)
-      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
-     &                             csph_grp_c%group_name_ctl)
+      call write_control_array_c_i(csph_grp_c%group_name_ctl, c_buf)
       call write_control_array_i1(c_buf%id_file, c_buf%level,           &
      &                            csph_grp_c%group_layer_ctl)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &

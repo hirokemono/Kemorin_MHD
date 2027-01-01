@@ -167,9 +167,9 @@
         call read_control_array_c1(c_buf%id_file, hd_quad_field,        &
      &                             fld_ctl%quad_phys, c_buf)
 !
-        call read_control_array_c_i(c_buf%id_file, hd_scalar_field,     &
-     &                             fld_ctl%scalar_phys, c_buf)
-        call read_control_array_c_i3(c_buf%id_file, hd_vector_field,    &
+        call read_control_array_c_i(hd_scalar_field,                    &
+     &                              fld_ctl%scalar_phys, c_buf)
+        call read_control_array_c_i3(hd_vector_field,                   &
      &                               fld_ctl%vector_phys, c_buf)
       end do
       fld_ctl%flag_phys_values = .TRUE.
@@ -197,10 +197,8 @@
       call write_control_array_c1(c_buf%id_file, c_buf%level,           &
      &                            fld_ctl%quad_phys)
 !
-      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
-     &                             fld_ctl%scalar_phys)
-      call write_control_array_c_i3(c_buf%id_file, c_buf%level,         &
-     &                             fld_ctl%vector_phys)
+      call write_control_array_c_i(fld_ctl%scalar_phys, c_buf)
+      call write_control_array_c_i3(fld_ctl%vector_phys, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      fld_ctl%block_name)

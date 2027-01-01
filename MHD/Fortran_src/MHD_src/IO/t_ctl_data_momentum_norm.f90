@@ -140,24 +140,24 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_array_c_r(c_buf%id_file, hd_n_mom,              &
+      call read_control_array_c_r(hd_n_mom,                             &
      &                            mom_ctl%coef_4_intertia, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_press,            &
+      call read_control_array_c_r(hd_n_press,                           &
      &                            mom_ctl%coef_4_grad_p, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_v_diff,           &
+      call read_control_array_c_r(hd_n_v_diff,                          &
      &                            mom_ctl%coef_4_viscous, c_buf)
 !
-      call read_control_array_c_r(c_buf%id_file, hd_n_t_buo,            &
+      call read_control_array_c_r(hd_n_t_buo,                           &
      &                            mom_ctl%coef_4_termal_buo, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_c_buo,            &
+      call read_control_array_c_r(hd_n_c_buo,                           &
      &                            mom_ctl%coef_4_comp_buo, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_cor,              &
+      call read_control_array_c_r(hd_n_cor,                             &
      &                            mom_ctl%coef_4_Coriolis, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_lor,              &
+      call read_control_array_c_r(hd_n_lor,                             &
      &                            mom_ctl%coef_4_Lorentz, c_buf)
 !
 !!!       Deprecated item
-      call read_control_array_c_r(c_buf%id_file, hd_n_buo,              &
+      call read_control_array_c_r(hd_n_buo,                             &
      &                            mom_ctl%coef_4_termal_buo, c_buf)
 !
       end subroutine read_momentum_eq_ctl_items
@@ -174,21 +174,14 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mom_ctl%coef_4_intertia)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mom_ctl%coef_4_grad_p)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mom_ctl%coef_4_viscous)
+      call write_control_array_c_r(mom_ctl%coef_4_intertia, c_buf)
+      call write_control_array_c_r(mom_ctl%coef_4_grad_p, c_buf)
+      call write_control_array_c_r(mom_ctl%coef_4_viscous, c_buf)
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mom_ctl%coef_4_termal_buo)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mom_ctl%coef_4_comp_buo)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mom_ctl%coef_4_Coriolis)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mom_ctl%coef_4_Lorentz)
+      call write_control_array_c_r(mom_ctl%coef_4_termal_buo, c_buf)
+      call write_control_array_c_r(mom_ctl%coef_4_comp_buo, c_buf)
+      call write_control_array_c_r(mom_ctl%coef_4_Coriolis, c_buf)
+      call write_control_array_c_r(mom_ctl%coef_4_Lorentz, c_buf)
 !
       end subroutine write_momentum_eq_ctl_items
 !

@@ -24,16 +24,13 @@
 !!      subroutine alloc_control_array_c2_i(array_c2i)
 !!      subroutine dealloc_control_array_c2_i(array_c2i)
 !!      subroutine init_c2_i_ctl_array_label(label, array_c2i)
-!!      subroutine read_control_array_c2_i                              &
-!!     &         (id_control, label, array_c2i, c_buf)
+!!      subroutine read_control_array_c2_i(label, array_c2i, c_buf)
+!!        character(len=kchara), intent(in) :: label
 !!        type(ctl_array_c2i), intent(inout) :: array_c2i
 !!        type(buffer_for_control), intent(in)  :: c_buf
-!!      subroutine write_control_array_c2_i                             &
-!!     &         (id_control, level, array_c2i)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: label
+!!      subroutine write_control_array_c2_i(array_c2i, c_buf)
 !!        type(ctl_array_c2i), intent(in) :: array_c2i
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(in)  :: c_buf
 !!      logical function cmp_control_array_c2_i(array1_c2i, array2_c2i)
 !!        type(ctl_array_c2i), intent(in) :: array1_c2i, array2_c2i
 !!
@@ -235,12 +232,10 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_control_array_c2_i                                &
-     &         (id_control, label, array_c2i, c_buf)
+      subroutine read_control_array_c2_i(label, array_c2i, c_buf)
 !
       use t_read_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: label
       type(ctl_array_c2i), intent(inout) :: array_c2i
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -257,7 +252,7 @@
       call alloc_control_array_c2_i(array_c2i)
 !
       do
-        call load_one_line_from_control(id_control, label, c_buf)
+        call load_one_line_from_control(c_buf%id_file, label, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_array_flag(c_buf, label)) exit
 !
@@ -271,31 +266,30 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_control_array_c2_i                              &
-     &         (id_control, level, array_c2i)
+      subroutine write_control_array_c2_i(array_c2i, c_buf)
 !
+      use t_read_control_elements
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(ctl_array_c2i), intent(in) :: array_c2i
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: i
 !
 !
       if(array_c2i%num .le. 0) return
 !
-      level = write_array_flag_for_ctl(id_control, level,               &
-     &                                 array_c2i%array_name)
+      c_buf%level = write_array_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       array_c2i%array_name)
       do i = 1, array_c2i%num
-        call write_chara2_int_ctl_item(id_control, level,               &
+        call write_chara2_int_ctl_item(c_buf%id_file, c_buf%level,      &
      &     len_trim(array_c2i%array_name), array_c2i%array_name,        &
      &     array_c2i%c1_tbl(i), array_c2i%c2_tbl(i), array_c2i%ivec(i))
       end do
-      level = write_end_array_flag_for_ctl(id_control, level,           &
-     &                                     array_c2i%array_name)
+      c_buf%level = write_end_array_flag_for_ctl(c_buf%id_file,         &
+     &                                           c_buf%level,           &
+     &                                           array_c2i%array_name)
 !
       end subroutine write_control_array_c2_i
 !

@@ -146,11 +146,11 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_array_c_r(c_buf%id_file, hd_n_thermal,          &
+      call read_control_array_c_r(hd_n_thermal,                         &
      &                            heat_ctl%coef_4_adv_flux, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_t_diff,           &
+      call read_control_array_c_r(hd_n_t_diff,                          &
      &                            heat_ctl%coef_4_diffuse, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_h_src,            &
+      call read_control_array_c_r(hd_n_h_src,                           &
      &                            heat_ctl%coef_4_source, c_buf)
 !
       end subroutine read_thermal_ctl_items
@@ -182,11 +182,11 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_array_c_r(c_buf%id_file, hd_n_dscalar,          &
+      call read_control_array_c_r(hd_n_dscalar,                         &
      &                            comp_ctl%coef_4_adv_flux, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_dsc_diff,         &
+      call read_control_array_c_r(hd_n_dsc_diff,                        &
      &                            comp_ctl%coef_4_diffuse, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_n_dsc_src,          &
+      call read_control_array_c_r(hd_n_dsc_src,                         &
      &                            comp_ctl%coef_4_source, c_buf)
 !
       end subroutine read_composition_eq_ctl_items
@@ -203,12 +203,9 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             scalar_ctl%coef_4_adv_flux)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             scalar_ctl%coef_4_diffuse)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             scalar_ctl%coef_4_source)
+      call write_control_array_c_r(scalar_ctl%coef_4_adv_flux, c_buf)
+      call write_control_array_c_r(scalar_ctl%coef_4_diffuse, c_buf)
+      call write_control_array_c_r(scalar_ctl%coef_4_source, c_buf)
 !
       end subroutine write_advection_eq_ctl_items
 !

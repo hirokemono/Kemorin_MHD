@@ -132,7 +132,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_r(c_buf%id_file, hd_magne_vect,       &
+        call read_control_array_c_r(hd_magne_vect,                      &
      &                              mcv_ctl%ext_magne, c_buf)
 !
         call read_real_ctl_type(c_buf, hd_ext_B_omega,                  &
@@ -168,8 +168,7 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          mcv_ctl%filterd_induction_ctl)
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mcv_ctl%ext_magne)
+      call write_control_array_c_r(mcv_ctl%ext_magne, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      mcv_ctl%block_name)
 !

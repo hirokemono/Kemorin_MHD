@@ -235,7 +235,7 @@
         call read_control_array_c2(c_buf%id_file, hd_num_ref_type,      &
      &                           refine_ctl%refined_ele_grp_ctl, c_buf)
 !
-        call read_control_array_c_i(c_buf%id_file, hd_num_ref_code,     &
+        call read_control_array_c_i(hd_num_ref_code,                    &
      &                          refine_ctl%refine_i_ele_grp_ctl, c_buf)
 !
         call read_chara_ctl_type                                        &

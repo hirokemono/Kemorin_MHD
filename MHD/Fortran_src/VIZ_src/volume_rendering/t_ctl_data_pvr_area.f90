@@ -92,7 +92,7 @@
 !
         call read_control_array_c1(c_buf%id_file, hd_plot_grp,          &
      &      render_area_c%pvr_area_ctl, c_buf)
-        call read_control_array_c2_r(c_buf%id_file, hd_sf_enhanse,      &
+        call read_control_array_c2_r(hd_sf_enhanse,                     &
      &       render_area_c%surf_enhanse_ctl, c_buf)
       end do
       render_area_c%flag_plot_area = .TRUE.
@@ -115,8 +115,8 @@
      &                                       render_area_c%block_name)
       call write_control_array_c1(c_buf%id_file, c_buf%level,           &
      &                            render_area_c%pvr_area_ctl)
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              render_area_c%surf_enhanse_ctl)
+      call write_control_array_c2_r(render_area_c%surf_enhanse_ctl,     &
+     &                              c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      render_area_c%block_name)
 !

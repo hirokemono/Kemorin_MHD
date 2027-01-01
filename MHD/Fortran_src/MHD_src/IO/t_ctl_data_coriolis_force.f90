@@ -98,12 +98,12 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_chara_ctl_type(c_buf, hd_FEM_Coriolis_model,          &
-     &      cor_ctl%FEM_coriolis_model)
+     &                           cor_ctl%FEM_coriolis_model)
         call read_chara_ctl_type(c_buf, hd_FEM_Coriolis_imp,            &
-     &      cor_ctl%FEM_coriolis_implicit)
+     &                           cor_ctl%FEM_coriolis_implicit)
 !
-        call read_control_array_c_r(c_buf%id_file, hd_rotation_vec,     &
-     &      cor_ctl%system_rotation, c_buf)
+        call read_control_array_c_r(hd_rotation_vec,                    &
+     &                              cor_ctl%system_rotation, c_buf)
       end do
       cor_ctl%i_coriolis_ctl = 1
 !
@@ -133,8 +133,7 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    cor_ctl%FEM_coriolis_implicit)
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &    cor_ctl%system_rotation)
+      call write_control_array_c_r(cor_ctl%system_rotation, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      cor_ctl%block_name)
 !

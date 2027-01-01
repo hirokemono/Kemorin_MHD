@@ -21,13 +21,12 @@
 !!      subroutine alloc_control_array_c_i3(array_ci3)
 !!      subroutine dealloc_control_array_c_i3(array_ci3)
 !!      subroutine init_c_i3_ctl_array_label(label, array_ci3)
-!!      subroutine read_control_array_c_i3                              &
-!!     &         (id_control, label, array_ci3, c_buf)
+!!      subroutine read_control_array_c_i3(label, array_ci3, c_buf)
 !!        type(ctl_array_ci3), intent(inout) :: array_ci3
 !!        type(buffer_for_control), intent(in)  :: c_buf
-!!      subroutine write_control_array_c_i3                             &
-!!     &         (id_control, level, array_ci3)
+!!      subroutine write_control_array_c_i3(array_ci3, c_buf)
 !!        type(ctl_array_ci3), intent(in) :: array_ci3
+!!        type(buffer_for_control), intent(in)  :: c_buf
 !!
 !!      subroutine append_control_array_c_i3(read_ci3, array_ci3)
 !!        type(read_chara_int3_item), intent(inout) ::    read_ci3
@@ -200,12 +199,10 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_control_array_c_i3                                &
-     &         (id_control, label, array_ci3, c_buf)
+      subroutine read_control_array_c_i3(label, array_ci3, c_buf)
 !
       use t_read_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: label
       type(ctl_array_ci3), intent(inout) :: array_ci3
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -222,7 +219,7 @@
       call alloc_control_array_c_i3(array_ci3)
 !
       do
-        call load_one_line_from_control(id_control, label, c_buf)
+        call load_one_line_from_control(c_buf%id_file, label, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_array_flag(c_buf, label)) exit
 !
@@ -236,32 +233,32 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_control_array_c_i3                               &
-     &         (id_control, level, array_ci3)
+      subroutine write_control_array_c_i3(array_ci3, c_buf)
 !
+      use t_read_control_elements
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(ctl_array_ci3), intent(in) :: array_ci3
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: i
 !
 !
       if(array_ci3%num .le. 0) return
 !
-      level = write_array_flag_for_ctl(id_control, level,               &
-     &                                 array_ci3%array_name)
+      c_buf%level = write_array_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       array_ci3%array_name)
       do i = 1, array_ci3%num
-        call write_chara_int3_ctl_item(id_control, level,               &
+        call write_chara_int3_ctl_item(c_buf%id_file, c_buf%level,      &
      &      len_trim(array_ci3%array_name), array_ci3%array_name,       &
      &      array_ci3%c_tbl(i), array_ci3%ivec1(i),                     &
      &      array_ci3%ivec2(i), array_ci3%ivec3(i))
       end do
-      level = write_end_array_flag_for_ctl(id_control, level,           &
-     &                                     array_ci3%array_name)
+      c_buf%level = write_end_array_flag_for_ctl(c_buf%id_file,         &
+     &                                           c_buf%level,           &
+     &                                           array_ci3%array_name)
 !
       end subroutine write_control_array_c_i3
 !

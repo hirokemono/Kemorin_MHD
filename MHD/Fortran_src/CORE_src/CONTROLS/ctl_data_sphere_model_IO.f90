@@ -180,7 +180,7 @@
 !
       call read_control_array_i_r(c_buf%id_file, hd_numlayer_shell,     &
      &                            spctl%radius_ctl, c_buf)
-      call read_control_array_c_i(c_buf%id_file, hd_bc_sph,             &
+      call read_control_array_c_i(hd_bc_sph,                            &
      &                            spctl%radial_grp_ctl, c_buf)
       call read_control_array_r1(c_buf%id_file, hd_add_external_layer,  &
      &                           spctl%add_ext_layer_ctl, c_buf)
@@ -316,8 +316,7 @@
       call write_control_array_r1(c_buf%id_file, c_buf%level,           &
      &                            spctl%add_ext_layer_ctl)
 !
-      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
-     &                             spctl%radial_grp_ctl)
+      call write_control_array_c_i(spctl%radial_grp_ctl, c_buf)
 !
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            spctl%num_radial_layer_ctl)

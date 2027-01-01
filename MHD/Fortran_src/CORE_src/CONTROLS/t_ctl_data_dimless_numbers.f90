@@ -95,7 +95,7 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_r(c_buf%id_file, hd_dimless,          &
+        call read_control_array_c_r(hd_dimless,                         &
      &                              dless_ctl%dimless, c_buf)
       end do
       dless_ctl%flag_dimless_ctl = .TRUE.
@@ -116,8 +116,7 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       dless_ctl%block_name)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             dless_ctl%dimless)
+      call write_control_array_c_r(dless_ctl%dimless, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      dless_ctl%block_name)
 !

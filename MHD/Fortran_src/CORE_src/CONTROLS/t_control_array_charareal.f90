@@ -24,13 +24,12 @@
 !!      subroutine alloc_control_array_c_r(array_cr)
 !!      subroutine dealloc_control_array_c_r(array_cr)
 !!      subroutine init_c_r_ctl_array_label(label, array_cr)
-!!      subroutine read_control_array_c_r                               &
-!!     &         (id_control, label, array_cr, c_buf)
+!!      subroutine read_control_array_c_r(label, array_cr, c_buf)
 !!        type(ctl_array_cr), intent(inout) :: array_cr
 !!        type(buffer_for_control), intent(in)  :: c_buf
-!!      subroutine write_control_array_c_r                              &
-!!     &         (id_control, level, array_cr)
+!!      subroutine write_control_array_c_r(array_cr, c_buf)
 !!        type(ctl_array_cr), intent(in) :: array_cr
+!!        type(buffer_for_control), intent(in)  :: c_buf
 !!      logical function cmp_control_array_c_r(array1_cr, array2_cr)
 !!        type(ctl_array_cr), intent(in) :: array1_cr, array2_cr
 !!
@@ -222,12 +221,10 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_control_array_c_r                                 &
-     &         (id_control, label, array_cr, c_buf)
+      subroutine read_control_array_c_r(label, array_cr, c_buf)
 !
       use t_read_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: label
       type(ctl_array_cr), intent(inout) :: array_cr
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -244,7 +241,7 @@
       call alloc_control_array_c_r(array_cr)
 !
       do
-        call load_one_line_from_control(id_control, label, c_buf)
+        call load_one_line_from_control(c_buf%id_file, label, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_array_flag(c_buf, label)) exit
 !
@@ -258,17 +255,16 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_control_array_c_r                                &
-     &         (id_control, level, array_cr)
+      subroutine write_control_array_c_r(array_cr, c_buf)
 !
+      use t_read_control_elements
       use skip_comment_f
       use write_control_elements
       use write_control_items
 !
-      integer(kind = kint), intent(in) :: id_control
       type(ctl_array_cr), intent(in) :: array_cr
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: i
       integer(kind = kint) :: maxlen(0:1)
@@ -279,14 +275,16 @@
       maxlen(0) = len_trim(array_cr%array_name)
       maxlen(1) = max_len_of_charaarray(array_cr%num, array_cr%c_tbl)
 !
-      level = write_array_flag_for_ctl(id_control, level,               &
+      c_buf%level = write_array_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 array_cr%array_name)
       do i = 1, array_cr%num
-        call write_chara_real_ctl_item(id_control, level, maxlen,       &
-     &      array_cr%array_name, array_cr%c_tbl(i), array_cr%vect(i))
+        call write_chara_real_ctl_item(c_buf%id_file, c_buf%level,      &
+     &                             maxlen, array_cr%array_name,         &
+     &                             array_cr%c_tbl(i), array_cr%vect(i))
       end do
-      level = write_end_array_flag_for_ctl(id_control, level,           &
-     &                                     array_cr%array_name)
+      c_buf%level = write_end_array_flag_for_ctl(c_buf%id_file,         &
+     &                                           c_buf%level,           &
+     &                                           array_cr%array_name)
 !
       end subroutine write_control_array_c_r
 !

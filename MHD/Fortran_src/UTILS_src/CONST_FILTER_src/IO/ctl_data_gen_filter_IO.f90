@@ -140,13 +140,13 @@
         call read_CG_solver_param_ctl(hd_solver_ctl,                    &
      &                                gen_f_ctl%CG_filter_ctl, c_buf)
 !
-        call read_control_array_i_c_r(c_buf%id_file,                    &
-     &      hd_order_moments, gen_f_ctl%ref_filter_mom_ctl, c_buf)
+        call read_control_array_i_c_r(c_buf%id_file, hd_order_moments,  &
+     &      gen_f_ctl%ref_filter_mom_ctl, c_buf)
 !
-        call read_control_array_c_r(c_buf%id_file,                      &
-     &      hd_ref_filter, gen_f_ctl%reference_filter_ctl, c_buf)
-        call read_control_array_c_r(c_buf%id_file,                      &
-     &      hd_horiz_filter, gen_f_ctl%horizontal_filter_ctl, c_buf)
+        call read_control_array_c_r(hd_ref_filter,                      &
+     &      gen_f_ctl%reference_filter_ctl, c_buf)
+        call read_control_array_c_r(hd_horiz_filter,                    &
+     &      gen_f_ctl%horizontal_filter_ctl, c_buf)
 !
 !
         call read_chara_ctl_type                                        &
@@ -253,8 +253,8 @@
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    gen_f_ctl%ied_num_free_ctl)
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &    gen_f_ctl%reference_filter_ctl)
+      call write_control_array_c_r(gen_f_ctl%reference_filter_ctl,      &
+     &                             c_buf)
       call write_control_array_i_c_r(c_buf%id_file, c_buf%level,        &
      &    gen_f_ctl%ref_filter_mom_ctl)
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
@@ -264,8 +264,8 @@
 !
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    gen_f_ctl%num_ele_4_filter_ctl)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &    gen_f_ctl%horizontal_filter_ctl)
+      call write_control_array_c_r(gen_f_ctl%horizontal_filter_ctl,     &
+     &                             c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      gen_f_ctl%block_name)
 !

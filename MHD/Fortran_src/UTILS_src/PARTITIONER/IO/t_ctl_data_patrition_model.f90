@@ -201,10 +201,10 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_array_c_i(c_buf%id_file, hd_num_rcb,          &
-     &      part_mdl_c%RCB_dir_ctl, c_buf)
-        call read_control_array_c_i(c_buf%id_file, hd_num_es,           &
-     &      part_mdl_c%ndomain_section_ctl, c_buf)
+        call read_control_array_c_i(hd_num_rcb,                         &
+     &                           part_mdl_c%RCB_dir_ctl, c_buf)
+        call read_control_array_c_i(hd_num_es,                          &
+     &                           part_mdl_c%ndomain_section_ctl, c_buf)
         call read_control_array_c1(c_buf%id_file, hd_num_r_layerd,      &
      &      part_mdl_c%ele_grp_layering_ctl, c_buf)
 !

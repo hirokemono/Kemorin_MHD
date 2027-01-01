@@ -218,12 +218,12 @@
         call read_integer_ctl_type                                      &
      &     (c_buf, hd_num_horiz_domain, sdctl%num_horiz_domain_ctl)
 !
-        call read_control_array_c_i(c_buf%id_file,                      &
-     &      hd_ndomain_rtp, sdctl%ndomain_sph_grid_ctl, c_buf)
-        call read_control_array_c_i(c_buf%id_file,                      &
-     &      hd_ndomain_rtm, sdctl%ndomain_legendre_ctl, c_buf)
-        call read_control_array_c_i(c_buf%id_file,                      &
-     &      hd_ndomain_rj, sdctl%ndomain_spectr_ctl, c_buf)
+        call read_control_array_c_i(hd_ndomain_rtp,                     &
+     &                              sdctl%ndomain_sph_grid_ctl, c_buf)
+        call read_control_array_c_i(hd_ndomain_rtm,                     &
+     &                              sdctl%ndomain_legendre_ctl, c_buf)
+        call read_control_array_c_i(hd_ndomain_rj,                      &
+     &                              sdctl%ndomain_spectr_ctl, c_buf)
       end do
       sdctl%i_domains_sph = 1
 !
@@ -253,12 +253,9 @@
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &    sdctl%num_horiz_domain_ctl)
 !
-      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
-     &    sdctl%ndomain_sph_grid_ctl)
-      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
-     &    sdctl%ndomain_legendre_ctl)
-      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
-     &    sdctl%ndomain_spectr_ctl)
+      call write_control_array_c_i(sdctl%ndomain_sph_grid_ctl, c_buf)
+      call write_control_array_c_i(sdctl%ndomain_legendre_ctl, c_buf)
+      call write_control_array_c_i(sdctl%ndomain_spectr_ctl, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      sdctl%block_name)

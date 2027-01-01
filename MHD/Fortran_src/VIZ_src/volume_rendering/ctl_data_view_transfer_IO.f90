@@ -177,28 +177,28 @@
       call read_stereo_view_ctl(hd_stereo_view,    mat%streo, c_buf)
 !
 !
-      call read_control_array_c_r(c_buf%id_file, hd_look_point,         &
+      call read_control_array_c_r(hd_look_point,                        &
      &                            mat%lookpoint_ctl, c_buf)
 !
-      call read_control_array_c_r(c_buf%id_file, hd_eye_position,       &
+      call read_control_array_c_r(hd_eye_position,                      &
      &                            mat%viewpoint_ctl, c_buf)
-      call read_control_array_c_r(c_buf%id_file,  hd_view_point,        &
+      call read_control_array_c_r(hd_view_point,                        &
      &                            mat%viewpoint_ctl, c_buf)
 !
-      call read_control_array_c_r(c_buf%id_file, hd_up_dir,             &
+      call read_control_array_c_r(hd_up_dir,                            &
      &                            mat%up_dir_ctl, c_buf)
 !
-      call read_control_array_c_r(c_buf%id_file, hd_view_rot_dir,       &
+      call read_control_array_c_r(hd_view_rot_dir,                      &
      &                            mat%view_rot_vec_ctl, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_scale_fac_dir,      &
+      call read_control_array_c_r(hd_scale_fac_dir,                     &
      &                            mat%scale_vector_ctl, c_buf)
 !
-      call read_control_array_c_r(c_buf%id_file, hd_eye_in_view,        &
+      call read_control_array_c_r(hd_eye_in_view,                       &
      &                            mat%viewpt_in_viewer_ctl, c_buf)
-      call read_control_array_c_r(c_buf%id_file, hd_viewpt_in_view,     &
+      call read_control_array_c_r(hd_viewpt_in_view,                    &
      &                            mat%viewpt_in_viewer_ctl, c_buf)
 !
-      call read_control_array_c2_r(c_buf%id_file, hd_model_mat,         &
+      call read_control_array_c2_r(hd_model_mat,                        &
      &                             mat%modelview_mat_ctl, c_buf)
 !
       call read_real_ctl_type(c_buf, hd_view_rot_deg,                   &
@@ -237,22 +237,15 @@
       call write_image_size_ctl(mat%pixel, c_buf)
       call write_stereo_view_ctl(mat%streo, c_buf)
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mat%lookpoint_ctl)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mat%viewpoint_ctl)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mat%up_dir_ctl)
+      call write_control_array_c_r(mat%lookpoint_ctl, c_buf)
+      call write_control_array_c_r(mat%viewpoint_ctl, c_buf)
+      call write_control_array_c_r(mat%up_dir_ctl, c_buf)
 !
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mat%view_rot_vec_ctl)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mat%scale_vector_ctl)
-      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
-     &                             mat%viewpt_in_viewer_ctl)
+      call write_control_array_c_r(mat%view_rot_vec_ctl, c_buf)
+      call write_control_array_c_r(mat%scale_vector_ctl, c_buf)
+      call write_control_array_c_r(mat%viewpt_in_viewer_ctl, c_buf)
 !
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              mat%modelview_mat_ctl)
+      call write_control_array_c2_r(mat%modelview_mat_ctl, c_buf)
 !
       call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         mat%view_rotation_deg_ctl)

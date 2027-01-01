@@ -127,8 +127,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_array_c_i(c_buf%id_file, hd_num_es,             &
-     &                       new_part_ctl%ndomain_section_ctl, c_buf)
+      call read_control_array_c_i(hd_num_es,                            &
+     &                         new_part_ctl%ndomain_section_ctl, c_buf)
 !
       call read_integer_ctl_type(c_buf, hd_sleeve_level,                &
      &                           new_part_ctl%sleeve_level_ctl)
@@ -181,8 +181,8 @@
       call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          new_part_ctl%repart_table_fmt_ctl)
 !
-      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
-     &                             new_part_ctl%ndomain_section_ctl)
+      call write_control_array_c_i(new_part_ctl%ndomain_section_ctl,    &
+     &                             c_buf)
       call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            new_part_ctl%ratio_of_grouping_ctl)
 !

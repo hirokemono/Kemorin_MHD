@@ -148,23 +148,23 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_hf,           &
+      call read_control_array_c2_r(hd_n_bc_hf,                          &
      &                             sbc_ctl%surf_bc_HF_ctl, c_buf)
-      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_mf,           &
+      call read_control_array_c2_r(hd_n_bc_mf,                          &
      &                             sbc_ctl%surf_bc_ST_ctl, c_buf)
-      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_gradp,        &
+      call read_control_array_c2_r(hd_n_bc_gradp,                       &
      &                             sbc_ctl%surf_bc_PN_ctl, c_buf)
-      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_gradb,        &
+      call read_control_array_c2_r(hd_n_bc_gradb,                       &
      &                             sbc_ctl%surf_bc_BN_ctl, c_buf)
-      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_gradj,        &
+      call read_control_array_c2_r(hd_n_bc_gradj,                       &
      &                             sbc_ctl%surf_bc_JN_ctl, c_buf)
-      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_grada,        &
+      call read_control_array_c2_r(hd_n_bc_grada,                       &
      &                             sbc_ctl%surf_bc_AN_ctl, c_buf)
-      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_gradmp,       &
+      call read_control_array_c2_r(hd_n_bc_gradmp,                      &
      &                             sbc_ctl%surf_bc_MPN_ctl, c_buf)
-      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_gradc,        &
+      call read_control_array_c2_r(hd_n_bc_gradc,                       &
      &                             sbc_ctl%surf_bc_CF_ctl, c_buf)
-      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_infty,        &
+      call read_control_array_c2_r(hd_n_bc_infty,                       &
      &                             sbc_ctl%surf_bc_INF_ctl, c_buf)
 !
       end subroutine read_bc_4_surf_bc_ctl_item
@@ -181,24 +181,15 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              sbc_ctl%surf_bc_HF_ctl)
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              sbc_ctl%surf_bc_ST_ctl)
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              sbc_ctl%surf_bc_PN_ctl)
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              sbc_ctl%surf_bc_BN_ctl)
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              sbc_ctl%surf_bc_AN_ctl)
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              sbc_ctl%surf_bc_JN_ctl)
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              sbc_ctl%surf_bc_MPN_ctl)
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              sbc_ctl%surf_bc_CF_ctl)
-      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
-     &                              sbc_ctl%surf_bc_INF_ctl)
+      call write_control_array_c2_r(sbc_ctl%surf_bc_HF_ctl,  c_buf)
+      call write_control_array_c2_r(sbc_ctl%surf_bc_ST_ctl,  c_buf)
+      call write_control_array_c2_r(sbc_ctl%surf_bc_PN_ctl,  c_buf)
+      call write_control_array_c2_r(sbc_ctl%surf_bc_BN_ctl,  c_buf)
+      call write_control_array_c2_r(sbc_ctl%surf_bc_AN_ctl,  c_buf)
+      call write_control_array_c2_r(sbc_ctl%surf_bc_JN_ctl,  c_buf)
+      call write_control_array_c2_r(sbc_ctl%surf_bc_MPN_ctl, c_buf)
+      call write_control_array_c2_r(sbc_ctl%surf_bc_CF_ctl,  c_buf)
+      call write_control_array_c2_r(sbc_ctl%surf_bc_INF_ctl, c_buf)
 !
       end subroutine write_bc_4_surf_bc_ctl_item
 !

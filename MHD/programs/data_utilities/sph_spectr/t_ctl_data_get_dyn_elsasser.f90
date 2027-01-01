@@ -247,12 +247,11 @@
         call read_dimless_ctl(hd_dimless_list,                          &
      &                        elsasser_ctl%dless_ctl, c_buf)
 !
-        call read_control_array_c_r(c_buf%id_file, hd_mag_to_kin_ratio, &
+        call read_control_array_c_r(hd_mag_to_kin_ratio,                &
      &                              elsasser_ctl%ME_to_KE_ctl, c_buf)
-        call read_control_array_c_r                                     &
-     &     (c_buf%id_file, hd_mag_reynolds_coefs,                       &
-     &      elsasser_ctl%mag_Re_coefs, c_buf)
-        call read_control_array_c_r(c_buf%id_file, hd_elsasser_coefs,   &
+        call read_control_array_c_r(hd_mag_reynolds_coefs,              &
+     &                              elsasser_ctl%mag_Re_coefs, c_buf)
+        call read_control_array_c_r(hd_elsasser_coefs,                  &
      &                              elsasser_ctl%Elsasser_coefs, c_buf)
       end do
       elsasser_ctl%flag_gen_dyn_elsasser_ctl = .TRUE.
